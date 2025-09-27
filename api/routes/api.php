@@ -1,9 +1,92 @@
 <?php
 
+use App\Http\Controllers\Api\V1\AttendanceSessionController;
+use App\Http\Controllers\Api\V1\AuthController;
+use App\Http\Controllers\Api\V1\CampusController;
+use App\Http\Controllers\Api\V1\GateEntryController;
+use App\Http\Controllers\Api\V1\HostelController;
+use App\Http\Controllers\Api\V1\Imports\RoomAllotmentImportController;
+use App\Http\Controllers\Api\V1\Imports\StudentImportController;
+use App\Http\Controllers\Api\V1\LaundryController;
+use App\Http\Controllers\Api\V1\LaundryCycleController;
+use App\Http\Controllers\Api\V1\NoticeController;
+use App\Http\Controllers\Api\V1\OnboardingController;
 use App\Http\Controllers\Api\V1\OutPassController;
+use App\Http\Controllers\Api\V1\OutPassExportController;
+use App\Http\Controllers\Api\V1\RoomAllocationController;
+use App\Http\Controllers\Api\V1\RoomController;
+use App\Http\Controllers\Api\V1\SportsEquipmentController;
+use App\Http\Controllers\Api\V1\SportsEventController;
 use Illuminate\Support\Facades\Route;
 
-Route::prefix('v1')->middleware('auth:sanctum')->group(function (): void {
+Route::prefix('v1')->group(function (): void {
+    Route::post('auth/login', [AuthController::class, 'login']);
+
+    Route::middleware('auth:sanctum')->group(function (): void {
+        Route::post('auth/logout', [AuthController::class, 'logout']);
+
+        Route::prefix('onboarding')->group(function (): void {
+            Route::post('wizards', [OnboardingController::class, 'store']);
+            Route::get('wizards/{wizard}', [OnboardingController::class, 'show']);
+            Route::post('wizards/{wizard}/ready-check', [OnboardingController::class, 'readyCheck']);
+        });
+
+        Route::prefix('imports')->group(function (): void {
+            Route::post('students/dry-run', [StudentImportController::class, 'dryRun']);
+            Route::post('students/{job}/commit', [StudentImportController::class, 'commit']);
+            Route::post('room-allotments/dry-run', [RoomAllotmentImportController::class, 'dryRun']);
+            Route::post('room-allotments/{job}/commit', [RoomAllotmentImportController::class, 'commit']);
+        });
+
+        Route::prefix('attendance')->group(function (): void {
+            Route::get('sessions', [AttendanceSessionController::class, 'index']);
+            Route::post('sessions', [AttendanceSessionController::class, 'store']);
+            Route::post('sessions/{session}/students/{student}/mark', [AttendanceSessionController::class, 'mark']);
+        });
+
+        Route::prefix('laundry')->group(function (): void {
+            Route::get('requests', [LaundryController::class, 'index']);
+            Route::post('requests', [LaundryController::class, 'store']);
+            Route::post('requests/{laundryRequest}/status', [LaundryController::class, 'updateStatus']);
+
+            Route::get('cycles', [LaundryCycleController::class, 'index']);
+            Route::post('cycles', [LaundryCycleController::class, 'store']);
+        });
+
+        Route::prefix('sports')->group(function (): void {
+            Route::get('events', [SportsEventController::class, 'index']);
+            Route::post('events', [SportsEventController::class, 'store']);
+            Route::patch('events/{sportsEvent}', [SportsEventController::class, 'update']);
+            Route::post('events/{sportsEvent}/enroll', [SportsEventController::class, 'enroll']);
+            Route::post('events/{sportsEvent}/enrollments/{enrollment}', [SportsEventController::class, 'updateEnrollment']);
+
+            Route::get('equipment', [SportsEquipmentController::class, 'index']);
+            Route::post('equipment', [SportsEquipmentController::class, 'store']);
+            Route::post('equipment/{sportsEquipmentLoan}/return', [SportsEquipmentController::class, 'return']);
+        });
+
+        Route::prefix('notices')->group(function (): void {
+            Route::get('/', [NoticeController::class, 'index']);
+            Route::post('/', [NoticeController::class, 'store']);
+            Route::patch('{notice}', [NoticeController::class, 'update']);
+            Route::post('{notice}/publish', [NoticeController::class, 'publish']);
+            Route::delete('{notice}', [NoticeController::class, 'destroy']);
+        });
+
+        Route::prefix('gate-entries')->group(function (): void {
+            Route::get('/', [GateEntryController::class, 'index']);
+            Route::post('/', [GateEntryController::class, 'store']);
+            Route::post('sync', [GateEntryController::class, 'sync']);
+        });
+
+        Route::get('campuses', [CampusController::class, 'index']);
+        Route::get('hostels', [HostelController::class, 'index']);
+        Route::apiResource('rooms', RoomController::class);
+        Route::apiResource('room-allocations', RoomAllocationController::class)->only(['index', 'store', 'update', 'destroy']);
+
         Route::apiResource('outpasses', OutPassController::class)->only(['index', 'store', 'show', 'update']);
         Route::post('outpasses/{outpass}/cancel', [OutPassController::class, 'cancel'])->name('outpasses.cancel');
+        Route::post('outpasses/export', [OutPassExportController::class, 'store']);
+        Route::get('outpasses/export/{export}', [OutPassExportController::class, 'show']);
+    });
 });

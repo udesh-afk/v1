@@ -12,6 +12,7 @@ return new class extends Migration
             $table->id();
             $table->foreignId('tenant_id')->constrained()->cascadeOnDelete();
             $table->foreignId('user_id')->constrained()->cascadeOnDelete();
+            $table->foreignId('hostel_id')->nullable()->constrained()->nullOnDelete();
             $table->string('map_student_id')->unique();
             $table->string('student_uid');
             $table->string('roll_no')->nullable();

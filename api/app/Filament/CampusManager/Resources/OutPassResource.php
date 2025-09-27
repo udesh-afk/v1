@@ -2,16 +2,19 @@
 
 namespace App\Filament\CampusManager\Resources;
 
+use App\Enums\OutPassStatus;
 use App\Filament\CampusManager\Resources\OutPassResource\Pages;
+use App\Filament\CampusManager\Resources\OutPassResource\RelationManagers\HistoriesRelationManager;
 use App\Models\Domain\OutPass\OutPass;
-use App\Models\Hostel;
-use Filament\Forms;
 use Filament\Forms\Components\Section;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Form;
 use Filament\Resources\Resource;
 use Filament\Tables;
+use Filament\Tables\Actions\Action as RowAction;
+use Filament\Tables\Actions\BulkAction;
+use Filament\Tables\Actions\EditAction;
 use Filament\Tables\Columns\BadgeColumn;
 use Filament\Tables\Columns\IconColumn;
 use Filament\Tables\Columns\TextColumn;
@@ -19,6 +22,7 @@ use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Filters\TernaryFilter;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Auth;
 
 class OutPassResource extends Resource
@@ -37,8 +41,8 @@ class OutPassResource extends Resource
                     ->schema([
                         Select::make('status')
                             ->options([
-                                'approved' => 'Approve',
-                                'declined' => 'Decline',
+                                OutPassStatus::APPROVED->value => OutPassStatus::APPROVED->label(),
+                                OutPassStatus::DECLINED->value => OutPassStatus::DECLINED->label(),
                             ])
                             ->required(),
                         Textarea::make('note')
@@ -53,7 +57,9 @@ class OutPassResource extends Resource
         $tenantId = Auth::user()?->tenant_id;
 
         return $table
-            ->modifyQueryUsing(fn (Builder $query) => $query->where('tenant_id', $tenantId))
+            ->modifyQueryUsing(fn (Builder $query) => $query
+                ->with(['student.user', 'hostel'])
+                ->where('tenant_id', $tenantId))
             ->columns([
                 TextColumn::make('student.user.name')->label('Student')->searchable()->sortable(),
                 TextColumn::make('hostel.name')->label('Hostel')->sortable(),
@@ -64,67 +70,93 @@ class OutPassResource extends Resource
                 ]),
                 IconColumn::make('overnight')->label('Overnight')->boolean(),
                 BadgeColumn::make('status')->label('Status')->colors([
-                    'warning' => 'pending',
-                    'success' => 'approved',
-                    'danger' => 'declined',
-                    'gray' => 'cancelled',
+                    OutPassStatus::PENDING->color() => OutPassStatus::PENDING->value,
+                    OutPassStatus::APPROVED->color() => OutPassStatus::APPROVED->value,
+                    OutPassStatus::DECLINED->color() => OutPassStatus::DECLINED->value,
+                    OutPassStatus::CANCELLED->color() => OutPassStatus::CANCELLED->value,
+                    OutPassStatus::EXPIRED->color() => OutPassStatus::EXPIRED->value,
                 ])->sortable(),
                 TextColumn::make('requested_at')->label('Requested')->dateTime('d M Y H:i')->sortable(),
                 TextColumn::make('valid_until')->label('Valid Until')->dateTime('d M Y H:i'),
             ])
             ->defaultSort('requested_at', 'desc')
             ->filters([
-                SelectFilter::make('hostel')->relationship('hostel', 'name'),
+                SelectFilter::make('hostel')->relationship('hostel', 'name')->label('Hostel'),
                 SelectFilter::make('status')->options([
-                    'pending' => 'Pending',
-                    'approved' => 'Approved',
-                    'declined' => 'Declined',
-                    'cancelled' => 'Cancelled',
+                    OutPassStatus::PENDING->value => OutPassStatus::PENDING->label(),
+                    OutPassStatus::APPROVED->value => OutPassStatus::APPROVED->label(),
+                    OutPassStatus::DECLINED->value => OutPassStatus::DECLINED->label(),
+                    OutPassStatus::CANCELLED->value => OutPassStatus::CANCELLED->label(),
                 ]),
                 TernaryFilter::make('overnight')->label('Overnight'),
             ])
             ->actions([
-                Tables\Actions\EditAction::make()
-                    ->visible(fn (OutPass $record) => $record->status->value === 'pending'),
-                Tables\Actions\Action::make('cancel')
+                EditAction::make()
+                    ->visible(fn (OutPass $record) => $record->status === OutPassStatus::PENDING),
+                RowAction::make('cancel')
                     ->label('Cancel')
                     ->requiresConfirmation()
                     ->color('danger')
-                    ->action(fn (OutPass $record) => $record->forceFill([
-                        'status' => 'cancelled',
-                        'decided_at' => now(),
-                    ])->save())
-                    ->visible(fn (OutPass $record) => in_array($record->status->value, ['approved', 'pending'], true)),
+                    ->visible(fn (OutPass $record) => in_array($record->status, [OutPassStatus::PENDING, OutPassStatus::APPROVED], true))
+                    ->action(function (OutPass $record): void {
+                        $previous = $record->status;
+                        $record->forceFill([
+                            'status' => OutPassStatus::CANCELLED,
+                            'decided_at' => now(),
+                            'decision_by' => Auth::id(),
+                        ])->save();
+                        $record->recordHistory($previous, OutPassStatus::CANCELLED, 'Cancelled via panel');
+                    }),
             ])
             ->bulkActions([
                 Tables\Actions\BulkActionGroup::make([
-                    Tables\Actions\BulkAction::make('approve')
+                    BulkAction::make('approve')
                         ->label('Approve selected')
                         ->color('success')
                         ->requiresConfirmation()
-                        ->action(fn (Builder $records) => $records
-                            ->where('status', 'pending')
-                            ->update([
-                                'status' => 'approved',
-                                'decided_at' => now(),
-                            ])),
-                    Tables\Actions\BulkAction::make('decline')
+                        ->action(function (Collection $records): void {
+                            $records->each(function (OutPass $record): void {
+                                if ($record->status !== OutPassStatus::PENDING) {
+                                    return;
+                                }
+
+                                $previous = $record->status;
+                                $record->forceFill([
+                                    'status' => OutPassStatus::APPROVED,
+                                    'decided_at' => now(),
+                                    'decision_by' => Auth::id(),
+                                ])->save();
+                                $record->recordHistory($previous, OutPassStatus::APPROVED, 'Bulk approval');
+                            });
+                        }),
+                    BulkAction::make('decline')
                         ->label('Decline selected')
                         ->color('danger')
                         ->requiresConfirmation()
-                        ->action(fn (Builder $records) => $records
-                            ->where('status', 'pending')
-                            ->update([
-                                'status' => 'declined',
-                                'decided_at' => now(),
-                            ])),
+                        ->action(function (Collection $records): void {
+                            $records->each(function (OutPass $record): void {
+                                if ($record->status !== OutPassStatus::PENDING) {
+                                    return;
+                                }
+
+                                $previous = $record->status;
+                                $record->forceFill([
+                                    'status' => OutPassStatus::DECLINED,
+                                    'decided_at' => now(),
+                                    'decision_by' => Auth::id(),
+                                ])->save();
+                                $record->recordHistory($previous, OutPassStatus::DECLINED, 'Bulk decline');
+                            });
+                        }),
                 ]),
             ]);
     }
 
     public static function getRelations(): array
     {
-        return [];
+        return [
+            HistoriesRelationManager::class,
+        ];
     }
 
     public static function getPages(): array

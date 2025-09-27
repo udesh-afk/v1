@@ -2,10 +2,37 @@
 
 namespace App\Providers;
 
+use App\Models\AttendanceSession;
+use App\Models\Campus;
 use App\Models\Domain\OutPass\OutPass;
+use App\Models\Domain\OutPass\OutPassExport;
+use App\Models\GateEntry;
+use App\Models\Hostel;
+use App\Models\ImportJob;
+use App\Models\LaundryCycle;
+use App\Models\LaundryRequest;
+use App\Models\Notice;
+use App\Models\OnboardingWizard;
+use App\Models\RoomAllocation;
+use App\Models\SportsEquipmentLoan;
+use App\Models\SportsEvent;
 use App\Models\User;
+use App\Policies\AttendanceSessionPolicy;
+use App\Policies\Auth\LoginPolicy;
+use App\Policies\CampusPolicy;
 use App\Policies\Filament\AccessPolicy as FilamentAccessPolicy;
+use App\Policies\GateEntryPolicy;
+use App\Policies\HostelPolicy;
+use App\Policies\ImportJobPolicy;
+use App\Policies\LaundryCyclePolicy;
+use App\Policies\LaundryRequestPolicy;
+use App\Policies\NoticePolicy;
+use App\Policies\OnboardingWizardPolicy;
 use App\Policies\OutPass\OutPassPolicy;
+use App\Policies\OutPassExportPolicy;
+use App\Policies\RoomAllocationPolicy;
+use App\Policies\SportsEquipmentLoanPolicy;
+use App\Policies\SportsEventPolicy;
 use Illuminate\Foundation\Support\Providers\AuthServiceProvider as ServiceProvider;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Route;
@@ -14,6 +41,19 @@ class AuthServiceProvider extends ServiceProvider
 {
     protected $policies = [
         OutPass::class => OutPassPolicy::class,
+        OutPassExport::class => OutPassExportPolicy::class,
+        Hostel::class => HostelPolicy::class,
+        OnboardingWizard::class => OnboardingWizardPolicy::class,
+        RoomAllocation::class => RoomAllocationPolicy::class,
+        Campus::class => CampusPolicy::class,
+        ImportJob::class => ImportJobPolicy::class,
+        GateEntry::class => GateEntryPolicy::class,
+        AttendanceSession::class => AttendanceSessionPolicy::class,
+        LaundryRequest::class => LaundryRequestPolicy::class,
+        LaundryCycle::class => LaundryCyclePolicy::class,
+        Notice::class => NoticePolicy::class,
+        SportsEvent::class => SportsEventPolicy::class,
+        SportsEquipmentLoan::class => SportsEquipmentLoanPolicy::class,
         User::class => FilamentAccessPolicy::class,
     ];
 
@@ -23,6 +63,7 @@ class AuthServiceProvider extends ServiceProvider
 
         Gate::define('viewFilament', [FilamentAccessPolicy::class, 'access']);
         Gate::define('viewCampusManagerPanel', [FilamentAccessPolicy::class, 'campusManager']);
+        Gate::define('auth.login', [LoginPolicy::class, 'attempt']);
 
         Route::bind('outpass', function ($value) {
             return OutPass::query()

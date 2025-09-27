@@ -1,15 +1,24 @@
-import React from 'react';
-import { View, Switch, Button } from 'react-native';
+import React, { useEffect } from 'react';
+import { View, Switch, Button, StyleSheet, TextInput, ActivityIndicator } from 'react-native';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { outPassSchema, OutPassFormValues } from '../../../validation/outpass';
 import { useOutPassStore } from '../../../store/outpass';
+import { useHostelStore } from '../../../store/hostel';
+import { useCampusStore } from '../../../store/campus';
 import { Text } from '../../../components/outpass/Text';
+import { Select } from '../../../components/common/Select';
 
 export function CreateOutPassScreen(): JSX.Element {
   const { create } = useOutPassStore();
+  const { hostels, load: loadHostels, loading: hostelsLoading, error: hostelError } = useHostelStore();
+  const { campuses, load: loadCampuses, loading: campusesLoading, error: campusError } = useCampusStore();
+
+  useEffect(() => {
+    loadCampuses().catch(() => null);
+    loadHostels().catch(() => null);
+  }, [loadCampuses, loadHostels]);
   const {
-    register,
     handleSubmit,
     setValue,
     watch,
@@ -18,6 +27,7 @@ export function CreateOutPassScreen(): JSX.Element {
     resolver: zodResolver(outPassSchema),
     defaultValues: {
       hostelId: '',
+      campusId: '',
       reason: 'normal',
       overnight: false,
       validUntil: '',
@@ -36,15 +46,39 @@ export function CreateOutPassScreen(): JSX.Element {
   });
 
   return (
-    <View style={{ flex: 1, padding: 16, gap: 16 }}>
+    <View style={styles.container}>
       <View>
-        <Text>Hostel ID</Text>
-        <TextInput
-          placeholder="Enter hostel ID"
-          onChangeText={(text) => setValue('hostelId', text)}
-          style={styles.input}
-        />
-        {errors.hostelId ? <Text color="danger">{errors.hostelId.message}</Text> : null}
+        {campusesLoading ? (
+          <ActivityIndicator />
+        ) : (
+          <Select
+            label="Campus"
+            value={watch('campusId')}
+            onSelect={(value) => {
+              setValue('campusId', value);
+              setValue('hostelId', '');
+              loadHostels(value).catch(() => null);
+            }}
+            options={campuses.map((campus) => ({ label: campus.name, value: campus.id }))}
+            placeholder="Choose a campus"
+            error={campusError}
+          />
+        )}
+      </View>
+
+      <View>
+        {hostelsLoading ? (
+          <ActivityIndicator />
+        ) : (
+          <Select
+            label="Hostel"
+            value={watch('hostelId')}
+            onSelect={(value) => setValue('hostelId', value)}
+            options={hostels.map((hostel) => ({ label: hostel.name, value: hostel.id }))}
+            placeholder="Choose a hostel"
+            error={errors.hostelId?.message ?? hostelError}
+          />
+        )}
       </View>
 
       <View>
@@ -57,7 +91,7 @@ export function CreateOutPassScreen(): JSX.Element {
         {errors.reason ? <Text color="danger">{errors.reason.message}</Text> : null}
       </View>
 
-      <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
+      <View style={styles.switchRow}>
         <Text>Overnight?</Text>
         <Switch value={watch('overnight')} onValueChange={(value) => setValue('overnight', value)} />
       </View>
@@ -74,12 +108,7 @@ export function CreateOutPassScreen(): JSX.Element {
 
       <View>
         <Text>Note</Text>
-        <TextInput
-          placeholder="Optional note"
-          onChangeText={(text) => setValue('note', text)}
-          style={[styles.input, { height: 100 }]} 
-          multiline
-        />
+        <TextInput placeholder="Optional note" onChangeText={(text) => setValue('note', text)} style={[styles.input, styles.noteInput]} multiline />
         {errors.note ? <Text color="danger">{errors.note.message}</Text> : null}
       </View>
 
@@ -88,14 +117,25 @@ export function CreateOutPassScreen(): JSX.Element {
   );
 }
 
-import { TextInput, StyleSheet } from 'react-native';
-
 const styles = StyleSheet.create({
+  container: {
+    flex: 1,
+    padding: 16,
+    gap: 16,
+  },
   input: {
     borderWidth: 1,
     borderColor: '#D0D4DD',
     borderRadius: 12,
     padding: 12,
     marginTop: 8,
+  },
+  switchRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+  },
+  noteInput: {
+    height: 100,
   },
 });

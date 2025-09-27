@@ -16,6 +16,7 @@ class RolesAndPermissionsSeeder extends Seeder
             'tenant.manage',
             'campus.manage',
             'hostel.manage',
+            'room.allocation.manage',
         ];
 
         foreach ($permissions as $permission) {
@@ -26,9 +27,9 @@ class RolesAndPermissionsSeeder extends Seeder
         $superAdmin->givePermissionTo(Permission::all());
 
         $rector = Role::firstOrCreate(['name' => 'Rector']);
-        $rector->givePermissionTo(['outpass.view', 'outpass.decide']);
+        $rector->givePermissionTo(['outpass.view', 'outpass.decide', 'room.allocation.view']);
 
         $campusManager = Role::firstOrCreate(['name' => 'Campus Manager']);
-        $campusManager->givePermissionTo(['outpass.view', 'campus.manage', 'hostel.manage']);
+        $campusManager->givePermissionTo(['outpass.view', 'campus.manage', 'hostel.manage', 'room.allocation.manage']);
     }
 }

@@ -12,7 +12,8 @@ use Laravel\Sanctum\Sanctum;
 
 uses(RefreshDatabase::class);
 
-function seedOutPass(): array {
+function seedOutPass(): array
+{
     $tenant = Tenant::factory()->create();
     $campus = Campus::factory()->create(['tenant_id' => $tenant->id]);
     $hostel = Hostel::factory()->create([

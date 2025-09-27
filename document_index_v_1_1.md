@@ -49,6 +49,9 @@
 19. **CodingStandards_v1.0.md** — PHP/Laravel Pint + PHPStan, JS/TS ESLint/Prettier, commit style, PR checklist.  
 20. **ConfigSamples_v1.0.zip (text listing)** — `.editorconfig`, `pint.json`, `phpstan.neon`, `.eslintrc.json`, `.prettierrc`, `tsconfig.json`, `package.json` scripts, `composer.json` scripts, `.gitattributes`, `.gitignore`, `commitlint.config.js`, Husky hooks, `docker-compose.yml` (optional), `devcontainer.json` (optional).
 
+### Status & Reporting
+21. **docs/status/prd_progress_2025-09-27.md** — PRD progress snapshot (rooms & allocation milestone, risk/gap tracker).
+
 ---
 
 ## Delivery Status

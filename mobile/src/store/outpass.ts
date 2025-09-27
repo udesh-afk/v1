@@ -1,7 +1,11 @@
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import NetInfo from '@react-native-community/netinfo';
 import { create } from 'zustand';
 import { devtools } from 'zustand/middleware';
 import { createOutPass, fetchOutPasses, OutPass, OutPassReason } from '../api/outpass';
 import { generateIdempotencyKey } from '../utils/idempotency';
+import { ApiError } from '../api/client';
+import { track } from '../lib/analytics';
 
 export type OutPassState = {
   outpasses: OutPass[];
@@ -16,10 +20,22 @@ export type OutPassState = {
     validUntil: string;
     note?: string;
   }) => Promise<void>;
+  syncPending: () => Promise<void>;
 };
 
+type PendingOutPass = {
+  hostelId: string;
+  reason: OutPassReason;
+  overnight: boolean;
+  validUntil: string;
+  note?: string;
+  idempotencyKey: string;
+};
+
+const QUEUE_KEY = '@map/pending-outpasses';
+
 export const useOutPassStore = create<OutPassState>()(
-  devtools((set, get) => ({
+  devtools((set) => ({
     outpasses: [],
     loading: false,
     pendingSync: 0,
@@ -29,7 +45,7 @@ export const useOutPassStore = create<OutPassState>()(
         const response = await fetchOutPasses();
         set({ outpasses: response.data, loading: false });
       } catch (error) {
-        const message = error instanceof Error ? error.message : 'Failed to load out passes';
+        const message = (error as ApiError)?.title ?? 'Failed to load out passes';
         set({ error: message, loading: false });
       }
     },
@@ -51,6 +67,15 @@ export const useOutPassStore = create<OutPassState>()(
       set((state) => ({ outpasses: [optimistic, ...state.outpasses] }));
 
       try {
+        const isOnline = await NetInfo.fetch().then((state) => state.isConnected ?? false);
+
+        if (!isOnline) {
+          await enqueuePending({ hostelId, reason, overnight, validUntil, note, idempotencyKey });
+          set((state) => ({ pendingSync: state.pendingSync + 1 }));
+          track('outpass_queued_offline');
+          return;
+        }
+
         const created = await createOutPass(
           {
             hostel_id: hostelId,
@@ -68,9 +93,67 @@ export const useOutPassStore = create<OutPassState>()(
       } catch (error) {
         set((state) => ({
           outpasses: state.outpasses.filter((item) => item.id !== optimistic.id),
-          error: error instanceof Error ? error.message : 'Failed to create out pass',
+          error: (error as ApiError)?.title ?? 'Failed to create out pass',
         }));
       }
     },
+    async syncPending() {
+      const queue = await getPendingQueue();
+      if (queue.length === 0) {
+        return;
+      }
+
+      const remaining: PendingOutPass[] = [];
+
+      for (const pending of queue) {
+        try {
+          const created = await createOutPass(
+            {
+              hostel_id: pending.hostelId,
+              reason: pending.reason,
+              overnight: pending.overnight,
+              valid_until: pending.validUntil,
+              note: pending.note,
+            },
+            pending.idempotencyKey,
+          );
+
+          set((state) => ({
+            outpasses: [created, ...state.outpasses],
+          }));
+          track('outpass_synced');
+        } catch (error) {
+          remaining.push(pending);
+        }
+      }
+
+      await AsyncStorage.setItem(QUEUE_KEY, JSON.stringify(remaining));
+      set({ pendingSync: remaining.length });
+    },
   }))
 );
+
+async function enqueuePending(entry: PendingOutPass): Promise<void> {
+  const queue = await getPendingQueue();
+  queue.push(entry);
+  await AsyncStorage.setItem(QUEUE_KEY, JSON.stringify(queue));
+}
+
+async function getPendingQueue(): Promise<PendingOutPass[]> {
+  const raw = await AsyncStorage.getItem(QUEUE_KEY);
+  if (!raw) {
+    return [];
+  }
+
+  try {
+    return JSON.parse(raw) as PendingOutPass[];
+  } catch {
+    return [];
+  }
+}
+
+NetInfo.addEventListener((state) => {
+  if (state.isConnected) {
+    useOutPassStore.getState().syncPending();
+  }
+});

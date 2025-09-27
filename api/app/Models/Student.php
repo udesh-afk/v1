@@ -5,6 +5,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Student extends Model
 {
@@ -13,6 +14,7 @@ class Student extends Model
     protected $fillable = [
         'tenant_id',
         'user_id',
+        'hostel_id',
         'map_student_id',
         'student_uid',
         'roll_no',
@@ -38,5 +40,10 @@ class Student extends Model
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);
+    }
+
+    public function roomAllocations(): HasMany
+    {
+        return $this->hasMany(RoomAllocation::class);
     }
 }

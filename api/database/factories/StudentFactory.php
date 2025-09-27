@@ -37,4 +37,19 @@ class StudentFactory extends Factory
             ],
         ];
     }
+
+    public function forTenant(int $tenantId): self
+    {
+        return $this->state(fn (): array => ['tenant_id' => $tenantId]);
+    }
+
+    public function makeUser(string $name, ?string $phone = null): User
+    {
+        return User::factory()->create([
+            'tenant_id' => $this->definition()['tenant_id'] ?? Tenant::factory()->create()->id,
+            'name' => $name,
+            'phone' => $phone ?? Str::random(10),
+            'kind' => 'Student',
+        ]);
+    }
 }

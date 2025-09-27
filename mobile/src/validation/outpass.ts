@@ -1,6 +1,7 @@
 import { z } from 'zod';
 
 export const outPassSchema = z.object({
+  campusId: z.string().min(1, 'Campus is required'),
   hostelId: z.string().min(1, 'Hostel is required'),
   reason: z.enum(['normal', 'leave', 'sick']),
   overnight: z.boolean(),

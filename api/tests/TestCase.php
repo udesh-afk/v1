@@ -2,10 +2,12 @@
 
 namespace Tests;
 
-use Tests\CreatesApplication;
+use App\Providers\Filament\CampusManagerPanelProvider;
+use Filament\Facades\Filament;
+use Filament\Panel;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Illuminate\Foundation\Testing\WithFaker;
 use Illuminate\Foundation\Testing\TestCase as BaseTestCase;
+use Illuminate\Foundation\Testing\WithFaker;
 
 abstract class TestCase extends BaseTestCase
 {
@@ -22,5 +24,14 @@ abstract class TestCase extends BaseTestCase
         }
 
         config()->set('auth.defaults.guard', 'sanctum');
+
+        $this->bootFilamentPanels();
+    }
+
+    protected function bootFilamentPanels(): void
+    {
+        $panel = Filament::getPanel('campus-manager');
+
+        Filament::setCurrentPanel($panel);
     }
 }

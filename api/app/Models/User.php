@@ -14,15 +14,17 @@ class User extends Authenticatable
 {
     /** @use HasFactory<\Database\Factories\UserFactory> */
     use HasApiTokens;
+
     use HasFactory;
-    use Notifiable;
     use HasRoles;
+    use Notifiable;
 
     protected $fillable = [
         'tenant_id',
         'phone',
         'name',
         'email',
+        'password',
         'kind',
         'archived',
         'archived_at',
@@ -31,6 +33,7 @@ class User extends Authenticatable
     protected $casts = [
         'archived' => 'boolean',
         'archived_at' => 'datetime',
+        'password' => 'hashed',
     ];
 
     public function tenant(): BelongsTo

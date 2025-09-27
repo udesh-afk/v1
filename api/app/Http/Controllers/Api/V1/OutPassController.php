@@ -23,6 +23,7 @@ class OutPassController extends Controller
 
         $outPasses = OutPass::query()
             ->where('tenant_id', Auth::user()->tenant_id)
+            ->with(['student.user', 'hostel', 'histories.actor'])
             ->latest('requested_at')
             ->paginate($request->integer('per_page', 20));
 
@@ -53,7 +54,11 @@ class OutPassController extends Controller
             ]
         );
 
-        return (new OutPassResource($outPass))
+        if ($outPass->wasRecentlyCreated) {
+            $outPass->recordHistory(null, OutPassStatus::PENDING, 'Out-pass requested', label: 'Request Submitted', description: 'Student submitted the out-pass request');
+        }
+
+        return (new OutPassResource($outPass->load(['student.user', 'hostel', 'histories.actor'])))
             ->response()
             ->setStatusCode(Response::HTTP_CREATED);
     }
@@ -62,7 +67,7 @@ class OutPassController extends Controller
     {
         $this->authorize('view', $outPass);
 
-        return new OutPassResource($outPass);
+        return new OutPassResource($outPass->load(['student.user', 'hostel', 'histories.actor']));
     }
 
     public function update(UpdateOutPassRequest $request, OutPass $outPass): OutPassResource
@@ -70,6 +75,7 @@ class OutPassController extends Controller
         $this->authorize('update', $outPass);
 
         $status = OutPassStatus::from($request->string('status')->toString());
+        $previousStatus = $outPass->status;
 
         $outPass->forceFill([
             'status' => $status,
@@ -78,17 +84,25 @@ class OutPassController extends Controller
             'decision_by' => Auth::id(),
         ])->save();
 
-        return new OutPassResource($outPass);
+        $outPass->recordHistory($previousStatus, $status, $request->input('note'), label: 'Decision Recorded', description: sprintf('Status changed to %s', $status->value));
+
+        return new OutPassResource($outPass->load(['student.user', 'hostel', 'histories.actor']));
     }
 
     public function cancel(OutPass $outPass): OutPassResource
     {
         $this->authorize('cancel', $outPass);
 
+        $previousStatus = $outPass->status;
+
         $outPass->forceFill([
             'status' => OutPassStatus::CANCELLED,
+            'decided_at' => now(),
+            'decision_by' => Auth::id(),
         ])->save();
 
-        return new OutPassResource($outPass);
+        $outPass->recordHistory($previousStatus, OutPassStatus::CANCELLED, 'Out-pass cancelled', label: 'Cancelled', description: 'Out-pass was cancelled');
+
+        return new OutPassResource($outPass->load(['student.user', 'hostel', 'histories.actor']));
     }
 }

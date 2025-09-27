@@ -1,81 +1,73 @@
-import { Platform } from 'react-native';
+import axios, { AxiosError, AxiosInstance } from 'axios';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 
-const DEFAULT_TIMEOUT = 10000;
+const API_BASE = (__DEV__ ? process.env.API_BASE : undefined) ?? 'http://localhost:8000/api/v1';
+const TOKEN_KEY = '@map/token';
 
 export type ApiError = {
   code: string;
-  message: string;
-  details?: Record<string, unknown>;
+  title: string;
+  detail?: string;
+  status: number;
 };
 
-export class HttpError extends Error {
-  public readonly status: number;
-  public readonly body?: ApiError;
+const client: AxiosInstance = axios.create({
+  baseURL: API_BASE,
+  timeout: 10000,
+  headers: {
+    Accept: 'application/json',
+    'Content-Type': 'application/json',
+  },
+});
 
-  constructor(status: number, message: string, body?: ApiError) {
-    super(message);
-    this.status = status;
-    this.body = body;
+client.interceptors.request.use(async (config) => {
+  const token = await AsyncStorage.getItem(TOKEN_KEY);
+  if (token) {
+    config.headers.Authorization = `Bearer ${token}`;
   }
-}
 
-export type RequestOptions = {
-  method?: 'GET' | 'POST' | 'PATCH' | 'DELETE';
-  headers?: Record<string, string>;
-  body?: unknown;
-  timeoutMs?: number;
-};
+  return config;
+});
 
-const buildBaseUrl = () => {
-  const envBase = process.env.API_BASE ?? 'http://localhost:8000/v1';
-  return envBase.replace(/\/$/, '');
-};
+client.interceptors.response.use(
+  (response) => response,
+  (error: AxiosError) => {
+    if (error.response) {
+      const { data, status } = error.response;
 
-const defaultHeaders = {
-  Accept: 'application/json',
-  'Content-Type': 'application/json',
-};
+      const apiError: ApiError = {
+        status,
+        code: (data as ApiError)?.code ?? 'UNKNOWN_ERROR',
+        title: (data as ApiError)?.title ?? error.message,
+        detail: (data as ApiError)?.detail,
+      };
 
-export async function apiRequest<T>(
-  path: string,
-  { method = 'GET', headers = {}, body, timeoutMs = DEFAULT_TIMEOUT }: RequestOptions = {},
-): Promise<T> {
-  const controller = new AbortController();
-  const timeout = setTimeout(() => controller.abort(), timeoutMs);
+      return Promise.reject(apiError);
+    }
 
-  const url = `${buildBaseUrl()}${path.startsWith('/') ? path : `/${path}`}`;
+    if (error.request) {
+      return Promise.reject<ApiError>({
+        status: 408,
+        code: 'REQUEST_TIMEOUT',
+        title: 'The request timed out.',
+      });
+    }
 
-  try {
-    const response = await fetch(url, {
-      method,
-      headers: { ...defaultHeaders, ...headers },
-      body: body ? JSON.stringify(body) : undefined,
-      signal: controller.signal,
+    return Promise.reject<ApiError>({
+      status: 500,
+      code: 'NETWORK_ERROR',
+      title: error.message,
     });
+  },
+);
 
-    const contentType = response.headers.get('content-type');
-    const isJson = contentType?.includes('application/json');
-    const data = isJson ? await response.json() : undefined;
-
-    if (!response.ok) {
-      const errorBody = data as ApiError | undefined;
-      throw new HttpError(response.status, errorBody?.message ?? response.statusText, errorBody);
-    }
-
-    return data as T;
-  } catch (error) {
-    if (error instanceof DOMException && error.name === 'AbortError') {
-      throw new HttpError(408, 'Request timed out');
-    }
-
-    if (error instanceof HttpError) {
-      throw error;
-    }
-
-    throw new HttpError(500, error instanceof Error ? error.message : 'Unknown error');
-  } finally {
-    clearTimeout(timeout);
-  }
+export async function setAuthToken(token: string): Promise<void> {
+  await AsyncStorage.setItem(TOKEN_KEY, token);
 }
 
-export const isAndroid = Platform.OS === 'android';
+export async function clearAuthToken(): Promise<void> {
+  await AsyncStorage.removeItem(TOKEN_KEY);
+}
+
+export default client;
+
