@@ -1,0 +1,46 @@
+<?php
+
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+
+class Hostel extends Model
+{
+    use HasFactory;
+
+    protected $fillable = [
+        'tenant_id',
+        'campus_id',
+        'code',
+        'name',
+        'gender_mode',
+        'curfew_time',
+        'overnight_enabled',
+        'visiting_start',
+        'visiting_end',
+        'settings',
+    ];
+
+    protected $casts = [
+        'overnight_enabled' => 'boolean',
+        'settings' => 'array',
+    ];
+
+    public function tenant(): BelongsTo
+    {
+        return $this->belongsTo(Tenant::class);
+    }
+
+    public function campus(): BelongsTo
+    {
+        return $this->belongsTo(Campus::class);
+    }
+
+    public function students(): HasMany
+    {
+        return $this->hasMany(Student::class);
+    }
+}

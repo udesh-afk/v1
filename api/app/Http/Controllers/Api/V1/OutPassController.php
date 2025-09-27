@@ -1,0 +1,94 @@
+<?php
+
+namespace App\Http\Controllers\Api\V1;
+
+use App\Enums\OutPassStatus;
+use App\Enums\OutPassType;
+use App\Http\Controllers\Controller;
+use App\Http\Requests\OutPass\StoreOutPassRequest;
+use App\Http\Requests\OutPass\UpdateOutPassRequest;
+use App\Http\Resources\OutPassResource;
+use App\Models\Domain\OutPass\OutPass;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Str;
+use Symfony\Component\HttpFoundation\Response;
+
+class OutPassController extends Controller
+{
+    public function index(Request $request): JsonResponse
+    {
+        $this->authorize('viewAny', OutPass::class);
+
+        $outPasses = OutPass::query()
+            ->where('tenant_id', Auth::user()->tenant_id)
+            ->latest('requested_at')
+            ->paginate($request->integer('per_page', 20));
+
+        return OutPassResource::collection($outPasses)->response();
+    }
+
+    public function store(StoreOutPassRequest $request): JsonResponse
+    {
+        $this->authorize('create', OutPass::class);
+
+        $user = Auth::user();
+        $idempotencyKey = $request->header('Idempotency-Key') ?: Str::uuid()->toString();
+
+        $outPass = OutPass::firstOrCreate(
+            [
+                'tenant_id' => $user->tenant_id,
+                'student_id' => $user->student->id,
+                'idempotency_key' => $idempotencyKey,
+            ],
+            [
+                'hostel_id' => $request->integer('hostel_id'),
+                'reason' => OutPassType::from($request->string('reason')->toString()),
+                'overnight' => $request->boolean('overnight'),
+                'status' => OutPassStatus::PENDING,
+                'requested_at' => now(),
+                'valid_until' => $request->date('valid_until'),
+                'note' => $request->input('note'),
+            ]
+        );
+
+        return (new OutPassResource($outPass))
+            ->response()
+            ->setStatusCode(Response::HTTP_CREATED);
+    }
+
+    public function show(OutPass $outPass): OutPassResource
+    {
+        $this->authorize('view', $outPass);
+
+        return new OutPassResource($outPass);
+    }
+
+    public function update(UpdateOutPassRequest $request, OutPass $outPass): OutPassResource
+    {
+        $this->authorize('update', $outPass);
+
+        $status = OutPassStatus::from($request->string('status')->toString());
+
+        $outPass->forceFill([
+            'status' => $status,
+            'decided_at' => now(),
+            'note' => $request->input('note'),
+            'decision_by' => Auth::id(),
+        ])->save();
+
+        return new OutPassResource($outPass);
+    }
+
+    public function cancel(OutPass $outPass): OutPassResource
+    {
+        $this->authorize('cancel', $outPass);
+
+        $outPass->forceFill([
+            'status' => OutPassStatus::CANCELLED,
+        ])->save();
+
+        return new OutPassResource($outPass);
+    }
+}

@@ -1,0 +1,9 @@
+{
+  "extends": "./tsconfig.shared.json",
+  "compilerOptions": {
+    "types": ["jest"],
+    "noEmit": true
+  },
+  "include": ["src", "__tests__", "App.tsx"],
+  "exclude": ["node_modules", "android", "ios"]
+}
