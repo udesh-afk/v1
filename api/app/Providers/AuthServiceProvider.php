@@ -2,6 +2,7 @@
 
 namespace App\Providers;
 
+use App\Domain\Checklists\Models\ChecklistInstance;
 use App\Models\AttendanceSession;
 use App\Models\Campus;
 use App\Models\Domain\OutPass\OutPass;
@@ -31,6 +32,7 @@ use App\Policies\OnboardingWizardPolicy;
 use App\Policies\OutPass\OutPassPolicy;
 use App\Policies\OutPassExportPolicy;
 use App\Policies\RoomAllocationPolicy;
+use App\Policies\ChecklistPolicy;
 use App\Policies\SportsEquipmentLoanPolicy;
 use App\Policies\SportsEventPolicy;
 use Illuminate\Foundation\Support\Providers\AuthServiceProvider as ServiceProvider;
@@ -55,6 +57,7 @@ class AuthServiceProvider extends ServiceProvider
         SportsEvent::class => SportsEventPolicy::class,
         SportsEquipmentLoan::class => SportsEquipmentLoanPolicy::class,
         User::class => FilamentAccessPolicy::class,
+        ChecklistInstance::class => ChecklistPolicy::class,
     ];
 
     public function boot(): void
