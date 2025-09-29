@@ -21,4 +21,12 @@ class ChecklistNotifier
             'instance_id' => $instance->id,
         ]);
     }
+
+    public function sentBack(ChecklistInstance $instance, ?string $note): void
+    {
+        Log::info('checklist.sent_back', [
+            'instance_id' => $instance->id,
+            'note' => $note,
+        ]);
+    }
 }

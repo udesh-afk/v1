@@ -32,10 +32,30 @@ class ChecklistPolicy
         return $this->mark($user, $instance);
     }
 
-    public function review(User $user, ChecklistInstance $instance): bool
+    public function approve(User $user, ChecklistInstance $instance): bool
     {
-        return $user->tenant_id === $instance->tenant_id
-            && $user->hasAnyRole(['Campus Manager', 'Super Admin']);
+        if ($user->tenant_id !== $instance->tenant_id) {
+            return false;
+        }
+
+        if (! $user->hasAnyRole(['Campus Manager', 'Super Admin'])) {
+            return false;
+        }
+
+        if ($instance->status !== 'Submitted') {
+            return false;
+        }
+
+        if (! in_array($instance->review_status, ['Pending', 'SentBack'], true)) {
+            return false;
+        }
+
+        return true;
+    }
+
+    public function sendBack(User $user, ChecklistInstance $instance): bool
+    {
+        return $this->approve($user, $instance);
     }
 }
 

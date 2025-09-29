@@ -78,6 +78,8 @@ Route::prefix('v1')->group(function (): void {
             Route::get('today', [ChecklistsController::class, 'today']);
             Route::post('{instance}/items/{code}', [ChecklistsController::class, 'markItem']);
             Route::post('{instance}/submit', [ChecklistsController::class, 'submit']);
+            Route::post('{instance}/approve', [ChecklistsController::class, 'approve']);
+            Route::post('{instance}/send-back', [ChecklistsController::class, 'sendBack']);
         });
 
         Route::prefix('gate-entries')->group(function (): void {

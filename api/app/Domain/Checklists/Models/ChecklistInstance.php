@@ -25,6 +25,7 @@ class ChecklistInstance extends Model
         'role',
         'assignee_user_id',
         'status',
+        'review_status',
         'total_tasks',
         'completed_tasks',
         'submitted_at',
@@ -52,6 +53,11 @@ class ChecklistInstance extends Model
     public function assignee(): BelongsTo
     {
         return $this->belongsTo(User::class, 'assignee_user_id');
+    }
+
+    public function manager(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'manager_user_id');
     }
 
     protected static function newFactory()
