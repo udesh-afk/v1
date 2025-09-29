@@ -9,7 +9,6 @@ use App\Http\Requests\Checklists\SubmitChecklistRequest;
 use App\Policies\ChecklistPolicy;
 use App\Services\AuditLogger;
 use App\Services\FeatureFlagsService;
-use App\Services\Notifications\ChecklistNotifier;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
@@ -19,7 +18,7 @@ use Illuminate\Validation\ValidationException;
 
 class ChecklistsController extends Controller
 {
-    public function __construct(private readonly AuditLogger $auditLogger, private readonly ChecklistNotifier $notifier) {}
+    public function __construct(private readonly AuditLogger $auditLogger) {}
 
     public function today(Request $request): JsonResponse
     {
@@ -111,52 +110,6 @@ class ChecklistsController extends Controller
         if (! $enabled) {
             abort(404);
         }
-    }
-
-    public function approve(Request $request, ChecklistInstance $instance): JsonResponse
-    {
-        $this->ensureFeatureEnabled($request);
-
-        $this->authorize('review', $instance);
-
-        $instance->forceFill([
-            'status' => ChecklistInstance::STATUS_APPROVED,
-            'reviewed_at' => now(),
-            'manager_user_id' => $request->user()->id,
-        ])->save();
-
-        $this->auditLogger->log('checklist.approved', $instance, []);
-
-        return response()->json([
-            'status' => $instance->status,
-            'reviewed_at' => $instance->reviewed_at,
-            'manager_user_id' => $instance->manager_user_id,
-        ]);
-    }
-
-    public function sendBack(Request $request, ChecklistInstance $instance): JsonResponse
-    {
-        $this->ensureFeatureEnabled($request);
-
-        $this->authorize('review', $instance);
-
-        $data = $request->validate(['note' => ['nullable', 'string', 'max:500']]);
-        $note = $data['note'] ?? null;
-
-        $instance->forceFill([
-            'status' => ChecklistInstance::STATUS_SENT_BACK,
-            'reviewed_at' => now(),
-            'manager_user_id' => $request->user()->id,
-            'manager_note' => $note,
-        ])->save();
-
-        $this->auditLogger->log('checklist.sent_back', $instance, ['note' => $note]);
-        $this->notifier->sentBack($instance, $note);
-
-        return response()->json([
-            'status' => $instance->status,
-            'manager_note' => $instance->manager_note,
-        ]);
     }
 }
 
