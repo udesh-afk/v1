@@ -3,6 +3,7 @@
 use App\Http\Controllers\Api\V1\AttendanceSessionController;
 use App\Http\Controllers\Api\V1\AuthController;
 use App\Http\Controllers\Api\V1\CampusController;
+use App\Http\Controllers\ChecklistsController;
 use App\Http\Controllers\Api\V1\GateEntryController;
 use App\Http\Controllers\Api\V1\HostelController;
 use App\Http\Controllers\Api\V1\Imports\RoomAllotmentImportController;
@@ -71,6 +72,12 @@ Route::prefix('v1')->group(function (): void {
             Route::patch('{notice}', [NoticeController::class, 'update']);
             Route::post('{notice}/publish', [NoticeController::class, 'publish']);
             Route::delete('{notice}', [NoticeController::class, 'destroy']);
+        });
+
+        Route::prefix('checklists')->group(function (): void {
+            Route::get('today', [ChecklistsController::class, 'today']);
+            Route::post('{instance}/items/{code}', [ChecklistsController::class, 'markItem']);
+            Route::post('{instance}/submit', [ChecklistsController::class, 'submit']);
         });
 
         Route::prefix('gate-entries')->group(function (): void {

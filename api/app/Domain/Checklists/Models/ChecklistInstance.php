@@ -1,0 +1,67 @@
+<?php
+
+namespace App\Domain\Checklists\Models;
+
+use App\Models\User;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+
+class ChecklistInstance extends Model
+{
+    use HasFactory;
+
+    public const STATUS_PENDING = 'Pending';
+    public const STATUS_SUBMITTED = 'Submitted';
+    public const STATUS_APPROVED = 'Approved';
+    public const STATUS_SENT_BACK = 'SentBack';
+
+    protected $fillable = [
+        'tenant_id',
+        'template_id',
+        'date',
+        'shift',
+        'role',
+        'assignee_user_id',
+        'status',
+        'total_tasks',
+        'completed_tasks',
+        'submitted_at',
+        'manager_user_id',
+        'manager_note',
+        'reviewed_at',
+    ];
+
+    protected $casts = [
+        'date' => 'date',
+        'submitted_at' => 'datetime',
+        'reviewed_at' => 'datetime',
+    ];
+
+    public function template(): BelongsTo
+    {
+        return $this->belongsTo(ChecklistTemplate::class, 'template_id');
+    }
+
+    public function items(): HasMany
+    {
+        return $this->hasMany(ChecklistItem::class, 'instance_id');
+    }
+
+    public function assignee(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'assignee_user_id');
+    }
+
+    protected static function newFactory(): Factory
+    {
+        return 
+
+    public function recalcCompleted(): void
+    {
+        $completed = $this->items()->where('state', 'Done')->count();
+        $this->forceFill(['completed_tasks' => $completed])->save();
+    }
+}
+
