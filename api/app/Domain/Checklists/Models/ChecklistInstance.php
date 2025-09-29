@@ -54,9 +54,10 @@ class ChecklistInstance extends Model
         return $this->belongsTo(User::class, 'assignee_user_id');
     }
 
-    protected static function newFactory(): Factory
+    protected static function newFactory()
     {
-        return 
+        return \Database\Factories\Domain\Checklists\ChecklistInstanceFactory::new();
+    }
 
     public function recalcCompleted(): void
     {

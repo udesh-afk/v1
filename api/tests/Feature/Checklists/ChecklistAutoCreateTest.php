@@ -19,6 +19,14 @@ class ChecklistAutoCreateTest extends TestCase
     {
         config(['features.checklists_module' => true]);
 
+        // Create Warden role for both guards
+        \Spatie\Permission\Models\Role::firstOrCreate(
+            ['name' => 'Warden', 'guard_name' => 'web']
+        );
+        \Spatie\Permission\Models\Role::firstOrCreate(
+            ['name' => 'Warden', 'guard_name' => 'sanctum']
+        );
+
         $tenant = Tenant::factory()->create(['code' => 'AUTO-TENANT']);
 
         $assignees = User::factory()->count(2)->create([

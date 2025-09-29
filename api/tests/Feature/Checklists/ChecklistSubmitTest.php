@@ -20,6 +20,14 @@ class ChecklistSubmitTest extends TestCase
     {
         config(['features.checklists_module' => true]);
 
+        // Create Warden role for both guards
+        \Spatie\Permission\Models\Role::firstOrCreate(
+            ['name' => 'Warden', 'guard_name' => 'web']
+        );
+        \Spatie\Permission\Models\Role::firstOrCreate(
+            ['name' => 'Warden', 'guard_name' => 'sanctum']
+        );
+
         $tenant = Tenant::factory()->create();
         $warden = User::factory()->create(['tenant_id' => $tenant->id]);
         $warden->assignRole('Warden');
