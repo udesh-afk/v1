@@ -12,6 +12,7 @@ use App\Services\AuditLogger;
 use App\Services\Gate\DeviceGuard;
 use App\Services\Gate\OtpVerifier;
 use App\Services\Gate\VisitingHoursService;
+use App\Services\Metrics\Metrics;
 use Carbon\Carbon;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -124,6 +125,15 @@ class GateController extends Controller
             'verified' => $verified,
         ]);
 
+        // Send metrics
+        Metrics::count('GateOut', 1, [
+            'tenant_id' => $tenantId,
+            'hostel_id' => $student->hostel_id,
+            'method' => $method,
+            'verified' => $verified ? 'true' : 'false',
+            'late' => '0', // Out is never late
+        ]);
+
         return response()->json([
             'id' => $gateEntry->id,
             'verified' => $verified,
@@ -221,6 +231,15 @@ class GateController extends Controller
             'student_id' => $student->id,
             'method' => $method,
             'verified' => $verified,
+        ]);
+
+        // Send metrics
+        Metrics::count('GateIn', 1, [
+            'tenant_id' => $tenantId,
+            'hostel_id' => $student->hostel_id,
+            'method' => $method,
+            'verified' => $verified ? 'true' : 'false',
+            'late' => $lateMinutes > 0 ? '1' : '0',
         ]);
 
         return response()->json([

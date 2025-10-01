@@ -20,6 +20,7 @@ use App\Models\RoomAllocation;
 use App\Models\SportsEquipmentLoan;
 use App\Models\SportsEvent;
 use App\Models\User;
+use App\Domain\Tickets\Models\Ticket;
 use App\Policies\AttendancePolicy;
 use App\Policies\AttendanceSessionPolicy;
 use App\Policies\Auth\LoginPolicy;
@@ -38,6 +39,7 @@ use App\Policies\OutPass\OutPassPolicy;
 use App\Policies\OutPassExportPolicy;
 use App\Policies\RoomAllocationPolicy;
 use App\Policies\ChecklistPolicy;
+use App\Policies\TicketPolicy;
 use App\Policies\SportsEquipmentLoanPolicy;
 use App\Policies\SportsEventPolicy;
 use Illuminate\Foundation\Support\Providers\AuthServiceProvider as ServiceProvider;
@@ -63,6 +65,7 @@ class AuthServiceProvider extends ServiceProvider
         Notice::class => NoticePolicy::class,
         SportsEvent::class => SportsEventPolicy::class,
         SportsEquipmentLoan::class => SportsEquipmentLoanPolicy::class,
+        Ticket::class => TicketPolicy::class,
             User::class => FilamentAccessPolicy::class,
             ChecklistInstance::class => ChecklistPolicy::class,
             AttendanceSession::class => AttendancePolicy::class,

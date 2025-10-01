@@ -21,6 +21,8 @@ use App\Http\Controllers\Api\V1\RoomAllocationController;
 use App\Http\Controllers\Api\V1\RoomController;
 use App\Http\Controllers\Api\V1\SportsEquipmentController;
 use App\Http\Controllers\Api\V1\SportsEventController;
+use App\Http\Controllers\TicketController;
+use App\Http\Controllers\TicketCommentController;
 use Illuminate\Support\Facades\Route;
 
 Route::prefix('v1')->group(function (): void {
@@ -130,5 +132,17 @@ Route::prefix('v1')->group(function (): void {
         Route::post('outpasses/{outpass}/cancel', [OutPassController::class, 'cancel'])->name('outpasses.cancel');
         Route::post('outpasses/export', [OutPassExportController::class, 'store']);
         Route::get('outpasses/export/{export}', [OutPassExportController::class, 'show']);
+
+        // Tickets routes
+        Route::prefix('tickets')->group(function (): void {
+            Route::get('/', [TicketController::class, 'index']);
+            Route::post('/', [TicketController::class, 'store']);
+            Route::get('/{ticket}', [TicketController::class, 'show']);
+            Route::post('/{ticket}/assign', [TicketController::class, 'assign']);
+            Route::post('/{ticket}/status', [TicketController::class, 'updateStatus']);
+            
+            Route::get('/{ticket}/comments', [TicketCommentController::class, 'index']);
+            Route::post('/{ticket}/comments', [TicketCommentController::class, 'store']);
+        });
     });
 });

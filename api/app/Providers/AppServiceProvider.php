@@ -11,7 +11,10 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
-        //
+        // Register Horizon service provider
+        if ($this->app->environment('local', 'production')) {
+            $this->app->register(\Laravel\Horizon\HorizonServiceProvider::class);
+        }
     }
 
     /**
@@ -19,6 +22,10 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
-        //
+        // Add PII redaction processor to all log channels
+        $this->app->make('log')->getLogger()->pushProcessor(new \App\Logging\RedactSensitiveDataProcessor());
+        
+        // Initialize Metrics service
+        \App\Services\Metrics\Metrics::init();
     }
 }

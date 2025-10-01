@@ -13,7 +13,9 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
-        //
+        // Add Request ID middleware globally
+        $middleware->append(\App\Http\Middleware\RequestId::class);
+        $middleware->append(\App\Http\Middleware\PropagateRequestId::class);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         //

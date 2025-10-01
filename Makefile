@@ -1,4 +1,4 @@
-.PHONY: setup up down migrate seed fmt lint test api mobile
+.PHONY: setup up down migrate seed fmt lint test api mobile review demo print-creds observability horizon
 
 setup: ## First-time setup
 	cp api/.env.example api/.env || true
@@ -36,3 +36,34 @@ api:
 
 mobile:
 	cd mobile && npm run start
+
+review: ## Run comprehensive code review
+	cd api && php artisan hms:review:status --format=md
+	@echo "\n📊 Running tests..."
+	cd api && vendor/bin/pest --parallel || true
+	@echo "\n✅ Review complete. See docs/review/"
+
+demo: ## Reset demo data and generate reports
+	cd api && php artisan hms:demo:reset --fresh
+	@echo "\n📊 Generating readiness reports..."
+	cd api && php artisan hms:review:status --format=md
+	@echo "\n✅ Demo ready!"
+
+print-creds: ## Print demo login credentials
+	cd api && php artisan hms:demo:print-creds
+
+observability: ## Run observability tests and optimize
+	@echo "🔍 Running Observability tests..."
+	cd api && vendor/bin/pest --filter=Observability || true
+	@echo "⚡ Optimizing application..."
+	cd api && php artisan optimize
+	@echo "🏥 Testing health endpoint..."
+	@curl -s http://localhost:8000/healthz | jq . || echo "Health endpoint test failed"
+	@echo "✅ Observability check complete!"
+
+horizon: ## Install and start Horizon
+	@echo "📊 Setting up Horizon..."
+	cd api && php artisan horizon:install || true
+	@echo "🚀 Starting Horizon..."
+	cd api && php artisan horizon &
+	@echo "✅ Horizon started! Access at http://localhost:8000/horizon"
