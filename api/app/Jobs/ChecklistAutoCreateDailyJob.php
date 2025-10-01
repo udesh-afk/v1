@@ -6,6 +6,7 @@ use App\Domain\Checklists\Models\ChecklistTemplate;
 use App\Domain\Checklists\Repositories\ChecklistInstanceRepository;
 use App\Models\Tenant;
 use App\Models\User;
+use App\Services\Metrics\Metrics;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Bus\Dispatchable;
@@ -46,6 +47,13 @@ class ChecklistAutoCreateDailyJob implements ShouldQueue
                             shift: 'Daily',
                             tasks: $tasks,
                         );
+                        
+                        // Send metrics
+                        Metrics::count('ChecklistSubmitted', 1, [
+                            'tenant_id' => $tenant->id,
+                            'role' => $template->role,
+                            'template_id' => $template->id,
+                        ]);
                     }
                 });
         });

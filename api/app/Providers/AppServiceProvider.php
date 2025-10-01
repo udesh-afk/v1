@@ -24,5 +24,8 @@ class AppServiceProvider extends ServiceProvider
     {
         // Add PII redaction processor to all log channels
         $this->app->make('log')->getLogger()->pushProcessor(new \App\Logging\RedactSensitiveDataProcessor());
+        
+        // Initialize Metrics service
+        \App\Services\Metrics\Metrics::init();
     }
 }

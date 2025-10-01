@@ -8,6 +8,7 @@ use App\Http\Requests\TicketStatusRequest;
 use App\Http\Requests\TicketStoreRequest;
 use App\Http\Resources\TicketResource;
 use App\Services\AuditLogger;
+use App\Services\Metrics\Metrics;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -97,6 +98,14 @@ class TicketController extends Controller
             'hostel_id' => $ticket->hostel_id,
         ], $user);
 
+        // Send metrics
+        Metrics::count('TicketCreated', 1, [
+            'tenant_id' => $ticket->tenant_id,
+            'hostel_id' => $ticket->hostel_id,
+            'category' => $ticket->category,
+            'priority' => $ticket->priority,
+        ]);
+
         return response()->json([
             'data' => new TicketResource($ticket->load(['hostel', 'reporterStudent.user', 'reporterUser'])),
             'message' => 'Ticket created successfully',
@@ -163,6 +172,17 @@ class TicketController extends Controller
             'old_status' => $oldStatus,
             'new_status' => $newStatus,
         ], $user);
+
+        // Send metrics for resolved/closed tickets
+        if (in_array($newStatus, ['resolved', 'closed'])) {
+            Metrics::count('TicketResolved', 1, [
+                'tenant_id' => $ticket->tenant_id,
+                'hostel_id' => $ticket->hostel_id,
+                'category' => $ticket->category,
+                'priority' => $ticket->priority,
+                'status' => $newStatus,
+            ]);
+        }
 
         return response()->json([
             'data' => new TicketResource($ticket->fresh()),

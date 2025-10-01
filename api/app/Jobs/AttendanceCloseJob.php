@@ -5,6 +5,7 @@ namespace App\Jobs;
 use App\Domain\Attendance\Models\AttendanceMark;
 use App\Domain\Attendance\Models\AttendanceSession;
 use App\Services\AuditLogger;
+use App\Services\Metrics\Metrics;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Bus\Dispatchable;
@@ -74,6 +75,13 @@ class AttendanceCloseJob implements ShouldQueue
             // Close the session
             $session->forceFill(['status' => 'closed'])->save();
             $session->recomputeCounts();
+            
+            // Send metrics
+            Metrics::count('AttendanceClosed', 1, [
+                'tenant_id' => $session->tenant_id,
+                'hostel_id' => $session->hostel_id,
+                'unmarked_count' => $unmarkedStudentIds->count(),
+            ]);
         });
     }
 }
