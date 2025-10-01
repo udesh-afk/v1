@@ -1,6 +1,7 @@
 <?php
 
 use Illuminate\Support\Facades\Route;
+use Laravel\Horizon\Horizon;
 
 Route::get('/', function () {
     return view('welcome');
@@ -42,3 +43,14 @@ Route::get('/healthz', function () {
         'checks' => $checks,
     ], $healthy ? 200 : 503);
 })->name('healthz');
+
+// Protect Horizon with Super Admin role
+Horizon::auth(function ($request) {
+    // Allow access in testing environment
+    if (app()->environment('testing')) {
+        return true;
+    }
+    
+    // Require authentication and Super Admin role
+    return auth()->check() && auth()->user()->hasRole('Super Admin');
+});

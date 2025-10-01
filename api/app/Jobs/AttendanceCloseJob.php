@@ -17,6 +17,11 @@ class AttendanceCloseJob implements ShouldQueue
 {
     use Dispatchable, InteractsWithQueue, Queueable, SerializesModels;
 
+    public function tags(): array
+    {
+        return ['attendance', 'gate'];
+    }
+
     public function __construct(
         private readonly AuditLogger $auditLogger
     ) {}

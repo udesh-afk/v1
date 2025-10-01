@@ -18,6 +18,11 @@ class ChecklistAutoCreateDailyJob implements ShouldQueue
 {
     use Dispatchable, InteractsWithQueue, Queueable, SerializesModels;
 
+    public function tags(): array
+    {
+        return ['checklist', 'gate'];
+    }
+
     public function handle(ChecklistInstanceRepository $repository): void
     {
         $todayIst = Carbon::now('Asia/Kolkata')->startOfDay();
