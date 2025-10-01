@@ -39,7 +39,7 @@ class RoomAllocation extends Model
 
     public function student(): BelongsTo
     {
-        return $this->belongsTo(Student::class);
+        return $this->belongsTo(Student::class, 'student_id');
     }
 
     public function roomBed(): BelongsTo
