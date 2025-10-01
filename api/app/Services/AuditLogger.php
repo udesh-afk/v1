@@ -17,4 +17,12 @@ class AuditLogger
             'meta' => $meta,
         ]);
     }
+
+    public static function logEvent(string $eventType, array $meta = [], ?Model $user = null): void
+    {
+        Log::info($eventType, [
+            'user_id' => $user?->id ?? auth()->id(),
+            'meta' => $meta,
+        ]);
+    }
 }
