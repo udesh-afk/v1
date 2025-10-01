@@ -1,0 +1,6 @@
+{
+  "API_BASE": "http://10.0.2.2:8000",
+  "DEVICE_UUID": "GUARD-DEMO-UUID-0001",
+  "HOSTEL_ID": 1
+}
+
