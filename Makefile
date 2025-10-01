@@ -1,4 +1,4 @@
-.PHONY: setup up down migrate seed fmt lint test api mobile
+.PHONY: setup up down migrate seed fmt lint test api mobile review demo print-creds
 
 setup: ## First-time setup
 	cp api/.env.example api/.env || true
@@ -36,3 +36,18 @@ api:
 
 mobile:
 	cd mobile && npm run start
+
+review: ## Run comprehensive code review
+	cd api && php artisan hms:review:status --format=md
+	@echo "\n📊 Running tests..."
+	cd api && vendor/bin/pest --parallel || true
+	@echo "\n✅ Review complete. See docs/review/"
+
+demo: ## Reset demo data and generate reports
+	cd api && php artisan hms:demo:reset --fresh
+	@echo "\n📊 Generating readiness reports..."
+	cd api && php artisan hms:review:status --format=md
+	@echo "\n✅ Demo ready!"
+
+print-creds: ## Print demo login credentials
+	cd api && php artisan hms:demo:print-creds
