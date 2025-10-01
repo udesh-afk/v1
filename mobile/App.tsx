@@ -1,15 +1,16 @@
 import React from 'react';
-import { StatusBar } from 'react-native';
-import { SafeAreaProvider } from 'react-native-safe-area-context';
-import { StudentStack } from './src/navigation/StudentStack';
+import {NavigationContainer} from '@react-navigation/native';
+import {SafeAreaProvider} from 'react-native-safe-area-context';
+import GuardNavigator from './src/navigation/GuardNavigator';
 
-function App(): JSX.Element {
+const App = () => {
   return (
     <SafeAreaProvider>
-      <StatusBar barStyle="dark-content" />
-      <StudentStack />
+      <NavigationContainer>
+        <GuardNavigator />
+      </NavigationContainer>
     </SafeAreaProvider>
   );
-}
+};
 
 export default App;

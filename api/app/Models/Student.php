@@ -44,6 +44,6 @@ class Student extends Model
 
     public function roomAllocations(): HasMany
     {
-        return $this->hasMany(RoomAllocation::class);
+        return $this->hasMany(RoomAllocation::class, 'student_id', 'user_id');
     }
 }

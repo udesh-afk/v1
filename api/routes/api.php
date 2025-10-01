@@ -3,9 +3,12 @@
 use App\Http\Controllers\Api\V1\AttendanceSessionController;
 use App\Http\Controllers\Api\V1\AuthController;
 use App\Http\Controllers\Api\V1\CampusController;
+use App\Http\Controllers\AttendanceController;
 use App\Http\Controllers\ChecklistsController;
 use App\Http\Controllers\Api\V1\GateEntryController;
+use App\Http\Controllers\GateController;
 use App\Http\Controllers\Api\V1\HostelController;
+use App\Http\Controllers\VisitorsController;
 use App\Http\Controllers\Api\V1\Imports\RoomAllotmentImportController;
 use App\Http\Controllers\Api\V1\Imports\StudentImportController;
 use App\Http\Controllers\Api\V1\LaundryController;
@@ -74,6 +77,15 @@ Route::prefix('v1')->group(function (): void {
             Route::delete('{notice}', [NoticeController::class, 'destroy']);
         });
 
+        Route::prefix('attendance')->group(function (): void {
+            Route::get('session/today', [AttendanceController::class, 'today']);
+            Route::get('sessions/{session}/rooms', [AttendanceController::class, 'rooms']);
+            Route::get('sessions/{session}/rooms/{room}', [AttendanceController::class, 'roster']);
+            Route::post('sessions/{session}/rooms/{room}/mark', [AttendanceController::class, 'mark']);
+            Route::post('sessions/{session}/rooms/{room}/submit', [AttendanceController::class, 'submitRoom']);
+            Route::post('sessions/{session}/rooms/{room}/marks/batch', [AttendanceController::class, 'batchMark']);
+        });
+
         Route::prefix('checklists')->group(function (): void {
             Route::get('today', [ChecklistsController::class, 'today']);
             Route::post('{instance}/items/{code}', [ChecklistsController::class, 'markItem']);
@@ -86,6 +98,27 @@ Route::prefix('v1')->group(function (): void {
             Route::get('/', [GateEntryController::class, 'index']);
             Route::post('/', [GateEntryController::class, 'store']);
             Route::post('sync', [GateEntryController::class, 'sync']);
+        });
+
+        Route::prefix('gate')->group(function (): void {
+            Route::get('outpasses/today', [GateController::class, 'listOutPasses']);
+            Route::post('out', [GateController::class, 'out']);
+            Route::post('in', [GateController::class, 'in']);
+            
+            // Device management
+            Route::post('devices/register', [GateController::class, 'registerDevice']);
+            Route::post('devices/heartbeat', [GateController::class, 'heartbeat']);
+            
+            // Visitor management
+            Route::get('visitors/today', [GateController::class, 'listVisitors']);
+            Route::post('visitors/{id}/allow', [GateController::class, 'allowVisitor']);
+            Route::post('visitors/{id}/deny', [GateController::class, 'denyVisitor']);
+        });
+
+        Route::prefix('visitors')->group(function (): void {
+            Route::post('/', [VisitorsController::class, 'store']);
+            Route::get('mine/today', [VisitorsController::class, 'mineToday']);
+            Route::delete('{guestVisit}', [VisitorsController::class, 'cancel']);
         });
 
         Route::get('campuses', [CampusController::class, 'index']);

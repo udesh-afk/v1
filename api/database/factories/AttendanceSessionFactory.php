@@ -2,7 +2,7 @@
 
 namespace Database\Factories;
 
-use App\Models\AttendanceSession;
+use App\Domain\Attendance\Models\AttendanceSession;
 use App\Models\Tenant;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
