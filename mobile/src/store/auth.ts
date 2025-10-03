@@ -1,3 +1,14 @@
+/**
+ * Store: AuthStore
+ * Purpose: Manage user authentication state and login/logout operations
+ * State shape: { user: User | null, loading: boolean, error?: string }
+ * Actions: login, logout
+ * Persistence: JWT token stored securely in AsyncStorage
+ * Offline behavior: Works offline, syncs authentication on reconnect
+ * API deps: /auth/login, /auth/logout endpoints
+ * Owner: MAP Co-Pilot
+ */
+
 import { create } from 'zustand';
 import { devtools } from 'zustand/middleware';
 import { login, logout } from '../api/auth';
@@ -17,6 +28,15 @@ export const useAuthStore = create<AuthState>()(
   devtools((set) => ({
     user: getInitialUser(),
     loading: false,
+    /**
+     * Authenticate user with email and password
+     * 
+     * @param email User's email address
+     * @param password User's password
+     * @returns Promise<void>
+     * @throws Authentication error if login fails
+     * @side-effects: Updates user state, tracks analytics, identifies user
+     */
     async login(email: string, password: string) {
       set({ loading: true, error: undefined });
       try {
