@@ -1,5 +1,18 @@
 <?php
 
+/**
+ * TicketController
+ * 
+ * Module: Tickets
+ * Purpose: Handle support ticket management including creation, assignment, and status updates
+ * Key routes: GET /tickets, POST /tickets, GET /tickets/{id}, POST /tickets/{id}/assign, POST /tickets/{id}/status
+ * Policies: TicketPolicy@view, TicketPolicy@create, TicketPolicy@assign
+ * @tenant-scope: All operations scoped to user's tenant_id
+ * Feature flags: None (core functionality)
+ * Side effects: Audit logging, metrics collection, notifications via TicketNotifier
+ * Owner: MAP Co-Pilot
+ */
+
 namespace App\Http\Controllers;
 
 use App\Domain\Tickets\Models\Ticket;
@@ -9,12 +22,22 @@ use App\Http\Requests\TicketStoreRequest;
 use App\Http\Resources\TicketResource;
 use App\Services\AuditLogger;
 use App\Services\Metrics\Metrics;
+use App\Services\Tickets\TicketNotifier;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
 class TicketController extends Controller
 {
+    /**
+     * List tickets with filtering and pagination
+     * 
+     * @param Request $request HTTP request with optional filters (status, category, priority, hostel_id, mine, q)
+     * @return JsonResponse Paginated list of tickets
+     * @tenant-scope: Automatically filtered by user's tenant_id
+     * @policy: TicketPolicy@viewAny
+     * @perf: Uses eager loading to prevent N+1 queries
+     */
     public function index(Request $request): JsonResponse
     {
         $query = Ticket::query()
@@ -71,6 +94,17 @@ class TicketController extends Controller
         ]);
     }
 
+    /**
+     * Create a new support ticket
+     * 
+     * @param TicketStoreRequest $request Validated ticket creation request
+     * @return JsonResponse Created ticket resource
+     * @tenant-scope: Ticket created for user's tenant
+     * @policy: TicketPolicy@create
+     * @audit: ticket.created event logged with ticket details
+     * @notifications: TicketNotifier@onCreated sends notifications
+     * @metrics: TicketCreated counter incremented
+     */
     public function store(TicketStoreRequest $request): JsonResponse
     {
         $user = $request->user();
@@ -93,10 +127,16 @@ class TicketController extends Controller
         // Log audit
         AuditLogger::logEvent('ticket.created', [
             'ticket_id' => $ticket->id,
+            'tenant_id' => $ticket->tenant_id,
+            'actor_user_id' => $user->id,
             'category' => $ticket->category,
             'priority' => $ticket->priority,
             'hostel_id' => $ticket->hostel_id,
+            'status' => $ticket->status,
         ], $user);
+
+        // Send notification
+        app(TicketNotifier::class)->onCreated($ticket);
 
         // Send metrics
         Metrics::count('TicketCreated', 1, [
@@ -137,9 +177,17 @@ class TicketController extends Controller
         // Log audit
         AuditLogger::logEvent('ticket.assigned', [
             'ticket_id' => $ticket->id,
+            'tenant_id' => $ticket->tenant_id,
+            'actor_user_id' => $user->id,
+            'assignee_user_id' => $request->assignee_user_id,
             'old_assignee_id' => $oldAssignee,
             'new_assignee_id' => $request->assignee_user_id,
+            'status' => $ticket->status,
+            'priority' => $ticket->priority,
         ], $user);
+
+        // Send notification
+        app(TicketNotifier::class)->onAssigned($ticket, $oldAssignee);
 
         return response()->json([
             'data' => new TicketResource($ticket->fresh(['assigneeUser'])),
@@ -169,9 +217,20 @@ class TicketController extends Controller
         // Log audit
         AuditLogger::logEvent('ticket.status_changed', [
             'ticket_id' => $ticket->id,
+            'tenant_id' => $ticket->tenant_id,
+            'actor_user_id' => $user->id,
             'old_status' => $oldStatus,
             'new_status' => $newStatus,
+            'status' => $newStatus,
+            'priority' => $ticket->priority,
         ], $user);
+
+        // Send notifications for resolved/closed
+        if ($newStatus === 'resolved') {
+            app(TicketNotifier::class)->onResolved($ticket, $oldStatus);
+        } elseif ($newStatus === 'closed') {
+            app(TicketNotifier::class)->onClosed($ticket, $oldStatus);
+        }
 
         // Send metrics for resolved/closed tickets
         if (in_array($newStatus, ['resolved', 'closed'])) {
