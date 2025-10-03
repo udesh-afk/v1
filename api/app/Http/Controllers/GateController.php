@@ -1,5 +1,18 @@
 <?php
 
+/**
+ * GateController
+ * 
+ * Module: Gate
+ * Purpose: Handle gate operations including student entry/exit, device management, and visitor control
+ * Key routes: POST /gate/out, POST /gate/in, GET /gate/outpasses/today, GET /gate/visitors/today
+ * Policies: GatePolicy@out, GatePolicy@in, GatePolicy@listOutPasses, GatePolicy@visitorsList
+ * @tenant-scope: All operations scoped to user's tenant_id
+ * Feature flags: None (core functionality)
+ * Side effects: Audit logging, metrics collection, notifications
+ * Owner: MAP Co-Pilot
+ */
+
 namespace App\Http\Controllers;
 
 use App\Domain\Gate\Models\GateDevice;
@@ -30,6 +43,11 @@ class GateController extends Controller
 
     /**
      * Get today's approved outpasses for the caller's hostel(s)
+     * 
+     * @param Request $request HTTP request with user authentication
+     * @return JsonResponse List of approved outpasses for today
+     * @tenant-scope: Automatically filtered by user's tenant_id
+     * @policy: GatePolicy@listOutPasses
      */
     public function listOutPasses(Request $request): JsonResponse
     {
@@ -54,6 +72,13 @@ class GateController extends Controller
 
     /**
      * Process student going OUT through the gate
+     * 
+     * @param Request $request HTTP request with student identification and method
+     * @return JsonResponse Gate entry record with verification status
+     * @tenant-scope: Student must belong to user's tenant
+     * @policy: GatePolicy@out
+     * @audit: gate.out event logged with student and method details
+     * @metrics: GateOut counter incremented with method and verification status
      */
     public function out(Request $request): JsonResponse
     {
@@ -78,10 +103,10 @@ class GateController extends Controller
             ]);
         }
 
-        // Device guard check (feature-flagged)
+        // @feature-flag: Device guard check for enhanced security
         $this->deviceGuard->assert($request, $user, $student->hostel_id);
 
-        // Check for approved outpass
+        // Check for approved outpass within time window
         $outpass = $this->findApprovedOutpass($student, $tenantId);
         $method = $validated['method'];
 
@@ -143,6 +168,13 @@ class GateController extends Controller
 
     /**
      * Process student coming IN through the gate
+     * 
+     * @param Request $request HTTP request with student identification and method
+     * @return JsonResponse Gate entry record with late minutes calculation
+     * @tenant-scope: Student must belong to user's tenant
+     * @policy: GatePolicy@in
+     * @audit: gate.in and gate.late_return events logged
+     * @metrics: GateIn counter incremented with method and late status
      */
     public function in(Request $request): JsonResponse
     {
