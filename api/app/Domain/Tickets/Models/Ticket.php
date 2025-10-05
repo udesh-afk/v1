@@ -88,11 +88,24 @@ class Ticket extends Model
             'open' => ['in_progress', 'on_hold', 'closed'],
             'in_progress' => ['on_hold', 'resolved', 'closed'],
             'on_hold' => ['in_progress', 'closed'],
-            'resolved' => ['closed', 'reopen'],
-            'closed' => ['reopen'],
+            'resolved' => ['closed', 'open'],
+            'closed' => ['open'],
         ];
 
         return in_array($nextStatus, $allowedTransitions[$this->status] ?? []);
+    }
+
+    public function getAllowedTransitions(): array
+    {
+        $allowedTransitions = [
+            'open' => ['in_progress', 'on_hold', 'closed'],
+            'in_progress' => ['on_hold', 'resolved', 'closed'],
+            'on_hold' => ['in_progress', 'closed'],
+            'resolved' => ['closed', 'open'],
+            'closed' => ['open'],
+        ];
+
+        return $allowedTransitions[$this->status] ?? [];
     }
 
     public function isWithinSla(): bool

@@ -11,17 +11,19 @@
 ```bash
 make demo
 ```
+Creates complete demo environment with 150 students, 84 rooms, and all operational data.
 
 ### 2. Start API Server
 ```bash
-make api
-# Server runs at http://localhost:8000
+php artisan serve --port=8001
+# Server runs at http://localhost:8001
 ```
 
 ### 3. Get Login Credentials
 ```bash
 make print-creds
 ```
+Shows all login credentials and access URLs.
 
 ---
 
@@ -29,9 +31,11 @@ make print-creds
 
 | Service | URL | Credentials |
 |---------|-----|-------------|
-| **Admin Panel** | http://localhost:8000/admin | super@demo.map.ac.in / demo123 |
-| **Campus Manager** | http://localhost:8000/campus-manager | campus@demo.map.ac.in / demo123 |
-| **API** | http://localhost:8000/api/v1 | Use phone + password for login |
+| **Super Admin/Rector Panel** | http://localhost:8001/admin | super@demo.map.ac.in / demo123 |
+| **Campus Manager Panel** | http://localhost:8001/campus-manager | campus@demo.map.ac.in / demo123 |
+| **API Base** | http://localhost:8001/api/v1 | Use phone + password for login |
+
+**📖 Complete Demo Guide:** See [DemoGuide_v1.3.md](demo/DemoGuide_v1.3.md) for 8 detailed UAT scenarios.
 
 ---
 

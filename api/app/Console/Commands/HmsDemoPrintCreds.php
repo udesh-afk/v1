@@ -2,6 +2,7 @@
 
 namespace App\Console\Commands;
 
+use App\Models\User;
 use Illuminate\Console\Command;
 
 class HmsDemoPrintCreds extends Command
@@ -12,35 +13,83 @@ class HmsDemoPrintCreds extends Command
 
     public function handle(): int
     {
-        $this->info('=== MAP-HMS Demo Credentials ===');
+        $this->info('🔑 MAP-HMS Demo Credentials');
         $this->newLine();
 
-        $credentials = [
-            ['Role', 'Email', 'Phone', 'Password', 'Panel'],
-            ['Super Admin', 'super@demo.map.ac.in', '+919900000001', 'demo123', 'Web (Admin)'],
-            ['Campus Manager', 'campus@demo.map.ac.in', '+919900000002', 'demo123', 'Web (Campus)'],
-            ['Rector', 'rector@demo.map.ac.in', '+919900000003', 'demo123', 'Web + Mobile'],
-            ['Warden H1', 'warden.h1@demo.map.ac.in', '+919900000004', 'demo123', 'Mobile'],
-            ['Warden H2', 'warden.h2@demo.map.ac.in', '+919900000005', 'demo123', 'Mobile'],
-            ['HK Supervisor', 'hk@demo.map.ac.in', '+919900000006', 'demo123', 'Mobile'],
-            ['RM Supervisor', 'rm@demo.map.ac.in', '+919900000007', 'demo123', 'Mobile'],
-            ['Guard', 'guard@demo.map.ac.in', '+919900000008', 'demo123', 'Mobile (Guard App)'],
-            ['Laundry Manager', 'laundry@demo.map.ac.in', '+919900000009', 'demo123', 'Mobile'],
-            ['Sports Manager', 'sports@demo.map.ac.in', '+919900000010', 'demo123', 'Mobile'],
-        ];
+        // Get all demo users
+        $users = User::whereHas('roles')->get();
 
-        $this->table($credentials[0], array_slice($credentials, 1));
+        if ($users->isEmpty()) {
+            $this->error('No demo users found. Run: php artisan hms:demo:reset --fresh');
+            return 1;
+        }
+
+        $this->info('📧 Staff Login Credentials');
+        $this->info('All staff accounts use password: demo123');
+        $this->newLine();
+
+        $staffData = [];
+        foreach ($users as $user) {
+            $role = $user->roles->first()?->name ?? 'No Role';
+            $panel = $this->getPanelUrl($role);
+            
+            $staffData[] = [
+                $role,
+                $user->email,
+                $user->phone,
+                $panel,
+            ];
+        }
+
+        $this->table(
+            ['Role', 'Email', 'Phone', 'Panel'],
+            $staffData
+        );
 
         $this->newLine();
-        $this->info('Web Admin Panel: http://localhost:8000/admin');
-        $this->info('Web Campus Panel: http://localhost:8000/campus-manager');
-        $this->info('API Base URL: http://localhost:8000/api/v1');
+        $this->info('🎓 Student Login Credentials');
+        $this->info('Sample student accounts (password: demo123):');
+        
+        // Get sample students
+        $students = \App\Models\Student::take(5)->get();
+        if ($students->isNotEmpty()) {
+            $studentData = [];
+            foreach ($students as $student) {
+                $studentData[] = [
+                    $student->student_uid,
+                    $student->name,
+                    $student->phone,
+                    $student->hostel->name ?? 'N/A',
+                    $student->currentRoom?->full_address ?? 'N/A',
+                ];
+            }
+            
+            $this->table(
+                ['Student ID', 'Name', 'Phone', 'Hostel', 'Room'],
+                $studentData
+            );
+        }
 
         $this->newLine();
-        $this->info('Students: 150 total (75 per hostel)');
-        $this->info('Sample Student Phone: +919901000001 (password: demo123)');
+        $this->info('🌐 Access URLs');
+        $this->line('• Admin Panel: http://localhost:8000/admin');
+        $this->line('• Campus Manager Panel: http://localhost:8000/campus-manager');
+        $this->line('• API Base URL: http://localhost:8000/api/v1');
+
+        $this->newLine();
+        $this->info('📱 Mobile Testing');
+        $this->line('• Device UUIDs: DEMO-TABLET-01, DEMO-TABLET-02');
+        $this->line('• All feature add-ons enabled (Security, Sports, Laundry)');
 
         return 0;
     }
-}
 
+    private function getPanelUrl(string $role): string
+    {
+        return match ($role) {
+            'Super Admin', 'Rector' => '/admin',
+            'Campus Manager' => '/campus-manager',
+            default => '/mobile',
+        };
+    }
+}

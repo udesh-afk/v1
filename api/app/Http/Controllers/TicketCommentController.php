@@ -38,9 +38,13 @@ class TicketCommentController extends Controller
         ]);
 
         // Log audit
-        AuditLogger::logEvent('ticket.commented', [
+        AuditLogger::logEvent('ticket.comment_added', [
             'ticket_id' => $ticket->id,
+            'tenant_id' => $ticket->tenant_id,
+            'actor_user_id' => $user->id,
             'comment_id' => $comment->id,
+            'status' => $ticket->status,
+            'priority' => $ticket->priority,
         ], $user);
 
         return response()->json([

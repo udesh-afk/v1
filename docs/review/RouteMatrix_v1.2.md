@@ -1,6 +1,6 @@
 # RouteMatrix_v1.2.md
 
-**Generated:** 2025-10-01T18:20:13+05:30
+**Generated:** 2025-10-05T22:46:55+05:30
 
 ## API Routes (v1)
 
@@ -156,4 +156,16 @@
 | POST | api/v1/outpasses/{outpass}/cancel | outpasses.cancel | api, auth:sanctum |
 | POST | api/v1/outpasses/export |  | api, auth:sanctum |
 | GET|HEAD | api/v1/outpasses/export/{export} |  | api, auth:sanctum |
+
+### Tickets
+
+| Method | Path | Name | Middleware |
+|--------|------|------|------------|
+| GET|HEAD | api/v1/tickets |  | api, auth:sanctum |
+| POST | api/v1/tickets |  | api, auth:sanctum |
+| GET|HEAD | api/v1/tickets/{ticket} |  | api, auth:sanctum |
+| POST | api/v1/tickets/{ticket}/assign |  | api, auth:sanctum |
+| POST | api/v1/tickets/{ticket}/status |  | api, auth:sanctum |
+| GET|HEAD | api/v1/tickets/{ticket}/comments |  | api, auth:sanctum |
+| POST | api/v1/tickets/{ticket}/comments |  | api, auth:sanctum |
 
