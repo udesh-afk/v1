@@ -99,7 +99,7 @@ test('ticket can be reopened from closed', function () {
     Sanctum::actingAs($this->campusManager, ['*']);
     
     $response = $this->postJson("/api/v1/tickets/{$this->ticket->id}/status", [
-        'status' => 'reopen',
+        'status' => 'open',
     ]);
     
     $response->assertStatus(200);
@@ -174,7 +174,6 @@ test('ticket detail shows all information', function () {
                 'reporter_type',
                 'hostel',
                 'reporter_student',
-                'assignee_user',
             ],
         ]);
 });

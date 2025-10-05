@@ -9,7 +9,7 @@ use Illuminate\Support\Facades\Artisan;
 
 class HmsDemoReset extends Command
 {
-    protected $signature = 'hms:demo:reset {--fresh : Drop and recreate database}';
+    protected $signature = 'hms:demo:reset {--fresh : Drop and recreate database} {--force : Skip confirmation prompts}';
 
     protected $description = 'Reset demo data for MAP-HMS';
 
@@ -18,7 +18,7 @@ class HmsDemoReset extends Command
         if ($this->option('fresh')) {
             $this->warn('⚠️  Dropping and recreating database...');
 
-            if (! $this->confirm('This will DELETE ALL DATA. Continue?')) {
+            if (!$this->option('force') && !$this->confirm('This will DELETE ALL DATA. Continue?')) {
                 $this->info('Aborted.');
 
                 return 1;
@@ -38,8 +38,18 @@ class HmsDemoReset extends Command
         $this->newLine();
         $this->info('📧 Login credentials: docs/demo/DemoCredentials_v1.2.md');
         $this->info('📖 Demo guide: docs/demo/DemoGuide_v1.2.md');
+        
+        $this->newLine();
+        $this->info('🔑 Quick Access:');
+        $this->table(
+            ['Role', 'Email', 'Password', 'Panel'],
+            [
+                ['Super Admin', 'super@demo.map.ac.in', 'demo123', '/admin'],
+                ['Campus Manager', 'campus@demo.map.ac.in', 'demo123', '/campus-manager'],
+                ['Rector', 'rector@demo.map.ac.in', 'demo123', '/admin'],
+            ]
+        );
 
         return 0;
     }
 }
-

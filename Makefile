@@ -44,13 +44,32 @@ review: ## Run comprehensive code review
 	@echo "\n✅ Review complete. See docs/review/"
 
 demo: ## Reset demo data and generate reports
-	cd api && php artisan hms:demo:reset --fresh
+	cd api && php artisan hms:demo:reset --fresh --force
 	@echo "\n📊 Generating readiness reports..."
 	cd api && php artisan hms:review:status --format=md
 	@echo "\n✅ Demo ready!"
 
 print-creds: ## Print demo login credentials
 	cd api && php artisan hms:demo:print-creds
+
+uat-refresh: ## Reset demo data for UAT (no confirmation prompts)
+	cd api && php artisan hms:demo:reset --fresh --force
+	@echo "\n🔑 Demo credentials:"
+	cd api && php artisan hms:demo:print-creds
+
+uat-health: ## Check system health status
+	@echo "🔍 Checking system health..."
+	@curl -s -o /dev/null -w "Health endpoint: %{http_code}\n" http://localhost:8001/healthz || echo "❌ Server not running on port 8001"
+
+uat-open: ## Open admin and campus-manager panels in browser
+	@echo "🌐 Opening UAT panels..."
+	@if command -v open >/dev/null 2>&1; then \
+		open http://localhost:8001/admin http://localhost:8001/campus-manager; \
+	elif command -v xdg-open >/dev/null 2>&1; then \
+		xdg-open http://localhost:8001/admin http://localhost:8001/campus-manager; \
+	else \
+		echo "Please open manually: http://localhost:8001/admin and http://localhost:8001/campus-manager"; \
+	fi
 
 observability: ## Run observability tests and optimize
 	@echo "🔍 Running Observability tests..."

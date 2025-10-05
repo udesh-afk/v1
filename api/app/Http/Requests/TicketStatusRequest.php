@@ -20,7 +20,7 @@ class TicketStatusRequest extends FormRequest
             'status' => [
                 'required',
                 'string',
-                Rule::in(['in_progress', 'on_hold', 'resolved', 'closed', 'reopen']),
+                Rule::in(['open', 'in_progress', 'on_hold', 'resolved', 'closed']),
                 function ($attribute, $value, $fail) use ($ticket) {
                     if (! $ticket->canTransitionTo($value)) {
                         $fail("Cannot transition from {$ticket->status} to {$value}");
@@ -34,7 +34,7 @@ class TicketStatusRequest extends FormRequest
     {
         return [
             'status.required' => 'Status is required',
-            'status.in' => 'Status must be one of: in_progress, on_hold, resolved, closed, reopen',
+            'status.in' => 'Status must be one of: open, in_progress, on_hold, resolved, closed',
         ];
     }
 }

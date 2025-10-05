@@ -1,6 +1,6 @@
 # ReadinessReport_v1.2.md
 
-**Generated:** 2025-10-01T18:20:13+05:30
+**Generated:** 2025-10-05T22:46:55+05:30
 
 ## Executive Summary
 
@@ -8,12 +8,12 @@ MAP-HMS v1.0 readiness assessment against PRD_v1.1, ERD_v1.1, and API_Spec_v1.1.
 
 ### Quick Stats
 
-- **API Routes:** 73
-- **Migrations:** 36
-- **Models:** 34
-- **Policies:** 21
+- **API Routes:** 80
+- **Migrations:** 38
+- **Models:** 36
+- **Policies:** 22
 - **Jobs:** 8
-- **Test Files:** 54
+- **Test Files:** 72
 
 ## Module Readiness Heatmap
 
@@ -38,8 +38,6 @@ MAP-HMS v1.0 readiness assessment against PRD_v1.1, ERD_v1.1, and API_Spec_v1.1.
 ## Missing Components
 
 ### Tables
-- gate_devices
-- guest_visits
 
 ## Security Assessment
 
@@ -54,6 +52,6 @@ MAP-HMS v1.0 readiness assessment against PRD_v1.1, ERD_v1.1, and API_Spec_v1.1.
 
 - **Rate Limits:** ✅
 - **Sentry:** ⚠️
-- **Horizon:** ⚠️
+- **Horizon:** ✅
 - **Cache:** ✅
 - **Queue:** ✅

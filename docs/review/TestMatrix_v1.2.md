@@ -1,13 +1,13 @@
 # TestMatrix_v1.2.md
 
-**Generated:** 2025-10-01T18:20:13+05:30
+**Generated:** 2025-10-05T22:46:55+05:30
 
 ## Test Coverage by Module
 
 | Module | Test Files | Status |
 |--------|------------|--------|
-| Feature | 51 | ✅ |
-| Unit | 3 | ✅ |
+| Feature | 66 | ✅ |
+| Unit | 6 | ✅ |
 
 ## All Test Files
 
@@ -26,6 +26,8 @@
 - Feature/Checklists/ChecklistReviewTest.php
 - Feature/Checklists/ChecklistSubmitTest.php
 - Feature/Dashboard/DashboardKpisTest.php
+- Feature/Demo/DemoSeederHealthTest.php
+- Feature/Demo/RbacSmokeTest.php
 - Feature/ExampleTest.php
 - Feature/Feature/Attendance/AttendanceSessionTest.php
 - Feature/Feature/Filament/Admin/OnboardingWizardPageTest.php
@@ -47,6 +49,7 @@
 - Feature/Feature/Room/RoomAllocationTest.php
 - Feature/Feature/Room/RoomManagementTest.php
 - Feature/Feature/Sports/SportsModuleTest.php
+- Feature/Filament/TicketsResourceTest.php
 - Feature/Gate/GateDeviceEnrollTest.php
 - Feature/Gate/GateHeartbeatTest.php
 - Feature/Gate/GateInTest.php
@@ -55,13 +58,28 @@
 - Feature/Gate/GateVisitorsDbTest.php
 - Feature/Gate/GateVisitorsTest.php
 - Feature/Hostel/ListHostelsTest.php
+- Feature/Observability/HealthzTest.php
+- Feature/Observability/HorizonAuthTest.php
+- Feature/Observability/JsonLoggingTest.php
+- Feature/Observability/RequestIdTest.php
+- Feature/Observability/SentryConfigTest.php
 - Feature/OutPass/ApproveOutPassTest.php
 - Feature/OutPass/CampusManagerPolicyTest.php
 - Feature/OutPass/ExportOutPassesTest.php
 - Feature/OutPass/StoreOutPassTest.php
 - Feature/OutPass/UpdateOutPassTest.php
+- Feature/Tickets/TicketAssignTest.php
+- Feature/Tickets/TicketAuditNotifyTest.php
+- Feature/Tickets/TicketCommentsTest.php
+- Feature/Tickets/TicketCreateListTest.php
+- Feature/Tickets/TicketLifecycleTest.php
+- Feature/Tickets/TicketModelPolicyTest.php
+- Feature/Uat/UatSmokeTest.php
 - Feature/Visitors/VisitorCancelTest.php
 - Feature/Visitors/VisitorCreateListTest.php
 - Unit/ExampleTest.php
 - Unit/Filament/AttendanceUiSmokeTest.php
+- Unit/Filament/TicketsResourceTest.php
+- Unit/Logging/RedactionTest.php
+- Unit/Observability/MetricsServiceTest.php
 - Unit/OutPass/StoreOutPassTest.php

@@ -5,8 +5,12 @@ namespace Database\Seeders;
 use App\Domain\Checklists\Models\ChecklistInstance;
 use App\Domain\Checklists\Models\ChecklistTemplate;
 use App\Domain\Gate\Models\GateDevice;
+use App\Models\Domain\OutPass\OutPass;
+use App\Domain\Tickets\Models\Ticket;
+use App\Domain\Tickets\Models\TicketComment;
 use App\Domain\Visitors\Models\GuestVisit;
 use App\Models\AttendanceLog;
+use App\Models\AttendanceMark;
 use App\Models\AttendanceSession;
 use App\Models\Campus;
 use App\Models\GateEntry;
@@ -20,26 +24,22 @@ use App\Models\RoomBed;
 use App\Models\SportsEnrollment;
 use App\Models\SportsEquipmentLoan;
 use App\Models\SportsEvent;
-use App\Models\Domain\OutPass\OutPass;
 use App\Models\Student;
 use App\Models\Tenant;
 use App\Models\User;
 use Illuminate\Database\Seeder;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 
 class DemoTenantSeeder extends Seeder
 {
     protected Tenant $tenant;
-
     protected Campus $campus;
-
     protected Hostel $hostelMale;
-
     protected Hostel $hostelFemale;
-
-    protected array $students = [];
-
     protected array $staff = [];
+    protected array $students = [];
+    protected array $rooms = [];
 
     public function run(): void
     {
@@ -61,6 +61,7 @@ class DemoTenantSeeder extends Seeder
         $this->createLaundry();
         $this->createSports();
         $this->createNotices();
+        $this->createTickets();
 
         $this->command->info('✅ Demo data created successfully!');
         $this->command->info('📧 Login credentials written to docs/demo/DemoCredentials_v1.2.md');
@@ -68,9 +69,8 @@ class DemoTenantSeeder extends Seeder
 
     protected function createTenant(): void
     {
-        $this->tenant = Tenant::firstOrCreate([
+        $this->tenant = Tenant::factory()->create([
             'code' => 'DEMO-COLLEGE',
-        ], [
             'name' => 'Demo College Hostel',
             'addon_security' => true,
             'addon_sports' => true,
@@ -78,47 +78,47 @@ class DemoTenantSeeder extends Seeder
             'settings' => [
                 'payments_s3' => true,
                 'sms_events' => ['outpass_approved', 'attendance_missed'],
+                'checklists_module' => true,
+                'gate_device_enforcement' => false,
             ],
         ]);
     }
 
     protected function createStaff(): void
     {
-        $roles = [
-            ['name' => 'Super Admin', 'phone' => '+919900000001', 'email' => 'super@demo.map.ac.in', 'kind' => 'SuperAdmin'],
-            ['name' => 'Campus Manager Demo', 'phone' => '+919900000002', 'email' => 'campus@demo.map.ac.in', 'kind' => 'CampusManager'],
-            ['name' => 'Rector Demo', 'phone' => '+919900000003', 'email' => 'rector@demo.map.ac.in', 'kind' => 'Rector'],
-            ['name' => 'Warden H1 Demo', 'phone' => '+919900000004', 'email' => 'warden.h1@demo.map.ac.in', 'kind' => 'Warden'],
-            ['name' => 'Warden H2 Demo', 'phone' => '+919900000005', 'email' => 'warden.h2@demo.map.ac.in', 'kind' => 'Warden'],
-            ['name' => 'HK Supervisor Demo', 'phone' => '+919900000006', 'email' => 'hk@demo.map.ac.in', 'kind' => 'HKSupervisor'],
-            ['name' => 'RM Supervisor Demo', 'phone' => '+919900000007', 'email' => 'rm@demo.map.ac.in', 'kind' => 'RMSupervisor'],
-            ['name' => 'Guard Demo', 'phone' => '+919900000008', 'email' => 'guard@demo.map.ac.in', 'kind' => 'Guard'],
-            ['name' => 'Laundry Manager Demo', 'phone' => '+919900000009', 'email' => 'laundry@demo.map.ac.in', 'kind' => 'LaundryManager'],
-            ['name' => 'Sports Manager Demo', 'phone' => '+919900000010', 'email' => 'sports@demo.map.ac.in', 'kind' => 'SportsManager'],
+        $staffData = [
+            ['name' => 'Super Admin', 'phone' => '+919900000001', 'email' => 'super@demo.map.ac.in', 'kind' => 'Super Admin', 'role' => 'Super Admin'],
+            ['name' => 'Campus Manager Demo', 'phone' => '+919900000002', 'email' => 'campus@demo.map.ac.in', 'kind' => 'CampusManager', 'role' => 'Campus Manager'],
+            ['name' => 'Rector Demo', 'phone' => '+919900000003', 'email' => 'rector@demo.map.ac.in', 'kind' => 'Rector', 'role' => 'Rector'],
+            ['name' => 'Warden H1 Demo', 'phone' => '+919900000004', 'email' => 'warden.h1@demo.map.ac.in', 'kind' => 'Warden', 'role' => 'Warden'],
+            ['name' => 'Warden H2 Demo', 'phone' => '+919900000005', 'email' => 'warden.h2@demo.map.ac.in', 'kind' => 'Warden', 'role' => 'Warden'],
+            ['name' => 'HK Supervisor Demo', 'phone' => '+919900000006', 'email' => 'hk@demo.map.ac.in', 'kind' => 'HKSupervisor', 'role' => 'HK Supervisor'],
+            ['name' => 'RM Supervisor Demo', 'phone' => '+919900000007', 'email' => 'rm@demo.map.ac.in', 'kind' => 'RMSupervisor', 'role' => 'RM Supervisor'],
+            ['name' => 'Guard Demo', 'phone' => '+919900000008', 'email' => 'guard@demo.map.ac.in', 'kind' => 'Guard', 'role' => 'Guard'],
+            ['name' => 'Laundry Manager Demo', 'phone' => '+919900000009', 'email' => 'laundry@demo.map.ac.in', 'kind' => 'LaundryManager', 'role' => 'Laundry Manager'],
+            ['name' => 'Sports Manager Demo', 'phone' => '+919900000010', 'email' => 'sports@demo.map.ac.in', 'kind' => 'SportsManager', 'role' => 'Sports Manager'],
         ];
 
-        foreach ($roles as $roleData) {
-            $user = User::firstOrCreate([
-                'phone' => $roleData['phone'],
-            ], [
+        foreach ($staffData as $data) {
+            $user = User::factory()->create([
                 'tenant_id' => $this->tenant->id,
-                'name' => $roleData['name'],
-                'email' => $roleData['email'],
-                'kind' => $roleData['kind'],
+                'name' => $data['name'],
+                'email' => $data['email'],
+                'phone' => $data['phone'],
+                'kind' => $data['kind'],
                 'password' => Hash::make('demo123'),
             ]);
 
-            $user->assignRole($roleData['kind']);
-            $this->staff[$roleData['kind']] = $user;
+            $user->assignRole($data['role']);
+            $this->staff[$data['kind']] = $user;
         }
     }
 
     protected function createCampusAndHostels(): void
     {
-        $this->campus = Campus::firstOrCreate([
+        $this->campus = Campus::factory()->create([
             'tenant_id' => $this->tenant->id,
             'code' => 'MAIN',
-        ], [
             'name' => 'Main Campus',
             'address' => [
                 'line1' => '123 University Road',
@@ -128,10 +128,10 @@ class DemoTenantSeeder extends Seeder
             ],
         ]);
 
-        $this->hostelMale = Hostel::firstOrCreate([
+        $this->hostelMale = Hostel::factory()->create([
+            'tenant_id' => $this->tenant->id,
             'campus_id' => $this->campus->id,
             'code' => 'H1',
-        ], [
             'name' => 'Hostel 1 (Boys)',
             'gender_mode' => 'Male',
             'curfew_time' => '22:30:00',
@@ -141,10 +141,10 @@ class DemoTenantSeeder extends Seeder
             'settings' => [],
         ]);
 
-        $this->hostelFemale = Hostel::firstOrCreate([
+        $this->hostelFemale = Hostel::factory()->create([
+            'tenant_id' => $this->tenant->id,
             'campus_id' => $this->campus->id,
             'code' => 'H2',
-        ], [
             'name' => 'Hostel 2 (Girls)',
             'gender_mode' => 'Female',
             'curfew_time' => '22:30:00',
@@ -168,18 +168,27 @@ class DemoTenantSeeder extends Seeder
                 foreach ($floors as $floor) {
                     for ($roomNum = 1; $roomNum <= $roomsPerFloor; $roomNum++) {
                         $room = Room::firstOrCreate([
+                            'tenant_id' => $this->tenant->id,
                             'hostel_id' => $hostel->id,
+                            'number' => str_pad((string) $roomNum, 3, '0', STR_PAD_LEFT),
+                        ], [
+                            'campus_id' => $this->campus->id,
                             'block_code' => $block,
                             'floor_code' => $floor,
-                            'room_no' => str_pad((string) $roomNum, 3, '0', STR_PAD_LEFT),
+                            'capacity' => 3,
+                            'is_active' => true,
                         ]);
+
+                        $this->rooms[] = $room;
 
                         for ($bedNum = 0; $bedNum < $bedsPerRoom; $bedNum++) {
                             RoomBed::firstOrCreate([
+                                'tenant_id' => $this->tenant->id,
                                 'room_id' => $room->id,
-                                'bed_code' => chr(65 + $bedNum), // A, B, C
+                                'code' => chr(65 + $bedNum), // A, B, C
                             ], [
-                                'state' => 'Available',
+                                'hostel_id' => $hostel->id,
+                                'status' => 'available',
                             ]);
                         }
                     }
@@ -190,440 +199,397 @@ class DemoTenantSeeder extends Seeder
 
     protected function createStudents(): void
     {
-        $firstNames = ['Arjun', 'Priya', 'Rahul', 'Sneha', 'Karthik', 'Divya', 'Rohan', 'Ananya', 'Vikram', 'Meera'];
-        $lastNames = ['Kumar', 'Sharma', 'Patel', 'Reddy', 'Singh', 'Nair', 'Joshi', 'Rao', 'Menon', 'Iyer'];
+        // Create male students for male hostel
+        for ($i = 1; $i <= 75; $i++) {
+            $student = Student::factory()->create([
+                'tenant_id' => $this->tenant->id,
+                'hostel_id' => $this->hostelMale->id,
+            ]);
+            $this->students[] = $student;
+        }
 
-        $studentCount = 0;
-        foreach ([$this->hostelMale, $this->hostelFemale] as $hostel) {
-            $gender = $hostel->gender_mode === 'Male' ? 'Male' : 'Female';
-
-            for ($i = 0; $i < 75; $i++) {
-                $studentCount++;
-                $firstName = $firstNames[array_rand($firstNames)];
-                $lastName = $lastNames[array_rand($lastNames)];
-
-                $student = Student::create([
-                    'tenant_id' => $this->tenant->id,
-                    'map_student_id' => 'STD-DEMO-'.str_pad((string) $studentCount, 4, '0', STR_PAD_LEFT),
-                    'student_uid' => 'UID'.str_pad((string) $studentCount, 4, '0', STR_PAD_LEFT),
-                    'name' => "{$firstName} {$lastName}",
-                    'phone' => '+9199'.str_pad((string) (1000000 + $studentCount), 8, '0', STR_PAD_LEFT),
-                    'email' => strtolower("{$firstName}.{$lastName}.{$studentCount}@student.demo.ac.in"),
-                    'gender' => $gender,
-                    'dob' => now()->subYears(rand(18, 22))->format('Y-m-d'),
-                    'roll_no' => 'ROLL'.str_pad((string) $studentCount, 4, '0', STR_PAD_LEFT),
-                    'program' => ['B.Tech CSE', 'B.Tech ECE', 'B.Tech ME', 'BBA', 'BCA'][array_rand(['B.Tech CSE', 'B.Tech ECE', 'B.Tech ME', 'BBA', 'BCA'])],
-                    'year_of_study' => rand(1, 4),
-                    'admission_year' => now()->year - rand(0, 3),
-                    'guardian_phone' => '+9199'.str_pad((string) (2000000 + $studentCount), 8, '0', STR_PAD_LEFT),
-                    'permanent_address' => json_encode([
-                        'line1' => rand(1, 999).' Main Street',
-                        'city' => ['Bangalore', 'Mumbai', 'Delhi', 'Chennai', 'Hyderabad'][array_rand(['Bangalore', 'Mumbai', 'Delhi', 'Chennai', 'Hyderabad'])],
-                        'state' => 'Karnataka',
-                        'pincode' => '560'.str_pad((string) rand(1, 999), 3, '0', STR_PAD_LEFT),
-                    ]),
-                    'hostel_id' => $hostel->id,
-                ]);
-
-                $this->students["{$hostel->id}"][] = $student;
-            }
+        // Create female students for female hostel
+        for ($i = 1; $i <= 75; $i++) {
+            $student = Student::factory()->create([
+                'tenant_id' => $this->tenant->id,
+                'hostel_id' => $this->hostelFemale->id,
+            ]);
+            $this->students[] = $student;
         }
     }
 
     protected function allocateStudents(): void
     {
-        foreach ([$this->hostelMale, $this->hostelFemale] as $hostel) {
-            $beds = RoomBed::whereHas('room', fn ($q) => $q->where('hostel_id', $hostel->id))
-                ->where('state', 'Available')
-                ->with('room')
-                ->get();
+        DB::transaction(function () {
+            foreach ($this->students as $student) {
+                $availableBed = RoomBed::where('tenant_id', $this->tenant->id)
+                    ->where('hostel_id', $student['hostel_id'])
+                    ->where('status', 'available')
+                    ->whereDoesntHave('allocations', function ($query) {
+                        $query->where('is_active', true);
+                    })
+                    ->first();
+                
+                if ($availableBed) {
+                    // Mark bed as occupied
+                    $availableBed->update(['status' => 'occupied', 'occupied_at' => now()]);
 
-            $students = $this->students["{$hostel->id}"] ?? [];
-
-            foreach ($students as $index => $student) {
-                if (isset($beds[$index])) {
-                    $bed = $beds[$index];
+                    // Create allocation
                     RoomAllocation::create([
                         'tenant_id' => $this->tenant->id,
-                        'student_id' => $student->id,
-                        'room_bed_id' => $bed->id,
-                        'effective_from' => now()->subMonths(2),
-                        'effective_to' => null,
+                        'student_id' => $student['id'],
+                        'room_bed_id' => $availableBed->id,
+                        'hostel_id' => $student['hostel_id'],
+                        'is_active' => true,
+                        'effective_from' => now(),
                     ]);
-
-                    $bed->update(['state' => 'Occupied']);
                 }
             }
-        }
+        });
     }
 
     protected function createOutPasses(): void
     {
-        // Create 40 approved passes for today
-        foreach ([$this->hostelMale, $this->hostelFemale] as $hostel) {
-            $students = $this->students["{$hostel->id}"] ?? [];
-            $selectedStudents = array_slice($students, 0, 20);
+        $today = now();
+        $yesterday = $today->copy()->subDay();
 
-            foreach ($selectedStudents as $student) {
-                OutPass::create([
-                    'tenant_id' => $this->tenant->id,
-                    'student_id' => $student->id,
-                    'hostel_id' => $hostel->id,
-                    'type' => ['Normal', 'Medical', 'Emergency'][array_rand(['Normal', 'Medical', 'Emergency'])],
-                    'status' => 'Approved',
-                    'reason' => 'Demo reason - '.fake()->sentence(6),
-                    'overnight' => false,
-                    'requested_at' => now()->subHours(rand(2, 24)),
-                    'decided_at' => now()->subHours(rand(1, 12)),
-                    'decided_by' => $this->staff['Rector']->id,
-                    'valid_until' => now()->addHours(rand(4, 8)),
-                ]);
-            }
+        // Create out-passes for today (mix of approved/pending)
+        for ($i = 0; $i < 25; $i++) {
+            OutPass::factory()->create([
+                'tenant_id' => $this->tenant->id,
+                'status' => 'approved',
+                'decided_at' => $today,
+                'decision_by' => $this->staff['Rector']->id,
+                'valid_until' => $today->copy()->addHours(12),
+            ]);
         }
 
-        // Create 15 approved passes for tomorrow
-        foreach ([$this->hostelMale, $this->hostelFemale] as $hostel) {
-            $students = $this->students["{$hostel->id}"] ?? [];
-            $selectedStudents = array_slice($students, 20, 7);
+        for ($i = 0; $i < 15; $i++) {
+            OutPass::factory()->create([
+                'tenant_id' => $this->tenant->id,
+                'status' => 'pending',
+                'valid_until' => $today->copy()->addDay()->addHours(12),
+            ]);
+        }
 
-            foreach ($selectedStudents as $student) {
-                OutPass::create([
-                    'tenant_id' => $this->tenant->id,
-                    'student_id' => $student->id,
-                    'hostel_id' => $hostel->id,
-                    'type' => 'Normal',
-                    'status' => 'Approved',
-                    'reason' => 'Demo reason - '.fake()->sentence(6),
-                    'overnight' => false,
-                    'requested_at' => now()->subHours(rand(1, 12)),
-                    'decided_at' => now()->subHours(rand(1, 6)),
-                    'decided_by' => $this->staff['Rector']->id,
-                    'valid_until' => now()->addDay()->addHours(rand(4, 8)),
-                ]);
-            }
+        // Create some late returns from yesterday
+        for ($i = 0; $i < 10; $i++) {
+            OutPass::factory()->create([
+                'tenant_id' => $this->tenant->id,
+                'status' => 'approved',
+                'decided_at' => $yesterday,
+                'decision_by' => $this->staff['Rector']->id,
+                'valid_until' => $yesterday->copy()->addHours(12),
+            ]);
         }
     }
 
     protected function createGateEntries(): void
     {
-        foreach ([$this->hostelMale, $this->hostelFemale] as $hostel) {
-            $students = $this->students["{$hostel->id}"] ?? [];
-            $selectedStudents = array_slice($students, 0, 15);
+        $today = now();
 
-            foreach ($selectedStudents as $student) {
-                // OUT entry
-                GateEntry::create([
-                    'tenant_id' => $this->tenant->id,
-                    'student_id' => $student->id,
-                    'hostel_id' => $hostel->id,
-                    'direction' => 'OUT',
-                    'method' => ['qr', 'search', 'otp'][array_rand(['qr', 'search', 'otp'])],
-                    'occurred_at' => now()->subHours(rand(2, 6)),
-                    'device_id' => 'DEMO-TABLET-01',
-                    'approved_outpass_id' => OutPass::where('student_id', $student->id)->where('status', 'Approved')->first()?->id,
-                ]);
+        // Create gate entries for today
+        GateEntry::factory(30)->create([
+            'tenant_id' => $this->tenant->id,
+            'event' => 'exit',
+            'occurred_at' => $today->copy()->subHours(rand(1, 8)),
+        ]);
 
-                // Some have returned (IN entry)
-                if (rand(0, 1)) {
-                    GateEntry::create([
-                        'tenant_id' => $this->tenant->id,
-                        'student_id' => $student->id,
-                        'hostel_id' => $hostel->id,
-                        'direction' => 'IN',
-                        'method' => 'qr',
-                        'occurred_at' => now()->subHours(rand(1, 3)),
-                        'device_id' => 'DEMO-TABLET-01',
-                    ]);
-                }
-            }
-        }
+        GateEntry::factory(15)->create([
+            'tenant_id' => $this->tenant->id,
+            'event' => 'entry',
+            'occurred_at' => $today->copy()->subHours(rand(1, 4)),
+        ]);
     }
 
     protected function createGateDevices(): void
     {
         GateDevice::create([
             'tenant_id' => $this->tenant->id,
-            'hostel_id' => $this->hostelMale->id,
             'device_uuid' => 'DEMO-TABLET-01',
-            'device_name' => 'Main Gate Tablet 1',
-            'last_heartbeat_at' => now()->subMinutes(5),
-            'app_version' => '1.0.0',
+            'name' => 'Main Gate Tablet',
+            'hostel_id' => $this->hostelMale->id,
+            'is_active' => true,
+            'last_seen_at' => now(),
+            'enrolled_at' => now(),
         ]);
 
         GateDevice::create([
             'tenant_id' => $this->tenant->id,
-            'hostel_id' => $this->hostelFemale->id,
             'device_uuid' => 'DEMO-TABLET-02',
-            'device_name' => 'Main Gate Tablet 2',
-            'last_heartbeat_at' => now()->subHours(3),
-            'app_version' => '1.0.0',
+            'name' => 'Secondary Gate Tablet',
+            'hostel_id' => $this->hostelFemale->id,
+            'is_active' => false,
+            'last_seen_at' => now()->subHours(2),
+            'enrolled_at' => now()->subHours(2),
         ]);
     }
 
     protected function createVisitors(): void
     {
-        foreach ([$this->hostelMale, $this->hostelFemale] as $hostel) {
-            $students = $this->students["{$hostel->id}"] ?? [];
-            $selectedStudents = array_slice($students, 0, 10);
+        $today = now();
 
-            foreach ($selectedStudents as $index => $student) {
-                $visitTime = now()->setTime(rand(16, 18), rand(0, 59));
+        // Get some students for visitor creation
+        $students = Student::where('tenant_id', $this->tenant->id)->take(25)->get();
+        
+        // Create allowed visitors
+        for ($i = 0; $i < 15; $i++) {
+            $student = $students->random();
+            GuestVisit::create([
+                'tenant_id' => $this->tenant->id,
+                'hostel_id' => $student->hostel_id,
+                'student_id' => $student->id,
+                'name' => fake()->name(),
+                'phone' => fake()->e164PhoneNumber(),
+                'whom_to_meet' => $student->user->name ?? 'Student',
+                'visit_date' => $today->format('Y-m-d'),
+                'status' => 'allowed',
+                'created_by_user_id' => $this->staff['Guard']->id,
+                'allowed_by_user_id' => $this->staff['Guard']->id,
+                'allowed_at' => $today->copy()->subHours(2),
+            ]);
+        }
 
-                $status = match (true) {
-                    $index < 5 => 'allowed',
-                    $index < 8 => 'pending',
-                    default => 'denied',
-                };
+        // Create pre-registered visitors
+        for ($i = 0; $i < 3; $i++) {
+            $student = $students->random();
+            GuestVisit::create([
+                'tenant_id' => $this->tenant->id,
+                'hostel_id' => $student->hostel_id,
+                'student_id' => $student->id,
+                'name' => fake()->name(),
+                'phone' => fake()->e164PhoneNumber(),
+                'whom_to_meet' => $student->user->name ?? 'Student',
+                'visit_date' => $today->format('Y-m-d'),
+                'status' => 'pre_registered',
+                'created_by_user_id' => $this->staff['Guard']->id,
+            ]);
+        }
 
-                GuestVisit::create([
-                    'tenant_id' => $this->tenant->id,
-                    'student_id' => $student->id,
-                    'hostel_id' => $hostel->id,
-                    'visitor_name' => fake()->name(),
-                    'visitor_phone' => '+9199'.fake()->numerify('########'),
-                    'purpose' => ['Family Visit', 'Friend Visit', 'Official Work'][array_rand(['Family Visit', 'Friend Visit', 'Official Work'])],
-                    'planned_date' => now()->format('Y-m-d'),
-                    'planned_time' => $visitTime->format('H:i:s'),
-                    'status' => $status,
-                    'decided_by' => $status !== 'pending' ? $this->staff['Guard']->id : null,
-                    'decided_at' => $status !== 'pending' ? now()->subMinutes(rand(10, 60)) : null,
-                ]);
-            }
+        // Create denied visitors
+        for ($i = 0; $i < 7; $i++) {
+            $student = $students->random();
+            GuestVisit::create([
+                'tenant_id' => $this->tenant->id,
+                'hostel_id' => $student->hostel_id,
+                'student_id' => $student->id,
+                'name' => fake()->name(),
+                'phone' => fake()->e164PhoneNumber(),
+                'whom_to_meet' => $student->user->name ?? 'Student',
+                'visit_date' => $today->format('Y-m-d'),
+                'status' => 'denied',
+                'created_by_user_id' => $this->staff['Guard']->id,
+                'denied_by_user_id' => $this->staff['Guard']->id,
+                'denied_at' => $today->copy()->subHours(1),
+            ]);
         }
     }
 
     protected function createAttendance(): void
     {
+        $today = now();
+
+        // Create attendance sessions for both hostels
         foreach ([$this->hostelMale, $this->hostelFemale] as $hostel) {
-            $session = AttendanceSession::create([
+            $session = AttendanceSession::factory()->create([
                 'tenant_id' => $this->tenant->id,
                 'hostel_id' => $hostel->id,
-                'session_date' => now()->format('Y-m-d'),
-                'open_time' => '21:30:00',
-                'close_time' => '00:30:00',
-                'status' => 'Open',
+                'name' => 'Night Check - ' . $hostel->name,
+                'kind' => 'night_check',
+                'scheduled_at' => $today->copy()->setTime(22, 30),
+                'status' => 'open',
             ]);
 
-            $students = $this->students["{$hostel->id}"] ?? [];
-            $rooms = Room::where('hostel_id', $hostel->id)->take(8)->get();
+            // Mark attendance for some students
+            $students = Student::where('tenant_id', $this->tenant->id)
+                ->where('hostel_id', $hostel->id)
+                ->take(30)
+                ->get();
 
-            // Mark attendance for students in first 8 rooms
-            foreach ($rooms as $roomIndex => $room) {
-                $roomStudents = array_filter($students, function ($student) use ($room) {
-                    return $student->room_allocations()
-                        ->whereHas('roomBed', fn ($q) => $q->where('room_id', $room->id))
-                        ->whereNull('effective_to')
-                        ->exists();
-                });
-
-                if ($roomIndex < 5) {
-                    // Fully marked rooms
-                    foreach ($roomStudents as $student) {
-                        AttendanceLog::create([
-                            'tenant_id' => $this->tenant->id,
-                            'session_id' => $session->id,
-                            'student_id' => $student->id,
-                            'mark' => ['Present', 'Absent'][array_rand(['Present', 'Absent'])],
-                            'marked_at' => now()->subMinutes(rand(10, 60)),
-                            'marked_by' => $this->staff['Warden']->id,
-                        ]);
-                    }
-                } elseif ($roomIndex < 8) {
-                    // Partially marked rooms
-                    $markedCount = rand(1, count($roomStudents) - 1);
-                    foreach (array_slice($roomStudents, 0, $markedCount) as $student) {
-                        AttendanceLog::create([
-                            'tenant_id' => $this->tenant->id,
-                            'session_id' => $session->id,
-                            'student_id' => $student->id,
-                            'mark' => 'Present',
-                            'marked_at' => now()->subMinutes(rand(10, 60)),
-                            'marked_by' => $this->staff['Warden']->id,
-                        ]);
-                    }
-                }
+            foreach ($students as $student) {
+                AttendanceLog::create([
+                    'tenant_id' => $this->tenant->id,
+                    'attendance_session_id' => $session->id,
+                    'student_id' => $student->id,
+                    'status' => fake()->randomElement(['present', 'absent', 'late']),
+                    'marked_at' => $today->copy()->subHours(1),
+                    'marked_by' => $this->staff['Warden']->id,
+                ]);
             }
         }
     }
 
     protected function createChecklistTemplates(): void
     {
-        ChecklistTemplate::firstOrCreate([
+        ChecklistTemplate::create([
             'tenant_id' => $this->tenant->id,
-            'role' => 'Warden',
-            'shift' => 'Morning',
-            'title' => 'Warden Morning Checklist',
-        ], [
+            'title' => 'Daily Housekeeping',
+            'role' => 'HK Supervisor',
             'tasks' => [
-                ['code' => 'CHECK_MESS', 'label' => 'Inspect mess and food quality', 'evidence' => ['comment' => true, 'photo' => false]],
-                ['code' => 'CHECK_CORRIDORS', 'label' => 'Check corridor cleanliness', 'evidence' => ['comment' => true, 'photo' => true]],
-                ['code' => 'STUDENT_CONCERNS', 'label' => 'Review student concerns', 'evidence' => ['comment' => true, 'photo' => false]],
+                ['name' => 'Clean bathrooms', 'required' => true],
+                ['name' => 'Vacuum floors', 'required' => true],
+                ['name' => 'Empty trash', 'required' => false],
             ],
+            'created_by_user_id' => $this->staff['HKSupervisor']->id,
         ]);
 
-        ChecklistTemplate::firstOrCreate([
+        ChecklistTemplate::create([
             'tenant_id' => $this->tenant->id,
-            'role' => 'HKSupervisor',
-            'shift' => 'Morning',
-            'title' => 'HK Daily Inspection',
-        ], [
+            'title' => 'Maintenance Check',
+            'role' => 'RM Supervisor',
             'tasks' => [
-                ['code' => 'FLOOR_CLEANING', 'label' => 'Verify floor cleaning completed', 'evidence' => ['comment' => true, 'photo' => true]],
-                ['code' => 'BATHROOM_STATUS', 'label' => 'Check bathroom supplies', 'evidence' => ['comment' => true, 'photo' => false]],
-                ['code' => 'WASTE_DISPOSAL', 'label' => 'Confirm waste disposal', 'evidence' => ['comment' => true, 'photo' => false]],
+                ['name' => 'Check electrical outlets', 'required' => true],
+                ['name' => 'Test water pressure', 'required' => true],
+                ['name' => 'Inspect windows', 'required' => false],
             ],
-        ]);
-
-        ChecklistTemplate::firstOrCreate([
-            'tenant_id' => $this->tenant->id,
-            'role' => 'RMSupervisor',
-            'shift' => 'Morning',
-            'title' => 'R&M Daily Round',
-        ], [
-            'tasks' => [
-                ['code' => 'ELECTRICAL_CHECK', 'label' => 'Test electrical systems', 'evidence' => ['comment' => true, 'photo' => false]],
-                ['code' => 'PLUMBING_CHECK', 'label' => 'Check for plumbing issues', 'evidence' => ['comment' => true, 'photo' => false]],
-                ['code' => 'FURNITURE_REPAIR', 'label' => 'Identify furniture repairs needed', 'evidence' => ['comment' => true, 'photo' => true]],
-            ],
+            'created_by_user_id' => $this->staff['RMSupervisor']->id,
         ]);
     }
 
     protected function createChecklistInstances(): void
     {
-        $templates = ChecklistTemplate::where('tenant_id', $this->tenant->id)->get();
+        $today = now();
 
-        foreach ($templates as $template) {
-            $hostel = $template->role === 'Warden' ? $this->hostelMale : $this->hostelMale;
+        ChecklistInstance::create([
+            'tenant_id' => $this->tenant->id,
+            'template_id' => ChecklistTemplate::first()->id,
+            'date' => $today->format('Y-m-d'),
+            'shift' => 'Daily',
+            'role' => 'HK Supervisor',
+            'assignee_user_id' => $this->staff['HKSupervisor']->id,
+            'status' => 'Completed',
+            'total_tasks' => 3,
+            'completed_tasks' => 3,
+            'submitted_at' => $today->copy()->subHour(),
+            'manager_user_id' => $this->staff['CampusManager']->id,
+            'manager_note' => 'Approved',
+            'reviewed_at' => $today->copy()->subMinutes(30),
+        ]);
 
-            $instance = ChecklistInstance::create([
-                'tenant_id' => $this->tenant->id,
-                'template_id' => $template->id,
-                'hostel_id' => $hostel->id,
-                'assigned_to' => $this->staff[$template->role]->id ?? $this->staff['Warden']->id,
-                'for_date' => now()->format('Y-m-d'),
-                'for_shift' => $template->shift,
-                'status' => ['pending', 'submitted', 'approved'][array_rand(['pending', 'submitted', 'approved'])],
-                'submitted_at' => rand(0, 1) ? now()->subHours(rand(1, 3)) : null,
-                'reviewed_at' => null,
-            ]);
-        }
+        ChecklistInstance::create([
+            'tenant_id' => $this->tenant->id,
+            'template_id' => ChecklistTemplate::skip(1)->first()->id,
+            'date' => $today->format('Y-m-d'),
+            'shift' => 'Daily',
+            'role' => 'RM Supervisor',
+            'assignee_user_id' => $this->staff['RMSupervisor']->id,
+            'status' => 'Pending',
+            'total_tasks' => 3,
+            'completed_tasks' => 0,
+        ]);
     }
 
     protected function createLaundry(): void
     {
-        if (! $this->tenant->addon_laundry) {
-            return;
-        }
-
-        $cycle = LaundryCycle::create([
+        LaundryCycle::factory()->create([
             'tenant_id' => $this->tenant->id,
             'hostel_id' => $this->hostelMale->id,
-            'name' => 'Weekly Cycle - Week 1',
-            'pickup_date' => now()->format('Y-m-d'),
-            'delivery_date' => now()->addDays(2)->format('Y-m-d'),
-            'status' => 'active',
+            'machine_label' => 'WASH-01',
+            'status' => 'in_progress',
         ]);
 
-        $students = array_slice($this->students["{$this->hostelMale->id}"] ?? [], 0, 8);
-
+        // Create laundry requests for some students
+        $students = Student::where('tenant_id', $this->tenant->id)->take(8)->get();
         foreach ($students as $student) {
-            LaundryRequest::create([
+            LaundryRequest::factory()->create([
                 'tenant_id' => $this->tenant->id,
+                'hostel_id' => $student->hostel_id,
                 'student_id' => $student->id,
-                'hostel_id' => $this->hostelMale->id,
-                'cycle_id' => $cycle->id,
-                'status' => ['requested', 'processing', 'ready'][array_rand(['requested', 'processing', 'ready'])],
-                'shirts' => rand(2, 5),
-                'pants' => rand(1, 3),
-                'jeans' => rand(0, 2),
-                'others' => rand(0, 3),
-                'total_weight_kg' => rand(2, 8),
-                'bag_id' => 'BAG-'.str_pad((string) $student->id, 4, '0', STR_PAD_LEFT),
+                'status' => 'washing',
             ]);
         }
     }
 
     protected function createSports(): void
     {
-        if (! $this->tenant->addon_sports) {
-            return;
-        }
-
-        $event = SportsEvent::create([
+        SportsEvent::factory()->create([
             'tenant_id' => $this->tenant->id,
-            'hostel_id' => $this->hostelMale->id,
-            'name' => 'Inter-Hostel Cricket Tournament',
-            'event_type' => 'tournament',
-            'start_at' => now()->addDays(7)->setTime(10, 0, 0),
-            'end_at' => now()->addDays(7)->setTime(17, 0, 0),
-            'max_participants' => 50,
-            'registration_deadline' => now()->addDays(5),
-            'status' => 'open',
+            'sport' => 'Basketball',
+            'name' => 'Basketball Tournament',
+            'scheduled_at' => now()->addDays(3),
+            'venue' => 'Sports Complex',
+            'capacity' => 20,
         ]);
 
-        $students = array_slice($this->students["{$this->hostelMale->id}"] ?? [], 0, 10);
-
+        // Create sports enrollments for some students
+        $students = Student::where('tenant_id', $this->tenant->id)->take(10)->get();
         foreach ($students as $student) {
-            SportsEnrollment::create([
-                'event_id' => $event->id,
+            SportsEnrollment::factory()->create([
+                'tenant_id' => $this->tenant->id,
                 'student_id' => $student->id,
-                'status' => 'confirmed',
-                'enrolled_at' => now()->subDays(rand(1, 3)),
+                'status' => 'registered',
             ]);
         }
 
-        // Equipment loans
-        $students = array_slice($this->students["{$this->hostelMale->id}"] ?? [], 10, 5);
-
+        // Create equipment loans for some students
+        $students = Student::where('tenant_id', $this->tenant->id)->take(5)->get();
         foreach ($students as $student) {
-            SportsEquipmentLoan::create([
+            SportsEquipmentLoan::factory()->create([
                 'tenant_id' => $this->tenant->id,
                 'student_id' => $student->id,
-                'hostel_id' => $this->hostelMale->id,
-                'equipment_name' => ['Cricket Bat', 'Football', 'Badminton Racket'][array_rand(['Cricket Bat', 'Football', 'Badminton Racket'])],
-                'quantity' => 1,
-                'issued_at' => now()->subDays(rand(1, 5)),
-                'due_at' => now()->addDays(rand(1, 7)),
-                'status' => 'active',
+                'item_name' => fake()->randomElement(['Basketball', 'Tennis Racket', 'Cricket Bat']),
+                'checked_out_at' => now()->subDays(2),
+                'due_at' => now()->addDays(3),
             ]);
         }
     }
 
     protected function createNotices(): void
     {
-        $hostels = [$this->hostelMale, $this->hostelFemale];
+        $today = now();
 
-        foreach ($hostels as $hostel) {
-            Notice::create([
+        Notice::factory(5)->create([
+            'tenant_id' => $this->tenant->id,
+            'status' => 'published',
+            'publish_at' => $today->copy()->subHours(2),
+            'published_at' => $today->copy()->subHours(2),
+            'expires_at' => $today->copy()->addDays(7),
+            'audience' => 'all_students',
+        ]);
+
+        Notice::factory()->create([
+            'tenant_id' => $this->tenant->id,
+            'status' => 'published',
+            'publish_at' => $today->copy()->subHours(2),
+            'published_at' => $today->copy()->subHours(2),
+            'expires_at' => $today->copy()->addDays(7),
+            'audience' => 'all_students',
+        ]);
+    }
+
+    protected function createTickets(): void
+    {
+        $categories = ['housekeeping', 'maintenance', 'security', 'laundry', 'other'];
+        $statuses = ['open', 'in_progress', 'on_hold', 'resolved', 'closed'];
+
+        // Create 20 tickets with mixed statuses
+        for ($i = 0; $i < 20; $i++) {
+            $ticket = Ticket::factory()->create([
                 'tenant_id' => $this->tenant->id,
-                'hostel_id' => $hostel->id,
-                'audience' => 'Students',
-                'title' => 'Upcoming Cultural Event',
-                'content' => 'Join us for the annual cultural fest next weekend. Registration open!',
-                'start_at' => now()->subDays(1),
-                'end_at' => now()->addDays(7),
+                'hostel_id' => fake()->randomElement([$this->hostelMale->id, $this->hostelFemale->id]),
+                'category' => fake()->randomElement($categories),
+                'status' => fake()->randomElement($statuses),
+                'assignee_user_id' => fake()->randomElement([
+                    $this->staff['HKSupervisor']->id,
+                    $this->staff['RMSupervisor']->id,
+                ]),
+                'created_by_user_id' => fake()->randomElement([
+                    $this->staff['HKSupervisor']->id,
+                    $this->staff['RMSupervisor']->id,
+                ]),
             ]);
 
-            Notice::create([
-                'tenant_id' => $this->tenant->id,
-                'hostel_id' => $hostel->id,
-                'audience' => 'Both',
-                'title' => 'Maintenance Schedule',
-                'content' => 'Water supply will be interrupted on Sunday from 10 AM to 2 PM for tank cleaning.',
-                'start_at' => now(),
-                'end_at' => now()->addDays(3),
-            ]);
-
-            Notice::create([
-                'tenant_id' => $this->tenant->id,
-                'hostel_id' => $hostel->id,
-                'audience' => 'Staff',
-                'title' => 'Staff Meeting',
-                'content' => 'All staff members are requested to attend the monthly review meeting.',
-                'start_at' => now()->subHours(2),
-                'end_at' => now()->addHours(22),
-            ]);
+            // Add comments to 25-30% of tickets
+            if (fake()->boolean(27)) {
+                TicketComment::factory()->create([
+                    'ticket_id' => $ticket->id,
+                    'body' => fake()->sentence(),
+                    'user_id' => fake()->randomElement([
+                        $this->staff['HKSupervisor']->id,
+                        $this->staff['RMSupervisor']->id,
+                    ]),
+                ]);
+            }
         }
     }
 }
-
