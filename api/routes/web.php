@@ -72,6 +72,21 @@ Route::get('/healthz', function () {
     ], $healthy ? 200 : 503);
 })->name('healthz');
 
+// Reports download route
+Route::get('/admin/reports/download/{report}', function ($reportId) {
+    $report = \DB::table('reports')->find($reportId);
+    
+    if (!$report || $report->tenant_id !== auth()->user()->tenant_id) {
+        abort(404);
+    }
+    
+    if ($report->status !== 'done' || !$report->storage_path) {
+        abort(404);
+    }
+    
+    return \Storage::download($report->storage_path);
+})->middleware(['auth', 'web'])->name('admin.reports.download');
+
 // Protect Horizon with Super Admin role
 Horizon::auth(function ($request) {
     // Allow access in testing environment
