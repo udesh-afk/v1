@@ -16,6 +16,11 @@ return Application::configure(basePath: dirname(__DIR__))
         // Add Request ID middleware globally
         $middleware->append(\App\Http\Middleware\RequestId::class);
         $middleware->append(\App\Http\Middleware\PropagateRequestId::class);
+        
+        // Add idempotency middleware to API routes
+        $middleware->alias([
+            'idempotency' => \App\Http\Middleware\IdempotencyMiddleware::class,
+        ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         //

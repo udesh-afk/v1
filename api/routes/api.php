@@ -21,6 +21,8 @@ use App\Http\Controllers\Api\V1\RoomAllocationController;
 use App\Http\Controllers\Api\V1\RoomController;
 use App\Http\Controllers\Api\V1\SportsEquipmentController;
 use App\Http\Controllers\Api\V1\SportsEventController;
+use App\Http\Controllers\Api\V1\DeviceController;
+use App\Http\Controllers\Api\V1\AttachmentController;
 use App\Http\Controllers\TicketController;
 use App\Http\Controllers\TicketCommentController;
 use Illuminate\Support\Facades\Route;
@@ -128,7 +130,14 @@ Route::prefix('v1')->group(function (): void {
         Route::apiResource('rooms', RoomController::class);
         Route::apiResource('room-allocations', RoomAllocationController::class)->only(['index', 'store', 'update', 'destroy']);
 
-        Route::apiResource('outpasses', OutPassController::class)->only(['index', 'store', 'show', 'update']);
+        // P2: Add idempotency middleware to write endpoints
+        Route::middleware(['idempotency'])->group(function (): void {
+            Route::post('outpasses', [OutPassController::class, 'store']);
+            Route::post('attendance/sessions/{session}/rooms/{room}/mark', [AttendanceController::class, 'mark']);
+            Route::post('attendance/sessions/{session}/rooms/{room}/submit', [AttendanceController::class, 'submitRoom']);
+        });
+
+        Route::apiResource('outpasses', OutPassController::class)->only(['index', 'show', 'update']);
         Route::post('outpasses/{outpass}/cancel', [OutPassController::class, 'cancel'])->name('outpasses.cancel');
         Route::post('outpasses/export', [OutPassExportController::class, 'store']);
         Route::get('outpasses/export/{export}', [OutPassExportController::class, 'show']);
@@ -143,6 +152,13 @@ Route::prefix('v1')->group(function (): void {
             
             Route::get('/{ticket}/comments', [TicketCommentController::class, 'index']);
             Route::post('/{ticket}/comments', [TicketCommentController::class, 'store']);
+            
+            // P2: File attachment presign
+            Route::post('/{ticket}/attachments/presign', [AttachmentController::class, 'presign']);
         });
+
+        // P2: Push notification device management
+        Route::post('devices/push/register', [DeviceController::class, 'register']);
+        Route::delete('devices/push/{token}', [DeviceController::class, 'unregister']);
     });
 });
