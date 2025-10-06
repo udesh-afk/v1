@@ -7,14 +7,20 @@ use Illuminate\Support\Facades\Schema;
 return new class extends Migration
 {
     public function up(): void {
+        if (Schema::hasTable('push_device_tokens')) {
+            // In case older envs already have it; be idempotent
+            return;
+        }
+
         Schema::create('push_device_tokens', function (Blueprint $t) {
             $t->id();
-            $t->uuid('tenant_id')->index();
-            $t->foreignId('user_id')->constrained()->cascadeOnDelete();
+            $t->unsignedBigInteger('tenant_id')->index();
+            $t->unsignedBigInteger('user_id')->index();
             $t->string('platform', 16)->index(); // ios|android|web
-            $t->string('token', 256)->unique();
+            $t->string('token', 512)->unique();
             $t->json('meta')->nullable();
             $t->timestamps();
+            $t->unique(['tenant_id','user_id','platform']);
         });
     }
     
