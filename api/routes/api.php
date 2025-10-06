@@ -23,6 +23,8 @@ use App\Http\Controllers\Api\V1\SportsEquipmentController;
 use App\Http\Controllers\Api\V1\SportsEventController;
 use App\Http\Controllers\Api\V1\DeviceController;
 use App\Http\Controllers\Api\V1\AttachmentController;
+use App\Http\Controllers\Api\V1\OtpController;
+use App\Http\Controllers\Api\V1\PaymentsController;
 use App\Http\Controllers\TicketController;
 use App\Http\Controllers\TicketCommentController;
 use Illuminate\Support\Facades\Route;
@@ -162,5 +164,17 @@ Route::prefix('v1')->group(function (): void {
         
         // P2: File attachment presign
         Route::post('attachments/presign', [AttachmentController::class, 'presign']);
+        
+        // P3: OTP endpoints
+        Route::prefix('otp')->group(function (): void {
+            Route::post('start', [\App\Http\Controllers\Api\V1\OtpController::class,'start']);
+            Route::post('verify', [\App\Http\Controllers\Api\V1\OtpController::class,'verify']);
+        });
+        
+        // P3: Payments endpoints
+        Route::prefix('payments')->group(function (): void {
+            Route::get('/', [\App\Http\Controllers\Api\V1\PaymentsController::class,'index']);
+            Route::post('/', [\App\Http\Controllers\Api\V1\PaymentsController::class,'store']);
+        });
     });
 });
