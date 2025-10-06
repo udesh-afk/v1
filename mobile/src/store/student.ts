@@ -40,14 +40,38 @@ export interface Notice {
   }>;
 }
 
+export interface StudentProfile {
+  id: string;
+  name: string;
+  email: string;
+  phone?: string;
+  student_uid: string;
+  roll_no?: string;
+  program?: string;
+  year_of_study?: number;
+  photo_url?: string;
+  hostel_name?: string;
+  room_number?: string;
+  bed_code?: string;
+  guardian?: {
+    name?: string;
+    phone?: string;
+    relation?: string;
+  };
+}
+
 interface StudentStore {
   // State
   outpasses: OutPass[];
   notices: Notice[];
+  outpassDetail: OutPass | null;
+  profile: StudentProfile | null;
   loading: {
     outpasses: boolean;
     notices: boolean;
     creating: boolean;
+    outpassDetail: boolean;
+    profile: boolean;
   };
   error: string | null;
 
@@ -55,6 +79,8 @@ interface StudentStore {
   loadOutpasses: () => Promise<void>;
   createOutpass: (data: { reason: string; overnight: boolean; note?: string }) => Promise<OutPass | null>;
   loadNotices: () => Promise<void>;
+  fetchOutPass: (outpassId: string) => Promise<void>;
+  fetchProfile: () => Promise<void>;
   clearError: () => void;
 }
 
@@ -62,10 +88,14 @@ export const useStudentStore = create<StudentStore>((set, get) => ({
   // Initial state
   outpasses: [],
   notices: [],
+  outpassDetail: null,
+  profile: null,
   loading: {
     outpasses: false,
     notices: false,
     creating: false,
+    outpassDetail: false,
+    profile: false,
   },
   error: null,
 
@@ -131,6 +161,46 @@ export const useStudentStore = create<StudentStore>((set, get) => ({
       set({ 
         error: error.response?.data?.message || 'Failed to load notices',
         loading: { ...get().loading, notices: false }
+      });
+    }
+  },
+
+  fetchOutPass: async (outpassId: string) => {
+    set(state => ({ 
+      loading: { ...state.loading, outpassDetail: true },
+      error: null 
+    }));
+
+    try {
+      const response = await apiClient.get(`/outpasses/${outpassId}`);
+      set({ 
+        outpassDetail: response.data.data,
+        loading: { ...get().loading, outpassDetail: false }
+      });
+    } catch (error: any) {
+      set({ 
+        error: error.response?.data?.message || 'Failed to load out-pass details',
+        loading: { ...get().loading, outpassDetail: false }
+      });
+    }
+  },
+
+  fetchProfile: async () => {
+    set(state => ({ 
+      loading: { ...state.loading, profile: true },
+      error: null 
+    }));
+
+    try {
+      const response = await apiClient.get('/me/profile');
+      set({ 
+        profile: response.data.data,
+        loading: { ...get().loading, profile: false }
+      });
+    } catch (error: any) {
+      set({ 
+        error: error.response?.data?.message || 'Failed to load profile',
+        loading: { ...get().loading, profile: false }
       });
     }
   },

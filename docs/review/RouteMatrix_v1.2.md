@@ -1,6 +1,6 @@
 # RouteMatrix_v1.2.md
 
-**Generated:** 2025-10-06T13:32:59+05:30
+**Generated:** 2025-10-06T22:35:33+05:30
 
 ## API Routes (v1)
 
@@ -38,8 +38,8 @@
 | GET|HEAD | api/v1/attendance/session/today |  | api, auth:sanctum |
 | GET|HEAD | api/v1/attendance/sessions/{session}/rooms |  | api, auth:sanctum |
 | GET|HEAD | api/v1/attendance/sessions/{session}/rooms/{room} |  | api, auth:sanctum |
-| POST | api/v1/attendance/sessions/{session}/rooms/{room}/mark |  | api, auth:sanctum |
-| POST | api/v1/attendance/sessions/{session}/rooms/{room}/submit |  | api, auth:sanctum |
+| POST | api/v1/attendance/sessions/{session}/rooms/{room}/mark |  | api, auth:sanctum, idempotency |
+| POST | api/v1/attendance/sessions/{session}/rooms/{room}/submit |  | api, auth:sanctum, idempotency |
 | POST | api/v1/attendance/sessions/{session}/rooms/{room}/marks/batch |  | api, auth:sanctum |
 
 ### Laundry
@@ -149,8 +149,8 @@
 
 | Method | Path | Name | Middleware |
 |--------|------|------|------------|
+| POST | api/v1/outpasses |  | api, auth:sanctum, idempotency |
 | GET|HEAD | api/v1/outpasses | outpasses.index | api, auth:sanctum |
-| POST | api/v1/outpasses | outpasses.store | api, auth:sanctum |
 | GET|HEAD | api/v1/outpasses/{outpass} | outpasses.show | api, auth:sanctum |
 | PUT|PATCH | api/v1/outpasses/{outpass} | outpasses.update | api, auth:sanctum |
 | POST | api/v1/outpasses/{outpass}/cancel | outpasses.cancel | api, auth:sanctum |
@@ -168,4 +168,12 @@
 | POST | api/v1/tickets/{ticket}/status |  | api, auth:sanctum |
 | GET|HEAD | api/v1/tickets/{ticket}/comments |  | api, auth:sanctum |
 | POST | api/v1/tickets/{ticket}/comments |  | api, auth:sanctum |
+| POST | api/v1/tickets/{ticket}/attachments/presign |  | api, auth:sanctum |
+
+### Devices
+
+| Method | Path | Name | Middleware |
+|--------|------|------|------------|
+| POST | api/v1/devices/push/register |  | api, auth:sanctum |
+| DELETE | api/v1/devices/push/{token} |  | api, auth:sanctum |
 

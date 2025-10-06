@@ -53,17 +53,28 @@ export interface RoomRoster {
   submitted_by?: string;
 }
 
+export interface SessionHistoryItem {
+  id: string;
+  date: string;
+  status: 'open' | 'closed';
+  total_rooms: number;
+  completed_rooms: number;
+  attendance_percentage: number;
+}
+
 interface WardenStore {
   // State
   session: AttendanceSession | null;
   rooms: Room[];
   roster: RoomRoster | null;
+  sessionHistory: SessionHistoryItem[];
   loading: {
     session: boolean;
     rooms: boolean;
     roster: boolean;
     marking: boolean;
     submitting: boolean;
+    sessionHistory: boolean;
   };
   error: string | null;
 
@@ -73,6 +84,7 @@ interface WardenStore {
   loadRoster: (sessionId: string, roomId: string) => Promise<void>;
   mark: (sessionId: string, roomId: string, studentId: string, status: 'present' | 'absent' | 'leave') => Promise<void>;
   submitRoom: (sessionId: string, roomId: string) => Promise<void>;
+  fetchSessionHistory: (range: string) => Promise<void>;
   clearError: () => void;
 }
 
@@ -81,12 +93,14 @@ export const useWardenStore = create<WardenStore>((set, get) => ({
   session: null,
   rooms: [],
   roster: null,
+  sessionHistory: [],
   loading: {
     session: false,
     rooms: false,
     roster: false,
     marking: false,
     submitting: false,
+    sessionHistory: false,
   },
   error: null,
 
@@ -192,6 +206,26 @@ export const useWardenStore = create<WardenStore>((set, get) => ({
       set({ 
         error: error.response?.data?.message || 'Failed to submit room',
         loading: { ...get().loading, submitting: false }
+      });
+    }
+  },
+
+  fetchSessionHistory: async (range: string) => {
+    set(state => ({ 
+      loading: { ...state.loading, sessionHistory: true },
+      error: null 
+    }));
+
+    try {
+      const response = await apiClient.get(`/attendance/sessions?range=${range}`);
+      set({ 
+        sessionHistory: response.data.data || [],
+        loading: { ...get().loading, sessionHistory: false }
+      });
+    } catch (error: any) {
+      set({ 
+        error: error.response?.data?.message || 'Failed to load session history',
+        loading: { ...get().loading, sessionHistory: false }
       });
     }
   },

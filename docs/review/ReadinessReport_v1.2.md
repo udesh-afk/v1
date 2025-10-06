@@ -1,6 +1,6 @@
 # ReadinessReport_v1.2.md
 
-**Generated:** 2025-10-06T13:32:59+05:30
+**Generated:** 2025-10-06T22:35:33+05:30
 
 ## Executive Summary
 
@@ -8,8 +8,8 @@ MAP-HMS v1.0 readiness assessment against PRD_v1.1, ERD_v1.1, and API_Spec_v1.1.
 
 ### Quick Stats
 
-- **API Routes:** 80
-- **Migrations:** 38
+- **API Routes:** 83
+- **Migrations:** 40
 - **Models:** 36
 - **Policies:** 22
 - **Jobs:** 8

@@ -1,0 +1,16 @@
+{
+    "resources": [
+        "\/Users\/paragmasteh\/Downloads\/MAP\/api\/app\/Filament\/CampusManager\/Resources\/AttendanceSessionResource.php",
+        "\/Users\/paragmasteh\/Downloads\/MAP\/api\/app\/Filament\/CampusManager\/Resources\/GateEntryResource.php",
+        "\/Users\/paragmasteh\/Downloads\/MAP\/api\/app\/Filament\/CampusManager\/Resources\/GuestVisitResource.php",
+        "\/Users\/paragmasteh\/Downloads\/MAP\/api\/app\/Filament\/CampusManager\/Resources\/HostelResource.php",
+        "\/Users\/paragmasteh\/Downloads\/MAP\/api\/app\/Filament\/CampusManager\/Resources\/ImportJobResource.php",
+        "\/Users\/paragmasteh\/Downloads\/MAP\/api\/app\/Filament\/CampusManager\/Resources\/OutPassResource.php",
+        "\/Users\/paragmasteh\/Downloads\/MAP\/api\/app\/Filament\/CampusManager\/Resources\/RoomResource.php",
+        "\/Users\/paragmasteh\/Downloads\/MAP\/api\/app\/Filament\/CampusManager\/Resources\/TicketResource.php"
+    ],
+    "pages": [
+        "\/Users\/paragmasteh\/Downloads\/MAP\/api\/app\/Filament\/CampusManager\/Pages\/Dashboard.php"
+    ],
+    "widgets": []
+}
