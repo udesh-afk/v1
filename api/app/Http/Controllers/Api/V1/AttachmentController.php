@@ -64,6 +64,46 @@ class AttachmentController extends Controller
             'expires_in'    => 600,
             'max_bytes'     => (int)$data['size'],
             'mime'          => $data['mime'],
+            'headers' => [
+                'Content-Type' => $data['mime'],
+                // client must send this exact header when PUTing
+            ],
         ]);
+    }
+
+    /**
+     * Verify attachment size and integrity before saving comment
+     */
+    public static function verifyAttachment(string $attachmentKey): array
+    {
+        try {
+            $head = Storage::disk('s3')->getClient()->headObject([
+                'Bucket' => config('filesystems.disks.s3.bucket'),
+                'Key'    => $attachmentKey,
+            ]);
+            
+            $size = (int)($head['ContentLength'] ?? 0);
+            $maxSize = ((int)env('MAX_UPLOAD_MB',10) * 1024 * 1024);
+            
+            if ($size <= 0 || $size > $maxSize) {
+                return [
+                    'valid' => false,
+                    'error' => 'Invalid attachment size',
+                    'size' => $size,
+                    'max_size' => $maxSize,
+                ];
+            }
+            
+            return [
+                'valid' => true,
+                'size' => $size,
+                'content_type' => $head['ContentType'] ?? 'application/octet-stream',
+            ];
+        } catch (\Exception $e) {
+            return [
+                'valid' => false,
+                'error' => 'Attachment verification failed: ' . $e->getMessage(),
+            ];
+        }
     }
 }
