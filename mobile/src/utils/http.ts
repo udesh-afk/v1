@@ -1,6 +1,6 @@
 import axios, {AxiosInstance, AxiosError} from 'axios';
 import {getDeviceUuid} from './device';
-import appConfig from '../../app.config.sample.json';
+import appConfig from '../../app.config.json';
 
 // TODO: Replace with proper auth token management
 let authToken: string | null = null;

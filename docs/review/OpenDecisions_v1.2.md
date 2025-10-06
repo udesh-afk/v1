@@ -1,6 +1,6 @@
 # OpenDecisions_v1.2.md
 
-**Generated:** 2025-10-05T22:46:55+05:30
+**Generated:** 2025-10-06T10:33:01+05:30
 
 ## Open Architectural Decisions
 
