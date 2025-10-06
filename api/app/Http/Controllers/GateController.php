@@ -214,11 +214,15 @@ class GateController extends Controller
         // Calculate late minutes
         $lateMinutes = 0;
         if ($outpass && $outpass->valid_until) {
-            $now = Carbon::now();
-            $returnBy = Carbon::parse($outpass->valid_until);
+            $now = Carbon::now('Asia/Kolkata');
+            $returnBy = Carbon::parse($outpass->valid_until)->setTimezone('Asia/Kolkata');
             // If now > returnBy, student is late
             if ($now->greaterThan($returnBy)) {
-                $lateMinutes = (int) abs($now->diffInMinutes($returnBy, false));
+                $lateMinutes = (int) $now->diffInMinutes($returnBy, false);
+                // Ensure positive value for API response
+                if ($lateMinutes < 0) {
+                    $lateMinutes = abs($lateMinutes);
+                }
             }
         }
 

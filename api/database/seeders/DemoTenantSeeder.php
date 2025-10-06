@@ -205,6 +205,16 @@ class DemoTenantSeeder extends Seeder
                 'tenant_id' => $this->tenant->id,
                 'hostel_id' => $this->hostelMale->id,
             ]);
+            
+            // Assign Student role
+            $student->user->assignRole('Student');
+            
+            // Set password for first few students for testing
+            if ($i <= 5) {
+                $student->user->password = bcrypt('demo123');
+                $student->user->save();
+            }
+            
             $this->students[] = $student;
         }
 
@@ -214,6 +224,16 @@ class DemoTenantSeeder extends Seeder
                 'tenant_id' => $this->tenant->id,
                 'hostel_id' => $this->hostelFemale->id,
             ]);
+            
+            // Assign Student role
+            $student->user->assignRole('Student');
+            
+            // Set password for first few students for testing
+            if ($i <= 5) {
+                $student->user->password = bcrypt('demo123');
+                $student->user->save();
+            }
+            
             $this->students[] = $student;
         }
     }
@@ -250,13 +270,30 @@ class DemoTenantSeeder extends Seeder
 
     protected function createOutPasses(): void
     {
-        $today = now();
+        $today = now('Asia/Kolkata');
         $yesterday = $today->copy()->subDay();
 
+        // Get hostels that Guard has access to (first 2 hostels)
+        $guardHostels = Hostel::where('tenant_id', $this->tenant->id)->take(2)->get();
+        $allHostels = Hostel::where('tenant_id', $this->tenant->id)->get();
+
         // Create out-passes for today (mix of approved/pending)
-        for ($i = 0; $i < 25; $i++) {
+        // Ensure some are for Guard's accessible hostels
+        for ($i = 0; $i < 15; $i++) {
             OutPass::factory()->create([
                 'tenant_id' => $this->tenant->id,
+                'hostel_id' => $guardHostels->random()->id,
+                'status' => 'approved',
+                'decided_at' => $today,
+                'decision_by' => $this->staff['Rector']->id,
+                'valid_until' => $today->copy()->addHours(8),
+            ]);
+        }
+
+        for ($i = 0; $i < 10; $i++) {
+            OutPass::factory()->create([
+                'tenant_id' => $this->tenant->id,
+                'hostel_id' => $allHostels->random()->id,
                 'status' => 'approved',
                 'decided_at' => $today,
                 'decision_by' => $this->staff['Rector']->id,
@@ -267,6 +304,7 @@ class DemoTenantSeeder extends Seeder
         for ($i = 0; $i < 15; $i++) {
             OutPass::factory()->create([
                 'tenant_id' => $this->tenant->id,
+                'hostel_id' => $allHostels->random()->id,
                 'status' => 'pending',
                 'valid_until' => $today->copy()->addDay()->addHours(12),
             ]);
@@ -276,6 +314,7 @@ class DemoTenantSeeder extends Seeder
         for ($i = 0; $i < 10; $i++) {
             OutPass::factory()->create([
                 'tenant_id' => $this->tenant->id,
+                'hostel_id' => $allHostels->random()->id,
                 'status' => 'approved',
                 'decided_at' => $yesterday,
                 'decision_by' => $this->staff['Rector']->id,

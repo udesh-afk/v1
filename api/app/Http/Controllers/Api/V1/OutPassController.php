@@ -37,6 +37,12 @@ class OutPassController extends Controller
         $user = Auth::user();
         $idempotencyKey = $request->header('Idempotency-Key') ?: Str::uuid()->toString();
 
+        // Auto-fill student's hostel if not provided
+        $hostelId = $request->integer('hostel_id') ?: $user->student->hostel_id;
+        
+        // Auto-fill valid_until if not provided (default to 8 hours from now)
+        $validUntil = $request->date('valid_until') ?: now('Asia/Kolkata')->addHours(8);
+
         $outPass = OutPass::firstOrCreate(
             [
                 'tenant_id' => $user->tenant_id,
@@ -44,12 +50,12 @@ class OutPassController extends Controller
                 'idempotency_key' => $idempotencyKey,
             ],
             [
-                'hostel_id' => $request->integer('hostel_id'),
+                'hostel_id' => $hostelId,
                 'reason' => OutPassType::from($request->string('reason')->toString()),
                 'overnight' => $request->boolean('overnight'),
                 'status' => OutPassStatus::PENDING,
-                'requested_at' => now(),
-                'valid_until' => $request->date('valid_until'),
+                'requested_at' => now('Asia/Kolkata'),
+                'valid_until' => $validUntil,
                 'note' => $request->input('note'),
             ]
         );

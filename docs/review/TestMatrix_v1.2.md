@@ -1,12 +1,12 @@
 # TestMatrix_v1.2.md
 
-**Generated:** 2025-10-06T10:46:26+05:30
+**Generated:** 2025-10-06T12:15:47+05:30
 
 ## Test Coverage by Module
 
 | Module | Test Files | Status |
 |--------|------------|--------|
-| Feature | 66 | ✅ |
+| Feature | 70 | ✅ |
 | Unit | 6 | ✅ |
 
 ## All Test Files
@@ -58,6 +58,10 @@
 - Feature/Gate/GateVisitorsDbTest.php
 - Feature/Gate/GateVisitorsTest.php
 - Feature/Hostel/ListHostelsTest.php
+- Feature/MobileP0/GateLateReturnTest.php
+- Feature/MobileP0/MobileAuthPolicyTest.php
+- Feature/MobileP0/OutPassCreateTest.php
+- Feature/MobileP0/StudentNoticesTest.php
 - Feature/Observability/HealthzTest.php
 - Feature/Observability/HorizonAuthTest.php
 - Feature/Observability/JsonLoggingTest.php

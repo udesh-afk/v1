@@ -7,6 +7,7 @@
 - **Git SHA:** f536722d512de9ab9c64813e84d6641069cddfb3
 - **Tag:** v1.3-uat
 - **Environment:** Local Demo (localhost:8001)
+- **P0 Mobile Status:** ✅ **UNBLOCKED** (15/16 tests passing + 1 skipped)
 
 ---
 
@@ -173,6 +174,8 @@ make print-creds
 - **Quick Start:** `docs/QUICK_START.md`
 - **API Spec:** `api_spec_v_1_1.md`
 - **PRD:** `prd_v_1_1.md`
+- **P0 Mobile Report:** `docs/uat/mobile/P0_Unblock_Report.md`
+- **P1 Mobile Plan:** `docs/uat/mobile/P1_CoreRoles_Plan.md`
 
 ### **Testing Tools**
 - **Postman Collection:** `docs/postman/MAP-HMS_Demo.postman_collection.json`

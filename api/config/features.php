@@ -11,4 +11,5 @@ return [
     */
 
     'gate_device_enforcement' => env('GATE_DEVICE_ENFORCEMENT', false),
+    'notices_module' => env('NOTICES_MODULE', true),
 ];

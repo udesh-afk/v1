@@ -15,11 +15,11 @@ class StoreOutPassRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'hostel_id' => ['required', 'integer', 'exists:hostels,id'],
+            'hostel_id' => ['nullable', 'integer', 'exists:hostels,id'],
             'reason' => ['required', Rule::in(['normal', 'leave', 'sick'])],
             'overnight' => ['required', 'boolean'],
             'note' => ['nullable', 'string', 'max:500'],
-            'valid_until' => ['required', 'date', 'after:now'],
+            'valid_until' => ['nullable', 'date', 'after:now'],
         ];
     }
 }

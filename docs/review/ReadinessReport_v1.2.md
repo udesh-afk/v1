@@ -1,6 +1,6 @@
 # ReadinessReport_v1.2.md
 
-**Generated:** 2025-10-06T10:46:26+05:30
+**Generated:** 2025-10-06T12:15:47+05:30
 
 ## Executive Summary
 
@@ -13,7 +13,7 @@ MAP-HMS v1.0 readiness assessment against PRD_v1.1, ERD_v1.1, and API_Spec_v1.1.
 - **Models:** 36
 - **Policies:** 22
 - **Jobs:** 8
-- **Test Files:** 72
+- **Test Files:** 76
 
 ## Module Readiness Heatmap
 
