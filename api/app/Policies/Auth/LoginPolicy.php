@@ -16,7 +16,10 @@ class LoginPolicy
             return false;
         }
 
-        if ($user->kind !== 'Student' || $user->tenant_id === null) {
+        // Allow Students and mobile-enabled roles (Guard, Warden, Supervisors, Managers)
+        $mobileRoles = ['Student', 'Guard', 'Warden', 'HKSupervisor', 'RMSupervisor', 'LaundryManager', 'SportsManager'];
+        
+        if (!in_array($user->kind, $mobileRoles) || $user->tenant_id === null) {
             return false;
         }
 

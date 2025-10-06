@@ -66,3 +66,16 @@ MOB-1.5,Mobile Guard App,Gate IN recording with late detection,High,Blocked,AI A
 MOB-1.6,Mobile Guard App,Visitor management,High,Blocked,AI Assistant,2025-10-06,Blocked by authentication,Guard can allow/deny visitors,Authentication required,MOB-001,S2,Local Demo
 MOB-1.7,Mobile Guard App,Offline queue and retry,Medium,Pass,AI Assistant,2025-10-06,Implementation verified in code,Offline actions queued and retried,Offline queue implemented,MOB-002,S3,Local Demo
 MOB-1.8,Mobile Guard App,Automated test suite,Medium,Fail,AI Assistant,2025-10-06,Configuration issues prevent execution,All tests pass,All tests fail with config errors,MOB-002,S3,Local Demo
+MOB-2.1,Mobile Student App,Student authentication,High,Pass,AI Assistant,2025-10-06,Password fixed for demo student,Student can login via mobile API,Student login successful,MOB-003,S3,Local Demo
+MOB-2.2,Mobile Student App,Out-pass creation,High,Fail,AI Assistant,2025-10-06,API endpoint redirects instead of JSON,Student can create out-pass requests,HTML redirect returned,MOB-004,S2,Local Demo
+MOB-2.3,Mobile Student App,Notices viewing,Medium,Fail,AI Assistant,2025-10-06,Endpoint returns empty message,Student can view notices,Empty message returned,MOB-005,S3,Local Demo
+MOB-3.1,Mobile HK Supervisor,Ticket management,High,Pass,AI Assistant,2025-10-06,API-only testing,Supervisor can manage tickets,Full ticket data returned,MOB-006,S3,Local Demo
+MOB-3.2,Mobile HK Supervisor,Mobile UI availability,Medium,Fail,AI Assistant,2025-10-06,No mobile screens implemented,Supervisor has mobile UI,No mobile UI present,MOB-007,S2,Local Demo
+MOB-4.1,Mobile RM Supervisor,Ticket management,High,Pass,AI Assistant,2025-10-06,Same as HK Supervisor,Supervisor can manage tickets,Full ticket data returned,MOB-006,S3,Local Demo
+MOB-4.2,Mobile RM Supervisor,Mobile UI availability,Medium,Fail,AI Assistant,2025-10-06,No mobile screens implemented,Supervisor has mobile UI,No mobile UI present,MOB-007,S2,Local Demo
+MOB-5.1,Mobile Warden,Attendance session management,High,Pass,AI Assistant,2025-10-06,API-only testing,Warden can manage attendance,Session data returned,MOB-008,S3,Local Demo
+MOB-5.2,Mobile Warden,Mobile UI availability,Medium,Fail,AI Assistant,2025-10-06,No mobile screens implemented,Warden has mobile UI,No mobile UI present,MOB-007,S2,Local Demo
+MOB-6.1,Mobile Laundry Manager,Authentication,High,Pass,AI Assistant,2025-10-06,Feature-flagged module,Manager can access mobile API,Authentication successful,MOB-009,S3,Local Demo
+MOB-6.2,Mobile Laundry Manager,Mobile UI availability,Medium,Fail,AI Assistant,2025-10-06,No mobile screens implemented,Manager has mobile UI,No mobile UI present,MOB-007,S2,Local Demo
+MOB-7.1,Mobile Sports Manager,Authentication,High,Pass,AI Assistant,2025-10-06,Feature-flagged module,Manager can access mobile API,Authentication successful,MOB-009,S3,Local Demo
+MOB-7.2,Mobile Sports Manager,Mobile UI availability,Medium,Fail,AI Assistant,2025-10-06,No mobile screens implemented,Manager has mobile UI,No mobile UI present,MOB-007,S2,Local Demo
