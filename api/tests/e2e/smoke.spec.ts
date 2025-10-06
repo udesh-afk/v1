@@ -1,5 +1,9 @@
 import { test, expect } from '@playwright/test';
 
+/**
+ * @group slow
+ */
+
 test.beforeAll(async () => {
   // ensure fresh demo data
   const { execSync } = await import('node:child_process');

@@ -26,6 +26,93 @@ FEATURE_SUPER_ADMIN_REPORTS=true
 
 When flags are disabled, existing functionality remains unchanged.
 
+## Production Runbook
+
+### 1. Initial Deployment
+
+```bash
+# Enable features
+export FEATURE_SUPER_ADMIN_STAFF_MGMT=true
+export FEATURE_SUPER_ADMIN_REPORTS=true
+
+# Clear caches
+php artisan config:clear
+php artisan cache:clear
+
+# Run migrations
+php artisan migrate --force
+
+# Backfill existing staff assignments
+php artisan db:seed --class=StaffAssignmentBackfillSeeder --force
+
+# Start queue worker for reports
+php artisan queue:work --daemon
+```
+
+### 2. Queue Management
+
+**Development:**
+```bash
+# Start queue worker
+php artisan queue:work --daemon
+
+# Or use the provided script
+./scripts/queue-worker.sh
+```
+
+**Production (PM2):**
+```bash
+# Install PM2
+npm install -g pm2
+
+# Start services
+pm2 start ecosystem.config.js
+
+# Monitor
+pm2 status
+pm2 logs map-hms-queue
+```
+
+### 3. Rollback (Instant)
+
+If issues arise, disable features instantly:
+
+```bash
+# Disable features
+export FEATURE_SUPER_ADMIN_STAFF_MGMT=false
+export FEATURE_SUPER_ADMIN_REPORTS=false
+
+# Clear caches
+php artisan config:clear
+php artisan cache:clear
+
+# All new UI disappears; legacy flows continue unchanged
+```
+
+### 4. Monitoring
+
+**Health Checks:**
+```bash
+# System health
+curl http://localhost:8001/healthz
+
+# Queue status
+php artisan queue:monitor
+
+# Report generation status
+php artisan tinker
+>>> \App\Models\Report::where('status', 'running')->count()
+```
+
+**Logs:**
+```bash
+# Application logs
+tail -f storage/logs/laravel.log
+
+# Queue logs (if using PM2)
+pm2 logs map-hms-queue
+```
+
 ## Staff Management
 
 ### Creating Staff Users

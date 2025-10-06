@@ -11,6 +11,9 @@ use Illuminate\Support\Facades\Queue;
 use Spatie\Permission\Models\Role;
 use Tests\TestCase;
 
+/**
+ * @group slow
+ */
 class ReportsTest extends TestCase
 {
     use RefreshDatabase;

@@ -21,7 +21,7 @@ class UserFactory extends Factory
             'phone' => $this->faker->unique()->e164PhoneNumber(),
             'name' => $this->faker->name(),
             'email' => $this->faker->unique()->safeEmail(),
-            'kind' => 'Student',
+            'kind' => 'student',
             'archived' => false,
             'archived_at' => null,
         ];
@@ -29,7 +29,7 @@ class UserFactory extends Factory
 
     public function student(): static
     {
-        return $this->state(fn (): array => ['kind' => 'Student'])
+        return $this->state(fn (): array => ['kind' => 'student'])
             ->afterCreating(function (User $user): void {
                 Student::factory()->create([
                     'tenant_id' => $user->tenant_id,
@@ -40,11 +40,26 @@ class UserFactory extends Factory
 
     public function rector(): static
     {
-        return $this->state(fn (): array => ['kind' => 'Rector']);
+        return $this->state(fn (): array => ['kind' => 'rector']);
     }
 
     public function campusManager(): static
     {
-        return $this->state(fn (): array => ['kind' => 'CampusManager']);
+        return $this->state(fn (): array => ['kind' => 'campusmanager']);
+    }
+
+    public function guard(): static
+    {
+        return $this->state(fn (): array => ['kind' => 'guard']);
+    }
+
+    public function warden(): static
+    {
+        return $this->state(fn (): array => ['kind' => 'warden']);
+    }
+
+    public function superAdmin(): static
+    {
+        return $this->state(fn (): array => ['kind' => 'superadmin']);
     }
 }
