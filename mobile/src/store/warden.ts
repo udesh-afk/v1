@@ -1,0 +1,200 @@
+import { create } from 'zustand';
+import { apiClient } from '../utils/http';
+
+export interface AttendanceSession {
+  id: string;
+  tenant_id: string;
+  hostel_id: string;
+  date: string;
+  start_time: string;
+  end_time: string;
+  status: 'scheduled' | 'active' | 'closed';
+  created_at: string;
+  updated_at: string;
+  hostel?: {
+    name: string;
+  };
+}
+
+export interface Room {
+  id: string;
+  number: string;
+  hostel_id: string;
+  capacity: number;
+  room_type: string;
+  beds?: Array<{
+    id: string;
+    code: string;
+    status: 'available' | 'occupied';
+    student?: {
+      id: string;
+      student_uid: string;
+      user: {
+        name: string;
+        email: string;
+      };
+    };
+  }>;
+}
+
+export interface RoomRoster {
+  room_id: string;
+  room_number: string;
+  marks: Array<{
+    student_id: string;
+    student_name: string;
+    student_uid: string;
+    status: 'present' | 'absent' | 'leave';
+    marked_at?: string;
+    marked_by?: string;
+  }>;
+  submitted: boolean;
+  submitted_at?: string;
+  submitted_by?: string;
+}
+
+interface WardenStore {
+  // State
+  session: AttendanceSession | null;
+  rooms: Room[];
+  roster: RoomRoster | null;
+  loading: {
+    session: boolean;
+    rooms: boolean;
+    roster: boolean;
+    marking: boolean;
+    submitting: boolean;
+  };
+  error: string | null;
+
+  // Actions
+  loadToday: () => Promise<void>;
+  loadRooms: (sessionId: string) => Promise<void>;
+  loadRoster: (sessionId: string, roomId: string) => Promise<void>;
+  mark: (sessionId: string, roomId: string, studentId: string, status: 'present' | 'absent' | 'leave') => Promise<void>;
+  submitRoom: (sessionId: string, roomId: string) => Promise<void>;
+  clearError: () => void;
+}
+
+export const useWardenStore = create<WardenStore>((set, get) => ({
+  // Initial state
+  session: null,
+  rooms: [],
+  roster: null,
+  loading: {
+    session: false,
+    rooms: false,
+    roster: false,
+    marking: false,
+    submitting: false,
+  },
+  error: null,
+
+  // Actions
+  loadToday: async () => {
+    set(state => ({ 
+      loading: { ...state.loading, session: true },
+      error: null 
+    }));
+
+    try {
+      const response = await apiClient.get('/attendance/session/today');
+      set({ 
+        session: response.data.data || null,
+        loading: { ...get().loading, session: false }
+      });
+    } catch (error: any) {
+      set({ 
+        error: error.response?.data?.message || 'Failed to load today\'s session',
+        loading: { ...get().loading, session: false }
+      });
+    }
+  },
+
+  loadRooms: async (sessionId: string) => {
+    set(state => ({ 
+      loading: { ...state.loading, rooms: true },
+      error: null 
+    }));
+
+    try {
+      const response = await apiClient.get(`/attendance/sessions/${sessionId}/rooms`);
+      set({ 
+        rooms: response.data.data || [],
+        loading: { ...get().loading, rooms: false }
+      });
+    } catch (error: any) {
+      set({ 
+        error: error.response?.data?.message || 'Failed to load rooms',
+        loading: { ...get().loading, rooms: false }
+      });
+    }
+  },
+
+  loadRoster: async (sessionId: string, roomId: string) => {
+    set(state => ({ 
+      loading: { ...state.loading, roster: true },
+      error: null 
+    }));
+
+    try {
+      const response = await apiClient.get(`/attendance/sessions/${sessionId}/rooms/${roomId}`);
+      set({ 
+        roster: response.data.data || null,
+        loading: { ...get().loading, roster: false }
+      });
+    } catch (error: any) {
+      set({ 
+        error: error.response?.data?.message || 'Failed to load room roster',
+        loading: { ...get().loading, roster: false }
+      });
+    }
+  },
+
+  mark: async (sessionId: string, roomId: string, studentId: string, status: 'present' | 'absent' | 'leave') => {
+    set(state => ({ 
+      loading: { ...state.loading, marking: true },
+      error: null 
+    }));
+
+    try {
+      await apiClient.post(`/attendance/sessions/${sessionId}/rooms/${roomId}/mark`, {
+        student_id: studentId,
+        status: status,
+      });
+
+      // Reload roster to get updated marks
+      await get().loadRoster(sessionId, roomId);
+      
+      set({ loading: { ...get().loading, marking: false } });
+    } catch (error: any) {
+      set({ 
+        error: error.response?.data?.message || 'Failed to mark attendance',
+        loading: { ...get().loading, marking: false }
+      });
+    }
+  },
+
+  submitRoom: async (sessionId: string, roomId: string) => {
+    set(state => ({ 
+      loading: { ...state.loading, submitting: true },
+      error: null 
+    }));
+
+    try {
+      await apiClient.post(`/attendance/sessions/${sessionId}/rooms/${roomId}/submit`);
+
+      // Reload roster to get updated submission status
+      await get().loadRoster(sessionId, roomId);
+      
+      set({ loading: { ...get().loading, submitting: false } });
+    } catch (error: any) {
+      set({ 
+        error: error.response?.data?.message || 'Failed to submit room',
+        loading: { ...get().loading, submitting: false }
+      });
+    }
+  },
+
+  clearError: () => set({ error: null }),
+}));
