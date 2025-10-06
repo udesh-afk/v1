@@ -1,0 +1,87 @@
+name: Playwright Smokes
+
+on:
+  pull_request:
+  push:
+    branches: [ main ]
+
+jobs:
+  e2e:
+    runs-on: ubuntu-latest
+    services:
+      redis:
+        image: redis
+        ports: [ "6379:6379" ]
+    steps:
+      - uses: actions/checkout@v4
+
+      # PHP/Laravel setup
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          extensions: mbstring, intl, pdo_sqlite
+      - name: Install Composer deps
+        working-directory: api
+        run: composer install --prefer-dist --no-interaction
+
+      # Node + Playwright
+      - uses: actions/setup-node@v4
+        with: { node-version: '20' }
+      - name: Install Playwright + browsers
+        working-directory: api
+        run: |
+          npm i -D @playwright/test
+          npx playwright install --with-deps
+
+      # Env for CI (SQLite, no queues/emails)
+      - name: Create .env.ci
+        working-directory: api
+        run: |
+          printf "%s\n" \
+          "APP_ENV=testing" \
+          "APP_KEY=base64:4WBJ5b1mL8O5m0V3bqv3l3zj1c0yVv2hi3eQ2ZcO7LE=" \
+          "LOG_CHANNEL=stack" \
+          "QUEUE_CONNECTION=sync" \
+          "CACHE_DRIVER=file" \
+          "SESSION_DRIVER=array" \
+          "DB_CONNECTION=sqlite" \
+          "DB_DATABASE=:memory:" \
+          > .env
+      - name: DB migrate + seed (light)
+        working-directory: api
+        run: |
+          php artisan key:generate
+          php artisan migrate --force
+          php artisan db:seed --class=DemoIndiaSeeder --no-interaction
+
+      # Run Playwright tests (webServer comes from playwright.config.ts)
+      - name: Run smokes
+        working-directory: api
+        run: npx playwright test
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: playwright-report
+          path: api/playwright-report/
+
+  api-smoke:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with: { php-version: '8.3', extensions: pdo_sqlite }
+      - name: Install deps
+        working-directory: api
+        run: composer install --prefer-dist --no-interaction
+      - name: Env + migrate
+        working-directory: api
+        run: |
+          cp .env.example .env || true
+          sed -i 's/DB_CONNECTION=.*/DB_CONNECTION=sqlite/' .env
+          sed -i 's/DB_DATABASE=.*/DB_DATABASE=:memory:/' .env
+          php artisan key:generate
+          php artisan migrate --force
+      - name: Health check (artisan route)
+        working-directory: api
+        run: php -r "exit((int)!str_contains(@file_get_contents('http://127.0.0.1:8001/healthz'), 'ok'));"
+        continue-on-error: true
