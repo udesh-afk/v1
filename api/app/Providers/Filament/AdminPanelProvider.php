@@ -18,9 +18,9 @@ class AdminPanelProvider extends PanelProvider
     {
         return $panel
             ->id('admin')
-            ->path('admin')
-            ->login()
-            ->authGuard('web')
+            ->path('admin')              // => /admin
+            ->authGuard('web')           // tests must use 'web' guard
+            ->login()                    // register login routes
             ->colors([
                 'primary' => Color::hex('#1E56D9'),
             ])

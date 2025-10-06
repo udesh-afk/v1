@@ -6,11 +6,25 @@ use App\Models\User;
 use App\Models\Tenant;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Spatie\Permission\Models\Role;
+use Spatie\Permission\PermissionRegistrar;
 use Tests\TestCase;
 
 class AdminPanelAccessTest extends TestCase
 {
     use RefreshDatabase;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+        
+        // Spatie caches permissions between requests; ensure a clean slate
+        app(PermissionRegistrar::class)->forgetCachedPermissions();
+        
+        // Ensure roles exist for tests
+        Role::firstOrCreate(['name' => 'Super Admin']);
+        Role::firstOrCreate(['name' => 'Campus Manager']);
+        Role::firstOrCreate(['name' => 'Guard']);
+    }
 
     public function test_super_admin_can_access_admin_panel()
     {
@@ -19,22 +33,25 @@ class AdminPanelAccessTest extends TestCase
         $user = User::factory()->superAdmin()->create(['tenant_id' => $tenant->id]);
         
         // Assign Super Admin role
-        $superAdminRole = Role::firstOrCreate(['name' => 'Super Admin']);
-        $user->assignRole($superAdminRole);
+        $user->assignRole('Super Admin');
         
         // Debug: Check if user has role
         $this->assertTrue($user->hasRole('Super Admin'));
         
         // Test access
-        $response = $this->actingAs($user, 'web')->get('/admin');
+        $this->actingAs($user, 'web');         // ✅ use web guard
+        $this->withoutMiddleware(\Illuminate\Foundation\Http\Middleware\VerifyCsrfToken::class);
+
+        $response = $this->get('/admin');      // no Accept: application/json
         
         // Debug: Check response
         if ($response->getStatusCode() !== 200) {
             echo "Response status: " . $response->getStatusCode() . PHP_EOL;
-            echo "Response content: " . $response->getContent() . PHP_EOL;
+            echo "Response content: " . substr($response->getContent(), 0, 500) . PHP_EOL;
         }
         
-        $response->assertStatus(200);
+        $response->assertOk()                       // or ->assertSee('Dashboard')
+            ->assertSee('Dashboard');
     }
 
     public function test_non_super_admin_cannot_access_admin_panel()
@@ -44,12 +61,10 @@ class AdminPanelAccessTest extends TestCase
         $user = User::factory()->guard()->create(['tenant_id' => $tenant->id]);
         
         // Assign Guard role
-        $guardRole = Role::firstOrCreate(['name' => 'Guard']);
-        $user->assignRole($guardRole);
+        $user->assignRole('Guard');
         
         // Test access
-        $response = $this->actingAs($user, 'web')->get('/admin');
-        
-        $response->assertStatus(403);
+        $this->actingAs($user, 'web');
+        $this->get('/admin')->assertForbidden(); // Filament returns 403 when authed but unauthorized
     }
 }

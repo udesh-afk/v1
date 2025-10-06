@@ -62,15 +62,13 @@ class User extends Authenticatable
 
     public function canAccessPanel(Panel $panel): bool
     {
-        // normalize role checks in case DB has mixed case names
-        $has = fn(array $roles) => $this->roles()
-            ->whereIn('name', $roles)
-            ->exists();
+        // Normalize kinds/roles for safety
+        $kind = strtolower((string) $this->kind);
+        $isSuper = $this->hasRole('Super Admin');
 
         return match ($panel->getId()) {
-            'admin' => $has(['Super Admin']),
-            'campus-manager' => $has(['Campus Manager', 'Rector', 'Super Admin']),
-            // add more panels if you have them
+            'admin' => $isSuper, // only Super Admin
+            'campus-manager' => $isSuper || $kind === 'campus_manager' || $this->hasRole('Campus Manager') || $this->hasRole('Rector'),
             default => false,
         };
     }
