@@ -1,7 +1,7 @@
 # MAP-HMS Quick Start Guide
 
-**Version:** v1.2  
-**Date:** October 1, 2025
+**Version:** v1.3-P1  
+**Date:** October 6, 2025
 
 ---
 
@@ -36,6 +36,11 @@ Shows all login credentials and access URLs.
 | **API Base** | http://localhost:8001/api/v1 | Use phone + password for login |
 
 **📖 Complete Demo Guide:** See [DemoGuide_v1.3.md](demo/DemoGuide_v1.3.md) for 8 detailed UAT scenarios.
+
+**📱 Mobile UAT Guides:**
+- [Student Mobile UAT](uat/mobile/student.md) - Out-pass creation, notices viewing
+- [Warden Mobile UAT](uat/mobile/warden.md) - Attendance session management  
+- [Supervisor Mobile UAT](uat/mobile/supervisors.md) - Ticket queue and assignment
 
 ---
 
@@ -146,12 +151,23 @@ curl -X POST http://localhost:8000/api/v1/gate/out \
 
 ---
 
-## ⚠️ Known Gaps
+## ⚠️ Known Limitations
 
+### P1 Mobile Scope
 - 🛑 **Tickets Module** - Not implemented (defer to v1.1)
 - 🛑 **Payments S3 Mode** - Not implemented (defer to v1.1)
 - ⚠️ **Step-up OTP** - Security control pending
 - ⚠️ **Limited Test Coverage** - Laundry & Sports modules
+
+### Mobile Known Issues (P1)
+- **Jest Tests:** Failing due to missing native module mocks (NetInfo, AsyncStorage)
+- **Offline Support:** Not implemented (planned for P2)
+- **Push Notifications:** Not implemented (planned for P2)
+- **File Uploads:** Basic implementation only (enhancements planned for P2)
+
+### Feature Flags
+- `gate_device_enforcement=false` - Disabled for broad UAT compatibility
+- `notices_module=true` - Enabled for student notices functionality
 
 See `docs/review/GapPatchPlan_v1.2.md` for details.
 
