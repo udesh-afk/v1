@@ -20,11 +20,12 @@ class OnboardingWizardService
         return DB::transaction(function () use ($data) {
             $wizard = OnboardingWizard::query()
                 ->create([
-                    'payload' => Arr::only($data, ['tenant', 'campus', 'hostel']),
+                    'payload' => Arr::only($data, ['tenant', 'campus', 'hostel', 'staff']), // ← keep staff
                     'ready_checks' => [
                         'rector_present' => false,
                         'campus_manager_present' => false,
                         'hostel_configured' => false,
+                        'staff_provisioned' => false,
                     ],
                 ]);
 
@@ -98,14 +99,23 @@ class OnboardingWizardService
 
     private function provisionStaff(Tenant $tenant, array $data): void
     {
-        $staff = Arr::get($data, 'rector');
-        if ($staff) {
-            $this->createUser($tenant, 'Rector', $staff['phone'] ?? null);
-        }
-
-        $campusManager = Arr::get($data, 'campus_manager');
-        if ($campusManager) {
-            $this->createUser($tenant, 'CampusManager', $campusManager['phone'] ?? null);
+        $staff = data_get($data, 'staff', []);
+        foreach ($staff as $item) {
+            $user = User::firstOrCreate(
+                ['email' => $item['email']],
+                [
+                    'tenant_id' => $tenant->id,
+                    'name' => $item['name'],
+                    'kind' => 'staff',
+                    'password' => bcrypt($item['password'] ?? Str::random(16)),
+                    'role_hint' => $item['role'] ?? null,
+                    'phone' => $item['phone'] ?? null,
+                ]
+            );
+            $user->syncRoles([$item['role']]);                // Spatie roles
+            if (!empty($item['hostel_ids'])) {
+                $user->staffHostels()->syncWithoutDetaching($item['hostel_ids']);
+            }
         }
     }
 

@@ -14,6 +14,8 @@ import { devtools } from 'zustand/middleware';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { login, logout } from '../api/auth';
 import { identify, track } from '../lib/analytics';
+import { api } from '../lib/api';
+import { migrateToken } from '../lib/token-migrate';
 
 export type AuthState = {
   user: ReturnType<typeof getInitialUser> | null;
@@ -75,32 +77,38 @@ export const useAuthStore = create<AuthState>()(
         track('logout');
       } finally {
         set({ user: null, token: null, role: null, loading: false });
-        await AsyncStorage.removeItem('auth_token');
+        await AsyncStorage.removeItem('@map/token');
       }
     },
     async bootstrap() {
       try {
-        const token = await AsyncStorage.getItem('auth_token');
+        // Migrate old token key
+        await migrateToken();
+        
+        const token = await AsyncStorage.getItem('@map/token');
         if (token) {
-          // Verify token and get user info
-          const response = await fetch(`${process.env.API_URL}/api/v1/students/me`, {
-            headers: { Authorization: `Bearer ${token}` }
-          });
-          if (response.ok) {
-            const user = await response.json();
+          // Set token in API client
+          api.defaults.headers.Authorization = `Bearer ${token}`;
+          
+          try {
+            // Verify token and get user info
+            const response = await api.get('/student/me');
+            const user = response.data;
             set({ 
               user: user, 
               token: token,
               role: user.role || 'Student'
             });
-          } else {
+          } catch (error) {
             // Token invalid, clear it
-            await AsyncStorage.removeItem('auth_token');
+            await AsyncStorage.removeItem('@map/token');
+            delete api.defaults.headers.Authorization;
           }
         }
       } catch (error) {
         // Clear invalid token
-        await AsyncStorage.removeItem('auth_token');
+        await AsyncStorage.removeItem('@map/token');
+        delete api.defaults.headers.Authorization;
       }
     },
   })),

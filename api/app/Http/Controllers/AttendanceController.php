@@ -354,21 +354,6 @@ class AttendanceController extends Controller
         return response()->json(['students'=>$students->values()]);
     }
 
-    public function mark(Request $r, $sid, $rid) {
-        $data = $r->validate([
-            'student_id'=>'required|exists:students,id',
-            'status'=>'required|in:present,absent,leave'
-        ]);
-        $session = AttendanceSession::where('tenant_id', auth()->user()->tenant_id)->findOrFail($sid);
-        $this->authorize('updateSession', $session);
-
-        AttendanceMark::updateOrCreate(
-            ['attendance_session_id'=>$sid,'student_id'=>$data['student_id']],
-            ['status'=>$data['status'],'marked_by_user_id'=>auth()->id(),'marked_at'=>now()]
-        );
-
-        return response()->json(['ok'=>true]);
-    }
 
     public function submit($sid, $rid) {
         $session = AttendanceSession::where('tenant_id', auth()->user()->tenant_id)->findOrFail($sid);
