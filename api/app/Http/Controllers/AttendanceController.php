@@ -28,8 +28,10 @@ class AttendanceController extends Controller
         $user = $request->user();
 
         // Find first visible hostel for the user
+        $hostelIds = \App\Support\HostelScope::idsFor($user);
         $hostel = Hostel::query()
             ->where('tenant_id', $user->tenant_id)
+            ->whereIn('id', $hostelIds)
             ->first();
 
         if (! $hostel) {
@@ -320,16 +322,23 @@ class AttendanceController extends Controller
     }
 
     public function history(Request $r) {
+        $user = auth()->user();
+        $hostelIds = \App\Support\HostelScope::idsFor($user);
         $days = min(max((int)$r->query('days', 14), 1), 60);
         $sessions = AttendanceSession::query()
-            ->where('tenant_id', auth()->user()->tenant_id)
+            ->where('tenant_id', $user->tenant_id)
+            ->whereIn('hostel_id', $hostelIds)
             ->whereBetween('scheduled_at', [now()->subDays($days), now()->addDay()])
             ->orderByDesc('scheduled_at')->limit(60)->get(['id','scheduled_at','status','meta']);
         return response()->json($sessions);
     }
 
     public function room($sid, $rid) {
-        $session = AttendanceSession::where('tenant_id', auth()->user()->tenant_id)->findOrFail($sid);
+        $user = auth()->user();
+        $hostelIds = \App\Support\HostelScope::idsFor($user);
+        $session = AttendanceSession::where('tenant_id', $user->tenant_id)
+            ->whereIn('hostel_id', $hostelIds)
+            ->findOrFail($sid);
         $this->authorize('viewSession', $session);
 
         $students = RoomBed::where('room_id', $rid)->with('student.user:id,name')->get()

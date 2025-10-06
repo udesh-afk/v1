@@ -73,11 +73,9 @@ class TicketController extends Controller
         }
 
         // Apply scoping based on user role
-        if ($request->user()->hasRole(['Warden', 'HKSupervisor', 'RMSupervisor', 'Guard', 'LaundryManager', 'SportsManager'])) {
-            $userHostelIds = $request->user()->hostel_ids ?? [];
-            if (! empty($userHostelIds)) {
-                $query->inHostels($userHostelIds);
-            }
+        $hostelIds = \App\Support\HostelScope::idsFor($request->user());
+        if (!empty($hostelIds)) {
+            $query->inHostels($hostelIds);
         }
 
         $tickets = $query->orderBy('created_at', 'desc')
