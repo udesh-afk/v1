@@ -238,5 +238,172 @@ class KpisRepository
             ];
         });
     }
+
+    // Super Admin KPIs
+    public function totalHostels(int $tenantId): int
+    {
+        return \App\Models\Hostel::where('tenant_id', $tenantId)->count();
+    }
+
+    public function bedsUtilizationPercent(int $tenantId): float
+    {
+        $occupancy = $this->occupancy($tenantId);
+        return $occupancy['utilization'];
+    }
+
+    public function availableBeds(int $tenantId): int
+    {
+        $occupancy = $this->occupancy($tenantId);
+        return $occupancy['available'];
+    }
+
+    public function outPassesToday(int $tenantId): array
+    {
+        $today = now()->startOfDay();
+        $tomorrow = now()->addDay()->startOfDay();
+        
+        $total = OutPass::where('tenant_id', $tenantId)
+            ->whereBetween('created_at', [$today, $tomorrow])
+            ->count();
+            
+        $approved = OutPass::where('tenant_id', $tenantId)
+            ->whereBetween('created_at', [$today, $tomorrow])
+            ->where('status', 'approved')
+            ->count();
+            
+        $pending = OutPass::where('tenant_id', $tenantId)
+            ->whereBetween('created_at', [$today, $tomorrow])
+            ->where('status', 'pending')
+            ->count();
+            
+        return [
+            'total' => $total,
+            'approved' => $approved,
+            'pending' => $pending,
+        ];
+    }
+
+    public function lateReturnsToday(int $tenantId): int
+    {
+        $today = now()->startOfDay();
+        $tomorrow = now()->addDay()->startOfDay();
+        
+        return OutPass::where('tenant_id', $tenantId)
+            ->whereBetween('created_at', [$today, $tomorrow])
+            ->where('status', 'approved')
+            ->where('expected_return', '<', now())
+            ->whereNull('returned_at')
+            ->count();
+    }
+
+    public function ticketsOpenByPriority(int $tenantId): array
+    {
+        $p1 = Ticket::where('tenant_id', $tenantId)
+            ->where('status', 'open')
+            ->where('priority', 'P1')
+            ->count();
+            
+        $p2 = Ticket::where('tenant_id', $tenantId)
+            ->where('status', 'open')
+            ->where('priority', 'P2')
+            ->count();
+            
+        $p3 = Ticket::where('tenant_id', $tenantId)
+            ->where('status', 'open')
+            ->where('priority', 'P3')
+            ->count();
+            
+        return [
+            'P1' => $p1,
+            'P2' => $p2,
+            'P3' => $p3,
+            'total' => $p1 + $p2 + $p3,
+        ];
+    }
+
+    public function ticketsSlaBreachedOpen(int $tenantId): int
+    {
+        return Ticket::where('tenant_id', $tenantId)
+            ->where('status', 'open')
+            ->where('sla_deadline', '<', now())
+            ->count();
+    }
+
+    public function attendanceClosure7dPercent(int $tenantId): float
+    {
+        $sevenDaysAgo = now()->subDays(7)->startOfDay();
+        
+        $totalSessions = AttendanceSession::where('tenant_id', $tenantId)
+            ->where('created_at', '>=', $sevenDaysAgo)
+            ->count();
+            
+        $closedSessions = AttendanceSession::where('tenant_id', $tenantId)
+            ->where('created_at', '>=', $sevenDaysAgo)
+            ->whereNotNull('closed_at')
+            ->count();
+            
+        return $totalSessions > 0 ? round(($closedSessions / $totalSessions) * 100, 1) : 0;
+    }
+
+    public function checklistOnTime7dPercent(int $tenantId): float
+    {
+        $sevenDaysAgo = now()->subDays(7)->startOfDay();
+        
+        $totalInstances = ChecklistInstance::where('tenant_id', $tenantId)
+            ->where('created_at', '>=', $sevenDaysAgo)
+            ->count();
+            
+        $onTimeInstances = ChecklistInstance::where('tenant_id', $tenantId)
+            ->where('created_at', '>=', $sevenDaysAgo)
+            ->where('completed_at', '<=', DB::raw('due_at'))
+            ->count();
+            
+        return $totalInstances > 0 ? round(($onTimeInstances / $totalInstances) * 100, 1) : 0;
+    }
+
+    public function deviceHealth(int $tenantId): array
+    {
+        $total = GateDevice::where('tenant_id', $tenantId)->count();
+        $active = GateDevice::where('tenant_id', $tenantId)
+            ->where('last_seen_at', '>', now()->subMinutes(10))
+            ->count();
+        $stale = $total - $active;
+        
+        return [
+            'total' => $total,
+            'active' => $active,
+            'stale' => $stale,
+        ];
+    }
+
+    public function attendanceClosure7dTrend(int $tenantId): array
+    {
+        $dates = [];
+        $percentages = [];
+        
+        for ($i = 6; $i >= 0; $i--) {
+            $date = now()->subDays($i)->startOfDay();
+            $nextDate = $date->copy()->addDay();
+            
+            $totalSessions = AttendanceSession::where('tenant_id', $tenantId)
+                ->whereBetween('created_at', [$date, $nextDate])
+                ->count();
+                
+            $closedSessions = AttendanceSession::where('tenant_id', $tenantId)
+                ->whereBetween('created_at', [$date, $nextDate])
+                ->whereNotNull('closed_at')
+                ->count();
+                
+            $percentage = $totalSessions > 0 ? round(($closedSessions / $totalSessions) * 100, 1) : 0;
+            
+            $dates[] = $date->format('M j');
+            $percentages[] = $percentage;
+        }
+        
+        return [
+            'dates' => $dates,
+            'percentages' => $percentages,
+        ];
+    }
 }
 

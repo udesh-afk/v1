@@ -286,21 +286,7 @@ class GateController extends Controller
 
     private function getAccessibleHostelIds($user): array
     {
-        if ($user->hasRole('Super Admin') || $user->hasRole('Campus Manager')) {
-            return \App\Models\Hostel::where('tenant_id', $user->tenant_id)
-                ->pluck('id')
-                ->toArray();
-        }
-
-        if ($user->hasRole('Guard')) {
-            // For now, return all hostels in tenant
-            // Later this can be restricted to assigned hostels
-            return \App\Models\Hostel::where('tenant_id', $user->tenant_id)
-                ->pluck('id')
-                ->toArray();
-        }
-
-        return [];
+        return \App\Support\HostelScope::idsFor($user);
     }
 
     private function resolveStudent(array $validated, int $tenantId): ?Student

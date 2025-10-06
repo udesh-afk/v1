@@ -11,7 +11,6 @@ use App\Http\Controllers\Api\V1\HostelController;
 use App\Http\Controllers\VisitorsController;
 use App\Http\Controllers\Api\V1\Imports\RoomAllotmentImportController;
 use App\Http\Controllers\Api\V1\Imports\StudentImportController;
-use App\Http\Controllers\Api\V1\LaundryController;
 use App\Http\Controllers\Api\V1\LaundryCycleController;
 use App\Http\Controllers\Api\V1\NoticeController;
 use App\Http\Controllers\Api\V1\OnboardingController;
@@ -23,6 +22,11 @@ use App\Http\Controllers\Api\V1\SportsEquipmentController;
 use App\Http\Controllers\Api\V1\SportsEventController;
 use App\Http\Controllers\Api\V1\DeviceController;
 use App\Http\Controllers\Api\V1\AttachmentController;
+use App\Http\Controllers\Api\V1\OtpController;
+use App\Http\Controllers\Api\V1\PaymentsController;
+use App\Http\Controllers\Api\V1\StudentMeController;
+use App\Http\Controllers\Api\V1\LaundryController;
+use App\Http\Controllers\Api\V1\SportsController;
 use App\Http\Controllers\TicketController;
 use App\Http\Controllers\TicketCommentController;
 use Illuminate\Support\Facades\Route;
@@ -158,7 +162,47 @@ Route::prefix('v1')->group(function (): void {
         });
 
         // P2: Push notification device management
-        Route::post('devices/push/register', [DeviceController::class, 'register']);
-        Route::delete('devices/push/{token}', [DeviceController::class, 'unregister']);
+        Route::post('devices/register', [DeviceController::class, 'register']);
+        
+        // P2: File attachment presign
+        Route::post('attachments/presign', [AttachmentController::class, 'presign']);
+        
+        // P3: OTP endpoints
+        Route::prefix('otp')->group(function (): void {
+            Route::post('start', [\App\Http\Controllers\Api\V1\OtpController::class,'start']);
+            Route::post('verify', [\App\Http\Controllers\Api\V1\OtpController::class,'verify']);
+        });
+        
+        // P3: Payments endpoints
+        Route::prefix('payments')->group(function (): void {
+            Route::get('/', [\App\Http\Controllers\Api\V1\PaymentsController::class,'index']);
+            Route::post('/', [\App\Http\Controllers\Api\V1\PaymentsController::class,'store']);
+        });
+        
+        // Student profile endpoint
+        Route::get('/students/me', [StudentMeController::class,'show']);
+        
+        // Warden session history + room marking
+        Route::prefix('attendance')->group(function (): void {
+            Route::get('/sessions/history', [\App\Http\Controllers\AttendanceController::class,'history']);
+            Route::get('/sessions/{sid}/rooms/{rid}', [\App\Http\Controllers\AttendanceController::class,'room']);
+            Route::post('/sessions/{sid}/rooms/{rid}/mark', [\App\Http\Controllers\AttendanceController::class,'mark']);
+            Route::post('/sessions/{sid}/rooms/{rid}/submit', [\App\Http\Controllers\AttendanceController::class,'submit']);
+        });
+        
+        // Laundry manager endpoints
+        Route::prefix('laundry')->group(function (): void {
+            Route::get('/cycles', [LaundryController::class,'index']);
+            Route::get('/cycles/{id}', [LaundryController::class,'show']);
+            Route::post('/cycles/{id}/status', [LaundryController::class,'status']);
+        });
+        
+        // Sports manager endpoints
+        Route::prefix('sports')->group(function (): void {
+            Route::get('/events', [SportsController::class,'index']);
+            Route::get('/events/{id}', [SportsController::class,'show']);
+            Route::post('/events/{id}/enrollments', [SportsController::class,'enroll']);
+            Route::delete('/enrollments/{id}', [SportsController::class,'unenroll']);
+        });
     });
 });

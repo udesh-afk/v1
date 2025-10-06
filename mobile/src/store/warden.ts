@@ -62,12 +62,15 @@ export interface SessionHistoryItem {
   attendance_percentage: number;
 }
 
+type StudentRow = { student_id:number; name:string; map_student_id:string; status:'present'|'absent'|'leave'|null };
+
 interface WardenStore {
   // State
   session: AttendanceSession | null;
   rooms: Room[];
   roster: RoomRoster | null;
   sessionHistory: SessionHistoryItem[];
+  roster: Record<number, StudentRow[]>; // by roomId
   loading: {
     session: boolean;
     rooms: boolean;
@@ -82,7 +85,9 @@ interface WardenStore {
   loadToday: () => Promise<void>;
   loadRooms: (sessionId: string) => Promise<void>;
   loadRoster: (sessionId: string, roomId: string) => Promise<void>;
+  loadRoomRoster: (sessionId: number, roomId: number) => Promise<void>;
   mark: (sessionId: string, roomId: string, studentId: string, status: 'present' | 'absent' | 'leave') => Promise<void>;
+  markStudent: (sessionId: number, roomId: number, studentId: number, status: StudentRow['status']) => Promise<void>;
   submitRoom: (sessionId: string, roomId: string) => Promise<void>;
   fetchSessionHistory: (range: string) => Promise<void>;
   clearError: () => void;
@@ -94,6 +99,7 @@ export const useWardenStore = create<WardenStore>((set, get) => ({
   rooms: [],
   roster: null,
   sessionHistory: [],
+  roster: {},
   loading: {
     session: false,
     rooms: false,
@@ -228,6 +234,29 @@ export const useWardenStore = create<WardenStore>((set, get) => ({
         loading: { ...get().loading, sessionHistory: false }
       });
     }
+  },
+
+  loadRoomRoster: async (sid, rid) => {
+    set({ loading: { ...get().loading, roster: true } });
+    const res = await fetch(`${process.env.API_URL}/api/v1/attendance/sessions/${sid}/rooms/${rid}`, {
+      headers: { Authorization:`Bearer ${globalThis.TOKEN}` }
+    });
+    const data = await res.json(); // { students: [{student_id,name,map_student_id,status}] }
+    set(s => ({ loading:{ ...s.loading, roster:false }, roster: { ...s.roster, [rid]: data.students }}));
+  },
+  markStudent: async (sid, rid, studentId, status) => {
+    const key = `${sid}:${rid}`;
+    set(s => ({
+      roster: {
+        ...s.roster,
+        [rid]: (s.roster[rid]||[]).map(st => st.student_id===studentId ? {...st, status} : st)
+      }
+    }));
+    await fetch(`${process.env.API_URL}/api/v1/attendance/sessions/${sid}/rooms/${rid}/mark`, {
+      method: 'POST',
+      headers: { 'Content-Type':'application/json', Authorization:`Bearer ${globalThis.TOKEN}` },
+      body: JSON.stringify({ student_id: studentId, status })
+    });
   },
 
   clearError: () => set({ error: null }),

@@ -43,4 +43,10 @@ class Hostel extends Model
     {
         return $this->hasMany(Student::class);
     }
+
+    public function staff()
+    {
+        return $this->belongsToMany(\App\Models\User::class, 'staff_assignments')
+            ->wherePivotNull('revoked_at');
+    }
 }

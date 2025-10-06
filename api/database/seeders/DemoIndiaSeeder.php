@@ -73,6 +73,9 @@ class DemoIndiaSeeder extends Seeder
 
             // Add extra tenants for more realistic demo data
             $this->createExtraTenants();
+            
+            // Add P2/P3 seed data
+            $this->seedP2P3Extras();
         });
     }
 
@@ -394,6 +397,77 @@ class DemoIndiaSeeder extends Seeder
                     'priority'           => ['low','medium','high'][array_rand([0,1,2])],
                     'status'             => 'open',
                     'created_by_user_id' => \App\Models\User::where('tenant_id',$tenant->id)->inRandomOrder()->value('id'),
+                ]);
+            }
+        }
+    }
+
+    private function seedP2P3Extras(): void
+    {
+        // Add P2/P3 seed data for all tenants
+        $tenants = Tenant::all();
+        foreach ($tenants as $tenant) {
+            // Laundry cycles
+            $hostels = Hostel::where('tenant_id', $tenant->id)->take(2)->get();
+            if ($hostels->count() >= 2) {
+                DB::table('laundry_cycles')->insert([
+                    [
+                        'tenant_id' => $tenant->id,
+                        'hostel_id' => $hostels[0]->id,
+                        'machine_label' => 'Machine A1',
+                        'status' => 'scheduled',
+                        'started_at' => null,
+                        'completed_at' => null,
+                        'metadata' => json_encode(['batch' => 'A']),
+                        'created_at' => now(),
+                        'updated_at' => now()
+                    ],
+                    [
+                        'tenant_id' => $tenant->id,
+                        'hostel_id' => $hostels[1]->id,
+                        'machine_label' => 'Machine B1',
+                        'status' => 'in_progress',
+                        'started_at' => now()->subHour(),
+                        'completed_at' => null,
+                        'metadata' => json_encode(['batch' => 'B']),
+                        'created_at' => now(),
+                        'updated_at' => now()
+                    ]
+                ]);
+            }
+            
+            // Sports events
+            $campus = Campus::where('tenant_id', $tenant->id)->first();
+            if ($campus && $hostels->count() >= 1) {
+                DB::table('sports_events')->insert([
+                    [
+                        'tenant_id' => $tenant->id,
+                        'campus_id' => $campus->id,
+                        'hostel_id' => $hostels[0]->id,
+                        'sport' => 'badminton',
+                        'name' => 'Badminton Doubles',
+                        'scheduled_at' => now()->addDays(1),
+                        'venue' => 'Sports Complex',
+                        'status' => 'scheduled',
+                        'capacity' => 4,
+                        'metadata' => json_encode(['type' => 'doubles']),
+                        'created_at' => now(),
+                        'updated_at' => now()
+                    ],
+                    [
+                        'tenant_id' => $tenant->id,
+                        'campus_id' => $campus->id,
+                        'hostel_id' => $hostels[0]->id,
+                        'sport' => 'cricket',
+                        'name' => 'Cricket Nets',
+                        'scheduled_at' => now()->addDays(2),
+                        'venue' => 'Cricket Ground',
+                        'status' => 'scheduled',
+                        'capacity' => 12,
+                        'metadata' => json_encode(['type' => 'practice']),
+                        'created_at' => now(),
+                        'updated_at' => now()
+                    ]
                 ]);
             }
         }

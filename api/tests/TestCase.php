@@ -25,6 +25,9 @@ abstract class TestCase extends BaseTestCase
 
         config()->set('auth.defaults.guard', 'sanctum');
 
+        // Seed minimal test data (roles, permissions, tenant, campus, hostel)
+        $this->seed(\Tests\Seeds\TestBootstrapSeeder::class);
+
         $this->bootFilamentPanels();
     }
 

@@ -12,4 +12,6 @@ return [
 
     'gate_device_enforcement' => env('GATE_DEVICE_ENFORCEMENT', false),
     'notices_module' => env('NOTICES_MODULE', true),
+    'super_admin_staff_mgmt' => env('FEATURE_SUPER_ADMIN_STAFF_MGMT', false),
+    'super_admin_reports' => env('FEATURE_SUPER_ADMIN_REPORTS', false),
 ];
