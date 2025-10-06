@@ -1,0 +1,39 @@
+{
+    "screens": [
+        "screens\/Auth\/LoginScreen.tsx",
+        "screens\/Guard\/GateHome.tsx",
+        "screens\/Guard\/GateIn.tsx",
+        "screens\/Guard\/GateOut.tsx",
+        "screens\/Guard\/OutPassesToday.tsx",
+        "screens\/Guard\/VisitorsToday.tsx",
+        "screens\/Laundry\/LaundryDetail.tsx",
+        "screens\/Laundry\/LaundryList.tsx",
+        "screens\/Sports\/SportsDetail.tsx",
+        "screens\/Sports\/SportsList.tsx",
+        "screens\/Student\/NoticesList.tsx",
+        "screens\/Student\/OutPassCreate.tsx",
+        "screens\/Student\/OutPassDetail.tsx",
+        "screens\/Student\/OutPassList.tsx",
+        "screens\/Student\/Profile.tsx",
+        "screens\/Student\/Splash.tsx",
+        "screens\/Supervisors\/TicketDetail.tsx",
+        "screens\/Supervisors\/TicketQueue.tsx",
+        "screens\/Warden\/AttendanceSessionToday.tsx",
+        "screens\/Warden\/RoomRoster.tsx",
+        "screens\/Warden\/SessionHistory.tsx"
+    ],
+    "stores": [
+        "store\/auth.ts",
+        "store\/campus.ts",
+        "store\/gate.ts",
+        "store\/hostel.ts",
+        "store\/laundry.ts",
+        "store\/offlineQueue.ts",
+        "store\/outpass.ts",
+        "store\/outpassDetail.ts",
+        "store\/sports.ts",
+        "store\/student.ts",
+        "store\/supervisor.ts",
+        "store\/warden.ts"
+    ]
+}
