@@ -43,9 +43,21 @@ class DemoIndiaSeeder extends Seeder
         ];
     }
 
+    private function createRoles(): void
+    {
+        // Create basic roles if they don't exist
+        $roles = ['Student', 'Guard', 'Warden', 'Supervisor', 'Admin'];
+        foreach ($roles as $roleName) {
+            if (!\Spatie\Permission\Models\Role::where('name', $roleName)->exists()) {
+                \Spatie\Permission\Models\Role::create(['name' => $roleName, 'guard_name' => 'web']);
+            }
+        }
+    }
+
     public function run(): void
     {
         DB::transaction(function () {
+            $this->createRoles();
             // Tenants (colleges)
             $tenants = collect([
                 ['name' => 'Saraswati Institute of Technology', 'code' => 'SIT'],
