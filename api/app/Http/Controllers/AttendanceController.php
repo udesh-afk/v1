@@ -7,6 +7,7 @@ use App\Domain\Attendance\Models\AttendanceSession;
 use App\Models\Hostel;
 use App\Models\Room;
 use App\Models\RoomAllocation;
+use App\Models\RoomBed;
 use App\Models\User;
 use App\Services\Attendance\LeaveDeriver;
 use App\Services\AuditLogger;
@@ -316,5 +317,54 @@ class AttendanceController extends Controller
             'leave' => $roster->where('current_status', 'leave')->count(),
             'unmarked' => $roster->where('current_status', 'unmarked')->count(),
         ];
+    }
+
+    public function history(Request $r) {
+        $days = min(max((int)$r->query('days', 14), 1), 60);
+        $sessions = AttendanceSession::query()
+            ->where('tenant_id', auth()->user()->tenant_id)
+            ->whereBetween('scheduled_at', [now()->subDays($days), now()->addDay()])
+            ->orderByDesc('scheduled_at')->limit(60)->get(['id','scheduled_at','status','meta']);
+        return response()->json($sessions);
+    }
+
+    public function room($sid, $rid) {
+        $session = AttendanceSession::where('tenant_id', auth()->user()->tenant_id)->findOrFail($sid);
+        $this->authorize('viewSession', $session);
+
+        $students = RoomBed::where('room_id', $rid)->with('student.user:id,name')->get()
+            ->map(fn($b)=>[
+                'student_id'=>$b->student?->id,
+                'name'=>$b->student?->user?->name,
+                'map_student_id'=>$b->student?->map_student_id,
+                'status'=> AttendanceMark::where([
+                    'attendance_session_id'=>$sid,'student_id'=>$b->student?->id
+                ])->value('status')
+            ])->filter(fn($row)=>$row['student_id']);
+
+        return response()->json(['students'=>$students->values()]);
+    }
+
+    public function mark(Request $r, $sid, $rid) {
+        $data = $r->validate([
+            'student_id'=>'required|exists:students,id',
+            'status'=>'required|in:present,absent,leave'
+        ]);
+        $session = AttendanceSession::where('tenant_id', auth()->user()->tenant_id)->findOrFail($sid);
+        $this->authorize('updateSession', $session);
+
+        AttendanceMark::updateOrCreate(
+            ['attendance_session_id'=>$sid,'student_id'=>$data['student_id']],
+            ['status'=>$data['status'],'marked_by_user_id'=>auth()->id(),'marked_at'=>now()]
+        );
+
+        return response()->json(['ok'=>true]);
+    }
+
+    public function submit($sid, $rid) {
+        $session = AttendanceSession::where('tenant_id', auth()->user()->tenant_id)->findOrFail($sid);
+        $this->authorize('updateSession', $session);
+        // Optional: flip a room-level submitted flag in meta or create a "submitted" log
+        return response()->json(['ok'=>true]);
     }
 }

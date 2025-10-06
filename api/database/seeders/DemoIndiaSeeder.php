@@ -73,6 +73,9 @@ class DemoIndiaSeeder extends Seeder
 
             // Add extra tenants for more realistic demo data
             $this->createExtraTenants();
+            
+            // Add P2/P3 seed data
+            $this->seedP2P3Extras();
         });
     }
 
@@ -396,6 +399,51 @@ class DemoIndiaSeeder extends Seeder
                     'created_by_user_id' => \App\Models\User::where('tenant_id',$tenant->id)->inRandomOrder()->value('id'),
                 ]);
             }
+        }
+    }
+
+    private function seedP2P3Extras(): void
+    {
+        // Add P2/P3 seed data for all tenants
+        $tenants = Tenant::all();
+        foreach ($tenants as $tenant) {
+            // Laundry cycles
+            DB::table('laundry_cycles')->insert([
+                [
+                    'tenant_id' => $tenant->id,
+                    'title' => 'Hostel H1 – Batch A',
+                    'status' => 'scheduled',
+                    'created_at' => now(),
+                    'updated_at' => now()
+                ],
+                [
+                    'tenant_id' => $tenant->id,
+                    'title' => 'Hostel H2 – Batch B',
+                    'status' => 'in_progress',
+                    'created_at' => now(),
+                    'updated_at' => now()
+                ]
+            ]);
+            
+            // Sports events
+            DB::table('sports_events')->insert([
+                [
+                    'tenant_id' => $tenant->id,
+                    'title' => 'Badminton Doubles',
+                    'description' => 'Evening matches',
+                    'scheduled_at' => now()->addDays(1),
+                    'created_at' => now(),
+                    'updated_at' => now()
+                ],
+                [
+                    'tenant_id' => $tenant->id,
+                    'title' => 'Cricket Nets',
+                    'description' => 'Practice session',
+                    'scheduled_at' => now()->addDays(2),
+                    'created_at' => now(),
+                    'updated_at' => now()
+                ]
+            ]);
         }
     }
 }
