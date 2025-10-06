@@ -9,7 +9,7 @@ class NoticePolicy
 {
     public function viewAny(User $user): bool
     {
-        return $user->tenant_id !== null && $user->hasAnyRole(['Campus Manager', 'Rector', 'Super Admin']);
+        return $user->tenant_id !== null && $user->hasAnyRole(['Campus Manager', 'Rector', 'Super Admin', 'Student']);
     }
 
     public function view(User $user, Notice $notice): bool

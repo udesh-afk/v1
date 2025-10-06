@@ -1,10 +1,15 @@
 <?php
 
 return [
-    'imports' => true,
-    'gate_module' => false,
-    'attendance_module' => false,
-    'laundry_module' => false,
-    'sports_module' => false,
-    'notices_module' => false,
+    /*
+    |--------------------------------------------------------------------------
+    | Feature Flags
+    |--------------------------------------------------------------------------
+    |
+    | Control which features are enabled in the application.
+    |
+    */
+
+    'gate_device_enforcement' => env('GATE_DEVICE_ENFORCEMENT', false),
+    'notices_module' => env('NOTICES_MODULE', true),
 ];

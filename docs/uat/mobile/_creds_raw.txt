@@ -1,0 +1,40 @@
+🔑 MAP-HMS Demo Credentials
+
+📧 Staff Login Credentials
+All staff accounts use password: demo123
+
++-----------------+--------------------------+---------------+-----------------+
+| Role            | Email                    | Phone         | Panel           |
++-----------------+--------------------------+---------------+-----------------+
+| Super Admin     | super@demo.map.ac.in     | +919900000001 | /admin          |
+| Campus Manager  | campus@demo.map.ac.in    | +919900000002 | /campus-manager |
+| Rector          | rector@demo.map.ac.in    | +919900000003 | /admin          |
+| Warden          | warden.h1@demo.map.ac.in | +919900000004 | /mobile         |
+| Warden          | warden.h2@demo.map.ac.in | +919900000005 | /mobile         |
+| HK Supervisor   | hk@demo.map.ac.in        | +919900000006 | /mobile         |
+| RM Supervisor   | rm@demo.map.ac.in        | +919900000007 | /mobile         |
+| Guard           | guard@demo.map.ac.in     | +919900000008 | /mobile         |
+| Laundry Manager | laundry@demo.map.ac.in   | +919900000009 | /mobile         |
+| Sports Manager  | sports@demo.map.ac.in    | +919900000010 | /mobile         |
++-----------------+--------------------------+---------------+-----------------+
+
+🎓 Student Login Credentials
+Sample student accounts (password: demo123):
++--------------------------------------+------+-------+--------+------+
+| Student ID                           | Name | Phone | Hostel | Room |
++--------------------------------------+------+-------+--------+------+
+| a3bec309-30ab-317a-8b19-2e5b6db19f49 |      |       | N/A    | N/A  |
+| efcbcf44-a550-32f3-9295-1dd46bf9f545 |      |       | N/A    | N/A  |
+| 84087300-e620-3447-a650-4cc4421a1512 |      |       | N/A    | N/A  |
+| b92c81cf-0d52-32f8-8a39-460f7d1d6b83 |      |       | N/A    | N/A  |
+| 2a9596fa-b96f-3ac3-9dd8-f83e7e955200 |      |       | N/A    | N/A  |
++--------------------------------------+------+-------+--------+------+
+
+🌐 Access URLs
+• Admin Panel: http://localhost:8000/admin
+• Campus Manager Panel: http://localhost:8000/campus-manager
+• API Base URL: http://localhost:8000/api/v1
+
+📱 Mobile Testing
+• Device UUIDs: DEMO-TABLET-01, DEMO-TABLET-02
+• All feature add-ons enabled (Security, Sports, Laundry)

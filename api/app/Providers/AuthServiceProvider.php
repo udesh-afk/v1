@@ -2,11 +2,14 @@
 
 namespace App\Providers;
 
-use App\Models\AttendanceSession;
+use App\Domain\Attendance\Models\AttendanceSession;
+use App\Domain\Checklists\Models\ChecklistInstance;
 use App\Models\Campus;
 use App\Models\Domain\OutPass\OutPass;
 use App\Models\Domain\OutPass\OutPassExport;
 use App\Models\GateEntry;
+use App\Domain\Gate\Models\GateEntry as DomainGateEntry;
+use App\Domain\Visitors\Models\GuestVisit;
 use App\Models\Hostel;
 use App\Models\ImportJob;
 use App\Models\LaundryCycle;
@@ -17,11 +20,15 @@ use App\Models\RoomAllocation;
 use App\Models\SportsEquipmentLoan;
 use App\Models\SportsEvent;
 use App\Models\User;
+use App\Domain\Tickets\Models\Ticket;
+use App\Policies\AttendancePolicy;
 use App\Policies\AttendanceSessionPolicy;
 use App\Policies\Auth\LoginPolicy;
 use App\Policies\CampusPolicy;
 use App\Policies\Filament\AccessPolicy as FilamentAccessPolicy;
 use App\Policies\GateEntryPolicy;
+use App\Policies\GatePolicy;
+use App\Policies\GuestVisitPolicy;
 use App\Policies\HostelPolicy;
 use App\Policies\ImportJobPolicy;
 use App\Policies\LaundryCyclePolicy;
@@ -31,6 +38,8 @@ use App\Policies\OnboardingWizardPolicy;
 use App\Policies\OutPass\OutPassPolicy;
 use App\Policies\OutPassExportPolicy;
 use App\Policies\RoomAllocationPolicy;
+use App\Policies\ChecklistPolicy;
+use App\Policies\TicketPolicy;
 use App\Policies\SportsEquipmentLoanPolicy;
 use App\Policies\SportsEventPolicy;
 use Illuminate\Foundation\Support\Providers\AuthServiceProvider as ServiceProvider;
@@ -48,13 +57,18 @@ class AuthServiceProvider extends ServiceProvider
         Campus::class => CampusPolicy::class,
         ImportJob::class => ImportJobPolicy::class,
         GateEntry::class => GateEntryPolicy::class,
+        DomainGateEntry::class => GatePolicy::class,
+        GuestVisit::class => GuestVisitPolicy::class,
         AttendanceSession::class => AttendanceSessionPolicy::class,
         LaundryRequest::class => LaundryRequestPolicy::class,
         LaundryCycle::class => LaundryCyclePolicy::class,
         Notice::class => NoticePolicy::class,
         SportsEvent::class => SportsEventPolicy::class,
         SportsEquipmentLoan::class => SportsEquipmentLoanPolicy::class,
-        User::class => FilamentAccessPolicy::class,
+        Ticket::class => TicketPolicy::class,
+            User::class => FilamentAccessPolicy::class,
+            ChecklistInstance::class => ChecklistPolicy::class,
+            AttendanceSession::class => AttendancePolicy::class,
     ];
 
     public function boot(): void

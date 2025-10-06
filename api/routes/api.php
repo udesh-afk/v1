@@ -3,8 +3,12 @@
 use App\Http\Controllers\Api\V1\AttendanceSessionController;
 use App\Http\Controllers\Api\V1\AuthController;
 use App\Http\Controllers\Api\V1\CampusController;
+use App\Http\Controllers\AttendanceController;
+use App\Http\Controllers\ChecklistsController;
 use App\Http\Controllers\Api\V1\GateEntryController;
+use App\Http\Controllers\GateController;
 use App\Http\Controllers\Api\V1\HostelController;
+use App\Http\Controllers\VisitorsController;
 use App\Http\Controllers\Api\V1\Imports\RoomAllotmentImportController;
 use App\Http\Controllers\Api\V1\Imports\StudentImportController;
 use App\Http\Controllers\Api\V1\LaundryController;
@@ -17,6 +21,8 @@ use App\Http\Controllers\Api\V1\RoomAllocationController;
 use App\Http\Controllers\Api\V1\RoomController;
 use App\Http\Controllers\Api\V1\SportsEquipmentController;
 use App\Http\Controllers\Api\V1\SportsEventController;
+use App\Http\Controllers\TicketController;
+use App\Http\Controllers\TicketCommentController;
 use Illuminate\Support\Facades\Route;
 
 Route::prefix('v1')->group(function (): void {
@@ -73,10 +79,48 @@ Route::prefix('v1')->group(function (): void {
             Route::delete('{notice}', [NoticeController::class, 'destroy']);
         });
 
+        Route::prefix('attendance')->group(function (): void {
+            Route::get('session/today', [AttendanceController::class, 'today']);
+            Route::get('sessions/{session}/rooms', [AttendanceController::class, 'rooms']);
+            Route::get('sessions/{session}/rooms/{room}', [AttendanceController::class, 'roster']);
+            Route::post('sessions/{session}/rooms/{room}/mark', [AttendanceController::class, 'mark']);
+            Route::post('sessions/{session}/rooms/{room}/submit', [AttendanceController::class, 'submitRoom']);
+            Route::post('sessions/{session}/rooms/{room}/marks/batch', [AttendanceController::class, 'batchMark']);
+        });
+
+        Route::prefix('checklists')->group(function (): void {
+            Route::get('today', [ChecklistsController::class, 'today']);
+            Route::post('{instance}/items/{code}', [ChecklistsController::class, 'markItem']);
+            Route::post('{instance}/submit', [ChecklistsController::class, 'submit']);
+            Route::post('{instance}/approve', [ChecklistsController::class, 'approve']);
+            Route::post('{instance}/send-back', [ChecklistsController::class, 'sendBack']);
+        });
+
         Route::prefix('gate-entries')->group(function (): void {
             Route::get('/', [GateEntryController::class, 'index']);
             Route::post('/', [GateEntryController::class, 'store']);
             Route::post('sync', [GateEntryController::class, 'sync']);
+        });
+
+        Route::prefix('gate')->group(function (): void {
+            Route::get('outpasses/today', [GateController::class, 'listOutPasses']);
+            Route::post('out', [GateController::class, 'out']);
+            Route::post('in', [GateController::class, 'in']);
+            
+            // Device management
+            Route::post('devices/register', [GateController::class, 'registerDevice']);
+            Route::post('devices/heartbeat', [GateController::class, 'heartbeat']);
+            
+            // Visitor management
+            Route::get('visitors/today', [GateController::class, 'listVisitors']);
+            Route::post('visitors/{id}/allow', [GateController::class, 'allowVisitor']);
+            Route::post('visitors/{id}/deny', [GateController::class, 'denyVisitor']);
+        });
+
+        Route::prefix('visitors')->group(function (): void {
+            Route::post('/', [VisitorsController::class, 'store']);
+            Route::get('mine/today', [VisitorsController::class, 'mineToday']);
+            Route::delete('{guestVisit}', [VisitorsController::class, 'cancel']);
         });
 
         Route::get('campuses', [CampusController::class, 'index']);
@@ -88,5 +132,17 @@ Route::prefix('v1')->group(function (): void {
         Route::post('outpasses/{outpass}/cancel', [OutPassController::class, 'cancel'])->name('outpasses.cancel');
         Route::post('outpasses/export', [OutPassExportController::class, 'store']);
         Route::get('outpasses/export/{export}', [OutPassExportController::class, 'show']);
+
+        // Tickets routes
+        Route::prefix('tickets')->group(function (): void {
+            Route::get('/', [TicketController::class, 'index']);
+            Route::post('/', [TicketController::class, 'store']);
+            Route::get('/{ticket}', [TicketController::class, 'show']);
+            Route::post('/{ticket}/assign', [TicketController::class, 'assign']);
+            Route::post('/{ticket}/status', [TicketController::class, 'updateStatus']);
+            
+            Route::get('/{ticket}/comments', [TicketCommentController::class, 'index']);
+            Route::post('/{ticket}/comments', [TicketCommentController::class, 'store']);
+        });
     });
 });

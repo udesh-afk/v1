@@ -2,8 +2,10 @@
 
 namespace Database\Factories;
 
+use App\Models\Hostel;
 use App\Models\Room;
 use App\Models\RoomBed;
+use App\Models\Tenant;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
 /**
