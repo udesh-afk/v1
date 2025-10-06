@@ -408,42 +408,68 @@ class DemoIndiaSeeder extends Seeder
         $tenants = Tenant::all();
         foreach ($tenants as $tenant) {
             // Laundry cycles
-            DB::table('laundry_cycles')->insert([
-                [
-                    'tenant_id' => $tenant->id,
-                    'title' => 'Hostel H1 – Batch A',
-                    'status' => 'scheduled',
-                    'created_at' => now(),
-                    'updated_at' => now()
-                ],
-                [
-                    'tenant_id' => $tenant->id,
-                    'title' => 'Hostel H2 – Batch B',
-                    'status' => 'in_progress',
-                    'created_at' => now(),
-                    'updated_at' => now()
-                ]
-            ]);
+            $hostels = Hostel::where('tenant_id', $tenant->id)->take(2)->get();
+            if ($hostels->count() >= 2) {
+                DB::table('laundry_cycles')->insert([
+                    [
+                        'tenant_id' => $tenant->id,
+                        'hostel_id' => $hostels[0]->id,
+                        'machine_label' => 'Machine A1',
+                        'status' => 'scheduled',
+                        'started_at' => null,
+                        'completed_at' => null,
+                        'metadata' => json_encode(['batch' => 'A']),
+                        'created_at' => now(),
+                        'updated_at' => now()
+                    ],
+                    [
+                        'tenant_id' => $tenant->id,
+                        'hostel_id' => $hostels[1]->id,
+                        'machine_label' => 'Machine B1',
+                        'status' => 'in_progress',
+                        'started_at' => now()->subHour(),
+                        'completed_at' => null,
+                        'metadata' => json_encode(['batch' => 'B']),
+                        'created_at' => now(),
+                        'updated_at' => now()
+                    ]
+                ]);
+            }
             
             // Sports events
-            DB::table('sports_events')->insert([
-                [
-                    'tenant_id' => $tenant->id,
-                    'title' => 'Badminton Doubles',
-                    'description' => 'Evening matches',
-                    'scheduled_at' => now()->addDays(1),
-                    'created_at' => now(),
-                    'updated_at' => now()
-                ],
-                [
-                    'tenant_id' => $tenant->id,
-                    'title' => 'Cricket Nets',
-                    'description' => 'Practice session',
-                    'scheduled_at' => now()->addDays(2),
-                    'created_at' => now(),
-                    'updated_at' => now()
-                ]
-            ]);
+            $campus = Campus::where('tenant_id', $tenant->id)->first();
+            if ($campus && $hostels->count() >= 1) {
+                DB::table('sports_events')->insert([
+                    [
+                        'tenant_id' => $tenant->id,
+                        'campus_id' => $campus->id,
+                        'hostel_id' => $hostels[0]->id,
+                        'sport' => 'badminton',
+                        'name' => 'Badminton Doubles',
+                        'scheduled_at' => now()->addDays(1),
+                        'venue' => 'Sports Complex',
+                        'status' => 'scheduled',
+                        'capacity' => 4,
+                        'metadata' => json_encode(['type' => 'doubles']),
+                        'created_at' => now(),
+                        'updated_at' => now()
+                    ],
+                    [
+                        'tenant_id' => $tenant->id,
+                        'campus_id' => $campus->id,
+                        'hostel_id' => $hostels[0]->id,
+                        'sport' => 'cricket',
+                        'name' => 'Cricket Nets',
+                        'scheduled_at' => now()->addDays(2),
+                        'venue' => 'Cricket Ground',
+                        'status' => 'scheduled',
+                        'capacity' => 12,
+                        'metadata' => json_encode(['type' => 'practice']),
+                        'created_at' => now(),
+                        'updated_at' => now()
+                    ]
+                ]);
+            }
         }
     }
 }
