@@ -158,7 +158,9 @@ Route::prefix('v1')->group(function (): void {
         });
 
         // P2: Push notification device management
-        Route::post('devices/push/register', [DeviceController::class, 'register']);
-        Route::delete('devices/push/{token}', [DeviceController::class, 'unregister']);
+        Route::post('devices/register', [DeviceController::class, 'register']);
+        
+        // P2: File attachment presign
+        Route::post('attachments/presign', [AttachmentController::class, 'presign']);
     });
 });
