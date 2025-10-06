@@ -11,7 +11,6 @@ use App\Http\Controllers\Api\V1\HostelController;
 use App\Http\Controllers\VisitorsController;
 use App\Http\Controllers\Api\V1\Imports\RoomAllotmentImportController;
 use App\Http\Controllers\Api\V1\Imports\StudentImportController;
-use App\Http\Controllers\Api\V1\LaundryController;
 use App\Http\Controllers\Api\V1\LaundryCycleController;
 use App\Http\Controllers\Api\V1\NoticeController;
 use App\Http\Controllers\Api\V1\OnboardingController;

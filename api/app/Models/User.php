@@ -51,4 +51,11 @@ class User extends Authenticatable
     {
         return $this->hasMany(RoomAllocation::class, 'student_id');
     }
+
+    public function staffHostels()
+    {
+        return $this->belongsToMany(\App\Models\Hostel::class, 'staff_assignments')
+            ->withPivot(['assigned_at','revoked_at'])
+            ->wherePivotNull('revoked_at');
+    }
 }

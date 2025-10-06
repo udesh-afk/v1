@@ -4,7 +4,6 @@ namespace App\Filament\CampusManager\Resources;
 
 use App\Domain\Billing\Models\Payment;
 use Filament\Resources\Resource;
-use Filament\Resources\Table;
 use Filament\Tables;
 
 class PaymentResource extends Resource
@@ -13,7 +12,7 @@ class PaymentResource extends Resource
     protected static ?string $navigationGroup = 'Billing';
     protected static ?string $navigationLabel = 'Payments';
 
-    public static function table(Table $table): Table
+    public static function table(Tables\Table $table): Tables\Table
     {
         return $table->columns([
             Tables\Columns\TextColumn::make('reference')->searchable(),
