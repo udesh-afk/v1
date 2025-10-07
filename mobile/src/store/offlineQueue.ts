@@ -145,6 +145,16 @@ export const queueAttendanceMark = (apiBase: string, token: string, sessionId: s
   });
 };
 
+export const queueAttendanceMarkV2 = (apiBase: string, token: string, sessionId: number, roomId: number, data: any) => {
+  return useOfflineQueue.getState().enqueue({
+    method: 'POST',
+    url: `${apiBase}/api/v1/attendance/sessions/${sessionId}/rooms/${roomId}/mark`,
+    body: data,
+    headers: { 'Authorization': `Bearer ${token}` },
+    description: 'Mark attendance V2'
+  });
+};
+
 export const queueTicketComment = (apiBase: string, token: string, ticketId: string, data: any) => {
   return useOfflineQueue.getState().enqueue({
     method: 'POST',

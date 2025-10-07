@@ -24,3 +24,6 @@ Route::prefix('api/v1')->middleware(['api', 'tenant'])->group(function () {
     require __DIR__.'/onboarding.php';
     require __DIR__.'/admin.php';
 });
+
+// Include attendance V2 routes
+require __DIR__.'/../modules/attendance_v2.php';
