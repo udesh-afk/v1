@@ -75,6 +75,7 @@ class TokenRevocationTest extends TestCase
         
         // Change hostel assignment (this should trigger token revocation)
         $this->staffUser->staffHostels()->attach($this->hostel->id, [
+            'tenant_id' => $this->staffUser->tenant_id,
             'assigned_at' => now(),
         ]);
         
@@ -105,6 +106,7 @@ class TokenRevocationTest extends TestCase
         Event::fake();
         
         $this->staffUser->staffHostels()->attach($this->hostel->id, [
+            'tenant_id' => $this->staffUser->tenant_id,
             'assigned_at' => now(),
         ]);
         

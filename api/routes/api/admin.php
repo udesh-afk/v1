@@ -60,8 +60,15 @@ Route::prefix('admin')->group(function () {
     Route::prefix('checklists')->group(function () {
         Route::get('/', [ChecklistsController::class, 'index']);
         Route::post('/', [ChecklistsController::class, 'store']);
+        Route::get('/today', [ChecklistsController::class, 'today']);
         Route::get('/{checklist}', [ChecklistsController::class, 'show']);
         Route::put('/{checklist}', [ChecklistsController::class, 'update']);
         Route::delete('/{checklist}', [ChecklistsController::class, 'destroy']);
+        
+        // Checklist instance operations
+        Route::post('/{instance}/items/{code}', [ChecklistsController::class, 'markItem']);
+        Route::post('/{instance}/submit', [ChecklistsController::class, 'submit']);
+        Route::post('/{instance}/approve', [ChecklistsController::class, 'approve']);
+        Route::post('/{instance}/send-back', [ChecklistsController::class, 'sendBack']);
     });
 });

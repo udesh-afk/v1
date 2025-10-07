@@ -4,7 +4,7 @@ import { create } from 'zustand';
 import { devtools } from 'zustand/middleware';
 import { createOutPass, fetchOutPasses, OutPass, OutPassReason } from '../api/outpass';
 import { generateIdempotencyKey } from '../utils/idempotency';
-import { ApiError } from '../api/client';
+import { ApiError } from '../lib/api-client';
 import { track } from '../lib/analytics';
 
 export type OutPassState = {

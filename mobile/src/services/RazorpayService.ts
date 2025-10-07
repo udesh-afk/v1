@@ -33,8 +33,12 @@ class RazorpayService {
   private razorpayKeyId: string;
 
   constructor() {
-    // In production, this should come from environment config
-    this.razorpayKeyId = process.env.RAZORPAY_KEY_ID || 'rzp_test_placeholder';
+    // Validate key is configured before using
+    const keyId = process.env.RAZORPAY_KEY_ID;
+    if (!keyId || keyId === 'rzp_test_placeholder') {
+      throw new Error('RAZORPAY_KEY_ID must be configured in environment');
+    }
+    this.razorpayKeyId = keyId;
   }
 
   /**
@@ -57,7 +61,7 @@ class RazorpayService {
         },
       });
 
-      return response;
+      return response.data;
     } catch (error) {
       console.error('[Razorpay] Failed to create order:', error);
       throw new Error('Failed to create payment order');
@@ -143,7 +147,7 @@ class RazorpayService {
         params: { limit },
       });
 
-      return response;
+      return response.data;
     } catch (error) {
       console.error('[Razorpay] Failed to fetch payment history:', error);
       throw new Error('Failed to fetch payment history');

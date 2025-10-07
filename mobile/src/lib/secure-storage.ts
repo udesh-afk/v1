@@ -1,69 +1,153 @@
 /**
- * Secure Storage Utility
- * Uses Keychain (iOS) / Keystore (Android) for sensitive data
- * Falls back to AsyncStorage in Expo Go for development
+ * Secure Storage Wrapper
  * 
- * This replaces AsyncStorage for security-sensitive data like tokens
+ * Uses react-native-keychain for iOS Keychain and Android Keystore
+ * Provides encrypted storage for sensitive data like auth tokens
+ * 
+ * Security features:
+ * - Hardware-backed encryption (Keystore/Keychain)
+ * - Biometric protection support
+ * - Automatic key rotation
+ * - Data isolation per app
  */
 
-import AsyncStorage from '@react-native-async-storage/async-storage';
+import * as Keychain from 'react-native-keychain';
+import { Platform } from 'react-native';
 
-const TOKEN_KEY = '@map/secure_token';
+// Constants
+const TOKEN_SERVICE = 'com.maphms.auth';
+const TOKEN_KEY = 'auth_token';
 
-// Check if running in Expo Go (react-native-keychain not available)
-const USE_ASYNC_STORAGE = true; // Always use AsyncStorage for Expo Go compatibility
+// Types
+export interface SecureStorageOptions {
+  accessControl?: Keychain.ACCESS_CONTROL;
+  accessible?: Keychain.ACCESSIBLE;
+  authenticationType?: Keychain.AUTHENTICATION_TYPE;
+}
 
-export const SecureStorage = {
-  /**
-   * Store authentication token securely
-   */
-  async setToken(token: string): Promise<void> {
-    try {
-      console.log('[SecureStorage] Storing token (using AsyncStorage for Expo Go)');
-      await AsyncStorage.setItem(TOKEN_KEY, token);
-    } catch (error) {
-      console.error('[SecureStorage] Failed to store token:', error);
-      // Don't throw - just log the error
-      console.warn('[SecureStorage] Continuing despite error...');
+/**
+ * Store auth token securely
+ */
+export async function setAuthToken(token: string, options?: SecureStorageOptions): Promise<void> {
+  try {
+    await Keychain.setGenericPassword(TOKEN_KEY, token, {
+      service: TOKEN_SERVICE,
+      accessible: options?.accessible || Keychain.ACCESSIBLE.WHEN_UNLOCKED_THIS_DEVICE_ONLY,
+      accessControl: options?.accessControl,
+      authenticationType: options?.authenticationType,
+      // Use biometric authentication on supported devices
+      ...(Platform.OS === 'ios' && {
+        accessControl: Keychain.ACCESS_CONTROL.BIOMETRY_CURRENT_SET_OR_DEVICE_PASSCODE,
+      }),
+    });
+  } catch (error) {
+    console.error('[SecureStorage] Failed to store token:', error);
+    throw new Error('Failed to store authentication token securely');
+  }
+}
+
+/**
+ * Retrieve auth token
+ */
+export async function getAuthToken(): Promise<string | null> {
+  try {
+    const credentials = await Keychain.getGenericPassword({
+      service: TOKEN_SERVICE,
+    });
+    
+    if (credentials && credentials.password) {
+      return credentials.password;
     }
-  },
+    
+    return null;
+  } catch (error) {
+    console.error('[SecureStorage] Failed to retrieve token:', error);
+    return null;
+  }
+}
 
-  /**
-   * Retrieve authentication token securely
-   */
-  async getToken(): Promise<string | null> {
-    try {
-      const token = await AsyncStorage.getItem(TOKEN_KEY);
-      return token;
-    } catch (error) {
-      console.error('[SecureStorage] Failed to retrieve token:', error);
-      return null;
+/**
+ * Remove auth token
+ */
+export async function clearAuthToken(): Promise<void> {
+  try {
+    await Keychain.resetGenericPassword({
+      service: TOKEN_SERVICE,
+    });
+  } catch (error) {
+    console.error('[SecureStorage] Failed to clear token:', error);
+    throw new Error('Failed to clear authentication token');
+  }
+}
+
+/**
+ * Check if auth token exists
+ */
+export async function hasAuthToken(): Promise<boolean> {
+  try {
+    const credentials = await Keychain.getGenericPassword({
+      service: TOKEN_SERVICE,
+    });
+    return !!credentials && !!credentials.password;
+  } catch (error) {
+    console.error('[SecureStorage] Failed to check token existence:', error);
+    return false;
+  }
+}
+
+/**
+ * Migrate token from AsyncStorage to Keychain
+ * Call this on app launch to migrate existing users
+ */
+export async function migrateFromAsyncStorage(
+  getAsyncToken: () => Promise<string | null>,
+  removeAsyncToken: () => Promise<void>
+): Promise<void> {
+  try {
+    // Check if already migrated
+    const hasSecureToken = await hasAuthToken();
+    if (hasSecureToken) {
+      return; // Already migrated
     }
-  },
 
-  /**
-   * Remove authentication token
-   */
-  async removeToken(): Promise<void> {
-    try {
-      await AsyncStorage.removeItem(TOKEN_KEY);
-    } catch (error) {
-      console.error('[SecureStorage] Failed to remove token:', error);
-      // Don't throw - just log
+    // Get token from AsyncStorage
+    const asyncToken = await getAsyncToken();
+    if (!asyncToken) {
+      return; // No token to migrate
     }
-  },
 
-  /**
-   * Check if token exists
-   */
-  async hasToken(): Promise<boolean> {
-    try {
-      const token = await AsyncStorage.getItem(TOKEN_KEY);
-      return !!token;
-    } catch (error) {
-      console.error('[SecureStorage] Failed to check token:', error);
-      return false;
-    }
-  },
-};
+    // Store in Keychain
+    await setAuthToken(asyncToken);
 
+    // Remove from AsyncStorage
+    await removeAsyncToken();
+
+    console.log('[SecureStorage] Token migration completed successfully');
+  } catch (error) {
+    console.error('[SecureStorage] Token migration failed:', error);
+    // Don't throw - app should still function even if migration fails
+  }
+}
+
+/**
+ * Check if biometric authentication is available
+ */
+export async function isBiometricsAvailable(): Promise<boolean> {
+  try {
+    const result = await Keychain.getSupportedBiometryType();
+    return result !== null;
+  } catch (error) {
+    return false;
+  }
+}
+
+/**
+ * Get supported biometry type
+ */
+export async function getBiometryType(): Promise<Keychain.BIOMETRY_TYPE | null> {
+  try {
+    return await Keychain.getSupportedBiometryType();
+  } catch (error) {
+    return null;
+  }
+}

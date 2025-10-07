@@ -36,8 +36,22 @@ return [
     ],
 
     'fcm' => [
-        'enabled'    => env('FCM_ENABLED', false),
+        'enabled' => env('FCM_ENABLED', false),
         'server_key' => env('FCM_SERVER_KEY'),
+    ],
+
+    'msg91' => [
+        'enabled' => env('MSG91_ENABLED', false),
+        'key' => env('MSG91_API_KEY'),
+        'sender_id' => env('MSG91_SENDER_ID', 'MAPHMS'),
+        'template_id' => env('MSG91_OTP_TEMPLATE_ID'),
+    ],
+
+    'razorpay' => [
+        'enabled' => env('RAZORPAY_ENABLED', false),
+        'key_id' => env('RAZORPAY_KEY_ID'),
+        'key_secret' => env('RAZORPAY_KEY_SECRET'),
+        'webhook_secret' => env('RAZORPAY_WEBHOOK_SECRET'),
     ],
 
 ];

@@ -41,7 +41,7 @@ export const appConfig: AppConfig = {
   apiBaseUrl: Config.API_BASE_URL || 'http://localhost:8000/api/v1',
   environment: (Config.ENVIRONMENT as any) || 'development',
   razorpay: {
-    keyId: Config.RAZORPAY_KEY_ID || 'rzp_test_placeholder',
+    keyId: Config.RAZORPAY_KEY_ID || '',
   },
   firebase: {
     apiKey: Config.FIREBASE_API_KEY || '',

@@ -1,7 +1,7 @@
 import { create } from 'zustand';
 import { devtools } from 'zustand/middleware';
 import { fetchHostels, Hostel } from '../api/hostel';
-import { ApiError } from '../api/client';
+import { ApiError } from '../lib/api-client';
 
 type HostelState = {
   hostels: Hostel[];

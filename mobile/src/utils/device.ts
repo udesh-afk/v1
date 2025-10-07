@@ -1,13 +1,19 @@
-import appConfig from '../../app.config.sample.json';
+import Config from 'react-native-config';
 
 let heartbeatInterval: NodeJS.Timeout | null = null;
 
 export const getDeviceUuid = (): string | null => {
-  return appConfig.DEVICE_UUID || null;
+  const uuid = Config.DEVICE_UUID;
+  if (!uuid || uuid === 'GUARD-DEMO-UUID-0001') {
+    console.warn('[Device] DEVICE_UUID not configured or using demo value');
+    return null;
+  }
+  return uuid;
 };
 
 export const getHostelId = (): number => {
-  return appConfig.HOSTEL_ID || 1;
+  const hostelId = Config.HOSTEL_ID ? parseInt(Config.HOSTEL_ID, 10) : 1;
+  return hostelId;
 };
 
 export const startHeartbeat = async (

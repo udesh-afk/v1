@@ -1,7 +1,7 @@
 import { create } from 'zustand';
 import { devtools } from 'zustand/middleware';
 import { fetchOutPass, OutPassDetail } from '../api/outpass';
-import { ApiError } from '../api/client';
+import { ApiError } from '../lib/api-client';
 
 type OutPassDetailState = {
   detail: OutPassDetail | null;
