@@ -154,7 +154,8 @@ class SessionJobTest extends TestCase
         ]);
         
         // Dispatch the job
-        CloseSessionsJob::dispatch();
+        $auditLogger = app(\App\Services\AuditLogger::class);
+        CloseSessionsJob::dispatch($auditLogger);
         
         // Assert session was closed
         $session->refresh();

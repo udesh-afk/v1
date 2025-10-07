@@ -45,13 +45,13 @@ class MarkSubmitTest extends TestCase
         ]);
         
         $payload = [
-            'is_active' => true,
+            'student_id' => $student->id,
             'mark' => 'present',
             'idempotency_key' => 'test-key-123',
         ];
         
         $response = $this->actingAs($user, 'sanctum')
-            ->postJson("/api/v1/v1/attendance/sessions/{$session->id}/rooms/{$room->id}/mark", $payload);
+            ->postJson("/api/v1/attendance/sessions/{$session->id}/rooms/{$room->id}/mark", $payload);
             
         $response->assertStatus(200)
             ->assertJsonStructure([
@@ -62,7 +62,6 @@ class MarkSubmitTest extends TestCase
         $this->assertDatabaseHas('attendance_logs', [
             'tenant_id' => $tenant->id,
             'session_id' => $session->id,
-            'is_active' => true,
             'status' => 'present',
             'marked_by' => $user->id,
         ]);
@@ -96,14 +95,14 @@ class MarkSubmitTest extends TestCase
         ]);
         
         $payload = [
-            'is_active' => true,
+            'student_id' => $student->id,
             'mark' => 'present',
             'leave' => true, // This should be rejected
             'idempotency_key' => 'test-key-123',
         ];
         
         $response = $this->actingAs($user, 'sanctum')
-            ->postJson("/api/v1/v1/attendance/sessions/{$session->id}/rooms/{$room->id}/mark", $payload);
+            ->postJson("/api/v1/attendance/sessions/{$session->id}/rooms/{$room->id}/mark", $payload);
             
         $response->assertStatus(422)
             ->assertJsonValidationErrors(['leave']);
@@ -144,12 +143,12 @@ class MarkSubmitTest extends TestCase
         
         // First call
         $response1 = $this->actingAs($user, 'sanctum')
-            ->postJson("/api/v1/v1/attendance/sessions/{$session->id}/rooms/{$room->id}/mark", $payload);
+            ->postJson("/api/v1/attendance/sessions/{$session->id}/rooms/{$room->id}/mark", $payload);
         $response1->assertStatus(200);
         
         // Second call with same idempotency key
         $response2 = $this->actingAs($user, 'sanctum')
-            ->postJson("/api/v1/v1/attendance/sessions/{$session->id}/rooms/{$room->id}/mark", $payload);
+            ->postJson("/api/v1/attendance/sessions/{$session->id}/rooms/{$room->id}/mark", $payload);
         $response2->assertStatus(200);
         
         // Should only have one attendance log
@@ -206,7 +205,7 @@ class MarkSubmitTest extends TestCase
         ]);
         
         $response = $this->actingAs($user, 'sanctum')
-            ->postJson("/api/v1/v1/attendance/sessions/{$session->id}/rooms/{$room->id}/submit");
+            ->postJson("/api/v1/attendance/sessions/{$session->id}/rooms/{$room->id}/submit");
             
         $response->assertStatus(200)
             ->assertJson([
@@ -259,7 +258,7 @@ class MarkSubmitTest extends TestCase
         ]);
         
         $response = $this->actingAs($user, 'sanctum')
-            ->postJson("/api/v1/v1/attendance/sessions/{$session->id}/rooms/{$room->id}/submit");
+            ->postJson("/api/v1/attendance/sessions/{$session->id}/rooms/{$room->id}/submit");
             
         $response->assertStatus(400)
             ->assertJson(['error' => 'All students must be marked before submitting']);
@@ -284,13 +283,13 @@ class MarkSubmitTest extends TestCase
         ]);
         
         $payload = [
-            'is_active' => true,
+            'student_id' => $student->id,
             'mark' => 'present',
             'idempotency_key' => 'test-key-123',
         ];
         
         $response = $this->actingAs($user, 'sanctum')
-            ->postJson("/api/v1/v1/attendance/sessions/{$session->id}/rooms/{$room->id}/mark", $payload);
+            ->postJson("/api/v1/attendance/sessions/{$session->id}/rooms/{$room->id}/mark", $payload);
             
         $response->assertStatus(404)
             ->assertJson(['error' => 'Student not found in this room']);

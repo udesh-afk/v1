@@ -199,7 +199,7 @@ class AttendanceV2Controller extends Controller
         
         if ($cachedResult) {
             // Emit idempotency hit metric
-            $this->auditLogger->info('ATTENDANCE_IDEMPOTENCY_REPLAYED', [
+            $this->auditLogger->log('ATTENDANCE_IDEMPOTENCY_REPLAYED', $session, [
                 'tenant_id' => $user->tenant_id,
                 'user_id' => $user->id,
                 'session_id' => $session->id,
@@ -214,11 +214,14 @@ class AttendanceV2Controller extends Controller
         }
 
         // Verify student belongs to this room
-        $roomBed = RoomBed::where('room_id', $roomId)
+        $allocation = \App\Models\RoomAllocation::whereHas('roomBed', function ($query) use ($roomId) {
+                $query->where('room_id', $roomId);
+            })
             ->where('student_id', $validated['student_id'])
+            ->where('is_active', true)
             ->first();
 
-        if (!$roomBed) {
+        if (!$allocation) {
             return response()->json(['error' => 'Student not found in this room'], 404);
         }
 
@@ -231,6 +234,7 @@ class AttendanceV2Controller extends Controller
             [
                 'tenant_id' => $session->tenant_id,
                 'attendance_session_id' => $session->id, // Keep for legacy compatibility
+                'session_id' => $session->id,
                 'status' => $validated['mark'],
                 'marked_at' => now(),
                 'marked_by' => $user->id,
@@ -250,7 +254,7 @@ class AttendanceV2Controller extends Controller
         Cache::put($cacheKey, $response, 900);
 
         // Emit mark success metric
-        $this->auditLogger->info('ATTENDANCE_MARK_SUCCESS', [
+        $this->auditLogger->log('ATTENDANCE_MARK_SUCCESS', $session, [
             'tenant_id' => $user->tenant_id,
             'user_id' => $user->id,
             'session_id' => $session->id,
@@ -341,7 +345,7 @@ class AttendanceV2Controller extends Controller
         // For now, we'll just log the reveal and return the UID
         
         // Log the PII reveal
-        $this->auditLogger->info('PII_REVEAL', [
+        $this->auditLogger->log('PII_REVEAL', $session, [
             'tenant_id' => $session->tenant_id,
             'actor_user_id' => $user->id,
             'subject_type' => 'student',
@@ -383,16 +387,22 @@ class AttendanceV2Controller extends Controller
 
     private function calculateRoomCounts(AttendanceSessionV2 $session, int $roomId): array
     {
-        $roomBeds = RoomBed::where('room_id', $roomId)->with('student')->get();
-        $students = $roomBeds->pluck('student')->filter();
+        $allocations = \App\Models\RoomAllocation::whereHas('roomBed', function ($query) use ($roomId) {
+                $query->where('room_id', $roomId);
+            })
+            ->where('is_active', true)
+            ->with('student')
+            ->get();
+            
+        $students = $allocations->pluck('student')->filter();
         
         $logs = AttendanceLog::where('session_id', $session->id)
             ->whereIn('student_id', $students->pluck('id'))
             ->get();
 
         return [
-            'present' => $logs->where('status', 'present')->count(),
-            'absent' => $logs->where('status', 'absent')->count(),
+            'present' => $logs->where('mark', 'present')->count(),
+            'absent' => $logs->where('mark', 'absent')->count(),
             'unmarked' => $students->count() - $logs->count(),
         ];
     }

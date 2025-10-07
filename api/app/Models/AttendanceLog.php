@@ -13,6 +13,7 @@ class AttendanceLog extends Model
     protected $fillable = [
         'tenant_id',
         'attendance_session_id',
+        'session_id',
         'student_id',
         'status',
         'marked_at',
