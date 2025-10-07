@@ -1,4 +1,4 @@
-import client, { setAuthToken, clearAuthToken, ApiError } from './client';
+import { api, ApiError } from '../lib/api-client';
 
 type LoginResponse = {
   data: {
@@ -25,20 +25,20 @@ export type LoginPayload = {
 
 export async function login(payload: LoginPayload): Promise<LoginResponse['data']> {
   try {
-    const response = await client.post<LoginResponse>('/auth/login', payload);
-    await setAuthToken(response.data.data.token);
+    const response = await api.post<LoginResponse>('/auth/login', payload);
+    await api.setAuthToken(response.data.data.token);
     return response.data.data;
   } catch (error) {
-    await clearAuthToken();
+    await api.clearAuthToken();
     throw error as ApiError;
   }
 }
 
 export async function logout(): Promise<void> {
   try {
-    await client.post('/auth/logout');
+    await api.post('/auth/logout');
   } finally {
-    await clearAuthToken();
+    await api.clearAuthToken();
   }
 }
 

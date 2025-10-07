@@ -2,7 +2,7 @@
  * Store: AuthStore
  * Purpose: Manage user authentication state and login/logout operations
  * State shape: { user: User | null, loading: boolean, error?: string }
- * Actions: login, logout
+ * Actions: login, logout, bootstrap
  * Persistence: JWT token stored securely in AsyncStorage
  * Offline behavior: Works offline, syncs authentication on reconnect
  * API deps: /auth/login, /auth/logout endpoints
@@ -10,12 +10,13 @@
  */
 
 import { create } from 'zustand';
-import { devtools } from 'zustand/middleware';
+import { devtools, persist } from 'zustand/middleware';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { login, logout } from '../api/auth';
 import { identify, track } from '../lib/analytics';
-import { api } from '../lib/api';
+import { api } from '../lib/api-client';
 import { migrateToken } from '../lib/token-migrate';
+import { ApiError } from '../lib/api-client';
 
 export type AuthState = {
   user: ReturnType<typeof getInitialUser> | null;
@@ -23,19 +24,25 @@ export type AuthState = {
   role: string | null;
   loading: boolean;
   error?: string;
+  isInitialized: boolean;
   login: (email: string, password: string) => Promise<void>;
   logout: () => Promise<void>;
   bootstrap: () => Promise<void>;
+  clearError: () => void;
+  setLoading: (loading: boolean) => void;
 };
 
 const getInitialUser = () => null;
 
 export const useAuthStore = create<AuthState>()(
-  devtools((set) => ({
-    user: getInitialUser(),
-    token: null,
-    role: null,
-    loading: false,
+  devtools(
+    persist(
+      (set, get) => ({
+        user: getInitialUser(),
+        token: null,
+        role: null,
+        loading: false,
+        isInitialized: false,
     /**
      * Authenticate user with email and password
      * 
@@ -53,18 +60,22 @@ export const useAuthStore = create<AuthState>()(
           password,
           device_name: 'mobile-app',
         });
+        
         set({ 
           user: result.user, 
           token: result.token,
-          role: result.user.role || 'Student',
-          loading: false 
+          role: result.user.role || result.user.kind || 'Student',
+          loading: false,
+          isInitialized: true,
         });
-        await AsyncStorage.setItem('auth_token', result.token);
+        
+        await api.setAuthToken(result.token);
         identify(result.user.id, { email: result.user.email, kind: result.user.kind });
         track('login_success', { userId: result.user.id });
       } catch (error) {
+        const apiError = error as ApiError;
         set({
-          error: (error as { title?: string }).title ?? 'Unable to login',
+          error: apiError.title || apiError.detail || 'Unable to login',
           loading: false,
         });
         throw error;
@@ -76,8 +87,14 @@ export const useAuthStore = create<AuthState>()(
         await logout();
         track('logout');
       } finally {
-        set({ user: null, token: null, role: null, loading: false });
-        await AsyncStorage.removeItem('@map/token');
+        set({ 
+          user: null, 
+          token: null, 
+          role: null, 
+          loading: false,
+          isInitialized: true,
+        });
+        await api.clearAuthToken();
       }
     },
     async bootstrap() {
@@ -85,32 +102,70 @@ export const useAuthStore = create<AuthState>()(
         // Migrate old token key
         await migrateToken();
         
-        const token = await AsyncStorage.getItem('@map/token');
+        const token = await api.getAuthToken();
         if (token) {
-          // Set token in API client
-          api.defaults.headers.Authorization = `Bearer ${token}`;
-          
           try {
-            // Verify token and get user info
-            const response = await api.get('/student/me');
-            const user = response.data;
+            // Verify token and get user info based on role
+            const response = await api.get('/auth/me');
+            const user = response.data.data || response.data;
+            
             set({ 
               user: user, 
               token: token,
-              role: user.role || 'Student'
+              role: user.role || user.kind || 'Student',
+              isInitialized: true,
             });
           } catch (error) {
             // Token invalid, clear it
-            await AsyncStorage.removeItem('@map/token');
-            delete api.defaults.headers.Authorization;
+            await api.clearAuthToken();
+            set({ 
+              user: null, 
+              token: null, 
+              role: null,
+              isInitialized: true,
+            });
           }
+        } else {
+          set({ isInitialized: true });
         }
       } catch (error) {
         // Clear invalid token
-        await AsyncStorage.removeItem('@map/token');
-        delete api.defaults.headers.Authorization;
+        await api.clearAuthToken();
+        set({ 
+          user: null, 
+          token: null, 
+          role: null,
+          isInitialized: true,
+        });
       }
     },
-  })),
+    clearError: () => set({ error: undefined }),
+    setLoading: (loading: boolean) => set({ loading }),
+      }),
+      {
+        name: 'auth-storage',
+        storage: {
+          getItem: async (name: string) => {
+            const value = await AsyncStorage.getItem(name);
+            return value ? JSON.parse(value) : null;
+          },
+          setItem: async (name: string, value: any) => {
+            await AsyncStorage.setItem(name, JSON.stringify(value));
+          },
+          removeItem: async (name: string) => {
+            await AsyncStorage.removeItem(name);
+          },
+        },
+        partialize: (state) => ({
+          user: state.user,
+          token: state.token,
+          role: state.role,
+        }),
+      }
+    ),
+    {
+      name: 'auth-store',
+    }
+  )
 );
 
