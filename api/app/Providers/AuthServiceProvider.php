@@ -59,7 +59,7 @@ class AuthServiceProvider extends ServiceProvider
         GateEntry::class => GateEntryPolicy::class,
         DomainGateEntry::class => GatePolicy::class,
         GuestVisit::class => GuestVisitPolicy::class,
-        AttendanceSession::class => AttendanceSessionPolicy::class,
+        AttendanceSession::class => AttendancePolicy::class,
         LaundryRequest::class => LaundryRequestPolicy::class,
         LaundryCycle::class => LaundryCyclePolicy::class,
         Notice::class => NoticePolicy::class,
@@ -68,7 +68,6 @@ class AuthServiceProvider extends ServiceProvider
         Ticket::class => TicketPolicy::class,
             User::class => FilamentAccessPolicy::class,
             ChecklistInstance::class => ChecklistPolicy::class,
-            AttendanceSession::class => AttendancePolicy::class,
     ];
 
     public function boot(): void
