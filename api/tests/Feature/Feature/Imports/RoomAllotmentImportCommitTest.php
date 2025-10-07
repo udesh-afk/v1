@@ -36,7 +36,7 @@ it('queues job when committing room allotment import', function (): void {
         'status' => 'DryRunOK',
     ]);
 
-    $response = $this->postJson("/api/v1/imports/room-allotments/{$job->id}/commit");
+    $response = $this->postJson("/api/v1/admin/imports/room-allotments/{$job->id}/commit");
 
     $response->assertAccepted();
 

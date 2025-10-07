@@ -45,11 +45,19 @@ class StudentFactory extends Factory
 
     public function makeUser(string $name, ?string $phone = null): User
     {
+        // Get tenant_id from the current factory state
+        $tenantId = $this->definition()['tenant_id'] ?? null;
+        
+        // If no tenant_id in state, create a new tenant
+        if (!$tenantId) {
+            $tenantId = Tenant::factory()->create()->id;
+        }
+        
         return User::factory()->create([
-            'tenant_id' => $this->definition()['tenant_id'] ?? Tenant::factory()->create()->id,
+            'tenant_id' => $tenantId,
             'name' => $name,
-            'phone' => $phone ?? Str::random(10),
-            'kind' => 'Student',
+            'phone' => $phone ?? '+91987654' . rand(1000, 9999), // Generate valid phone number
+            'kind' => 'student',
         ]);
     }
 }

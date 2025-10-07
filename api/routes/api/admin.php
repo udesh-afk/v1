@@ -43,8 +43,10 @@ Route::prefix('admin')->group(function () {
     });
     
     Route::prefix('imports')->group(function () {
-        Route::post('/students', [StudentImportController::class, 'store']);
-        Route::post('/room-allotments', [RoomAllotmentImportController::class, 'store']);
+        Route::post('/students/dry-run', [StudentImportController::class, 'dryRun']);
+        Route::post('/students/{job}/commit', [StudentImportController::class, 'commit']);
+        Route::post('/room-allotments/dry-run', [RoomAllotmentImportController::class, 'dryRun']);
+        Route::post('/room-allotments/{job}/commit', [RoomAllotmentImportController::class, 'commit']);
     });
     
     Route::prefix('notices')->group(function () {

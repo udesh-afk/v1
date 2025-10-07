@@ -38,7 +38,7 @@ it('queues job when committing student import', function (): void {
         'filename' => Storage::put('imports', UploadedFile::fake()->create('students.csv', 10)),
     ]);
 
-    $response = $this->postJson("/api/v1/imports/students/{$job->id}/commit");
+    $response = $this->postJson("/api/v1/admin/imports/students/{$job->id}/commit");
 
     $response->assertAccepted();
 

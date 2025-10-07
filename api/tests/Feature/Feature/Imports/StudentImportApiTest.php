@@ -34,7 +34,7 @@ it('starts student import dry run', function (): void {
 
     $file = UploadedFile::fake()->createWithContent('students.csv', "student_uid,name\n123,John Doe");
 
-    $response = $this->postJson('/api/v1/imports/students/dry-run', [
+    $response = $this->postJson('/api/v1/admin/imports/students/dry-run', [
         'file' => $file,
     ]);
 

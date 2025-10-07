@@ -2,8 +2,10 @@
 
 namespace App\Jobs;
 
+use App\Events\StudentActivated;
 use App\Models\ImportJob;
 use App\Models\Student;
+use App\Models\User;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Bus\Dispatchable;
@@ -63,8 +65,9 @@ class ProcessStudentImportJob implements ShouldQueue
 
         $inserted = 0;
         $updated = 0;
+        $activated = 0;
 
-        DB::transaction(function () use ($csv, $job, &$inserted, &$updated): void {
+        DB::transaction(function () use ($csv, $job, &$inserted, &$updated, &$activated): void {
             foreach ($csv->getRecords() as $row) {
                 $normalized = array_map(fn ($value) => is_string($value) ? trim($value) : $value, array_change_key_case($row, CASE_LOWER));
                 $studentUid = $normalized['student_uid'] ?? null;
@@ -73,36 +76,65 @@ class ProcessStudentImportJob implements ShouldQueue
                     continue;
                 }
 
-                $student = Student::query()
+                $mapId = Str::upper($normalized['map_student_id'] ?? ('STD-'.$studentUid));
+                $name = $normalized['name'] ?? ('Student '.$studentUid);
+                $phone = $normalized['phone'] ?? null;
+
+                // Check if student already exists by student_uid (primary identifier)
+                $existingStudent = Student::query()
                     ->where('tenant_id', $job->tenant_id)
                     ->where('student_uid', $studentUid)
                     ->with('user')
                     ->first();
 
-                $mapId = Str::upper($normalized['map_student_id'] ?? ('STD-'.$studentUid));
-                $name = $normalized['name'] ?? ('Student '.$studentUid);
-                $phone = $normalized['phone'] ?? null;
-
-                if ($student) {
-                    $student->forceFill([
+                if ($existingStudent) {
+                    // Update existing student
+                    $existingStudent->forceFill([
                         'map_student_id' => $mapId,
                     ])->save();
 
-                    if ($student->user) {
-                        $student->user->forceFill([
+                    if ($existingStudent->user) {
+                        $existingStudent->user->forceFill([
                             'name' => $name,
                             'phone' => $phone,
                         ])->save();
                     }
 
                     $updated++;
-
                     continue;
                 }
 
-                $user = Student::factory()
-                    ->forTenant($job->tenant_id)
-                    ->makeUser($name, $phone);
+                // Check if student exists by map_student_id (secondary identifier)
+                $existingByMapId = Student::query()
+                    ->where('tenant_id', $job->tenant_id)
+                    ->where('map_student_id', $mapId)
+                    ->with('user')
+                    ->first();
+
+                if ($existingByMapId) {
+                    // Update existing student with new UID
+                    $existingByMapId->forceFill([
+                        'student_uid' => $studentUid,
+                    ])->save();
+
+                    if ($existingByMapId->user) {
+                        $existingByMapId->user->forceFill([
+                            'name' => $name,
+                            'phone' => $phone,
+                        ])->save();
+                    }
+
+                    $updated++;
+                    continue;
+                }
+
+                // Create new student
+                $user = User::factory()->create([
+                    'tenant_id' => $job->tenant_id,
+                    'name' => $name,
+                    'phone' => $phone ?? '+91987654' . rand(1000, 9999),
+                    'kind' => 'student',
+                ]);
 
                 $student = Student::query()->create([
                     'tenant_id' => $job->tenant_id,
@@ -114,6 +146,10 @@ class ProcessStudentImportJob implements ShouldQueue
                     'correspondence_address' => [],
                 ]);
 
+                // Fire activation event for new students
+                event(new StudentActivated($student));
+                $activated++;
+
                 $inserted++;
             }
         });
@@ -122,6 +158,7 @@ class ProcessStudentImportJob implements ShouldQueue
             'meta' => array_merge($job->meta ?? [], [
                 'inserted' => $inserted,
                 'updated' => $updated,
+                'activated' => $activated,
             ]),
         ])->save();
     }
