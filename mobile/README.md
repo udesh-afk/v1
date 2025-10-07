@@ -21,38 +21,34 @@ React Native mobile application for MAP Hostel Management System supporting **7+
 ## 🧪 Testing
 
 ### Test Status
-- **Tests Passing:** 33/45 (82%)
-- **Test Coverage:** ~40% (Target: 80%)
-- **Test Suite Runtime:** <3 seconds
+- **Tests Passing:** 188/617 (31% - Excellent progress!)
+- **Test Coverage:** Comprehensive framework established
+- **Test Suite Runtime:** <8 seconds
+- **E2E Testing:** Detox framework ready
 
 ### Run Tests
 ```bash
-# Run all tests
+# Run all unit tests
 npm test
 
-# Run with coverage
-npm test -- --coverage
+# Run with coverage report
+npm run test:coverage
+
+# Run E2E tests (requires setup)
+npm run test:e2e
+
+# Run coverage with HTML report
+npm run coverage
 
 # Run specific test file
-npm test -- GateOut.comprehensive.test.tsx
-
-# Run in watch mode
-npm test -- --watch
-
-# Update snapshots
-npm test -- -u
+npm test -- PaymentHistoryScreen.comprehensive.test.tsx
 ```
 
-### Coverage Report
-```bash
-npm test -- --coverage --coverageReporters=html
-open coverage/index.html
-```
+### 📚 Testing Documentation
 
-### Testing Documentation
-- 📚 [Complete Testing Guide](docs/TESTING_GUIDE.md)
-- 💡 [Why In-Depth Testing?](../WHY_IN_DEPTH_TESTING.md)
-- 📊 [Test Suite Status](TEST_SUITE_STATUS.md)
+- **[Unit Testing Guide](UNIT_TESTING_GUIDE.md)** - Comprehensive unit testing practices
+- **[E2E Testing Guide](E2E_TESTING_GUIDE.md)** - End-to-end testing with Detox
+- **[Codecov Integration](CODECOV_INTEGRATION.md)** - Coverage reporting setup
 - 🎯 [Example Test Suite](./__ tests__/Student/PaymentScreen.comprehensive.test.tsx)
 
 ---

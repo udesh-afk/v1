@@ -7,6 +7,7 @@ type LoginResponse = {
       id: string;
       name: string;
       email: string;
+      phone?: string;
       tenant_id: string;
       kind: string;
       student: {
@@ -23,9 +24,48 @@ export type LoginPayload = {
   device_name: string;
 };
 
+export type SendOtpPayload = {
+  phone: string;
+  device_name: string;
+};
+
+export type VerifyOtpPayload = {
+  phone: string;
+  otp: string;
+  device_name: string;
+};
+
+export type SendOtpResponse = {
+  data: {
+    message: string;
+    expires_in: number;
+    otp?: string; // Only in development
+  };
+};
+
 export async function login(payload: LoginPayload): Promise<LoginResponse['data']> {
   try {
     const response = await api.post<LoginResponse>('/auth/login', payload);
+    await api.setAuthToken(response.data.data.token);
+    return response.data.data;
+  } catch (error) {
+    await api.clearAuthToken();
+    throw error as ApiError;
+  }
+}
+
+export async function sendOtp(payload: SendOtpPayload): Promise<SendOtpResponse['data']> {
+  try {
+    const response = await api.post<SendOtpResponse>('/auth/send-otp', payload);
+    return response.data.data;
+  } catch (error) {
+    throw error as ApiError;
+  }
+}
+
+export async function verifyOtp(payload: VerifyOtpPayload): Promise<LoginResponse['data']> {
+  try {
+    const response = await api.post<LoginResponse>('/auth/verify-otp', payload);
     await api.setAuthToken(response.data.data.token);
     return response.data.data;
   } catch (error) {

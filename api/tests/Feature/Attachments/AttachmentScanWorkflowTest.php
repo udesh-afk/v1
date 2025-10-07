@@ -137,3 +137,6 @@ class AttachmentScanWorkflowTest extends TestCase
         $this->assertContains($attachment->status, ['clean', 'quarantined', 'failed']);
     }
 }
+
+
+

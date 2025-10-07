@@ -184,3 +184,6 @@ class SportsCapsAndCancelTest extends TestCase
             ->assertJsonValidationErrors(['scheduled_at', 'capacity']);
     }
 }
+
+
+

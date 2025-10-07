@@ -37,3 +37,6 @@ class UpdateLaundryRequestRequest extends FormRequest
         ];
     }
 }
+
+
+

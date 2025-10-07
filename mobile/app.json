@@ -1,17 +1,38 @@
 {
-  "name": "MAP HMS Mobile",
-  "displayName": "MAP HMS",
-  "version": "1.0.0",
-  "description": "MAP Hostel Management System Mobile App",
-  "icon": "./assets/icon.png",
-  "splash": {
-    "image": "./assets/splash.png",
-    "resizeMode": "contain",
-    "backgroundColor": "#1E56D9"
-  },
-  "platforms": ["ios", "android"],
-  "orientation": "portrait",
-  "userInterfaceStyle": "light",
-  "backgroundColor": "#1E56D9",
-  "primaryColor": "#1E56D9"
+  "expo": {
+    "name": "MAP-HMS Mobile",
+    "slug": "map-hms-mobile",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "light",
+    "splash": {
+      "image": "./assets/splash.png",
+      "resizeMode": "contain",
+      "backgroundColor": "#ffffff"
+    },
+    "assetBundlePatterns": [
+      "**/*"
+    ],
+    "ios": {
+      "supportsTablet": true
+    },
+    "android": {
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/adaptive-icon.png",
+        "backgroundColor": "#FFFFFF"
+      }
+    },
+    "web": {
+      "favicon": "./assets/favicon.png"
+    },
+    "plugins": [
+      "expo-camera",
+      "expo-image-picker",
+      "expo-notifications"
+    ],
+    "extra": {
+      "API_BASE": "http://localhost:8000/api"
+    }
+  }
 }

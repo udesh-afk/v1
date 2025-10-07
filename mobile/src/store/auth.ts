@@ -12,7 +12,7 @@
 import { create } from 'zustand';
 import { devtools, persist } from 'zustand/middleware';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { login, logout } from '../api/auth';
+import { login, logout, sendOtp, verifyOtp } from '../api/auth';
 import { identify, track } from '../lib/analytics';
 import { api } from '../lib/api-client';
 import { SecureStorage } from '../lib/secure-storage';
@@ -25,7 +25,12 @@ export type AuthState = {
   loading: boolean;
   error?: string;
   isInitialized: boolean;
+  otpSent: boolean;
+  otpPhone: string | null;
+  devOtp: string | null; // For development only
   login: (email: string, password: string) => Promise<void>;
+  sendOtp: (phone: string) => Promise<void>;
+  verifyOtp: (phone: string, otp: string) => Promise<void>;
   logout: () => Promise<void>;
   bootstrap: () => Promise<void>;
   clearError: () => void;
@@ -43,6 +48,9 @@ export const useAuthStore = create<AuthState>()(
         role: null,
         loading: false,
         isInitialized: false,
+        otpSent: false,
+        otpPhone: null,
+        devOtp: null,
     /**
      * Authenticate user with email and password
      * 
@@ -77,6 +85,65 @@ export const useAuthStore = create<AuthState>()(
         const apiError = error as ApiError;
         set({
           error: apiError.title || apiError.detail || 'Unable to login',
+          loading: false,
+        });
+        throw error;
+      }
+    },
+    async sendOtp(phone: string) {
+      set({ loading: true, error: undefined, otpSent: false, devOtp: null });
+      try {
+        const result = await sendOtp({
+          phone,
+          device_name: 'mobile-app',
+        });
+        
+        set({ 
+          loading: false,
+          otpSent: true,
+          otpPhone: phone,
+          devOtp: result.otp || null, // For development testing
+        });
+        
+        track('otp_sent', { phone });
+      } catch (error) {
+        const apiError = error as ApiError;
+        set({
+          error: apiError.title || apiError.detail || 'Unable to send OTP',
+          loading: false,
+          otpSent: false,
+        });
+        throw error;
+      }
+    },
+    async verifyOtp(phone: string, otp: string) {
+      set({ loading: true, error: undefined });
+      try {
+        const result = await verifyOtp({
+          phone,
+          otp,
+          device_name: 'mobile-app',
+        });
+        
+        set({ 
+          user: result.user, 
+          token: result.token,
+          role: result.user.role || result.user.kind || 'Student',
+          loading: false,
+          isInitialized: true,
+          otpSent: false,
+          otpPhone: null,
+          devOtp: null,
+        });
+        
+        await SecureStorage.setToken(result.token);
+        await api.setAuthToken(result.token);
+        identify(result.user.id, { phone: result.user.phone, kind: result.user.kind });
+        track('otp_login_success', { userId: result.user.id });
+      } catch (error) {
+        const apiError = error as ApiError;
+        set({
+          error: apiError.title || apiError.detail || 'Invalid OTP',
           loading: false,
         });
         throw error;

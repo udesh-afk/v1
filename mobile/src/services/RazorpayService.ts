@@ -62,7 +62,7 @@ class RazorpayService {
       console.error('[Razorpay] Failed to create order:', error);
       throw new Error('Failed to create payment order');
     }
-  },
+  }
 
   /**
    * Process payment through Razorpay
@@ -108,13 +108,13 @@ class RazorpayService {
     } catch (error: any) {
       console.error('[Razorpay] Payment failed:', error);
       
-      if (error.code === RazorpayCheckout.PAYMENT_CANCELLED) {
+      if (error.code === 2) { // PAYMENT_CANCELLED
         throw new Error('Payment cancelled by user');
       }
       
       throw new Error(error.description || 'Payment failed');
     }
-  },
+  }
 
   /**
    * Verify payment signature on backend
@@ -130,7 +130,7 @@ class RazorpayService {
       console.error('[Razorpay] Payment verification failed:', error);
       throw new Error('Payment verification failed');
     }
-  },
+  }
 
   /**
    * Fetch payment history
