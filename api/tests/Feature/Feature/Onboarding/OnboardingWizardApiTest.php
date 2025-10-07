@@ -45,8 +45,18 @@ it('evaluates ready check and persists result', function (): void {
     $wizard = OnboardingWizard::factory()->create([
         'payload' => [
             'staff' => [
-                'rector' => true,
-                'campus_manager' => true,
+                [
+                    'name' => 'Test Rector',
+                    'email' => 'rector@test.com',
+                    'role' => 'Rector',
+                    'password' => 'password123'
+                ],
+                [
+                    'name' => 'Test Campus Manager',
+                    'email' => 'cm@test.com',
+                    'role' => 'Campus Manager',
+                    'password' => 'password123'
+                ]
             ],
             'hostel' => ['name' => 'Maple Hostel'],
         ],
@@ -58,8 +68,12 @@ it('evaluates ready check and persists result', function (): void {
 
     $wizard->refresh();
 
-    expect($wizard->ready_checks['rector_present'])->toBeTrue()
-        ->and($wizard->ready_checks['hostel_configured'])->toBeTrue();
+    // Before provisioning, staff_planned should be true but others should be false
+    expect($wizard->ready_checks['staff_planned'])->toBeTrue()
+        ->and($wizard->ready_checks['staff_provisioned'])->toBeFalse()
+        ->and($wizard->ready_checks['rector_present'])->toBeFalse()
+        ->and($wizard->ready_checks['campus_manager_present'])->toBeFalse()
+        ->and($wizard->ready_checks['hostel_configured'])->toBeFalse();
 });
 
 it('returns completion summary after provision', function (): void {

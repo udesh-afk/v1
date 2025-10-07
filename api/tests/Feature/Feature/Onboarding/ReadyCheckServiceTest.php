@@ -12,8 +12,18 @@ it('evaluates ready checks from payload', function (): void {
     $wizard = OnboardingWizard::factory()->create([
         'payload' => [
             'staff' => [
-                'rector' => true,
-                'campus_manager' => true,
+                [
+                    'name' => 'Test Rector',
+                    'email' => 'rector@test.com',
+                    'role' => 'Rector',
+                    'password' => 'password123'
+                ],
+                [
+                    'name' => 'Test Campus Manager',
+                    'email' => 'cm@test.com',
+                    'role' => 'Campus Manager',
+                    'password' => 'password123'
+                ]
             ],
             'hostel' => ['name' => 'Maple Hostel'],
         ],
@@ -22,7 +32,10 @@ it('evaluates ready checks from payload', function (): void {
     $service = new ReadyCheckService;
     $result = $service->evaluate($wizard);
 
-    expect($result['rector_present'])->toBeTrue()
-        ->and($result['campus_manager_present'])->toBeTrue()
-        ->and($result['hostel_configured'])->toBeTrue();
+    // Before provisioning, only staff_planned should be true
+    expect($result['staff_planned'])->toBeTrue()
+        ->and($result['staff_provisioned'])->toBeFalse()
+        ->and($result['rector_present'])->toBeFalse()
+        ->and($result['campus_manager_present'])->toBeFalse()
+        ->and($result['hostel_configured'])->toBeFalse();
 });

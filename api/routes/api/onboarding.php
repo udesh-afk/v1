@@ -2,9 +2,8 @@
 
 use App\Http\Controllers\Api\V1\OnboardingController;
 
-Route::prefix('onboarding')->group(function () {
-    Route::post('/wizard', [OnboardingController::class, 'startWizard']);
-    Route::get('/wizard/{wizard}', [OnboardingController::class, 'getWizard']);
-    Route::post('/wizard/{wizard}/provision', [OnboardingController::class, 'provisionWizard']);
-    Route::get('/wizard/{wizard}/ready', [OnboardingController::class, 'checkReady']);
+Route::prefix('onboarding')->middleware(['auth:sanctum'])->group(function () {
+    Route::post('/wizards', [OnboardingController::class, 'store']);
+    Route::get('/wizards/{wizard}', [OnboardingController::class, 'show']);
+    Route::post('/wizards/{wizard}/ready-check', [OnboardingController::class, 'readyCheck']);
 });
