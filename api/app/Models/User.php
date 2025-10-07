@@ -10,6 +10,7 @@ use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Laravel\Sanctum\HasApiTokens;
 use Spatie\Permission\Traits\HasRoles;
+use Filament\Panel;
 
 class User extends Authenticatable
 {
@@ -57,5 +58,18 @@ class User extends Authenticatable
         return $this->belongsToMany(\App\Models\Hostel::class, 'staff_assignments')
             ->withPivot(['assigned_at','revoked_at'])
             ->wherePivotNull('revoked_at');
+    }
+
+    public function canAccessPanel(Panel $panel): bool
+    {
+        // Normalize kinds/roles for safety
+        $kind = strtolower((string) $this->kind);
+        $isSuper = $this->hasRole('Super Admin');
+
+        return match ($panel->getId()) {
+            'admin' => $isSuper, // only Super Admin
+            'campus-manager' => $isSuper || $kind === 'campus_manager' || $this->hasRole('Campus Manager') || $this->hasRole('Rector'),
+            default => false,
+        };
     }
 }

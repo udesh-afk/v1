@@ -1,18 +1,23 @@
 import { create } from 'zustand';
 import { apiClient } from '../utils/http';
+import { API_BASE } from '../lib/api';
+import { useOfflineQueue, queueAttendanceMark } from './offlineQueue';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 
 export interface AttendanceSession {
-  id: string;
-  tenant_id: string;
-  hostel_id: string;
+  id: number;
+  hostel_id: number;
   date: string;
-  start_time: string;
-  end_time: string;
+  window: {
+    start: string;
+    end: string;
+  };
   status: 'scheduled' | 'active' | 'closed';
-  created_at: string;
-  updated_at: string;
-  hostel?: {
-    name: string;
+  counts: {
+    total: number;
+    present: number;
+    absent: number;
+    unmarked: number;
   };
 }
 
@@ -238,7 +243,7 @@ export const useWardenStore = create<WardenStore>((set, get) => ({
 
   loadRoomRoster: async (sid, rid) => {
     set({ loading: { ...get().loading, roster: true } });
-    const res = await fetch(`${process.env.API_URL}/api/v1/attendance/sessions/${sid}/rooms/${rid}`, {
+    const res = await fetch(`${API_BASE}/api/v1/attendance/sessions/${sid}/rooms/${rid}`, {
       headers: { Authorization:`Bearer ${globalThis.TOKEN}` }
     });
     const data = await res.json(); // { students: [{student_id,name,map_student_id,status}] }
@@ -252,7 +257,7 @@ export const useWardenStore = create<WardenStore>((set, get) => ({
         [rid]: (s.roster[rid]||[]).map(st => st.student_id===studentId ? {...st, status} : st)
       }
     }));
-    await fetch(`${process.env.API_URL}/api/v1/attendance/sessions/${sid}/rooms/${rid}/mark`, {
+    await fetch(`${API_BASE}/api/v1/attendance/sessions/${sid}/rooms/${rid}/mark`, {
       method: 'POST',
       headers: { 'Content-Type':'application/json', Authorization:`Bearer ${globalThis.TOKEN}` },
       body: JSON.stringify({ student_id: studentId, status })

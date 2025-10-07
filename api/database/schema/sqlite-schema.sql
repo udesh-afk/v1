@@ -479,26 +479,6 @@ CREATE TABLE IF NOT EXISTS "import_errors"(
   "updated_at" datetime,
   foreign key("import_job_id") references "import_jobs"("id") on delete cascade
 );
-CREATE TABLE IF NOT EXISTS "attendance_sessions"(
-  "id" integer primary key autoincrement not null,
-  "tenant_id" integer not null,
-  "campus_id" integer,
-  "hostel_id" integer,
-  "name" varchar not null,
-  "kind" varchar check("kind" in('roll_call', 'event', 'night_check')) not null,
-  "scheduled_at" datetime not null,
-  "status" varchar not null default 'scheduled',
-  "metadata" text,
-  "created_at" datetime,
-  "updated_at" datetime,
-  foreign key("tenant_id") references "tenants"("id") on delete cascade,
-  foreign key("campus_id") references "campuses"("id") on delete set null,
-  foreign key("hostel_id") references "hostels"("id") on delete set null
-);
-CREATE INDEX "attendance_sessions_tenant_id_scheduled_at_index" on "attendance_sessions"(
-  "tenant_id",
-  "scheduled_at"
-);
 CREATE TABLE IF NOT EXISTS "attendance_logs"(
   "id" integer primary key autoincrement not null,
   "tenant_id" integer not null,
@@ -511,6 +491,7 @@ CREATE TABLE IF NOT EXISTS "attendance_logs"(
   "metadata" text,
   "created_at" datetime,
   "updated_at" datetime,
+  "session_id" integer,
   foreign key("tenant_id") references "tenants"("id") on delete cascade,
   foreign key("attendance_session_id") references "attendance_sessions"("id") on delete cascade,
   foreign key("student_id") references "students"("id") on delete cascade,
@@ -1015,6 +996,70 @@ CREATE TABLE IF NOT EXISTS "reports"(
   "updated_at" datetime
 );
 CREATE INDEX "reports_tenant_id_index" on "reports"("tenant_id");
+CREATE TABLE IF NOT EXISTS "payments"(
+  "id" integer primary key autoincrement not null,
+  "tenant_id" varchar not null,
+  "student_id" integer not null,
+  "reference" varchar not null,
+  "amount_paise" integer not null,
+  "mode" varchar check("mode" in('cash', 'upi', 'card', 'bank')) not null,
+  "status" varchar check("status" in('pending', 'confirmed', 'failed')) not null default 'pending',
+  "receipt_key" varchar,
+  "meta" text,
+  "created_at" datetime,
+  "updated_at" datetime,
+  foreign key("student_id") references "students"("id") on delete cascade
+);
+CREATE INDEX "payments_tenant_id_index" on "payments"("tenant_id");
+CREATE UNIQUE INDEX "payments_reference_unique" on "payments"("reference");
+CREATE INDEX "attendance_logs_session_id_index" on "attendance_logs"(
+  "session_id"
+);
+CREATE INDEX "attendance_logs_session_id_room_id_index" on "attendance_logs"(
+  "session_id",
+  "room_id"
+);
+CREATE INDEX "attendance_logs_session_id_student_id_index" on "attendance_logs"(
+  "session_id",
+  "student_id"
+);
+CREATE UNIQUE INDEX "attendance_logs_session_student_unique" on "attendance_logs"(
+  "session_id",
+  "student_id"
+);
+CREATE TABLE IF NOT EXISTS "attendance_sessions"(
+  "id" integer primary key autoincrement not null,
+  "tenant_id" integer not null,
+  "campus_id" integer,
+  "hostel_id" integer not null,
+  "name" varchar,
+  "kind" varchar,
+  "session_date" date,
+  "scheduled_at" datetime,
+  "metadata" text,
+  "status" varchar check("status" in('scheduled', 'active', 'closed', 'open', 'Open')) not null default 'scheduled',
+  "created_at" datetime,
+  "updated_at" datetime
+);
+CREATE UNIQUE INDEX "attendance_sessions_hostel_id_session_date_unique" on "attendance_sessions"(
+  "hostel_id",
+  "session_date"
+);
+CREATE INDEX "attendance_sessions_tenant_id_index" on "attendance_sessions"(
+  "tenant_id"
+);
+CREATE INDEX "attendance_sessions_campus_id_index" on "attendance_sessions"(
+  "campus_id"
+);
+CREATE INDEX "attendance_sessions_hostel_id_index" on "attendance_sessions"(
+  "hostel_id"
+);
+CREATE INDEX "attendance_sessions_session_date_index" on "attendance_sessions"(
+  "session_date"
+);
+CREATE INDEX "attendance_sessions_status_index" on "attendance_sessions"(
+  "status"
+);
 
 INSERT INTO migrations VALUES(1,'0001_01_01_000000_create_users_table',1);
 INSERT INTO migrations VALUES(2,'0001_01_01_000001_create_cache_table',1);
@@ -1060,3 +1105,5 @@ INSERT INTO migrations VALUES(41,'2025_10_06_231017_create_staff_assignments_tab
 INSERT INTO migrations VALUES(42,'2025_10_06_231021_create_reports_table',3);
 INSERT INTO migrations VALUES(43,'2025_10_06_231024_add_role_hint_to_users_table',4);
 INSERT INTO migrations VALUES(44,'2025_10_06_000001_create_push_device_tokens_table',5);
+INSERT INTO migrations VALUES(45,'2025_10_06_000100_create_payments_table',6);
+INSERT INTO migrations VALUES(47,'2025_10_07_123903_create_attendance_sessions_table',7);
