@@ -20,10 +20,6 @@ class OnboardingWizardIntegrationTest extends TestCase
 
     public function test_provisions_rector_campus_manager_from_wizard_payload()
     {
-        // Create roles first
-        Role::firstOrCreate(['name' => 'Rector']);
-        Role::firstOrCreate(['name' => 'Campus Manager']);
-
         $rectorEmail = 'rector' . uniqid() . '@testu.ac.in';
         $cmEmail = 'cm' . uniqid() . '@testu.ac.in';
         

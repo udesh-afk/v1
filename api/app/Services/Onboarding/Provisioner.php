@@ -7,6 +7,7 @@ use App\Models\Tenant;
 use App\Models\Campus;
 use App\Models\Hostel;
 use App\Models\User;
+use App\Support\Roles;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Spatie\Permission\Models\Role;
@@ -17,6 +18,9 @@ class Provisioner
     {
         DB::transaction(function () use ($wizard) {
             $payload = $wizard->payload ?? [];
+            
+            // Ensure roles exist
+            $this->ensureRolesExist();
             
             // Create tenant
             $tenant = $this->createTenant($payload['tenant'] ?? []);
@@ -42,6 +46,20 @@ class Provisioner
                 ],
             ]);
         });
+    }
+
+    private function ensureRolesExist(): void
+    {
+        foreach (Roles::all() as $roleName) {
+            Role::firstOrCreate([
+                'name' => $roleName,
+                'guard_name' => 'web'
+            ]);
+            Role::firstOrCreate([
+                'name' => $roleName,
+                'guard_name' => 'sanctum'
+            ]);
+        }
     }
 
     private function createTenant(array $data): Tenant
@@ -77,6 +95,9 @@ class Provisioner
     private function provisionStaff(Tenant $tenant, array $staff): void
     {
         foreach ($staff as $item) {
+            // Generate a phone number if not provided
+            $phone = $item['phone'] ?? '+91987654' . rand(1000, 9999);
+            
             $user = User::firstOrCreate(
                 ['email' => $item['email']],
                 [
@@ -85,7 +106,7 @@ class Provisioner
                     'kind' => 'staff',
                     'password' => bcrypt($item['password'] ?? Str::random(16)),
                     'role_hint' => $item['role'] ?? null,
-                    'phone' => $item['phone'] ?? null,
+                    'phone' => $phone,
                 ]
             );
             

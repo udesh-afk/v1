@@ -20,7 +20,7 @@ class OnboardingWizardService
         return DB::transaction(function () use ($data) {
             $wizard = OnboardingWizard::query()
                 ->create([
-                    'payload' => Arr::only($data, ['tenant', 'campus', 'hostel', 'staff']), // ← keep staff
+                    'payload' => Arr::only($data, ['tenant', 'campus', 'hostel', 'staff']),
                     'ready_checks' => [
                         'rector_present' => false,
                         'campus_manager_present' => false,
@@ -29,7 +29,11 @@ class OnboardingWizardService
                     ],
                 ]);
 
-            Log::info('onboarding_wizard.started', ['wizard_id' => $wizard->id]);
+            Log::info('onboarding_wizard.started', [
+                'wizard_id' => $wizard->id,
+                'has_staff' => !empty($data['staff']),
+                'staff_count' => count($data['staff'] ?? [])
+            ]);
 
             return $wizard;
         });
