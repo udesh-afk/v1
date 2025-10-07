@@ -54,6 +54,10 @@ class SessionJobTest extends TestCase
 
     public function test_open_sessions_job_is_idempotent(): void
     {
+        // Clear all existing data to ensure clean test
+        AttendanceSessionV2::truncate();
+        Hostel::truncate();
+        
         $tenant = Tenant::factory()->create();
         $hostel = Hostel::factory()->create(['tenant_id' => $tenant->id]);
         
@@ -69,10 +73,13 @@ class SessionJobTest extends TestCase
             'metadata' => ['test' => 'data'],
         ]);
         
+        // Assert one session exists before job
+        $this->assertDatabaseCount('attendance_sessions', 1);
+        
         // Dispatch the job
         OpenSessionsJob::dispatch($sessionDate);
         
-        // Assert only one session exists
+        // Assert still only one session exists
         $this->assertDatabaseCount('attendance_sessions', 1);
         
         // Assert metadata was updated

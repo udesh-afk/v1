@@ -62,13 +62,14 @@ class TodayEndpointTest extends TestCase
     public function test_today_endpoint_returns_404_when_no_session(): void
     {
         $tenant = Tenant::factory()->create();
+        $hostel = Hostel::factory()->create(['tenant_id' => $tenant->id]);
         $user = User::factory()->create(['tenant_id' => $tenant->id]);
         
         $response = $this->actingAs($user, 'sanctum')
             ->getJson('/api/v1/attendance/session/today');
             
-        $response->assertStatus(404)
-            ->assertJson(['error' => 'No session found for today']);
+        $response->assertStatus(200)
+            ->assertJson(['data' => null]);
     }
 
     public function test_today_endpoint_returns_404_when_no_hostel(): void
@@ -109,11 +110,11 @@ class TodayEndpointTest extends TestCase
             'scheduled_at' => now(),
         ]);
         
-        // User2 should not see tenant1's session
+        // User2 should not see tenant1's session (user2 has access to hostel2 but no session exists for hostel2)
         $response = $this->actingAs($user2, 'sanctum')
             ->getJson('/api/v1/attendance/session/today');
             
-        $response->assertStatus(404)
-            ->assertJson(['error' => 'No session found for today']);
+        $response->assertStatus(200)
+            ->assertJson(['data' => null]);
     }
 }

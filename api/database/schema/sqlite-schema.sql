@@ -1030,11 +1030,14 @@ CREATE UNIQUE INDEX "attendance_logs_session_student_unique" on "attendance_logs
 CREATE TABLE IF NOT EXISTS "attendance_sessions"(
   "id" integer primary key autoincrement not null,
   "tenant_id" integer not null,
+  "campus_id" integer,
   "hostel_id" integer not null,
-  "session_date" date not null,
+  "name" varchar,
+  "kind" varchar,
+  "session_date" date,
   "scheduled_at" datetime,
   "metadata" text,
-  "status" varchar check("status" in('scheduled', 'active', 'closed')) not null default 'scheduled',
+  "status" varchar check("status" in('scheduled', 'active', 'closed', 'open', 'Open')) not null default 'scheduled',
   "created_at" datetime,
   "updated_at" datetime
 );
@@ -1044,6 +1047,9 @@ CREATE UNIQUE INDEX "attendance_sessions_hostel_id_session_date_unique" on "atte
 );
 CREATE INDEX "attendance_sessions_tenant_id_index" on "attendance_sessions"(
   "tenant_id"
+);
+CREATE INDEX "attendance_sessions_campus_id_index" on "attendance_sessions"(
+  "campus_id"
 );
 CREATE INDEX "attendance_sessions_hostel_id_index" on "attendance_sessions"(
   "hostel_id"

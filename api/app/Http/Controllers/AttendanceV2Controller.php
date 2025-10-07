@@ -47,7 +47,7 @@ class AttendanceV2Controller extends Controller
         if (!$session) {
             return response()->json([
                 'data' => null
-            ], 204); // No Content - clearer than 404
+            ], 200); // Return 200 with null data instead of 204
         }
 
         // Calculate counts
@@ -106,7 +106,7 @@ class AttendanceV2Controller extends Controller
 
                 return [
                     'room_id' => $room->id,
-                    'room' => ($room->block_code ?? 'A') . '-' . ($room->floor_code ?? '1') . ($room->room_no ?? '01'),
+                    'room' => ($room->block_code ?? 'A') . '-' . ($room->floor_code ?? '1') . $room->number,
                     'total' => $total,
                     'marked' => $marked,
                     'present' => $present,
@@ -164,7 +164,7 @@ class AttendanceV2Controller extends Controller
 
         return response()->json([
             'data' => [
-                'room' => ($room->block_code ?? 'A') . '-' . ($room->floor_code ?? '1') . ($room->room_no ?? '01'),
+                'room' => ($room->block_code ?? 'A') . '-' . ($room->floor_code ?? '1') . $room->number,
                 'students' => $students->values(),
             ]
         ]);

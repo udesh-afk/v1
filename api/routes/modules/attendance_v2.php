@@ -6,7 +6,7 @@ use App\Support\Feature;
 Route::middleware(['auth:sanctum'])->group(function () {
     // V2 routes - only available when feature flag is enabled
     if (Feature::isEnabled('attendance_v2')) {
-        Route::prefix('attendance')->group(function () {
+        Route::prefix('attendance/v2')->group(function () {
             Route::get('/session/today', [AttendanceV2Controller::class, 'today']);
             Route::get('/sessions/{session}/rooms', [AttendanceV2Controller::class, 'rooms']);
             Route::get('/sessions/{session}/rooms/{room}/roster', [AttendanceV2Controller::class, 'roster']);

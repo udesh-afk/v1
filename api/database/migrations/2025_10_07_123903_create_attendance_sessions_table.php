@@ -15,14 +15,43 @@ return new class extends Migration
             Schema::create('attendance_sessions', function (Blueprint $table) {
                 $table->id();
                 $table->unsignedBigInteger('tenant_id')->index();
+                $table->unsignedBigInteger('campus_id')->nullable()->index(); // Legacy support
                 $table->unsignedBigInteger('hostel_id')->index();
-                $table->date('session_date')->index();
+                $table->string('name')->nullable(); // Legacy support
+                $table->string('kind')->nullable(); // Legacy support
+                $table->date('session_date')->nullable()->index(); // V2 field
                 $table->timestampTz('scheduled_at')->nullable();
                 $table->json('metadata')->nullable(); // {window:{start,end}, ...}
-                $table->enum('status', ['scheduled','active','closed'])->default('scheduled')->index();
+                $table->enum('status', ['scheduled','active','closed','open','Open'])->default('scheduled')->index(); // Added 'open' and 'Open' for legacy
                 $table->timestamps();
-                $table->unique(['hostel_id','session_date']);
+                $table->unique(['hostel_id','session_date']); // V2 constraint
             });
+        } else {
+            // Table exists, check if we need to add legacy columns
+            if (!Schema::hasColumn('attendance_sessions', 'campus_id')) {
+                Schema::table('attendance_sessions', function (Blueprint $table) {
+                    $table->unsignedBigInteger('campus_id')->nullable()->index()->after('tenant_id');
+                });
+            }
+            if (!Schema::hasColumn('attendance_sessions', 'name')) {
+                Schema::table('attendance_sessions', function (Blueprint $table) {
+                    $table->string('name')->nullable()->after('hostel_id');
+                });
+            }
+            if (!Schema::hasColumn('attendance_sessions', 'kind')) {
+                Schema::table('attendance_sessions', function (Blueprint $table) {
+                    $table->string('kind')->nullable()->after('name');
+                });
+            }
+            if (!Schema::hasColumn('attendance_sessions', 'session_date')) {
+                Schema::table('attendance_sessions', function (Blueprint $table) {
+                    $table->date('session_date')->nullable()->index()->after('kind');
+                });
+            }
+            // Update status enum to include 'open' for legacy
+            if (Schema::hasColumn('attendance_sessions', 'status')) {
+                // SQLite doesn't support ALTER COLUMN, so we'll handle this in the model
+            }
         }
         
         if (!Schema::hasColumn('attendance_logs','session_id')) {
