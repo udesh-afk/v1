@@ -10,6 +10,10 @@ Route::prefix('attendance')->group(function () {
     Route::put('/sessions/{session}', [AttendanceSessionController::class, 'update']);
     Route::delete('/sessions/{session}', [AttendanceSessionController::class, 'destroy']);
     
+    // Attendance marking routes
+    Route::post('/sessions/{session}/students/{studentId}/mark', [AttendanceSessionController::class, 'mark']);
+    Route::put('/sessions/{session}/students/{studentId}/mark', [AttendanceSessionController::class, 'editMark']);
+    
     Route::get('/today', [AttendanceController::class, 'today']);
     Route::get('/history', [AttendanceController::class, 'history']);
     Route::get('/room/{sessionId}/{roomId}', [AttendanceController::class, 'room']);

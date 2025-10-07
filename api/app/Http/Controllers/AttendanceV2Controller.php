@@ -90,27 +90,32 @@ class AttendanceV2Controller extends Controller
                     return null;
                 }
 
-                $marked = AttendanceLog::where('session_id', $session->id)
-                    ->whereIn('student_id', $students->pluck('id'))
-                    ->count();
+                $studentIds = $students->pluck('id');
                 
-                $present = AttendanceLog::where('session_id', $session->id)
-                    ->whereIn('student_id', $students->pluck('id'))
-                    ->where('status', 'present')
-                    ->count();
-                    
-                $absent = AttendanceLog::where('session_id', $session->id)
-                    ->whereIn('student_id', $students->pluck('id'))
-                    ->where('status', 'absent')
-                    ->count();
+                // Use single query to get all attendance data
+                $attendanceData = AttendanceLog::where('session_id', $session->id)
+                    ->whereIn('student_id', $studentIds)
+                    ->selectRaw('
+                        COUNT(*) as marked,
+                        SUM(CASE WHEN status = "present" THEN 1 ELSE 0 END) as present,
+                        SUM(CASE WHEN status = "absent" THEN 1 ELSE 0 END) as absent
+                    ')
+                    ->first();
+
+                $marked = $attendanceData->marked ?? 0;
+                $present = $attendanceData->present ?? 0;
+                $absent = $attendanceData->absent ?? 0;
+                $unmarked = $total - $marked;
 
                 return [
                     'room_id' => $room->id,
                     'room' => ($room->block_code ?? 'A') . '-' . ($room->floor_code ?? '1') . $room->number,
-                    'total' => $total,
-                    'marked' => $marked,
-                    'present' => $present,
-                    'absent' => $absent,
+                    'counts' => [
+                        'total' => $total,
+                        'present' => $present,
+                        'absent' => $absent,
+                        'unmarked' => $unmarked,
+                    ],
                     'percent_complete' => $total > 0 ? round(($marked / $total) * 100, 1) : 0,
                 ];
             })

@@ -18,6 +18,7 @@ Route::prefix('v1')->group(function () {
     require __DIR__.'/api/sports.php';
     require __DIR__.'/api/tickets.php';
     require __DIR__.'/api/outpass.php';
+    require __DIR__.'/api/stepup.php';
     require __DIR__.'/api/onboarding.php';
     require __DIR__.'/api/admin.php';
     // Include attendance V2 routes

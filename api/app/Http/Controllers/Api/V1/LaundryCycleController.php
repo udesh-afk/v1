@@ -26,7 +26,9 @@ class LaundryCycleController extends Controller
             ->latest('created_at')
             ->paginate($request->integer('per_page', 25));
 
-        return LaundryCycleResource::collection($cycles)->response();
+        return response()->json([
+            'data' => LaundryCycleResource::collection($cycles)
+        ]);
     }
 
     public function store(StoreLaundryCycleRequest $request): JsonResponse
@@ -43,8 +45,55 @@ class LaundryCycleController extends Controller
             'metadata' => $request->input('metadata', []),
         ]);
 
-        return LaundryCycleResource::make($cycle)
-            ->response()
-            ->setStatusCode(Response::HTTP_CREATED);
+        return response()->json([
+            'data' => LaundryCycleResource::make($cycle)
+        ], Response::HTTP_CREATED);
+    }
+
+    public function show(LaundryCycle $cycle): JsonResponse
+    {
+        abort_unless(Feature::isEnabled('laundry_module'), Response::HTTP_NOT_FOUND);
+
+        $this->authorize('view', $cycle);
+
+        return response()->json([
+            'data' => LaundryCycleResource::make($cycle)
+        ]);
+    }
+
+    public function updateStatus(Request $request, LaundryCycle $cycle): JsonResponse
+    {
+        abort_unless(Feature::isEnabled('laundry_module'), Response::HTTP_NOT_FOUND);
+
+        $this->authorize('update', $cycle);
+
+        $validated = $request->validate([
+            'status' => 'required|in:ready,manual_verify,completed,cancelled',
+            'note' => 'required_if:status,manual_verify|string|max:500',
+        ]);
+
+        $cycle->update([
+            'status' => $validated['status'],
+            'metadata' => array_merge($cycle->metadata ?? [], [
+                'status_note' => $validated['note'] ?? null,
+                'status_updated_at' => now()->toISOString(),
+                'status_updated_by' => Auth::id(),
+            ])
+        ]);
+
+        return response()->json([
+            'data' => LaundryCycleResource::make($cycle)
+        ]);
+    }
+
+    public function destroy(LaundryCycle $cycle): JsonResponse
+    {
+        abort_unless(Feature::isEnabled('laundry_module'), Response::HTTP_NOT_FOUND);
+
+        $this->authorize('delete', $cycle);
+
+        $cycle->delete();
+
+        return response()->json(['message' => 'Laundry cycle deleted successfully']);
     }
 }

@@ -11,7 +11,7 @@ class DeviceController extends Controller
 {
     public function register(Request $request)
     {
-        $this->authorize('mobileLogin', User::class); // same policy as mobile login
+        $this->authorize('auth.login', User::class); // existing, working ability
         $data = $request->validate([
             'platform' => 'required|in:ios,android,web',
             'token'    => 'required|string|max:256',

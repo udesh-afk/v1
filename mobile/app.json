@@ -1,4 +1,17 @@
 {
-  "name": "mobile",
-  "displayName": "mobile"
+  "name": "MAP HMS Mobile",
+  "displayName": "MAP HMS",
+  "version": "1.0.0",
+  "description": "MAP Hostel Management System Mobile App",
+  "icon": "./assets/icon.png",
+  "splash": {
+    "image": "./assets/splash.png",
+    "resizeMode": "contain",
+    "backgroundColor": "#1E56D9"
+  },
+  "platforms": ["ios", "android"],
+  "orientation": "portrait",
+  "userInterfaceStyle": "light",
+  "backgroundColor": "#1E56D9",
+  "primaryColor": "#1E56D9"
 }

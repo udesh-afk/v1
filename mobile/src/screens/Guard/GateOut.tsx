@@ -15,6 +15,8 @@ import type {GuardStackParamList} from '../../navigation/GuardNavigator';
 import {useGateStore} from '../../store/gate';
 import {getHostelId} from '../../utils/device';
 import type {ApiError} from '../../utils/http';
+import {QRScanner} from '../../components/QRScanner';
+import {qrScannerService} from '../../services/QRScannerService';
 
 type NavigationProp = NativeStackNavigationProp<
   GuardStackParamList,
@@ -30,6 +32,32 @@ const GateOut = () => {
   const [otpCode, setOtpCode] = useState('');
   const [note, setNote] = useState('');
   const [loading, setLoading] = useState(false);
+  const [showQRScanner, setShowQRScanner] = useState(false);
+
+  const handleQRScan = async (data: string) => {
+    setShowQRScanner(false);
+    const studentData = qrScannerService.parseStudentQR(data);
+    
+    if (studentData) {
+      if (qrScannerService.isQRValid(studentData)) {
+        setStudentUid(studentData.student_uid);
+        Alert.alert('Success', `Scanned: ${studentData.student_uid}`);
+      } else {
+        Alert.alert('Error', 'QR code has expired');
+      }
+    } else {
+      Alert.alert('Error', 'Invalid QR code');
+    }
+  };
+
+  const handleOpenQRScanner = async () => {
+    const hasPermission = await qrScannerService.requestCameraPermission();
+    if (hasPermission) {
+      setShowQRScanner(true);
+    } else {
+      Alert.alert('Permission Denied', 'Camera permission is required to scan QR codes');
+    }
+  };
 
   const handleSubmit = async () => {
     if (!studentUid.trim()) {

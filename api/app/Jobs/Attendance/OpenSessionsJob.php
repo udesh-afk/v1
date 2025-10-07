@@ -4,6 +4,7 @@ namespace App\Jobs\Attendance;
 
 use App\Domain\Attendance\Models\AttendanceSessionV2;
 use App\Models\Hostel;
+use App\Models\Tenant;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Bus\Dispatchable;
@@ -23,40 +24,9 @@ class OpenSessionsJob implements ShouldQueue
     {
         $sessionDate = $this->date ? Carbon::parse($this->date)->toDateString() : now('Asia/Kolkata')->toDateString();
         
-        // Get all hostels
-        $hostels = Hostel::all();
-        
-        foreach ($hostels as $hostel) {
-            // Create session if it doesn't exist
-            $session = AttendanceSessionV2::firstOrCreate(
-                [
-                    'hostel_id' => $hostel->id,
-                    'session_date' => $sessionDate,
-                ],
-                [
-                    'tenant_id' => $hostel->tenant_id,
-                    'status' => 'scheduled',
-                    'scheduled_at' => Carbon::parse($sessionDate)->setTime(19, 0), // 7 PM default
-                    'metadata' => [
-                        'window' => [
-                            'start' => Carbon::parse($sessionDate)->setTime(19, 0)->toISOString(),
-                            'end' => Carbon::parse($sessionDate)->setTime(21, 0)->toISOString(),
-                        ]
-                    ]
-                ]
-            );
-            
-            // Update metadata if session already existed
-            if (!$session->wasRecentlyCreated) {
-                $session->update([
-                    'metadata' => array_merge($session->metadata ?? [], [
-                        'window' => [
-                            'start' => Carbon::parse($sessionDate)->setTime(19, 0)->toISOString(),
-                            'end' => Carbon::parse($sessionDate)->setTime(21, 0)->toISOString(),
-                        ]
-                    ])
-                ]);
-            }
-        }
+        // Dispatch sub-jobs for each tenant to ensure proper tenant isolation
+        Tenant::with('hostels')->cursor()->each(function (Tenant $tenant) use ($sessionDate) {
+            OpenSessionsForTenantJob::dispatch($tenant->id, $sessionDate);
+        });
     }
 }

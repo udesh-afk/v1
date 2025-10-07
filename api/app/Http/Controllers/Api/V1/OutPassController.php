@@ -9,6 +9,7 @@ use App\Http\Requests\OutPass\StoreOutPassRequest;
 use App\Http\Requests\OutPass\UpdateOutPassRequest;
 use App\Http\Resources\OutPassResource;
 use App\Models\Domain\OutPass\OutPass;
+use App\Services\StepUpOtpService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -17,6 +18,10 @@ use Symfony\Component\HttpFoundation\Response;
 
 class OutPassController extends Controller
 {
+    public function __construct(
+        private readonly StepUpOtpService $stepUpOtpService
+    ) {}
+
     public function index(Request $request): JsonResponse
     {
         $this->authorize('viewAny', OutPass::class);
@@ -76,18 +81,47 @@ class OutPassController extends Controller
         return new OutPassResource($outPass->load(['student.user', 'hostel', 'histories.actor']));
     }
 
-    public function update(UpdateOutPassRequest $request, OutPass $outPass): OutPassResource
+    public function update(UpdateOutPassRequest $request, OutPass $outPass): OutPassResource|JsonResponse
     {
         $this->authorize('update', $outPass);
 
         $status = OutPassStatus::from($request->string('status')->toString());
         $previousStatus = $outPass->status;
+        $user = Auth::user();
+
+        // Check for 24-hour expiry
+        if ($this->isOutPassExpired($outPass)) {
+            $outPass->forceFill([
+                'status' => OutPassStatus::EXPIRED,
+                'decided_at' => now(),
+                'note' => 'Automatically expired after 24 hours',
+                'decision_by' => null,
+            ])->save();
+
+            $outPass->recordHistory($previousStatus, OutPassStatus::EXPIRED, 'Automatically expired', label: 'Expired', description: 'Out-pass expired after 24 hours');
+
+            return new OutPassResource($outPass->load(['student.user', 'hostel', 'histories.actor']));
+        }
+
+        // Require step-up OTP for Rector approvals
+        if ($status === OutPassStatus::APPROVED && $user->kind === 'Rector') {
+            if (!$this->stepUpOtpService->isRecentlyVerified($user, StepUpOtpService::PURPOSE_RECTOR_APPROVAL)) {
+                return response()->json([
+                    'type' => 'https://map-hms.dev/errors/step_up_required',
+                    'title' => 'Step-Up Authentication Required',
+                    'status' => 428,
+                    'detail' => 'Rector approvals require step-up authentication. Please verify OTP.',
+                    'step_up_required' => true,
+                    'action' => StepUpOtpService::PURPOSE_RECTOR_APPROVAL,
+                ], 428);
+            }
+        }
 
         $outPass->forceFill([
             'status' => $status,
             'decided_at' => now(),
             'note' => $request->input('note'),
-            'decision_by' => Auth::id(),
+            'decision_by' => $user->id,
         ])->save();
 
         $outPass->recordHistory($previousStatus, $status, $request->input('note'), label: 'Decision Recorded', description: sprintf('Status changed to %s', $status->value));
@@ -110,5 +144,16 @@ class OutPassController extends Controller
         $outPass->recordHistory($previousStatus, OutPassStatus::CANCELLED, 'Out-pass cancelled', label: 'Cancelled', description: 'Out-pass was cancelled');
 
         return new OutPassResource($outPass->load(['student.user', 'hostel', 'histories.actor']));
+    }
+
+    private function isOutPassExpired(OutPass $outPass): bool
+    {
+        // Check if out-pass is older than 24 hours and still pending
+        if ($outPass->status !== OutPassStatus::PENDING) {
+            return false;
+        }
+
+        $expiryTime = $outPass->requested_at->addHours(24);
+        return now()->isAfter($expiryTime);
     }
 }

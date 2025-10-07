@@ -11,8 +11,11 @@ export const setAuthToken = (token: string | null) => {
 
 export const getAuthToken = () => authToken;
 
+// Use single base URL without double /api/v1
+const baseURL = appConfig.API_BASE?.replace(/\/api\/v1$/, '') || 'http://localhost:8000';
+
 const httpClient: AxiosInstance = axios.create({
-  baseURL: appConfig.API_BASE,
+  baseURL: `${baseURL}/api/v1`,
   timeout: 30000,
   headers: {
     'Content-Type': 'application/json',

@@ -7,11 +7,22 @@ use App\Services\FeatureFlagsService;
 class Feature
 {
     /**
-     * Check if a feature is enabled globally
+     * Check if a feature is enabled globally or for a tenant
      */
-    public static function isEnabled(string $key): bool
+    public static function isEnabled(string $key, ?int $tenantId = null): bool
     {
-        return (bool) config("features.$key");
+        $global = config("features.$key");
+        if (!$tenantId) {
+            return (bool) $global;
+        }
+        
+        return \Illuminate\Support\Facades\Cache::remember("ff:$tenantId:$key", 300, function() use ($tenantId, $key, $global) {
+            $over = \Illuminate\Support\Facades\DB::table('tenant_settings')
+                ->where('tenant_id', $tenantId)
+                ->where('key', "feature:$key")
+                ->value('value');
+            return is_null($over) ? (bool) $global : (bool) $over;
+        });
     }
 
     /**

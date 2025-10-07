@@ -12,8 +12,9 @@ return [
 
     // Core modules
     'attendance_module' => env('FEATURE_ATTENDANCE', true),
-    'laundry_module' => env('FEATURE_LAUNDRY', false),
-    'sports_module' => env('FEATURE_SPORTS', false),
+    'gate_module' => env('FEATURE_GATE_MODULE', true),
+    'laundry_module' => env('FEATURE_LAUNDRY_MODULE', false),
+    'sports_module' => env('FEATURE_SPORTS_MODULE', false),
     'payments_module' => env('FEATURE_PAYMENTS', false),
     'otp_stepup' => env('FEATURE_OTP_STEPUP', false),
     

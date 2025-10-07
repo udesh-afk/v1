@@ -58,13 +58,16 @@ class RoomAllocationController extends Controller
             ->firstOrFail();
 
         $bed = RoomBed::query()
-            ->with(['blockedPeriods' => fn ($blocked) => $blocked->whereNull('effective_to')])
+            ->with(['blockedPeriods'])
             ->whereKey($data['room_bed_id'])
             ->where('tenant_id', Auth::user()->tenant_id)
             ->firstOrFail();
 
         $allocation = $this->db->transaction(function () use ($data, $student, $bed) {
             $effectiveFrom = Carbon::parse($data['effective_from']);
+
+            // Check for concurrent allocation conflicts first
+            $this->checkConcurrentAllocationConflicts($bed, $effectiveFrom);
 
             RoomAllocation::query()
                 ->where('tenant_id', $student->tenant_id)
@@ -84,6 +87,8 @@ class RoomAllocationController extends Controller
                     ])->save();
                 });
 
+            // Refresh bed data to get latest status
+            $bed = $bed->fresh(['blockedPeriods']);
             $this->ensureBedIsAllocatable($bed, $effectiveFrom);
 
             $allocation = RoomAllocation::query()->create([
@@ -117,11 +122,13 @@ class RoomAllocationController extends Controller
         $allocation = $this->db->transaction(function () use ($roomAllocation, $data) {
             if (isset($data['room_bed_id']) && $data['room_bed_id'] !== $roomAllocation->room_bed_id) {
                 $newBed = RoomBed::query()
-                    ->with(['blockedPeriods' => fn ($blocked) => $blocked->whereNull('effective_to')])
+                    ->with(['blockedPeriods'])
                     ->whereKey($data['room_bed_id'])
                     ->where('tenant_id', $roomAllocation->tenant_id)
                     ->firstOrFail();
 
+                // Check for conflicts on the new bed
+                $this->checkConcurrentAllocationConflicts($newBed, $roomAllocation->effective_from ?? now());
                 $this->ensureBedIsAllocatable($newBed, $roomAllocation->effective_from ?? now());
 
                 $roomAllocation->roomBed->forceFill([
@@ -195,7 +202,17 @@ class RoomAllocationController extends Controller
         }
 
         if ($bed->status === 'occupied') {
-            $this->throwValidationError('bed', 'Bed is already occupied.');
+            $this->throwConflictError('bed', 'Bed is already occupied.', [
+                'conflict_type' => 'bed_occupied',
+                'bed_id' => $bed->id,
+                'bed_code' => $bed->code,
+                'current_status' => $bed->status,
+                'suggestions' => [
+                    'Check if the current allocation can be ended',
+                    'Select a different bed',
+                    'Contact the current occupant'
+                ]
+            ]);
         }
 
         $isBlocked = $bed->blockedPeriods
@@ -203,7 +220,21 @@ class RoomAllocationController extends Controller
             ->isNotEmpty();
 
         if ($isBlocked) {
-            $this->throwValidationError('bed', 'Bed is blocked for the selected period.');
+            $this->throwConflictError('bed', 'Bed is blocked for the selected period.', [
+                'conflict_type' => 'bed_blocked',
+                'bed_id' => $bed->id,
+                'bed_code' => $bed->code,
+                'blocked_periods' => $bed->blockedPeriods->map(fn ($period) => [
+                    'from' => $period->effective_from,
+                    'to' => $period->effective_to,
+                    'reason' => $period->reason ?? 'Maintenance'
+                ])->toArray(),
+                'suggestions' => [
+                    'Select a different bed',
+                    'Choose a different date',
+                    'Contact maintenance for unblocking'
+                ]
+            ]);
         }
     }
 
@@ -218,5 +249,84 @@ class RoomAllocationController extends Controller
                 $field => [$message],
             ],
         ], Response::HTTP_UNPROCESSABLE_ENTITY));
+    }
+
+    private function throwConflictError(string $field, string $message, array $details = []): void
+    {
+        throw new HttpResponseException(response()->json([
+            'type' => 'https://map-hms.dev/errors/conflict',
+            'title' => 'Resource Conflict',
+            'status' => Response::HTTP_CONFLICT,
+            'detail' => $message,
+            'conflict_details' => $details,
+        ], Response::HTTP_CONFLICT));
+    }
+
+    private function checkConcurrentAllocationConflicts(RoomBed $bed, Carbon $effectiveFrom): void
+    {
+        // Check for existing active allocations on this bed
+        $existingAllocation = RoomAllocation::query()
+            ->where('tenant_id', $bed->tenant_id)
+            ->where('room_bed_id', $bed->id)
+            ->where('is_active', true)
+            ->first();
+
+        if ($existingAllocation) {
+            $this->throwConflictError('bed', 'Bed is currently allocated to another student.', [
+                'conflict_type' => 'bed_concurrently_allocated',
+                'bed_id' => $bed->id,
+                'bed_code' => $bed->code,
+                'existing_allocation' => [
+                    'allocation_id' => $existingAllocation->id,
+                    'student_id' => $existingAllocation->student_id,
+                    'student_name' => $existingAllocation->student->name ?? 'Unknown',
+                    'effective_from' => $existingAllocation->effective_from,
+                    'effective_to' => $existingAllocation->effective_to,
+                ],
+                'suggestions' => [
+                    'End the current allocation first',
+                    'Select a different bed',
+                    'Contact the current occupant',
+                    'Check if the allocation can be transferred'
+                ]
+            ]);
+        }
+
+        // Check for overlapping allocation periods
+        $overlappingAllocation = RoomAllocation::query()
+            ->where('tenant_id', $bed->tenant_id)
+            ->where('room_bed_id', $bed->id)
+            ->where(function ($query) use ($effectiveFrom) {
+                $query->where(function ($q) use ($effectiveFrom) {
+                    // Allocation starts before our period and ends after our start
+                    $q->where('effective_from', '<=', $effectiveFrom)
+                      ->where(function ($subQ) use ($effectiveFrom) {
+                          $subQ->whereNull('effective_to')
+                               ->orWhere('effective_to', '>', $effectiveFrom);
+                      });
+                });
+            })
+            ->first();
+
+        if ($overlappingAllocation) {
+            $this->throwConflictError('bed', 'Bed has an overlapping allocation period.', [
+                'conflict_type' => 'bed_period_overlap',
+                'bed_id' => $bed->id,
+                'bed_code' => $bed->code,
+                'overlapping_allocation' => [
+                    'allocation_id' => $overlappingAllocation->id,
+                    'student_id' => $overlappingAllocation->student_id,
+                    'student_name' => $overlappingAllocation->student->name ?? 'Unknown',
+                    'effective_from' => $overlappingAllocation->effective_from,
+                    'effective_to' => $overlappingAllocation->effective_to,
+                ],
+                'requested_date' => $effectiveFrom->toISOString(),
+                'suggestions' => [
+                    'Choose a date after the current allocation ends',
+                    'Select a different bed',
+                    'Modify the existing allocation period'
+                ]
+            ]);
+        }
     }
 }

@@ -26,7 +26,8 @@ class PropagateRequestId
             }
             
             // Set request ID in queue context for job tracking
-            if (class_exists('\Illuminate\Support\Facades\Queue')) {
+            if (class_exists('\Illuminate\Support\Facades\Queue') && 
+                !\Illuminate\Support\Facades\Queue::getFacadeRoot() instanceof \Illuminate\Support\Testing\Fakes\QueueFake) {
                 \Illuminate\Support\Facades\Queue::createPayloadUsing(function () use ($requestId) {
                     return ['request_id' => $requestId];
                 });
