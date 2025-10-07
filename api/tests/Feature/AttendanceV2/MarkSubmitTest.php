@@ -136,7 +136,7 @@ class MarkSubmitTest extends TestCase
         ]);
         
         $payload = [
-            'is_active' => true,
+            'student_id' => $student->id,
             'mark' => 'present',
             'idempotency_key' => 'same-key-123',
         ];
@@ -165,14 +165,24 @@ class MarkSubmitTest extends TestCase
         $student1 = Student::factory()->create(['tenant_id' => $tenant->id]);
         $student2 = Student::factory()->create(['tenant_id' => $tenant->id]);
         
-        RoomBed::factory()->create([
+        $roomBed1 = RoomBed::factory()->create([
             'room_id' => $room->id,
-            'student_id' => $student1->id,
         ]);
         
-        RoomBed::factory()->create([
+        $roomBed2 = RoomBed::factory()->create([
             'room_id' => $room->id,
+        ]);
+        
+        \App\Models\RoomAllocation::factory()->create([
+            'room_bed_id' => $roomBed1->id,
+            'student_id' => $student1->id,
+            'is_active' => true,
+        ]);
+        
+        \App\Models\RoomAllocation::factory()->create([
+            'room_bed_id' => $roomBed2->id,
             'student_id' => $student2->id,
+            'is_active' => true,
         ]);
         
         $session = AttendanceSessionV2::create([
@@ -228,14 +238,24 @@ class MarkSubmitTest extends TestCase
         $student1 = Student::factory()->create(['tenant_id' => $tenant->id]);
         $student2 = Student::factory()->create(['tenant_id' => $tenant->id]);
         
-        RoomBed::factory()->create([
+        $roomBed1 = RoomBed::factory()->create([
             'room_id' => $room->id,
-            'student_id' => $student1->id,
         ]);
         
-        RoomBed::factory()->create([
+        $roomBed2 = RoomBed::factory()->create([
             'room_id' => $room->id,
+        ]);
+        
+        \App\Models\RoomAllocation::factory()->create([
+            'room_bed_id' => $roomBed1->id,
+            'student_id' => $student1->id,
+            'is_active' => true,
+        ]);
+        
+        \App\Models\RoomAllocation::factory()->create([
+            'room_bed_id' => $roomBed2->id,
             'student_id' => $student2->id,
+            'is_active' => true,
         ]);
         
         $session = AttendanceSessionV2::create([
