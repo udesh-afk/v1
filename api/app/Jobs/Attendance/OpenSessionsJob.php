@@ -30,7 +30,6 @@ class OpenSessionsJob implements ShouldQueue
             // Create session if it doesn't exist
             $session = AttendanceSessionV2::firstOrCreate(
                 [
-                    'tenant_id' => $hostel->tenant_id,
                     'hostel_id' => $hostel->id,
                     'session_date' => $sessionDate,
                 ],

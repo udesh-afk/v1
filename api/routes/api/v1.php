@@ -13,16 +13,5 @@ use Illuminate\Support\Facades\Route;
 |
 */
 
-Route::prefix('v1')->middleware(['api'])->group(function () {
-    // Include attendance V2 routes FIRST to avoid conflicts
-    require __DIR__.'/../modules/attendance_v2.php';
-    require __DIR__.'/attendance.php';
-    require __DIR__.'/auth.php';
-    require __DIR__.'/gate.php';
-    require __DIR__.'/laundry.php';
-    require __DIR__.'/sports.php';
-    require __DIR__.'/tickets.php';
-    require __DIR__.'/outpass.php';
-    require __DIR__.'/onboarding.php';
-    require __DIR__.'/admin.php';
-});
+// This file is now included directly in routes/api.php
+// All route registration moved to api.php to avoid double prefixes

@@ -17,6 +17,9 @@ class AttendanceApiTest extends TestCase
 
     public function test_warden_can_get_today_session(): void
     {
+        // Disable legacy soft-kill for this test
+        config(['features.attendance_legacy_softkill' => false]);
+        
         // Create roles
         \Spatie\Permission\Models\Role::firstOrCreate(['name' => 'Warden', 'guard_name' => 'web']);
         \Spatie\Permission\Models\Role::firstOrCreate(['name' => 'Warden', 'guard_name' => 'sanctum']);
@@ -58,6 +61,9 @@ class AttendanceApiTest extends TestCase
 
     public function test_warden_can_get_rooms_for_session(): void
     {
+        // Disable legacy soft-kill for this test
+        config(['features.attendance_legacy_softkill' => false]);
+        
         // Create roles
         \Spatie\Permission\Models\Role::firstOrCreate(['name' => 'Warden', 'guard_name' => 'web']);
         \Spatie\Permission\Models\Role::firstOrCreate(['name' => 'Warden', 'guard_name' => 'sanctum']);
@@ -89,6 +95,9 @@ class AttendanceApiTest extends TestCase
 
     public function test_student_cannot_access_attendance_apis(): void
     {
+        // Disable legacy soft-kill for this test
+        config(['features.attendance_legacy_softkill' => false]);
+        
         // Create roles
         \Spatie\Permission\Models\Role::firstOrCreate(['name' => 'Student', 'guard_name' => 'web']);
         \Spatie\Permission\Models\Role::firstOrCreate(['name' => 'Student', 'guard_name' => 'sanctum']);

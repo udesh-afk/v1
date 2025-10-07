@@ -49,7 +49,7 @@ class LegacyRoutesTest extends TestCase
         $user = User::factory()->create();
         
         $response = $this->actingAs($user, 'sanctum')
-            ->getJson('/api/v1/attendance/room/1');
+            ->getJson('/api/v1/attendance/room/1/1');
             
         $response->assertStatus(410)
             ->assertJson([
