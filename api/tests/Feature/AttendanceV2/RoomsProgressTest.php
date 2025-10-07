@@ -120,9 +120,14 @@ class RoomsProgressTest extends TestCase
         
         // Add student only to one room
         $student = Student::factory()->create(['tenant_id' => $tenant->id]);
-        RoomBed::factory()->create([
+        $roomBed = RoomBed::factory()->create([
             'room_id' => $roomWithStudents->id,
+        ]);
+        
+        \App\Models\RoomAllocation::factory()->create([
+            'room_bed_id' => $roomBed->id,
             'student_id' => $student->id,
+            'is_active' => true,
         ]);
         
         $response = $this->actingAs($user, 'sanctum')

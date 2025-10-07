@@ -282,8 +282,14 @@ class AttendanceV2Controller extends Controller
         }
 
         // Check if all students are marked or on leave
-        $roomBeds = RoomBed::where('room_id', $roomId)->with('student')->get();
-        $students = $roomBeds->pluck('student')->filter();
+        $allocations = \App\Models\RoomAllocation::whereHas('roomBed', function ($query) use ($roomId) {
+                $query->where('room_id', $roomId);
+            })
+            ->where('is_active', true)
+            ->with('student')
+            ->get();
+            
+        $students = $allocations->pluck('student')->filter();
         
         $markedCount = AttendanceLog::where('session_id', $session->id)
             ->whereIn('student_id', $students->pluck('id'))
