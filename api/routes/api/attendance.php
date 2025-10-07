@@ -12,7 +12,7 @@ Route::prefix('attendance')->group(function () {
     
     Route::get('/today', [AttendanceController::class, 'today']);
     Route::get('/history', [AttendanceController::class, 'history']);
-    Route::get('/room/{hostelId}', [AttendanceController::class, 'room']);
+    Route::get('/room/{sessionId}/{roomId}', [AttendanceController::class, 'room']);
     Route::post('/mark', [AttendanceController::class, 'mark']);
     Route::post('/submit', [AttendanceController::class, 'submit']);
 });

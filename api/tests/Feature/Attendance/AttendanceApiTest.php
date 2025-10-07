@@ -81,7 +81,7 @@ class AttendanceApiTest extends TestCase
 
         Sanctum::actingAs($warden, ['*']);
 
-        $response = $this->getJson("/api/v1/attendance/sessions/{$session->id}/rooms");
+        $response = $this->getJson("/api/v1/attendance/room/{$session->id}/1");
 
         $response->assertOk();
         $this->assertIsArray($response->json());
@@ -115,7 +115,7 @@ class AttendanceApiTest extends TestCase
         $response = $this->getJson('/api/v1/attendance/today');
         $response->assertStatus(403);
 
-        $response = $this->getJson("/api/v1/attendance/sessions/{$session->id}/rooms");
+        $response = $this->getJson("/api/v1/attendance/room/{$session->id}/1");
         $response->assertStatus(403);
     }
 }
