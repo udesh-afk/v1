@@ -15,7 +15,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { login, logout } from '../api/auth';
 import { identify, track } from '../lib/analytics';
 import { api } from '../lib/api-client';
-import { migrateToken } from '../lib/token-migrate';
+import { SecureStorage } from '../lib/secure-storage';
 import { ApiError } from '../lib/api-client';
 
 export type AuthState = {
@@ -69,6 +69,7 @@ export const useAuthStore = create<AuthState>()(
           isInitialized: true,
         });
         
+        await SecureStorage.setToken(result.token);
         await api.setAuthToken(result.token);
         identify(result.user.id, { email: result.user.email, kind: result.user.kind });
         track('login_success', { userId: result.user.id });
@@ -94,18 +95,29 @@ export const useAuthStore = create<AuthState>()(
           loading: false,
           isInitialized: true,
         });
+        await SecureStorage.removeToken();
         await api.clearAuthToken();
       }
     },
     async bootstrap() {
       try {
-        // Migrate old token key
-        await migrateToken();
+        // Try secure storage first
+        let token = await SecureStorage.getToken();
         
-        const token = await api.getAuthToken();
+        // Migrate from old storage if needed
+        if (!token) {
+          const oldToken = await api.getAuthToken();
+          if (oldToken) {
+            await SecureStorage.setToken(oldToken);
+            await api.clearAuthToken();
+            token = oldToken;
+          }
+        }
+        
         if (token) {
           try {
-            // Verify token and get user info based on role
+            // Verify token and get user info
+            await api.setAuthToken(token);
             const response = await api.get('/auth/me');
             const user = response.data.data || response.data;
             
@@ -117,6 +129,7 @@ export const useAuthStore = create<AuthState>()(
             });
           } catch (error) {
             // Token invalid, clear it
+            await SecureStorage.removeToken();
             await api.clearAuthToken();
             set({ 
               user: null, 
@@ -129,7 +142,7 @@ export const useAuthStore = create<AuthState>()(
           set({ isInitialized: true });
         }
       } catch (error) {
-        // Clear invalid token
+        await SecureStorage.removeToken();
         await api.clearAuthToken();
         set({ 
           user: null, 

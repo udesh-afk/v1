@@ -12,7 +12,9 @@ final class Roles
     public const HK_SUPERVISOR = 'HK Supervisor';
     public const RM_SUPERVISOR = 'RM Supervisor';
     public const LAUNDRY_MANAGER = 'Laundry Manager';
+    public const LAUNDRY_STAFF = 'Laundry Staff';
     public const SPORTS_MANAGER = 'Sports Manager';
+    public const STUDENT = 'Student';
     
     /**
      * Get all role constants as an array
@@ -28,7 +30,9 @@ final class Roles
             self::HK_SUPERVISOR,
             self::RM_SUPERVISOR,
             self::LAUNDRY_MANAGER,
+            self::LAUNDRY_STAFF,
             self::SPORTS_MANAGER,
+            self::STUDENT,
         ];
     }
     
@@ -48,6 +52,7 @@ final class Roles
         return [
             self::WARDEN,
             self::CAMPUS_MANAGER,
+            self::STUDENT,
         ];
     }
     

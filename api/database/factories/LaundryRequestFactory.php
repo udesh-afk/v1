@@ -19,8 +19,8 @@ class LaundryRequestFactory extends Factory
         return [
             'tenant_id' => Tenant::factory(),
             'student_id' => Student::factory(),
-            'service_type' => $this->faker->randomElement(['wash_only', 'wash_and_fold', 'dry_clean']),
-            'status' => 'queued',
+            'service_type' => $this->faker->randomElement(['wash_only', 'wash_and_iron', 'dry_clean']),
+            'status' => 'pending',
             'bag_count' => $this->faker->numberBetween(1, 3),
             'requested_at' => now(),
         ];

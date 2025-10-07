@@ -2,9 +2,12 @@
 
 namespace App\Models;
 
+use App\Enums\LaundryRequestStatus;
+use App\Enums\LaundryServiceType;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Support\Carbon;
 
 class LaundryRequest extends Model
 {
@@ -24,13 +27,21 @@ class LaundryRequest extends Model
         'completed_at',
         'special_instructions',
         'metadata',
+        'estimated_completion_at',
+        'actual_completion_at',
+        'collection_notes',
+        'delivery_notes',
     ];
 
     protected $casts = [
         'requested_at' => 'datetime',
         'ready_at' => 'datetime',
         'completed_at' => 'datetime',
+        'estimated_completion_at' => 'datetime',
+        'actual_completion_at' => 'datetime',
         'metadata' => 'array',
+        'status' => LaundryRequestStatus::class,
+        'service_type' => LaundryServiceType::class,
     ];
 
     public function tenant(): BelongsTo
@@ -56,5 +67,134 @@ class LaundryRequest extends Model
     public function cycle(): BelongsTo
     {
         return $this->belongsTo(LaundryCycle::class, 'laundry_cycle_id');
+    }
+
+    // Lifecycle methods
+    public function isActive(): bool
+    {
+        return $this->status->isActive();
+    }
+
+    public function isInProgress(): bool
+    {
+        return $this->status->isInProgress();
+    }
+
+    public function isCompleted(): bool
+    {
+        return $this->status->isCompleted();
+    }
+
+    public function isFailed(): bool
+    {
+        return $this->status->isFailed();
+    }
+
+    public function canTransitionTo(LaundryRequestStatus $newStatus): bool
+    {
+        return $this->status->canTransitionTo($newStatus);
+    }
+
+    public function transitionTo(LaundryRequestStatus $newStatus, ?string $notes = null): bool
+    {
+        if (!$this->canTransitionTo($newStatus)) {
+            return false;
+        }
+
+        $oldStatus = $this->status;
+        $this->status = $newStatus;
+
+        // Update timestamps based on status
+        $this->updateStatusTimestamps($newStatus);
+
+        // Add transition notes
+        if ($notes) {
+            $this->addStatusTransitionNote($oldStatus, $newStatus, $notes);
+        }
+
+        return $this->save();
+    }
+
+    private function updateStatusTimestamps(LaundryRequestStatus $status): void
+    {
+        $now = now();
+
+        switch ($status) {
+            case LaundryRequestStatus::SCHEDULED:
+                $this->requested_at = $this->requested_at ?? $now;
+                break;
+            case LaundryRequestStatus::COLLECTED:
+                $this->requested_at = $this->requested_at ?? $now;
+                break;
+            case LaundryRequestStatus::READY:
+                $this->ready_at = $now;
+                break;
+            case LaundryRequestStatus::COMPLETED:
+            case LaundryRequestStatus::DELIVERED:
+                $this->completed_at = $now;
+                $this->actual_completion_at = $now;
+                break;
+        }
+    }
+
+    private function addStatusTransitionNote(LaundryRequestStatus $oldStatus, LaundryRequestStatus $newStatus, string $notes): void
+    {
+        $transitions = $this->metadata['status_transitions'] ?? [];
+        $transitions[] = [
+            'from' => $oldStatus->value,
+            'to' => $newStatus->value,
+            'timestamp' => now()->toISOString(),
+            'notes' => $notes,
+            'user_id' => auth()->id(),
+        ];
+
+        $this->metadata = array_merge($this->metadata ?? [], [
+            'status_transitions' => $transitions,
+        ]);
+    }
+
+    public function calculateEstimatedCompletion(): Carbon
+    {
+        if ($this->estimated_completion_at) {
+            return $this->estimated_completion_at;
+        }
+
+        $baseTime = $this->service_type->getEstimatedDuration();
+        $startTime = $this->requested_at ?? now();
+
+        return $startTime->addHours($baseTime);
+    }
+
+    public function getStatusHistory(): array
+    {
+        return $this->metadata['status_transitions'] ?? [];
+    }
+
+    public function getServicePrice(): float
+    {
+        $basePrice = 50; // Base price per bag
+        $multiplier = $this->service_type->getPriceMultiplier();
+        
+        return $basePrice * $this->bag_count * $multiplier;
+    }
+
+    public function isOverdue(): bool
+    {
+        if (!$this->isActive()) {
+            return false;
+        }
+
+        $estimatedCompletion = $this->calculateEstimatedCompletion();
+        return now()->isAfter($estimatedCompletion);
+    }
+
+    public function getDaysOverdue(): int
+    {
+        if (!$this->isOverdue()) {
+            return 0;
+        }
+
+        $estimatedCompletion = $this->calculateEstimatedCompletion();
+        return $estimatedCompletion->diffInDays(now());
     }
 }

@@ -52,12 +52,25 @@ class OnboardingWizardService
             $campus = $this->createCampus($tenant, $payload['campus'] ?? []);
             $hostel = $this->createHostel($tenant, $campus, $payload['hostel'] ?? []);
 
-            $this->provisionStaff($tenant, $payload['staff'] ?? []);
+            // Provision staff using the new service
+            if (!empty($payload['staff'])) {
+                app(\App\Services\Provisioning\StaffProvisioner::class)
+                    ->provision($tenant->id, $payload['staff']);
+            }
+
+            // Create default Rector and Campus Manager if not provided
+            $this->createDefaultStaff($tenant, $campus, $hostel);
 
             $wizard->forceFill([
                 'tenant_id' => $tenant->id,
                 'status' => 'completed',
                 'completed_at' => now(),
+                'ready_checks' => [
+                    'rector_present' => true,
+                    'campus_manager_present' => true,
+                    'hostel_configured' => true,
+                    'staff_provisioned' => true,
+                ],
                 'summary' => [
                     'tenant' => ['id' => $tenant->id, 'name' => $tenant->name],
                     'campus' => ['id' => $campus->id, 'name' => $campus->name],
@@ -123,6 +136,19 @@ class OnboardingWizardService
         }
     }
 
+    private function createDefaultStaff(Tenant $tenant, Campus $campus, Hostel $hostel): void
+    {
+        // Create default Rector if none exists
+        if (!User::where('tenant_id', $tenant->id)->whereHas('roles', fn($q) => $q->where('name', 'Rector'))->exists()) {
+            $this->createUser($tenant, 'Rector', null);
+        }
+
+        // Create default Campus Manager if none exists
+        if (!User::where('tenant_id', $tenant->id)->whereHas('roles', fn($q) => $q->where('name', 'Campus Manager'))->exists()) {
+            $this->createUser($tenant, 'Campus Manager', null);
+        }
+    }
+
     private function createUser(Tenant $tenant, string $role, ?string $phone): User
     {
         $roleName = match ($role) {
@@ -138,6 +164,8 @@ class OnboardingWizardService
             'phone' => $phone ?? Str::random(10),
             'name' => $roleName.' '.Str::random(4),
             'kind' => Str::of($roleName)->replace(' ', '')->toString(),
+            'email' => strtolower($roleName).'@'.$tenant->code.'.local',
+            'password' => bcrypt('password123'),
         ]);
 
         $user->assignRole((string) $roleName);

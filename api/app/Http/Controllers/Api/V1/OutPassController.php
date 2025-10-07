@@ -89,6 +89,20 @@ class OutPassController extends Controller
         $previousStatus = $outPass->status;
         $user = Auth::user();
 
+        // Check for 24-hour expiry
+        if ($this->isOutPassExpired($outPass)) {
+            $outPass->forceFill([
+                'status' => OutPassStatus::EXPIRED,
+                'decided_at' => now(),
+                'note' => 'Automatically expired after 24 hours',
+                'decision_by' => null,
+            ])->save();
+
+            $outPass->recordHistory($previousStatus, OutPassStatus::EXPIRED, 'Automatically expired', label: 'Expired', description: 'Out-pass expired after 24 hours');
+
+            return new OutPassResource($outPass->load(['student.user', 'hostel', 'histories.actor']));
+        }
+
         // Require step-up OTP for Rector approvals
         if ($status === OutPassStatus::APPROVED && $user->kind === 'Rector') {
             if (!$this->stepUpOtpService->isRecentlyVerified($user, StepUpOtpService::PURPOSE_RECTOR_APPROVAL)) {
@@ -130,5 +144,16 @@ class OutPassController extends Controller
         $outPass->recordHistory($previousStatus, OutPassStatus::CANCELLED, 'Out-pass cancelled', label: 'Cancelled', description: 'Out-pass was cancelled');
 
         return new OutPassResource($outPass->load(['student.user', 'hostel', 'histories.actor']));
+    }
+
+    private function isOutPassExpired(OutPass $outPass): bool
+    {
+        // Check if out-pass is older than 24 hours and still pending
+        if ($outPass->status !== OutPassStatus::PENDING) {
+            return false;
+        }
+
+        $expiryTime = $outPass->requested_at->addHours(24);
+        return now()->isAfter($expiryTime);
     }
 }

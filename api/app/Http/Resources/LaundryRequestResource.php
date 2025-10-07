@@ -5,29 +5,58 @@ namespace App\Http\Resources;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
-/** @mixin \App\Models\LaundryRequest */
 class LaundryRequestResource extends JsonResource
 {
     public function toArray(Request $request): array
     {
         return [
-            'id' => (string) $this->id,
-            'tenant_id' => (string) $this->tenant_id,
-            'campus_id' => $this->campus_id ? (string) $this->campus_id : null,
-            'hostel_id' => $this->hostel_id ? (string) $this->hostel_id : null,
-            'student_id' => (string) $this->student_id,
-            'cycle_id' => $this->laundry_cycle_id ? (string) $this->laundry_cycle_id : null,
-            'service_type' => $this->service_type,
-            'status' => $this->status,
+            'id' => $this->id,
+            'status' => [
+                'value' => $this->status->value,
+                'label' => $this->status->getLabel(),
+                'description' => $this->status->getDescription(),
+                'color' => $this->status->getColor(),
+                'is_active' => $this->status->isActive(),
+                'is_in_progress' => $this->status->isInProgress(),
+                'is_completed' => $this->status->isCompleted(),
+                'is_failed' => $this->status->isFailed(),
+            ],
+            'service_type' => [
+                'value' => $this->service_type->value,
+                'label' => $this->service_type->getLabel(),
+                'description' => $this->service_type->getDescription(),
+                'price_multiplier' => $this->service_type->getPriceMultiplier(),
+                'estimated_duration_hours' => $this->service_type->getEstimatedDuration(),
+                'requires_ironing' => $this->service_type->requiresIroning(),
+                'is_express' => $this->service_type->isExpress(),
+                'is_dry_clean' => $this->service_type->isDryClean(),
+            ],
             'bag_count' => $this->bag_count,
-            'requested_at' => $this->requested_at?->toIso8601String(),
-            'ready_at' => $this->ready_at?->toIso8601String(),
-            'completed_at' => $this->completed_at?->toIso8601String(),
             'special_instructions' => $this->special_instructions,
+            'collection_notes' => $this->collection_notes,
+            'delivery_notes' => $this->delivery_notes,
+            'requested_at' => $this->requested_at?->toISOString(),
+            'ready_at' => $this->ready_at?->toISOString(),
+            'completed_at' => $this->completed_at?->toISOString(),
+            'estimated_completion_at' => $this->estimated_completion_at?->toISOString(),
+            'actual_completion_at' => $this->actual_completion_at?->toISOString(),
+            'price' => [
+                'base_price' => 50,
+                'multiplier' => $this->service_type->getPriceMultiplier(),
+                'total' => $this->getServicePrice(),
+                'currency' => 'INR',
+            ],
+            'overdue' => [
+                'is_overdue' => $this->isOverdue(),
+                'days_overdue' => $this->getDaysOverdue(),
+            ],
+            'status_history' => $this->getStatusHistory(),
+            'student' => new StudentResource($this->whenLoaded('student')),
+            'cycle' => new LaundryCycleResource($this->whenLoaded('cycle')),
+            'hostel' => new HostelResource($this->whenLoaded('hostel')),
             'metadata' => $this->metadata,
-            'student' => StudentResource::make($this->whenLoaded('student')),
-            'cycle' => LaundryCycleResource::make($this->whenLoaded('cycle')),
-            'created_at' => $this->created_at?->toIso8601String(),
+            'created_at' => $this->created_at->toISOString(),
+            'updated_at' => $this->updated_at->toISOString(),
         ];
     }
 }
