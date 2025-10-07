@@ -35,7 +35,7 @@ class TodayEndpointTest extends TestCase
         ]);
         
         $response = $this->actingAs($user, 'sanctum')
-            ->getJson('/api/v1/v1/attendance/session/today');
+            ->getJson('/api/v1/attendance/session/today');
             
         $response->assertStatus(200)
             ->assertJsonStructure([
@@ -65,7 +65,7 @@ class TodayEndpointTest extends TestCase
         $user = User::factory()->create(['tenant_id' => $tenant->id]);
         
         $response = $this->actingAs($user, 'sanctum')
-            ->getJson('/api/v1/v1/attendance/session/today');
+            ->getJson('/api/v1/attendance/session/today');
             
         $response->assertStatus(404)
             ->assertJson(['error' => 'No session found for today']);
@@ -77,7 +77,7 @@ class TodayEndpointTest extends TestCase
         $user = User::factory()->create(['tenant_id' => $tenant->id]);
         
         $response = $this->actingAs($user, 'sanctum')
-            ->getJson('/api/v1/v1/attendance/session/today');
+            ->getJson('/api/v1/attendance/session/today');
             
         $response->assertStatus(404)
             ->assertJson(['error' => 'No hostel found']);
@@ -85,7 +85,7 @@ class TodayEndpointTest extends TestCase
 
     public function test_today_endpoint_requires_authentication(): void
     {
-        $response = $this->getJson('/api/v1/v1/attendance/session/today');
+        $response = $this->getJson('/api/v1/attendance/session/today');
         $response->assertStatus(401);
     }
 
@@ -111,7 +111,7 @@ class TodayEndpointTest extends TestCase
         
         // User2 should not see tenant1's session
         $response = $this->actingAs($user2, 'sanctum')
-            ->getJson('/api/v1/v1/attendance/session/today');
+            ->getJson('/api/v1/attendance/session/today');
             
         $response->assertStatus(404)
             ->assertJson(['error' => 'No session found for today']);

@@ -27,7 +27,7 @@ class RoomsProgressTest extends TestCase
             'hostel_id' => $hostel->id,
             'block_code' => 'A',
             'floor_code' => '1',
-            'room_no' => '101',
+            'number' => 101,
         ]);
         
         $session = AttendanceSessionV2::create([
@@ -64,7 +64,7 @@ class RoomsProgressTest extends TestCase
         ]);
         
         $response = $this->actingAs($user, 'sanctum')
-            ->getJson("/api/v1/v1/attendance/sessions/{$session->id}/rooms");
+            ->getJson("/api/v1/attendance/sessions/{$session->id}/rooms");
             
         $response->assertStatus(200)
             ->assertJsonStructure([
@@ -116,7 +116,7 @@ class RoomsProgressTest extends TestCase
         ]);
         
         $response = $this->actingAs($user, 'sanctum')
-            ->getJson("/api/v1/v1/attendance/sessions/{$session->id}/rooms");
+            ->getJson("/api/v1/attendance/sessions/{$session->id}/rooms");
             
         $response->assertStatus(200);
         
@@ -127,7 +127,7 @@ class RoomsProgressTest extends TestCase
 
     public function test_rooms_endpoint_requires_authentication(): void
     {
-        $response = $this->getJson('/api/v1/v1/attendance/sessions/1/rooms');
+        $response = $this->getJson('/api/v1/attendance/sessions/1/rooms');
         $response->assertStatus(401);
     }
 
@@ -152,7 +152,7 @@ class RoomsProgressTest extends TestCase
         
         // User2 should not access tenant1's session
         $response = $this->actingAs($user2, 'sanctum')
-            ->getJson("/api/v1/v1/attendance/sessions/{$session->id}/rooms");
+            ->getJson("/api/v1/attendance/sessions/{$session->id}/rooms");
             
         $response->assertStatus(403)
             ->assertJson(['error' => 'Unauthorized']);

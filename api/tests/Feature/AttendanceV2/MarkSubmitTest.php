@@ -26,9 +26,14 @@ class MarkSubmitTest extends TestCase
         $room = Room::factory()->create(['hostel_id' => $hostel->id]);
         $student = Student::factory()->create(['tenant_id' => $tenant->id]);
         
-        RoomBed::factory()->create([
+        $roomBed = RoomBed::factory()->create([
             'room_id' => $room->id,
+        ]);
+        
+        \App\Models\RoomAllocation::factory()->create([
+            'room_bed_id' => $roomBed->id,
             'student_id' => $student->id,
+            'is_active' => true,
         ]);
         
         $session = AttendanceSessionV2::create([
@@ -40,7 +45,7 @@ class MarkSubmitTest extends TestCase
         ]);
         
         $payload = [
-            'student_id' => $student->id,
+            'is_active' => true,
             'mark' => 'present',
             'idempotency_key' => 'test-key-123',
         ];
@@ -57,7 +62,7 @@ class MarkSubmitTest extends TestCase
         $this->assertDatabaseHas('attendance_logs', [
             'tenant_id' => $tenant->id,
             'session_id' => $session->id,
-            'student_id' => $student->id,
+            'is_active' => true,
             'status' => 'present',
             'marked_by' => $user->id,
         ]);
@@ -72,9 +77,14 @@ class MarkSubmitTest extends TestCase
         $room = Room::factory()->create(['hostel_id' => $hostel->id]);
         $student = Student::factory()->create(['tenant_id' => $tenant->id]);
         
-        RoomBed::factory()->create([
+        $roomBed = RoomBed::factory()->create([
             'room_id' => $room->id,
+        ]);
+        
+        \App\Models\RoomAllocation::factory()->create([
+            'room_bed_id' => $roomBed->id,
             'student_id' => $student->id,
+            'is_active' => true,
         ]);
         
         $session = AttendanceSessionV2::create([
@@ -86,7 +96,7 @@ class MarkSubmitTest extends TestCase
         ]);
         
         $payload = [
-            'student_id' => $student->id,
+            'is_active' => true,
             'mark' => 'present',
             'leave' => true, // This should be rejected
             'idempotency_key' => 'test-key-123',
@@ -108,9 +118,14 @@ class MarkSubmitTest extends TestCase
         $room = Room::factory()->create(['hostel_id' => $hostel->id]);
         $student = Student::factory()->create(['tenant_id' => $tenant->id]);
         
-        RoomBed::factory()->create([
+        $roomBed = RoomBed::factory()->create([
             'room_id' => $room->id,
+        ]);
+        
+        \App\Models\RoomAllocation::factory()->create([
+            'room_bed_id' => $roomBed->id,
             'student_id' => $student->id,
+            'is_active' => true,
         ]);
         
         $session = AttendanceSessionV2::create([
@@ -122,7 +137,7 @@ class MarkSubmitTest extends TestCase
         ]);
         
         $payload = [
-            'student_id' => $student->id,
+            'is_active' => true,
             'mark' => 'present',
             'idempotency_key' => 'same-key-123',
         ];
@@ -269,7 +284,7 @@ class MarkSubmitTest extends TestCase
         ]);
         
         $payload = [
-            'student_id' => $student->id,
+            'is_active' => true,
             'mark' => 'present',
             'idempotency_key' => 'test-key-123',
         ];

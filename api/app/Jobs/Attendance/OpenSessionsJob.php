@@ -16,7 +16,7 @@ class OpenSessionsJob implements ShouldQueue
     use Dispatchable, InteractsWithQueue, Queueable, SerializesModels;
 
     public function __construct(
-        private readonly string $date = null
+        private readonly ?string $date = null
     ) {}
 
     public function handle(): void

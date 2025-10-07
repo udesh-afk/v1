@@ -80,10 +80,10 @@ class AttendanceV2Controller extends Controller
 
         $rooms = Room::query()
             ->where('hostel_id', $session->hostel_id)
-            ->with(['beds.student.user']) // Eager load to avoid N+1
+            ->with(['beds.allocations.student.user']) // Eager load to avoid N+1
             ->get()
             ->map(function (Room $room) use ($session) {
-                $students = $room->beds->pluck('student')->filter();
+                $students = $room->beds->flatMap(fn($bed) => $bed->allocations->pluck('student'))->filter();
                 $total = $students->count();
                 
                 if ($total === 0) {
@@ -135,29 +135,31 @@ class AttendanceV2Controller extends Controller
         }
 
         $roomBeds = RoomBed::where('room_id', $roomId)
-            ->with('student.user')
+            ->with('allocations.student.user')
             ->get();
 
-        $students = $roomBeds->map(function (RoomBed $bed) use ($session) {
-            if (!$bed->student) {
-                return null;
-            }
+        $students = $roomBeds->flatMap(function (RoomBed $bed) use ($session) {
+            return $bed->allocations->filter(fn($allocation) => $allocation->is_active)->map(function ($allocation) use ($session) {
+                $student = $allocation->student;
+                if (!$student) {
+                    return null;
+                }
 
-            $student = $bed->student;
-            $attendanceLog = AttendanceLog::where('session_id', $session->id)
-                ->where('student_id', $student->id)
-                ->first();
+                $attendanceLog = AttendanceLog::where('session_id', $session->id)
+                    ->where('student_id', $student->id)
+                    ->first();
 
-            // Check if student is on leave (integrate with outpass/leave system)
-            $leave = $this->isStudentOnLeave($student->id, $session->session_date);
+                // Check if student is on leave (integrate with outpass/leave system)
+                $leave = $this->isStudentOnLeave($student->id, $session->session_date);
 
-            return [
-                'student_id' => $student->id,
-                'name' => $student->user?->name ?? 'Unknown',
-                'mark' => $attendanceLog?->status ?? null,
-                'leave' => $leave,
-                'uid_masked' => $this->maskUid($student->map_student_id ?? ''),
-            ];
+                return [
+                    'student_id' => $student->id,
+                    'name' => $student->user?->name ?? 'Unknown',
+                    'mark' => $attendanceLog?->mark ?? null,
+                    'leave' => $leave,
+                    'uid_masked' => $this->maskUid($student->map_student_id ?? ''),
+                ];
+            });
         })->filter();
 
         return response()->json([
@@ -321,16 +323,19 @@ class AttendanceV2Controller extends Controller
         }
 
         // Verify student belongs to this room
-        $roomBed = RoomBed::where('room_id', $roomId)
+        $allocation = \App\Models\RoomAllocation::whereHas('roomBed', function ($query) use ($roomId) {
+                $query->where('room_id', $roomId);
+            })
             ->where('student_id', $studentId)
+            ->where('is_active', true)
             ->with('student.user')
             ->first();
 
-        if (!$roomBed || !$roomBed->student) {
+        if (!$allocation || !$allocation->student) {
             return response()->json(['error' => 'Student not found in this room'], 404);
         }
 
-        $student = $roomBed->student;
+        $student = $allocation->student;
 
         // TODO: Implement OTP verification here
         // For now, we'll just log the reveal and return the UID

@@ -13,7 +13,7 @@ use Illuminate\Support\Facades\Route;
 |
 */
 
-Route::prefix('api/v1')->middleware(['api', 'tenant'])->group(function () {
+Route::prefix('v1')->middleware(['api'])->group(function () {
     require __DIR__.'/attendance.php';
     require __DIR__.'/auth.php';
     require __DIR__.'/gate.php';
@@ -23,7 +23,6 @@ Route::prefix('api/v1')->middleware(['api', 'tenant'])->group(function () {
     require __DIR__.'/outpass.php';
     require __DIR__.'/onboarding.php';
     require __DIR__.'/admin.php';
+    // Include attendance V2 routes
+    require __DIR__.'/../modules/attendance_v2.php';
 });
-
-// Include attendance V2 routes
-require __DIR__.'/../modules/attendance_v2.php';
