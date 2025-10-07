@@ -1,4 +1,61 @@
-This is a new [**React Native**](https://reactnative.dev) project, bootstrapped using [`@react-native-community/cli`](https://github.com/react-native-community/cli).
+# MAP-HMS Mobile
+
+[![Tests](https://github.com/paragmasteh/mapmars/workflows/Mobile%20Tests%20&%20Coverage/badge.svg)](https://github.com/paragmasteh/mapmars/actions)
+[![Coverage](https://codecov.io/gh/paragmasteh/mapmars/branch/main/graph/badge.svg?flag=mobile)](https://codecov.io/gh/paragmasteh/mapmars)
+[![License](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+
+React Native mobile application for MAP Hostel Management System supporting **7+ user roles** including Students, Guards, Wardens, Supervisors, and more.
+
+## 🎯 Key Features
+
+- 🔐 **Multi-Role Support**: Student, Guard, Warden, R&M, HK, Laundry, Sports
+- 💰 **Payments**: Razorpay integration for hostel fees
+- 📸 **QR Code Scanning**: Fast gate entry/exit tracking
+- 📱 **Offline Support**: Queue operations when offline, sync when online
+- 🔔 **Push Notifications**: Firebase Cloud Messaging
+- 🏥 **Medical Records**: Secure handling of sensitive data
+- 📊 **Attendance Tracking**: Real-time attendance management
+
+---
+
+## 🧪 Testing
+
+### Test Status
+- **Tests Passing:** 33/45 (82%)
+- **Test Coverage:** ~40% (Target: 80%)
+- **Test Suite Runtime:** <3 seconds
+
+### Run Tests
+```bash
+# Run all tests
+npm test
+
+# Run with coverage
+npm test -- --coverage
+
+# Run specific test file
+npm test -- GateOut.comprehensive.test.tsx
+
+# Run in watch mode
+npm test -- --watch
+
+# Update snapshots
+npm test -- -u
+```
+
+### Coverage Report
+```bash
+npm test -- --coverage --coverageReporters=html
+open coverage/index.html
+```
+
+### Testing Documentation
+- 📚 [Complete Testing Guide](docs/TESTING_GUIDE.md)
+- 💡 [Why In-Depth Testing?](../WHY_IN_DEPTH_TESTING.md)
+- 📊 [Test Suite Status](TEST_SUITE_STATUS.md)
+- 🎯 [Example Test Suite](./__ tests__/Student/PaymentScreen.comprehensive.test.tsx)
+
+---
 
 # Getting Started
 

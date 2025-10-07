@@ -128,6 +128,7 @@ describe('OutPassCreate', () => {
       </QueryClientProvider>
     );
 
-    expect(screen.getByTestId('loading-indicator')).toBeTruthy();
+    // Loading state should show ActivityIndicator
+    expect(screen.UNSAFE_getByType('ActivityIndicator' as any)).toBeTruthy();
   });
 });

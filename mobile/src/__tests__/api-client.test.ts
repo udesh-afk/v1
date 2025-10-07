@@ -88,17 +88,19 @@ describe('API Client', () => {
     it('should handle network errors correctly', async () => {
       mockNetInfo.fetch.mockResolvedValue({
         isConnected: false,
+        isInternetReachable: false,
       } as any);
 
       // Mock axios to throw network error
-      const originalRequest = apiClient.request;
       jest.spyOn(apiClient, 'request').mockRejectedValue({
         response: undefined,
         request: {},
+        config: {},
       });
 
       try {
         await api.get('/test');
+        fail('Should have thrown an error');
       } catch (error: any) {
         expect(error.title).toBe('No internet connection');
         expect(error.status).toBe(0);
@@ -108,19 +110,21 @@ describe('API Client', () => {
     });
 
     it('should handle 401 errors correctly', async () => {
-      const originalRequest = apiClient.request;
       jest.spyOn(apiClient, 'request').mockRejectedValue({
         response: {
           status: 401,
-          data: { title: 'Unauthorized' },
+          data: { title: 'Unauthorized', detail: 'Authentication required' },
         },
+        config: { metadata: { requestId: 'test-req-id' } },
       });
 
       try {
         await api.get('/test');
+        fail('Should have thrown an error');
       } catch (error: any) {
         expect(error.title).toBe('Unauthorized');
         expect(error.status).toBe(401);
+        expect(mockAsyncStorage.removeItem).toHaveBeenCalledWith('@map/token');
       }
 
       jest.restoreAllMocks();
