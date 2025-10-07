@@ -8,9 +8,10 @@ use Illuminate\Support\Facades\Queue;
 uses(RefreshDatabase::class);
 
 beforeEach(function () {
-    Artisan::call('migrate:fresh');
-    Artisan::call('db:seed', ['--class' => \Database\Seeders\RolesAndPermissionsSeeder::class]);
-    Artisan::call('db:seed', ['--class' => \Database\Seeders\DemoTenantSeeder::class]);
+    // RefreshDatabase trait already handles migrations
+    // Calling migrate:fresh causes VACUUM to run inside transaction
+    $this->artisan('db:seed', ['--class' => \Database\Seeders\RolesAndPermissionsSeeder::class]);
+    $this->artisan('db:seed', ['--class' => \Database\Seeders\DemoTenantSeeder::class]);
 });
 
 test('dashboard KPIs return non-empty values', function () {

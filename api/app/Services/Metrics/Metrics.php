@@ -18,6 +18,16 @@ class Metrics
     }
 
     /**
+     * Reset metrics state (for testing)
+     */
+    public static function reset(): void
+    {
+        self::$enabled = false;
+        self::$region = null;
+        self::$namespace = null;
+    }
+
+    /**
      * Send a custom metric to CloudWatch
      */
     public static function count(string $name, int $value = 1, array $dimensions = []): bool

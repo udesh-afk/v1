@@ -11,6 +11,9 @@ use Spatie\Permission\Models\Role;
 uses(RefreshDatabase::class);
 
 beforeEach(function () {
+    // Clear permission cache
+    app()[\Spatie\Permission\PermissionRegistrar::class]->forgetCachedPermissions();
+    
     // Create roles
     Role::firstOrCreate(['name' => 'CampusManager', 'guard_name' => 'sanctum']);
     Role::firstOrCreate(['name' => 'HKSupervisor', 'guard_name' => 'sanctum']);

@@ -31,8 +31,8 @@ class OnboardingWizardService
 
             Log::info('onboarding_wizard.started', [
                 'wizard_id' => $wizard->id,
-                'has_staff' => !empty($data['staff']),
-                'staff_count' => count($data['staff'] ?? [])
+                'has_staff' => ! empty($data['staff']),
+                'staff_count' => count($data['staff'] ?? []),
             ]);
 
             return $wizard;
@@ -53,7 +53,7 @@ class OnboardingWizardService
             $hostel = $this->createHostel($tenant, $campus, $payload['hostel'] ?? []);
 
             // Provision staff using the new service
-            if (!empty($payload['staff'])) {
+            if (! empty($payload['staff'])) {
                 app(\App\Services\Provisioning\StaffProvisioner::class)
                     ->provision($tenant->id, $payload['staff']);
             }
@@ -114,37 +114,15 @@ class OnboardingWizardService
         ]);
     }
 
-    private function provisionStaff(Tenant $tenant, array $data): void
-    {
-        $staff = data_get($data, 'staff', []);
-        foreach ($staff as $item) {
-            $user = User::firstOrCreate(
-                ['email' => $item['email']],
-                [
-                    'tenant_id' => $tenant->id,
-                    'name' => $item['name'],
-                    'kind' => 'staff',
-                    'password' => bcrypt($item['password'] ?? Str::random(16)),
-                    'role_hint' => $item['role'] ?? null,
-                    'phone' => $item['phone'] ?? null,
-                ]
-            );
-            $user->syncRoles([$item['role']]);                // Spatie roles
-            if (!empty($item['hostel_ids'])) {
-                $user->staffHostels()->syncWithoutDetaching($item['hostel_ids']);
-            }
-        }
-    }
-
     private function createDefaultStaff(Tenant $tenant, Campus $campus, Hostel $hostel): void
     {
         // Create default Rector if none exists
-        if (!User::where('tenant_id', $tenant->id)->whereHas('roles', fn($q) => $q->where('name', 'Rector'))->exists()) {
+        if (! User::where('tenant_id', $tenant->id)->whereHas('roles', fn ($q) => $q->where('name', 'Rector'))->exists()) {
             $this->createUser($tenant, 'Rector', null);
         }
 
         // Create default Campus Manager if none exists
-        if (!User::where('tenant_id', $tenant->id)->whereHas('roles', fn($q) => $q->where('name', 'Campus Manager'))->exists()) {
+        if (! User::where('tenant_id', $tenant->id)->whereHas('roles', fn ($q) => $q->where('name', 'Campus Manager'))->exists()) {
             $this->createUser($tenant, 'Campus Manager', null);
         }
     }
@@ -165,7 +143,7 @@ class OnboardingWizardService
             'name' => $roleName.' '.Str::random(4),
             'kind' => Str::of($roleName)->replace(' ', '')->toString(),
             'email' => strtolower($roleName).'@'.$tenant->code.'.local',
-            'password' => bcrypt('password123'),
+            'password' => bcrypt(config('app.demo_password', Str::random(16))),
         ]);
 
         $user->assignRole((string) $roleName);

@@ -15,15 +15,22 @@ import axios, { AxiosError, AxiosInstance, AxiosRequestConfig, AxiosResponse } f
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import NetInfo from '@react-native-community/netinfo';
 import { getDeviceUuid } from '../utils/device';
+import { getAuthToken as getSecureToken, setAuthToken as setSecureToken, clearAuthToken as clearSecureToken, migrateFromAsyncStorage } from './secure-storage';
 import appConfig from '../../app.config.json';
 
 // Constants
-const TOKEN_KEY = '@map/token';
+const LEGACY_TOKEN_KEY = '@map/token'; // For migration only
 const REQUEST_ID_KEY = '@map/request_id';
 const API_BASE = appConfig.API_BASE || 'http://localhost:8000/api/v1';
 const REQUEST_TIMEOUT = 30000;
 const RETRY_ATTEMPTS = 3;
 const RETRY_DELAY = 1000;
+
+// Perform token migration on module load
+migrateFromAsyncStorage(
+  () => AsyncStorage.getItem(LEGACY_TOKEN_KEY),
+  () => AsyncStorage.removeItem(LEGACY_TOKEN_KEY)
+).catch(err => console.warn('[API Client] Token migration failed:', err));
 
 // Types
 export interface ApiError {
@@ -72,9 +79,9 @@ apiClient.interceptors.request.use(
     config.headers['X-Request-ID'] = requestId;
     config.metadata = { requestId, startTime: Date.now() };
 
-    // Add authentication token
+    // Add authentication token from secure storage
     if (!config.skipAuth) {
-      const token = await AsyncStorage.getItem(TOKEN_KEY);
+      const token = await getSecureToken();
       if (token) {
         config.headers.Authorization = `Bearer ${token}`;
       }
@@ -176,8 +183,8 @@ async function generateRequestId(): Promise<string> {
 }
 
 async function handleUnauthorized(): Promise<void> {
-  // Clear stored token
-  await AsyncStorage.removeItem(TOKEN_KEY);
+  // Clear stored token from secure storage
+  await clearSecureToken();
   
   // Clear any cached user data
   await AsyncStorage.multiRemove([
@@ -306,25 +313,25 @@ export const api = {
     }
   },
 
-  // Set authentication token
+  // Set authentication token in secure storage
   async setAuthToken(token: string): Promise<void> {
-    await AsyncStorage.setItem(TOKEN_KEY, token);
+    await setSecureToken(token);
   },
 
-  // Clear authentication token
+  // Clear authentication token from secure storage
   async clearAuthToken(): Promise<void> {
-    await AsyncStorage.removeItem(TOKEN_KEY);
+    await clearSecureToken();
     delete apiClient.defaults.headers.Authorization;
   },
 
-  // Get current token
+  // Get current token from secure storage
   async getAuthToken(): Promise<string | null> {
-    return AsyncStorage.getItem(TOKEN_KEY);
+    return getSecureToken();
   },
 
   // Check if authenticated
   async isAuthenticated(): Promise<boolean> {
-    const token = await AsyncStorage.getItem(TOKEN_KEY);
+    const token = await getSecureToken();
     return !!token;
   },
 };

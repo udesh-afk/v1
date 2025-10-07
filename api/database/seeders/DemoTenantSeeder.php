@@ -5,7 +5,6 @@ namespace Database\Seeders;
 use App\Domain\Checklists\Models\ChecklistInstance;
 use App\Domain\Checklists\Models\ChecklistTemplate;
 use App\Domain\Gate\Models\GateDevice;
-use App\Models\Domain\OutPass\OutPass;
 use App\Domain\Tickets\Models\Ticket;
 use App\Domain\Tickets\Models\TicketComment;
 use App\Domain\Visitors\Models\GuestVisit;
@@ -13,6 +12,7 @@ use App\Models\AttendanceLog;
 use App\Models\AttendanceMark;
 use App\Models\AttendanceSession;
 use App\Models\Campus;
+use App\Models\Domain\OutPass\OutPass;
 use App\Models\GateEntry;
 use App\Models\Hostel;
 use App\Models\LaundryCycle;
@@ -34,11 +34,17 @@ use Illuminate\Support\Facades\Hash;
 class DemoTenantSeeder extends Seeder
 {
     protected Tenant $tenant;
+
     protected Campus $campus;
+
     protected Hostel $hostelMale;
+
     protected Hostel $hostelFemale;
+
     protected array $staff = [];
+
     protected array $students = [];
+
     protected array $rooms = [];
 
     public function run(): void
@@ -62,7 +68,7 @@ class DemoTenantSeeder extends Seeder
         $this->createSports();
         $this->createNotices();
         $this->createTickets();
-        
+
         // P1 Mobile UX Demo Data
         $this->createP1StudentOutPasses();
         $this->createP1AttendanceSession();
@@ -210,35 +216,35 @@ class DemoTenantSeeder extends Seeder
                 'tenant_id' => $this->tenant->id,
                 'hostel_id' => $this->hostelMale->id,
             ]);
-            
+
             // Assign Student role
             $student->user->assignRole('Student');
-            
+
             // Set password for first few students for testing
             if ($i <= 5) {
-                $student->user->password = bcrypt('demo123');
+                $student->user->password = bcrypt(config('app.demo_password', 'demo123'));
                 $student->user->save();
             }
-            
+
             $this->students[] = $student;
         }
 
         // Create female students for female hostel
         for ($i = 1; $i <= 75; $i++) {
             $student = Student::factory()->create([
-                    'tenant_id' => $this->tenant->id,
+                'tenant_id' => $this->tenant->id,
                 'hostel_id' => $this->hostelFemale->id,
             ]);
-            
+
             // Assign Student role
             $student->user->assignRole('Student');
-            
+
             // Set password for first few students for testing
             if ($i <= 5) {
-                $student->user->password = bcrypt('demo123');
+                $student->user->password = bcrypt(config('app.demo_password', 'demo123'));
                 $student->user->save();
             }
-            
+
             $this->students[] = $student;
         }
     }
@@ -254,7 +260,7 @@ class DemoTenantSeeder extends Seeder
                         $query->where('is_active', true);
                     })
                     ->first();
-                
+
                 if ($availableBed) {
                     // Mark bed as occupied
                     $availableBed->update(['status' => 'occupied', 'occupied_at' => now()]);
@@ -286,7 +292,7 @@ class DemoTenantSeeder extends Seeder
         // Ensure some are for Guard's accessible hostels
         for ($i = 0; $i < 15; $i++) {
             OutPass::factory()->create([
-                    'tenant_id' => $this->tenant->id,
+                'tenant_id' => $this->tenant->id,
                 'hostel_id' => $guardHostels->random()->id,
                 'status' => 'approved',
                 'decided_at' => $today,
@@ -308,7 +314,7 @@ class DemoTenantSeeder extends Seeder
 
         for ($i = 0; $i < 15; $i++) {
             OutPass::factory()->create([
-                    'tenant_id' => $this->tenant->id,
+                'tenant_id' => $this->tenant->id,
                 'hostel_id' => $allHostels->random()->id,
                 'status' => 'pending',
                 'valid_until' => $today->copy()->addDay()->addHours(12),
@@ -334,13 +340,13 @@ class DemoTenantSeeder extends Seeder
 
         // Create gate entries for today
         GateEntry::factory(30)->create([
-                    'tenant_id' => $this->tenant->id,
+            'tenant_id' => $this->tenant->id,
             'event' => 'exit',
             'occurred_at' => $today->copy()->subHours(rand(1, 8)),
         ]);
 
         GateEntry::factory(15)->create([
-                        'tenant_id' => $this->tenant->id,
+            'tenant_id' => $this->tenant->id,
             'event' => 'entry',
             'occurred_at' => $today->copy()->subHours(rand(1, 4)),
         ]);
@@ -375,7 +381,7 @@ class DemoTenantSeeder extends Seeder
 
         // Get some students for visitor creation
         $students = Student::where('tenant_id', $this->tenant->id)->take(25)->get();
-        
+
         // Create allowed visitors
         for ($i = 0; $i < 15; $i++) {
             $student = $students->random();
@@ -397,10 +403,10 @@ class DemoTenantSeeder extends Seeder
         // Create pre-registered visitors
         for ($i = 0; $i < 3; $i++) {
             $student = $students->random();
-                GuestVisit::create([
-                    'tenant_id' => $this->tenant->id,
+            GuestVisit::create([
+                'tenant_id' => $this->tenant->id,
                 'hostel_id' => $student->hostel_id,
-                    'student_id' => $student->id,
+                'student_id' => $student->id,
                 'name' => fake()->name(),
                 'phone' => fake()->e164PhoneNumber(),
                 'whom_to_meet' => $student->user->name ?? 'Student',
@@ -438,7 +444,7 @@ class DemoTenantSeeder extends Seeder
             $session = AttendanceSession::factory()->create([
                 'tenant_id' => $this->tenant->id,
                 'hostel_id' => $hostel->id,
-                'name' => 'Night Check - ' . $hostel->name,
+                'name' => 'Night Check - '.$hostel->name,
                 'kind' => 'night_check',
                 'scheduled_at' => $today->copy()->setTime(22, 30),
                 'status' => 'open',
@@ -451,14 +457,14 @@ class DemoTenantSeeder extends Seeder
                 ->get();
 
             foreach ($students as $student) {
-                        AttendanceLog::create([
-                            'tenant_id' => $this->tenant->id,
+                AttendanceLog::create([
+                    'tenant_id' => $this->tenant->id,
                     'attendance_session_id' => $session->id,
-                            'student_id' => $student->id,
+                    'student_id' => $student->id,
                     'status' => fake()->randomElement(['present', 'absent', 'late']),
                     'marked_at' => $today->copy()->subHours(1),
-                            'marked_by' => $this->staff['Warden']->id,
-                        ]);
+                    'marked_by' => $this->staff['Warden']->id,
+                ]);
             }
         }
     }
@@ -511,7 +517,7 @@ class DemoTenantSeeder extends Seeder
         ]);
 
         ChecklistInstance::create([
-                'tenant_id' => $this->tenant->id,
+            'tenant_id' => $this->tenant->id,
             'template_id' => ChecklistTemplate::skip(1)->first()->id,
             'date' => $today->format('Y-m-d'),
             'shift' => 'Daily',
@@ -583,7 +589,7 @@ class DemoTenantSeeder extends Seeder
         $today = now();
 
         Notice::factory(5)->create([
-                'tenant_id' => $this->tenant->id,
+            'tenant_id' => $this->tenant->id,
             'status' => 'published',
             'publish_at' => $today->copy()->subHours(2),
             'published_at' => $today->copy()->subHours(2),
@@ -592,7 +598,7 @@ class DemoTenantSeeder extends Seeder
         ]);
 
         Notice::factory()->create([
-                'tenant_id' => $this->tenant->id,
+            'tenant_id' => $this->tenant->id,
             'status' => 'published',
             'publish_at' => $today->copy()->subHours(2),
             'published_at' => $today->copy()->subHours(2),
@@ -643,10 +649,10 @@ class DemoTenantSeeder extends Seeder
     protected function createP1StudentOutPasses(): void
     {
         $this->command->info('📱 Creating P1 Student out-passes...');
-        
+
         // Get first 4 passworded students for P1 testing
         $passwordedStudents = collect($this->students)->take(4);
-        
+
         foreach ($passwordedStudents as $student) {
             // Create today's out-pass for each student
             OutPass::factory()->create([
@@ -666,7 +672,7 @@ class DemoTenantSeeder extends Seeder
     protected function createP1AttendanceSession(): void
     {
         $this->command->info('📱 Creating P1 attendance session...');
-        
+
         // Create an open attendance session for today
         $session = AttendanceSession::factory()->create([
             'tenant_id' => $this->tenant->id,
@@ -684,15 +690,15 @@ class DemoTenantSeeder extends Seeder
 
         // Get 2 rooms for partial marking
         $rooms = Room::where('hostel_id', $this->hostelMale->id)->take(2)->get();
-        
+
         foreach ($rooms as $room) {
             $beds = $room->beds()->where('status', 'occupied')->get();
-            
+
             foreach ($beds as $bed) {
                 if ($bed->student) {
                     // Mark some students as present, some as absent
                     $status = fake()->randomElement(['present', 'absent']);
-                    
+
                     AttendanceMark::factory()->create([
                         'tenant_id' => $this->tenant->id,
                         'attendance_session_id' => $session->id,
@@ -701,16 +707,16 @@ class DemoTenantSeeder extends Seeder
                         'status' => $status,
                         'marked_at' => now('Asia/Kolkata'),
                         'marked_by' => $this->staff['Warden']->id,
-                        ]);
-                    }
+                    ]);
                 }
             }
         }
+    }
 
     protected function createP1SupervisorTickets(): void
     {
         $this->command->info('📱 Creating P1 supervisor tickets...');
-        
+
         // Create 6 tickets with mix of statuses and assignments
         for ($i = 0; $i < 6; $i++) {
             $status = fake()->randomElement(['open', 'in_progress']);
@@ -718,10 +724,10 @@ class DemoTenantSeeder extends Seeder
                 $this->staff['HKSupervisor']->id,
                 $this->staff['RMSupervisor']->id,
             ]);
-            
+
             $ticket = Ticket::factory()->create([
                 'tenant_id' => $this->tenant->id,
-                'title' => 'P1 Mobile Test Ticket #' . ($i + 1),
+                'title' => 'P1 Mobile Test Ticket #'.($i + 1),
                 'description' => 'This is a test ticket created for P1 mobile UX testing.',
                 'priority' => fake()->randomElement(['low', 'medium', 'high']),
                 'status' => $status,

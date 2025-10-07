@@ -34,7 +34,7 @@ class StaffProvisioner
                 'name' => $staff['name'] ?? $this->generateNameFromRole($role),
                 'kind' => $this->mapRoleToKind($role),
                 'password' => Hash::make($staff['password'] ?? Str::random(16)),
-                'phone' => $staff['phone'] ?? null,
+                'phone' => $staff['phone'] ?? '+1' . str_pad((string) rand(1000000000, 9999999999), 10, '0'),
                 'email_verified_at' => now(),
             ]
         );

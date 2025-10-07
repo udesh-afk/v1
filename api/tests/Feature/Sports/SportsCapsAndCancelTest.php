@@ -25,11 +25,20 @@ class SportsCapsAndCancelTest extends TestCase
         parent::setUp();
         
         $this->tenant = Tenant::factory()->create();
-        $this->student = User::factory()->create(['tenant_id' => $this->tenant->id]);
-        $this->sportsManager = User::factory()->create(['tenant_id' => $this->tenant->id]);
         
-        // Create student record
+        // Create student
+        $this->student = User::factory()->create(['tenant_id' => $this->tenant->id]);
         Student::factory()->create(['user_id' => $this->student->id, 'tenant_id' => $this->tenant->id]);
+        
+        // Create Sports Manager with proper role
+        $this->sportsManager = User::factory()->create([
+            'tenant_id' => $this->tenant->id,
+            'kind' => 'SportsManager'
+        ]);
+        
+        // Assign Sports Manager role
+        $sportsManagerRole = \Spatie\Permission\Models\Role::firstOrCreate(['name' => 'Sports Manager']);
+        $this->sportsManager->assignRole($sportsManagerRole);
         
         Config::set('features.sports_module', true);
     }
@@ -104,13 +113,13 @@ class SportsCapsAndCancelTest extends TestCase
         $enrollment1 = SportsEnrollment::factory()->create([
             'tenant_id' => $this->tenant->id,
             'sports_event_id' => $event->id,
-            'status' => 'enrolled',
+            'status' => SportsEnrollmentStatus::REGISTERED,
         ]);
 
         $enrollment2 = SportsEnrollment::factory()->create([
             'tenant_id' => $this->tenant->id,
             'sports_event_id' => $event->id,
-            'status' => 'enrolled',
+            'status' => SportsEnrollmentStatus::REGISTERED,
         ]);
 
         // Cancel event
@@ -142,7 +151,7 @@ class SportsCapsAndCancelTest extends TestCase
             'tenant_id' => $this->tenant->id,
             'sports_event_id' => $event->id,
             'student_id' => $this->student->student->id,
-            'status' => 'enrolled',
+            'status' => SportsEnrollmentStatus::REGISTERED,
         ]);
 
         $response = $this->actingAs($this->student)

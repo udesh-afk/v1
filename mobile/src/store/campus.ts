@@ -1,7 +1,7 @@
 import { create } from 'zustand';
 import { devtools } from 'zustand/middleware';
 import { fetchCampuses, Campus } from '../api/campus';
-import { ApiError } from '../api/client';
+import { ApiError } from '../lib/api-client';
 
 type CampusState = {
   campuses: Campus[];

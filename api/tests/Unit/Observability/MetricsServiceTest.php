@@ -1,10 +1,14 @@
 <?php
 
 use App\Services\Metrics\Metrics;
-use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Log;
 
-uses(RefreshDatabase::class);
+// Note: These are unit tests, no database needed
+
+beforeEach(function () {
+    // Reset metrics state between tests
+    Metrics::reset();
+});
 
 test('metrics service returns true when AWS is off', function () {
     $result = Metrics::count('TestMetric', 1, ['test' => 'value']);

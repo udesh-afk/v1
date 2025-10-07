@@ -22,7 +22,16 @@ class LaundryLifecycleTest extends TestCase
         parent::setUp();
         
         $this->tenant = Tenant::factory()->create();
-        $this->user = User::factory()->create(['tenant_id' => $this->tenant->id]);
+        
+        // Create Laundry Manager user
+        $this->user = User::factory()->create([
+            'tenant_id' => $this->tenant->id,
+            'kind' => 'LaundryManager'
+        ]);
+        
+        // Assign Laundry Manager role
+        $laundryManagerRole = \Spatie\Permission\Models\Role::firstOrCreate(['name' => 'Laundry Manager']);
+        $this->user->assignRole($laundryManagerRole);
         
         Config::set('features.laundry_module', true);
     }

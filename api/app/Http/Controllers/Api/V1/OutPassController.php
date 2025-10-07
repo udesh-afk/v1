@@ -44,7 +44,7 @@ class OutPassController extends Controller
 
         // Auto-fill student's hostel if not provided
         $hostelId = $request->integer('hostel_id') ?: $user->student->hostel_id;
-        
+
         // Auto-fill valid_until if not provided (default to 8 hours from now)
         $validUntil = $request->date('valid_until') ?: now('Asia/Kolkata')->addHours(8);
 
@@ -105,7 +105,7 @@ class OutPassController extends Controller
 
         // Require step-up OTP for Rector approvals
         if ($status === OutPassStatus::APPROVED && $user->kind === 'Rector') {
-            if (!$this->stepUpOtpService->isRecentlyVerified($user, StepUpOtpService::PURPOSE_RECTOR_APPROVAL)) {
+            if (! $this->stepUpOtpService->isRecentlyVerified($user, StepUpOtpService::PURPOSE_RECTOR_APPROVAL)) {
                 return response()->json([
                     'type' => 'https://map-hms.dev/errors/step_up_required',
                     'title' => 'Step-Up Authentication Required',
@@ -153,7 +153,9 @@ class OutPassController extends Controller
             return false;
         }
 
-        $expiryTime = $outPass->requested_at->addHours(24);
+        // Use copy() to avoid mutating the original timestamp
+        $expiryTime = $outPass->requested_at->copy()->addHours(24);
+
         return now()->isAfter($expiryTime);
     }
 }

@@ -24,9 +24,10 @@ use Illuminate\Support\Facades\Artisan;
 uses(RefreshDatabase::class);
 
 beforeEach(function () {
-    Artisan::call('migrate:fresh');
-    Artisan::call('db:seed', ['--class' => RolesAndPermissionsSeeder::class]);
-    Artisan::call('db:seed', ['--class' => DemoTenantSeeder::class]);
+    // RefreshDatabase trait already handles migrations
+    // Calling migrate:fresh causes VACUUM to run inside transaction
+    $this->artisan('db:seed', ['--class' => RolesAndPermissionsSeeder::class]);
+    $this->artisan('db:seed', ['--class' => DemoTenantSeeder::class]);
 });
 
 test('demo seeder creates required user count', function () {
