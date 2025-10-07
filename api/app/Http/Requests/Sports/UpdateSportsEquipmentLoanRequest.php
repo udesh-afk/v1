@@ -42,3 +42,6 @@ class UpdateSportsEquipmentLoanRequest extends FormRequest
         ];
     }
 }
+
+
+

@@ -62,3 +62,6 @@ class OpenSessionsForTenantJob implements ShouldQueue
         }
     }
 }
+
+
+

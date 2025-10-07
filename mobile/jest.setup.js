@@ -60,6 +60,98 @@ jest.mock('./app.config.json', () => ({
 //   isDevice: true,
 // }));
 
+// Mock expo-constants (virtual module)
+jest.mock('expo-constants', () => ({
+  __esModule: true,
+  default: {
+    expoConfig: {
+      extra: {
+        API_BASE: 'http://localhost:8000/api/v1',
+        environment: 'test',
+      },
+    },
+    manifest: {},
+  },
+}), { virtual: true });
+
+// Mock react-native-bootsplash
+jest.mock('react-native-bootsplash', () => ({
+  hide: jest.fn().mockResolvedValue(true),
+  show: jest.fn().mockResolvedValue(true),
+  getVisibilityStatus: jest.fn().mockResolvedValue('hidden'),
+}));
+
+// Mock react-native-keychain
+jest.mock('react-native-keychain', () => ({
+  setGenericPassword: jest.fn(() => Promise.resolve()),
+  getGenericPassword: jest.fn(() => Promise.resolve({ password: 'mock-token' })),
+  resetGenericPassword: jest.fn(() => Promise.resolve()),
+}));
+
+// Mock react-native-razorpay
+jest.mock('react-native-razorpay', () => ({
+  open: jest.fn(() => Promise.resolve({
+    razorpay_payment_id: 'pay_mock123',
+    razorpay_order_id: 'order_mock123',
+    razorpay_signature: 'sig_mock',
+  })),
+}));
+
+// Mock react-native-qrcode-scanner
+jest.mock('react-native-qrcode-scanner', () => {
+  const React = require('react');
+  return React.forwardRef((props, ref) => {
+    return React.createElement('QRCodeScanner', { ...props, ref });
+  });
+});
+
+// Mock react-native-camera
+jest.mock('react-native-camera', () => ({
+  RNCamera: {
+    Constants: {
+      FlashMode: {
+        off: 'off',
+        on: 'on',
+        auto: 'auto',
+      },
+    },
+  },
+}));
+
+// Mock react-native-image-picker
+jest.mock('react-native-image-picker', () => ({
+  launchCamera: jest.fn((options, callback) => {
+    callback({
+      assets: [{
+        uri: 'file:///mock/photo.jpg',
+        width: 1024,
+        height: 1024,
+        fileSize: 500000,
+      }],
+    });
+  }),
+  launchImageLibrary: jest.fn(),
+}));
+
+// Mock react-native-permissions
+jest.mock('react-native-permissions', () => ({
+  check: jest.fn(() => Promise.resolve('granted')),
+  request: jest.fn(() => Promise.resolve('granted')),
+  PERMISSIONS: {
+    IOS: {
+      CAMERA: 'ios.permission.CAMERA',
+    },
+    ANDROID: {
+      CAMERA: 'android.permission.CAMERA',
+    },
+  },
+  RESULTS: {
+    GRANTED: 'granted',
+    DENIED: 'denied',
+    BLOCKED: 'blocked',
+  },
+}));
+
 // Suppress console warnings in tests
 global.console = {
   ...console,

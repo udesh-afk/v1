@@ -51,7 +51,7 @@ class QRScannerService {
       console.error('[QRScanner] Permission request failed:', error);
       return false;
     }
-  },
+  }
 
   /**
    * Parse student QR code data
@@ -86,7 +86,7 @@ class QRScannerService {
       console.error('[QRScanner] Failed to parse QR data:', error);
       return null;
     }
-  },
+  }
 
   /**
    * Validate QR code expiry
@@ -100,7 +100,7 @@ class QRScannerService {
     const now = new Date();
 
     return expiryDate > now;
-  },
+  }
 
   /**
    * Generate QR code data for out-pass

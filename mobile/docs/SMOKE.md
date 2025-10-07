@@ -51,3 +51,6 @@
 - Verify API server is running and accessible
 - Check device/simulator network connectivity
 - Review console logs for authentication issues
+
+
+

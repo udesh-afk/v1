@@ -61,7 +61,7 @@ class CameraService {
       console.error('[Camera] Permission request failed:', error);
       return false;
     }
-  },
+  }
 
   /**
    * Request photo library permission
@@ -93,7 +93,7 @@ class CameraService {
       console.error('[Camera] Photo library permission request failed:', error);
       return false;
     }
-  },
+  }
 
   /**
    * Capture photo from camera
@@ -135,7 +135,7 @@ class CameraService {
       console.error('[Camera] Photo capture failed:', error);
       throw error;
     }
-  },
+  }
 
   /**
    * Select photo from gallery
@@ -177,7 +177,7 @@ class CameraService {
       console.error('[Camera] Photo selection failed:', error);
       throw error;
     }
-  },
+  }
 
   /**
    * Format asset to PhotoResult
@@ -191,7 +191,7 @@ class CameraService {
       width: asset.width,
       height: asset.height,
     };
-  },
+  }
 
   /**
    * Validate photo size
