@@ -85,7 +85,7 @@ erDiagram
   ROLE {
     bigint id PK
     string name // SuperAdmin, CampusManager, Rector, Warden, HKSupervisor, RMSupervisor, Guard, LaundryManager, SportsManager, CollegeMgmt, Student
-    enum app_surface // web|student_app|staff_app (drives binary-level access control)
+    enum app_surface // web|student_app|staff_app - Enforces binary-level access: Student role → student_app only; operational roles (Warden, Guard, Supervisors, Managers, Rector, SuperAdmin) → staff_app only; Campus Manager/CollegeMgmt → web only
   }
 
   USER_ROLE {

@@ -17,9 +17,16 @@
 - **AC:** All list/detail endpoints return only tenant‑scoped rows; cross‑tenant attempts return `E_FORBIDDEN_SCOPE`.
 - **Test:** synthetic different‑tenant fixtures.
 
-**Mobile App Surfaces**
-- **Student App:** Authenticates only `Student` role; delivers self-service workflows (out-pass, payments, notices, sports booking, tickets).
-- **Staff App:** Authenticates staff roles (Warden, Guard, HK/RM Supervisors, Laundry Manager, Sports Manager, Rector companion). Role-specific modules exposed post-login; no student flows bundled.
+**US-G-03 — Mobile App Binary Split**
+- **Student App (Bundle: com.mapmars.hmsstudent):** Authenticates only `Student` role; delivers self-service workflows (out-pass, payments, notices, sports booking, tickets).
+  - **AC:** Login/OTP with non-Student role → display `UnsupportedRoleScreen` with guidance to download Staff App → force logout.
+  - **AC:** Bootstrap with cached non-Student token → clear auth, show `UnsupportedRoleScreen`.
+  - **AC:** Audit logs record `device_name: student-app` for all auth events.
+- **Staff App (Bundle: com.mapmars.hmsstaff):** Authenticates operational roles (Warden, Guard, HK/RM Supervisors, Laundry Manager, Sports Manager, Rector companion, SuperAdmin). Role-specific navigator displayed post-login; no student flows bundled.
+  - **AC:** Login/OTP with Student role → display `UnsupportedRoleScreen` with guidance to download Student App → force logout.
+  - **AC:** Bootstrap with cached Student token → clear auth, show `UnsupportedRoleScreen`.
+  - **AC:** Audit logs record `device_name: staff-app` for all auth events.
+- **NFR:** Both apps distributed as separate binaries on app stores; build scripts support `APP_VARIANT=student|staff` env var; Expo config generates distinct bundle IDs, app names, and icons per variant.
 
 ---
 

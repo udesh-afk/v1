@@ -33,10 +33,10 @@ Digitize and streamline daily hostel operations for multi‑college environments
 
 **Roles & Access Surfaces**
 - **Web (Filament):** Super Admin, Campus Manager, Rector, College Mgmt (read‑only).
-- **Mobile — Student App (RN):** Student-only experience (self-service out-pass, payments, notices, tickets).
-- **Mobile — Staff App (RN):** Warden; Guard (add‑on); HK Supervisor; R&M Supervisor; Laundry Manager (add‑on); Sports Manager (add‑on); Rector (mobile approvals companion).
+- **Mobile — Student App (RN):** Student-only experience (self-service out-pass, payments, notices, tickets). Bundle ID: `com.mapmars.hmsstudent`. Authentication restricted to Student role only; attempting to log in with a staff role displays an error and forces logout.
+- **Mobile — Staff App (RN):** Warden; Guard (add‑on); HK Supervisor; R&M Supervisor; Laundry Manager (add‑on); Sports Manager (add‑on); Rector (mobile approvals companion); Super Admin (diagnostics). Bundle ID: `com.mapmars.hmsstaff`. Authentication restricted to operational roles; attempting to log in with a Student role displays an error and forces logout.
 
-**Device policy:** One installed app per role; Student App cannot authenticate staff roles and Staff App cannot authenticate students. **One active device per user.**
+**Device policy:** Two distinct mobile binaries enforce role separation at the application level. Student App and Staff App are distributed as separate downloads on app stores. Each app validates role on login and bootstrap, rejecting unsupported roles immediately. **One active device per user per app variant.** Audit logs include `device_name` field to distinguish student-app vs staff-app authentications.
 
 ---
 
