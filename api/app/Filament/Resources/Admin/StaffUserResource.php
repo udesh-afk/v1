@@ -29,9 +29,15 @@ class StaffUserResource extends Resource
 
     public static function getEloquentQuery(): Builder
     {
-        return parent::getEloquentQuery()
-            ->where('kind', '!=', 'student')
-            ->where('tenant_id', auth()->user()->tenant_id);
+        $query = parent::getEloquentQuery()->where('kind', '!=', 'student');
+        
+        // If user has a tenant_id, scope to that tenant only
+        // Super Admin (no tenant_id) sees all staff users
+        if (auth()->user()->tenant_id) {
+            $query->where('tenant_id', auth()->user()->tenant_id);
+        }
+        
+        return $query;
     }
 
     public static function canAccess(): bool
@@ -45,28 +51,47 @@ class StaffUserResource extends Resource
         return $form
             ->schema([
                 Forms\Components\TextInput::make('name')
-                    ->required()
-                    ->maxLength(255),
-                Forms\Components\TextInput::make('email')
-                    ->email()
+                    ->label('Full Name')
                     ->required()
                     ->maxLength(255),
                 Forms\Components\TextInput::make('phone')
+                    ->label('Phone Number')
                     ->tel()
+                    ->required()
+                    ->unique(User::class, 'phone', ignoreRecord: true)
+                    ->placeholder('+919900000999')
+                    ->helperText('Primary login identifier for mobile app (OTP-based login)')
+                    ->maxLength(255),
+                Forms\Components\TextInput::make('email')
+                    ->label('Email Address')
+                    ->email()
+                    ->nullable()
+                    ->unique(User::class, 'email', ignoreRecord: true)
+                    ->helperText('Optional - for notifications only. Staff login via phone + OTP on mobile app.')
                     ->maxLength(255),
                 Forms\Components\TextInput::make('password')
+                    ->label('Password (Optional)')
                     ->password()
-                    ->required(fn (string $context): bool => $context === 'create')
+                    ->nullable()
                     ->dehydrated(fn ($state) => filled($state))
                     ->dehydrateStateUsing(fn ($state) => Hash::make($state))
+                    ->helperText('Optional - Staff authenticate via OTP. Only needed for testing.')
                     ->maxLength(255),
                 Forms\Components\Select::make('role_hint')
                     ->label('Role')
                     ->options(function () {
-                        return Role::whereIn('name', ['Guard', 'Warden', 'Supervisor', 'Admin'])
-                            ->pluck('name', 'name');
+                        return Role::whereIn('name', [
+                            'Campus Manager',
+                            'Warden',
+                            'HK Supervisor',
+                            'RM Supervisor',
+                            'Guard',
+                            'Laundry Manager',
+                            'Sports Manager',
+                        ])->pluck('name', 'name');
                     })
                     ->required()
+                    ->searchable()
                     ->afterStateUpdated(function ($state, $set) {
                         if ($state) {
                             $set('role', $state);
@@ -76,11 +101,23 @@ class StaffUserResource extends Resource
                     ->label('Assigned Hostels')
                     ->multiple()
                     ->options(function () {
-                        return Hostel::where('tenant_id', auth()->user()->tenant_id)
-                            ->pluck('name', 'id');
+                        $query = Hostel::query();
+                        // Only scope to tenant if user has tenant_id
+                        if (auth()->user()->tenant_id) {
+                            $query->where('tenant_id', auth()->user()->tenant_id);
+                        }
+                        return $query->pluck('name', 'id');
                     })
                     ->relationship('staffHostels', 'name')
                     ->preload(),
+                Forms\Components\Select::make('tenant_id')
+                    ->label('Tenant')
+                    ->relationship('tenantRelation', 'name')
+                    ->required()
+                    ->searchable()
+                    ->preload()
+                    ->helperText('Select the tenant this staff member belongs to')
+                    ->visible(fn () => auth()->user()->hasRole('Super Admin')),
             ]);
     }
 
@@ -88,6 +125,9 @@ class StaffUserResource extends Resource
     {
         return $table
             ->columns([
+                Tables\Columns\TextColumn::make('id')
+                    ->label('ID')
+                    ->sortable(),
                 Tables\Columns\TextColumn::make('name')
                     ->searchable()
                     ->sortable(),
@@ -96,31 +136,31 @@ class StaffUserResource extends Resource
                     ->sortable(),
                 Tables\Columns\TextColumn::make('phone')
                     ->searchable(),
-                Tables\Columns\TextColumn::make('role_hint')
-                    ->label('Role')
-                    ->badge()
-                    ->color(fn (string $state): string => match ($state) {
-                        'Admin' => 'success',
-                        'Supervisor' => 'info',
-                        'Warden' => 'warning',
-                        'Guard' => 'gray',
-                        default => 'gray',
-                    }),
-                Tables\Columns\TextColumn::make('staffHostels.name')
-                    ->label('Assigned Hostels')
-                    ->badge()
-                    ->separator(', '),
+                Tables\Columns\TextColumn::make('kind')
+                    ->label('Type')
+                    ->badge(),
                 Tables\Columns\TextColumn::make('created_at')
                     ->dateTime()
                     ->sortable()
                     ->toggleable(isToggledHiddenByDefault: true),
             ])
             ->filters([
+                Tables\Filters\SelectFilter::make('tenant_id')
+                    ->label('Tenant')
+                    ->relationship('tenantRelation', 'name')
+                    ->visible(fn () => auth()->user()->hasRole('Super Admin')), // Only for Super Admin
                 Tables\Filters\SelectFilter::make('role_hint')
                     ->label('Role')
                     ->options(function () {
-                        return Role::whereIn('name', ['Guard', 'Warden', 'Supervisor', 'Admin'])
-                            ->pluck('name', 'name');
+                        return Role::whereIn('name', [
+                            'Campus Manager',
+                            'Warden',
+                            'HK Supervisor',
+                            'RM Supervisor',
+                            'Guard',
+                            'Laundry Manager',
+                            'Sports Manager',
+                        ])->pluck('name', 'name');
                     }),
             ])
             ->actions([

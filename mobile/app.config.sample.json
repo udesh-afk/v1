@@ -1,22 +1,12 @@
 {
-  // API Configuration
-  "API_BASE": "http://10.0.2.2:8000/api/v1",
-  
-  // Device Configuration
-  "DEVICE_UUID": "GUARD-DEMO-UUID-0001",
-  
-  // Hostel Assignment
-  "HOSTEL_ID": 1,
-  
-  // Environment Settings
+  "API_BASE": "http://localhost:8000/api/v1",
+  "API_BASE_STUDENT": "http://localhost:8000/api/v1",
+  "API_BASE_STAFF": "http://localhost:8000/api/v1",
+  "DEVICE_UUID": "",
+  "HOSTEL_ID": null,
   "ENVIRONMENT": "development",
-  
-  // Optional: Analytics and Monitoring
   "ANALYTICS_ENABLED": true,
   "SENTRY_DSN": "",
-  
-  // Optional: Feature Flags
   "ENABLE_OFFLINE_SYNC": true,
   "ENABLE_PUSH_NOTIFICATIONS": true
 }
-

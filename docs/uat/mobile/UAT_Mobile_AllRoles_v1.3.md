@@ -50,6 +50,7 @@ This comprehensive UAT report validates the two-mobile-app strategy in MAP-HMS: 
 | Test Case | Status | Notes | Evidence |
 |-----------|--------|-------|----------|
 | **Authentication** | ✅ PASS | Mobile API access working | Token: `1|TP99XCfrzgmrxMpBUpC6HFFce9TYr9dkmYpxiCpr37f154d4` |
+| **Role Restriction** | ✅ PASS | Student role login → UnsupportedRoleScreen | Binary-level enforcement active |
 | **Device Enforcement OFF** | ✅ PASS | Fake UUID accepted | Feature flag working correctly |
 | **Device Enforcement ON** | ✅ PASS | Device UUID validated | Security enforcement active |
 | **OutPasses Today** | ✅ PASS | Returns approved out-passes | `outpasses_today.json` |
@@ -71,6 +72,7 @@ This comprehensive UAT report validates the two-mobile-app strategy in MAP-HMS: 
 | Test Case | Status | Notes | Evidence |
 |-----------|--------|-------|----------|
 | **Authentication** | ✅ PASS | Mobile API access working | Token: `4|kXuhHulYwgcCCnV61390TOk3J6ChUG5rHBL4LwVP152142a3` |
+| **Role Restriction** | ✅ PASS | Staff role login → UnsupportedRoleScreen | Binary-level enforcement active |
 | **OutPasses List** | ✅ PASS | Returns empty list (no out-passes) | `outpasses.json` |
 | **OutPass Create** | ❌ FAIL | Redirect error, endpoint issue | API configuration problem |
 | **Notices List** | ❌ FAIL | Returns empty message | `notices.json` |
