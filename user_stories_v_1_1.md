@@ -14,8 +14,12 @@
 - **Edge/Neg:** Expired OTP; clock skew; multiple resend; airplane mode.  
 
 **US-G-02 — Tenant Scoping**
-- **AC:** All list/detail endpoints return only tenant‑scoped rows; cross‑tenant attempts return `E_FORBIDDEN_SCOPE`.  
+- **AC:** All list/detail endpoints return only tenant‑scoped rows; cross‑tenant attempts return `E_FORBIDDEN_SCOPE`.
 - **Test:** synthetic different‑tenant fixtures.
+
+**Mobile App Surfaces**
+- **Student App:** Authenticates only `Student` role; delivers self-service workflows (out-pass, payments, notices, sports booking, tickets).
+- **Staff App:** Authenticates staff roles (Warden, Guard, HK/RM Supervisors, Laundry Manager, Sports Manager, Rector companion). Role-specific modules exposed post-login; no student flows bundled.
 
 ---
 
@@ -80,7 +84,7 @@
 
 ---
 
-## 4) Warden (Mobile)
+## 4) Staff App — Warden
 **US-WAR-01 — Attendance Session & Marking**
 - **AC:** Auto window (curfew−1h to curfew+2h); room cards; Present/Absent chips; Leave read‑only; Unmarked tracked; Submit Room when all marked; offline‑first sync.  
 - **Edge/Neg:** Partial offline; conflict on sync (last‑write wins with audit); session closed → writes rejected.
@@ -91,7 +95,7 @@
 
 ---
 
-## 5) Guard (Mobile, Add‑on)
+## 5) Staff App — Guard (Add‑on)
 **US-GRD-01 — Verify & Exit/Entry**
 - **AC:** Scan QR or search approved list; OTP fallback; Exit requires Approved; offline exit allowed only if cached Approved ≤24h; Entry always allowed; Emergency Exit with note.  
 - **Edge/Neg:** QR belongs to other tenant → reject; offline queue overflow → show warning.
@@ -106,7 +110,7 @@
 
 ---
 
-## 6) Supervisors (HK/RM) — Mobile
+## 6) Staff App — Supervisors (HK/RM)
 **US-SUP-01 — Daily Checklists**
 - **AC:** Auto instances per role/shift; reminders T−60/T−15; submit; manager approve/send‑back; offline OK.  
 - **Edge/Neg:** Submit after due → late flag.
@@ -117,25 +121,25 @@
 
 ---
 
-## 7) Laundry Manager (Add‑on)
+## 7) Staff App — Laundry Manager (Add‑on)
 **US-LAU-01 — Create/Process/Handover**
 - **AC:** Fast student search; set counts & weight; Ready sends push; **Manual Verify** on handover with note; Completed removes from active list.  
 - **Edge/Neg:** Negative counts/weight → blocked.
 
 ---
 
-## 8) Sports Manager & Student Sports (Add‑on)
+## 8) Staff App — Sports Manager (Add‑on)
 **US-SPM-01 — Blockouts**
 - **AC:** Create blockouts; bookings during window are prevented.  
 - **Edge/Neg:** Overlapping blockouts merged.
 
-**US-STU-01 — Book/Cancel/No‑show**
-- **AC:** Student can hold one active upcoming; 60‑min slots; 7‑day horizon; cancel ≤1h; no‑show +15m.  
-- **Edge/Neg:** Double‑booking attempt → 409.
+**US-SPM-02 — Monitor Student Slots**
+- **AC:** View slot occupancy and waitlists; receive alerts for no-shows > 15m; cannot create bookings.
+- **Edge/Neg:** Attempt to override booking → forbidden (web workflow only).
 
 ---
 
-## 9) Student (Mobile)
+## 9) Student App — Student
 **US-STU-01 — Out‑Pass/Leave**
 - **AC:** Submit with reason & overnight; cancel while Pending; see decisions; static QR visible.  
 - **Edge/Neg:** Duplicate Pending → merged UI; invalid time → 400.
@@ -153,8 +157,12 @@
 - **Edge/Neg:** Expired → hidden.
 
 **US-STU-05 — Payments (S3)**
-- **AC:** See actionable Payment Requests; pay via Razorpay; ACK on success; Unreconciled marked payments labeled.  
+- **AC:** See actionable Payment Requests; pay via Razorpay; ACK on success; Unreconciled marked payments labeled.
 - **Edge/Neg:** Try to pay Expired/Cancelled → blocked.
+
+**US-STU-06 — Sports Booking**
+- **AC:** Hold one active upcoming slot; browse availability up to 7 days; cancel ≤1h; offline queue respects limits; receives push for confirmations/no-shows.
+- **Edge/Neg:** Attempt second concurrent booking → 409; cancel after slot start → converts to no-show.
 
 ---
 

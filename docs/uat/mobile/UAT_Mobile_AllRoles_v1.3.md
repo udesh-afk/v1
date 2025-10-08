@@ -9,38 +9,43 @@
 
 ## 🎯 Executive Summary
 
-This comprehensive UAT report covers all 7 mobile roles in the MAP-HMS system. The testing revealed a mixed landscape with **Guard** having full mobile UI support, **Student** having partial UI, and the remaining 5 roles requiring API-only testing due to missing mobile screens.
+This comprehensive UAT report validates the two-mobile-app strategy in MAP-HMS: a dedicated **Student App** for student self-service and a consolidated **Staff App** for operational roles. Testing revealed a mixed landscape with the Staff App's **Guard** workflow shipping complete UI, the Student App exposing only the out-pass slice, and the remaining staff modules still relying on API-only validation pending UI delivery.
 
 ### **Overall Status: ⚠️ PARTIAL COMPLIANCE**
 
 **Key Findings:**
-- ✅ **Authentication:** Fixed mobile API access for all roles
-- ✅ **Guard Role:** Full mobile UI with comprehensive functionality
-- ⚠️ **Student Role:** Partial mobile UI (out-pass only), API issues
-- ❌ **Other Roles:** No mobile UI, API-only testing required
-- ✅ **Backend APIs:** Most endpoints functional and well-structured
+- ✅ **Authentication:** Both binaries enforce single-device OTP login across roles
+- ✅ **Staff App — Guard:** Full mobile UI with comprehensive gate/visitor functionality
+- ⚠️ **Student App:** Partial UI (out-pass only) with pending notices/tickets/payments coverage
+- ❌ **Staff App — Other Roles:** API-only coverage (attendance, supervisors, laundry, sports) awaiting UI build-out
+- ✅ **Backend APIs:** Most endpoints functional and well-structured for future UI work
 
 ---
 
-## 📱 UI Presence Matrix
+## 📱 UI Presence Matrix (Two App Surfaces)
 
+### Student App
+| Role | UI Present | Screens Found | Key Features | Status |
+|------|------------|---------------|--------------|--------|
+| **Student** | ⚠️ PARTIAL | 3 screens | Out-pass list/detail/create | **LIMITED UI** |
+
+### Staff App
 | Role | UI Present | Screens Found | Key Features | Status |
 |------|------------|---------------|--------------|--------|
 | **Guard** | ✅ YES | 5 screens | Gate operations, Visitors, Out-passes | **FULL UI** |
-| **Student** | ⚠️ PARTIAL | 3 screens | Out-pass management only | **LIMITED UI** |
 | **Warden** | ❌ NO | 0 screens | None | **API ONLY** |
 | **HK Supervisor** | ❌ NO | 0 screens | None | **API ONLY** |
 | **RM Supervisor** | ❌ NO | 0 screens | None | **API ONLY** |
 | **Laundry Manager** | ❌ NO | 0 screens | None | **API ONLY** |
 | **Sports Manager** | ❌ NO | 0 screens | None | **API ONLY** |
 
-**Coverage:** 1 full UI role (14%), 1 partial UI role (14%), 5 API-only roles (72%)
+**Coverage:** Student App (partial), Staff App (1/6 modules with UI; 5 modules API-only)
 
 ---
 
 ## 🧪 Test Results by Role
 
-### **1. Guard Role - ✅ FULL COMPLIANCE**
+### **1. Staff App — Guard - ✅ FULL COMPLIANCE**
 
 | Test Case | Status | Notes | Evidence |
 |-----------|--------|-------|----------|
@@ -61,7 +66,7 @@ This comprehensive UAT report covers all 7 mobile roles in the MAP-HMS system. T
 - `OutPassesToday.tsx` - View today's out-passes
 - `VisitorsToday.tsx` - Manage visitors
 
-### **2. Student Role - ⚠️ PARTIAL COMPLIANCE**
+### **2. Student App — Student - ⚠️ PARTIAL COMPLIANCE**
 
 | Test Case | Status | Notes | Evidence |
 |-----------|--------|-------|----------|
@@ -80,7 +85,7 @@ This comprehensive UAT report covers all 7 mobile roles in the MAP-HMS system. T
 - Notices viewing
 - Profile management
 
-### **3. HK Supervisor Role - ⚠️ API-ONLY COMPLIANCE**
+### **3. Staff App — HK Supervisor - ⚠️ API-ONLY COMPLIANCE**
 
 | Test Case | Status | Notes | Evidence |
 |-----------|--------|-------|----------|
@@ -93,7 +98,7 @@ This comprehensive UAT report covers all 7 mobile roles in the MAP-HMS system. T
 - Rich data structure with SLA tracking
 - Proper tenant isolation
 
-### **4. RM Supervisor Role - ⚠️ API-ONLY COMPLIANCE**
+### **4. Staff App — RM Supervisor - ⚠️ API-ONLY COMPLIANCE**
 
 | Test Case | Status | Notes | Evidence |
 |-----------|--------|-------|----------|
@@ -104,7 +109,7 @@ This comprehensive UAT report covers all 7 mobile roles in the MAP-HMS system. T
 - Same ticket management as HK Supervisor
 - Proper role-based access control
 
-### **5. Warden Role - ⚠️ API-ONLY COMPLIANCE**
+### **5. Staff App — Warden - ⚠️ API-ONLY COMPLIANCE**
 
 | Test Case | Status | Notes | Evidence |
 |-----------|--------|-------|----------|
@@ -117,7 +122,7 @@ This comprehensive UAT report covers all 7 mobile roles in the MAP-HMS system. T
 - Session management working
 - Room roster system available
 
-### **6. Laundry Manager Role - ⚠️ API-ONLY COMPLIANCE**
+### **6. Staff App — Laundry Manager - ⚠️ API-ONLY COMPLIANCE**
 
 | Test Case | Status | Notes | Evidence |
 |-----------|--------|-------|----------|
@@ -128,7 +133,7 @@ This comprehensive UAT report covers all 7 mobile roles in the MAP-HMS system. T
 - Feature-flagged addon module
 - Requires specific testing setup
 
-### **7. Sports Manager Role - ⚠️ API-ONLY COMPLIANCE**
+### **7. Staff App — Sports Manager - ⚠️ API-ONLY COMPLIANCE**
 
 | Test Case | Status | Notes | Evidence |
 |-----------|--------|-------|----------|
