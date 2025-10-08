@@ -2,29 +2,29 @@
 
 namespace App\Console\Commands;
 
-use App\Jobs\ExpireOutPassesJob;
+use App\Domain\OutPass\Models\OutPass;
 use Illuminate\Console\Command;
+use Illuminate\Support\Facades\DB;
 
 class ExpireOutPassesCommand extends Command
 {
-    protected $signature = 'outpass:expire {--sync : Run synchronously instead of dispatching job}';
+    protected $signature = 'app:expire-outpasses';
 
-    protected $description = 'Expire approved outpasses that have passed their valid_until time';
+    protected $description = 'Expire pending out-passes that are older than 24 hours';
 
     public function handle(): int
     {
-        $this->info('Starting outpass expiry process...');
+        $this->info('Starting out-pass expiry job...');
 
-        if ($this->option('sync')) {
-            // Run synchronously for immediate execution
-            $job = new ExpireOutPassesJob(app(\App\Services\OutPassExpiryService::class));
-            $job->handle();
-            $this->info('Outpass expiry completed synchronously.');
-        } else {
-            // Dispatch job for background processing
-            ExpireOutPassesJob::dispatch();
-            $this->info('Outpass expiry job dispatched to queue.');
-        }
+        // Find all Pending out-passes where requested_at + 24h < now
+        $expiredCount = OutPass::where('status', 'Pending')
+            ->where('requested_at', '<', now()->subHours(24))
+            ->update([
+                'status' => 'Expired',
+                'updated_at' => now(),
+            ]);
+
+        $this->info("Expired {$expiredCount} out-passes");
 
         return Command::SUCCESS;
     }

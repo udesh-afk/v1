@@ -44,6 +44,16 @@ class OutPassController extends Controller
 
         // Auto-fill student's hostel if not provided
         $hostelId = $request->integer('hostel_id') ?: $user->student->hostel_id;
+        
+        // Verify overnight is allowed for this hostel
+        if ($request->boolean('overnight')) {
+            $hostel = \App\Models\Hostel::find($hostelId);
+            if (!$hostel || !$hostel->overnight_enabled) {
+                return response()->json([
+                    'error' => 'Overnight out-passes are not enabled for this hostel',
+                ], Response::HTTP_FORBIDDEN);
+            }
+        }
 
         // Auto-fill valid_until if not provided (default to 8 hours from now)
         $validUntil = $request->date('valid_until') ?: now('Asia/Kolkata')->addHours(8);

@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Api\V1\GateEntryController;
 use App\Http\Controllers\GateController;
+use App\Models\GateDutyHandover;
 
 Route::prefix('gate')->group(function () {
     // Gate entries (new API)
@@ -19,4 +20,12 @@ Route::prefix('gate')->group(function () {
     Route::get('/visitors/today', [GateController::class, 'listVisitors']);
     Route::post('/visitors/{id}/allow', [GateController::class, 'allowVisitor']);
     Route::post('/visitors/{id}/deny', [GateController::class, 'denyVisitor']);
+
+    // Duty handover management
+    Route::get('/duty-handovers/today', [GateController::class, 'listDutyHandovers']);
+    Route::post('/duty-handovers', [GateController::class, 'createDutyHandover']);
+    Route::post('/duty-handovers/{handover}/complete', [GateController::class, 'completeDutyHandover']);
+
+    // QR scanning
+    Route::post('/scan', [GateController::class, 'scanQR']);
 });

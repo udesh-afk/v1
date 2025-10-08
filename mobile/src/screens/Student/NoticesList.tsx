@@ -39,38 +39,57 @@ const NoticesList: React.FC = () => {
     <TouchableOpacity style={styles.noticeCard}>
       <View style={styles.noticeHeader}>
         <Text style={styles.title}>{item.title}</Text>
-        <View style={styles.statusBadge}>
-          <Text style={styles.statusText}>PUBLISHED</Text>
+        <View style={[
+          styles.statusBadge,
+          item.is_active ? styles.statusActive : styles.statusInactive
+        ]}>
+          <Text style={[
+            styles.statusText,
+            item.is_active ? styles.statusTextActive : styles.statusTextInactive
+          ]}>
+            {item.status === 'scheduled' ? 'SCHEDULED' : item.is_active ? 'ACTIVE' : 'EXPIRED'}
+          </Text>
         </View>
       </View>
-      
+
       <Text style={styles.body} numberOfLines={3}>
         {item.body}
       </Text>
-      
+
       <View style={styles.noticeFooter}>
         <Text style={styles.publishDate}>
-          📅 Published: {formatDate(item.publish_at)}
+          📅 {item.status === 'scheduled' ? 'Scheduled for' : 'Published'}: {formatDate(item.publish_at)}
         </Text>
         {item.expires_at && (
           <Text style={styles.expiryDate}>
             ⏰ Expires: {formatDate(item.expires_at)}
           </Text>
         )}
+        {item.channels && item.channels.length > 0 && (
+          <Text style={styles.channels}>
+            📢 Channels: {item.channels.join(', ')}
+          </Text>
+        )}
       </View>
 
       {item.attachments && item.attachments.length > 0 && (
         <View style={styles.attachmentsContainer}>
-          <Text style={styles.attachmentsTitle}>📎 Attachments:</Text>
+          <Text style={styles.attachmentsTitle}>📎 Attachments ({item.attachments.length}):</Text>
           {item.attachments.map((attachment) => (
-            <Text key={attachment.id} style={styles.attachment}>
-              • {attachment.filename}
-            </Text>
+            <TouchableOpacity key={attachment.id} style={styles.attachment}>
+              <Text>• {attachment.filename} ({formatFileSize(attachment.size)})</Text>
+            </TouchableOpacity>
           ))}
         </View>
       )}
     </TouchableOpacity>
   );
+
+  const formatFileSize = (bytes: number) => {
+    if (bytes < 1024) return bytes + ' B';
+    if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(1) + ' KB';
+    return (bytes / (1024 * 1024)).toFixed(1) + ' MB';
+  };
 
   if (loading.notices) {
     return (
@@ -176,10 +195,22 @@ const styles = StyleSheet.create({
     paddingVertical: 4,
     borderRadius: 6,
   },
+  statusActive: {
+    backgroundColor: '#10B981',
+  },
+  statusInactive: {
+    backgroundColor: '#6B7280',
+  },
   statusText: {
     color: 'white',
     fontSize: 12,
     fontWeight: '600',
+  },
+  statusTextActive: {
+    color: 'white',
+  },
+  statusTextInactive: {
+    color: 'white',
   },
   body: {
     fontSize: 14,
@@ -201,6 +232,11 @@ const styles = StyleSheet.create({
   expiryDate: {
     fontSize: 12,
     color: '#F59E0B',
+  },
+  channels: {
+    fontSize: 12,
+    color: '#6B7280',
+    marginBottom: 4,
   },
   attachmentsContainer: {
     marginTop: 12,

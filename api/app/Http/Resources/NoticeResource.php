@@ -23,6 +23,20 @@ class NoticeResource extends JsonResource
             'publish_at' => $this->publish_at?->toIso8601String(),
             'published_at' => $this->published_at?->toIso8601String(),
             'expires_at' => $this->expires_at?->toIso8601String(),
+            'is_active' => $this->isActive(),
+            'attachments' => $this->whenLoaded('attachments', function () {
+                return $this->attachments->map(function ($attachment) {
+                    return [
+                        'id' => (string) $attachment->id,
+                        'filename' => $attachment->filename,
+                        'mime_type' => $attachment->mime_type,
+                        'size' => $attachment->size,
+                        'download_url' => $attachment->status === 'clean'
+                            ? ($attachment->key ? url('/storage/' . $attachment->key) : null)
+                            : null,
+                    ];
+                });
+            }),
             'created_at' => $this->created_at?->toIso8601String(),
             'updated_at' => $this->updated_at?->toIso8601String(),
         ];

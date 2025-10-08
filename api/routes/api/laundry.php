@@ -22,6 +22,9 @@ Route::prefix('laundry')->middleware(['auth:sanctum'])->group(function () {
         Route::put('/{laundryRequest}/status', [LaundryRequestController::class, 'updateStatus']);
         Route::post('/{laundryRequest}/collect', [LaundryRequestController::class, 'collect']);
         Route::post('/{laundryRequest}/deliver', [LaundryRequestController::class, 'deliver']);
+        Route::post('/{laundryRequest}/manual-verify', [LaundryRequestController::class, 'manualVerify']);
+        Route::post('/{laundryRequest}/payment/initiate', [LaundryRequestController::class, 'initiatePayment']);
+        Route::post('/{laundryRequest}/payment/complete', [LaundryRequestController::class, 'completePayment']);
         Route::post('/{laundryRequest}/cancel', [LaundryRequestController::class, 'cancel']);
         Route::post('/{laundryRequest}/mark-lost', [LaundryRequestController::class, 'markAsLost']);
         Route::post('/{laundryRequest}/mark-damaged', [LaundryRequestController::class, 'markAsDamaged']);
