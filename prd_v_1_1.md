@@ -32,11 +32,11 @@ Digitize and streamline daily hostel operations for multi‑college environments
 **Add‑ons (tenant‑level; default OFF):** Security (Gate), Sports, Laundry.
 
 **Roles & Access Surfaces**
-- **Web (Filament):** Super Admin, Campus Manager, Rector, College Mgmt (read‑only).  
-- **Mobile (RN):** Student; Warden; HK Supervisor; R&M Supervisor; Guard (add‑on); Laundry Manager (add‑on); Sports Manager (add‑on).  
-- **Web+Mobile:** Rector (approvals, insights).
+- **Web (Filament):** Super Admin, Campus Manager, Rector, College Mgmt (read‑only).
+- **Mobile — Student App (RN):** Student-only experience (self-service out-pass, payments, notices, tickets).
+- **Mobile — Staff App (RN):** Warden; Guard (add‑on); HK Supervisor; R&M Supervisor; Laundry Manager (add‑on); Sports Manager (add‑on); Rector (mobile approvals companion).
 
-**One phone = one role.** One active device per user.
+**Device policy:** One installed app per role; Student App cannot authenticate staff roles and Staff App cannot authenticate students. **One active device per user.**
 
 ---
 
