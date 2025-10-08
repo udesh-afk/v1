@@ -29,14 +29,19 @@ export interface Notice {
   id: string;
   title: string;
   body: string;
-  status: 'draft' | 'published' | 'archived';
+  status: 'draft' | 'published' | 'archived' | 'scheduled';
   publish_at: string;
+  published_at?: string;
   expires_at?: string;
+  is_active: boolean;
   audience: string;
+  channels?: string[];
   attachments?: Array<{
     id: string;
     filename: string;
-    url: string;
+    mime_type: string;
+    size: number;
+    download_url?: string;
   }>;
 }
 

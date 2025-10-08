@@ -32,9 +32,11 @@ class LaundryRequestResource extends JsonResource
                 'is_dry_clean' => $this->service_type->isDryClean(),
             ],
             'bag_count' => $this->bag_count,
+            'weight_kg' => $this->weight_kg,
             'special_instructions' => $this->special_instructions,
             'collection_notes' => $this->collection_notes,
             'delivery_notes' => $this->delivery_notes,
+            'manual_verify_notes' => $this->manual_verify_notes,
             'requested_at' => $this->requested_at?->toISOString(),
             'ready_at' => $this->ready_at?->toISOString(),
             'completed_at' => $this->completed_at?->toISOString(),
@@ -43,8 +45,19 @@ class LaundryRequestResource extends JsonResource
             'price' => [
                 'base_price' => 50,
                 'multiplier' => $this->service_type->getPriceMultiplier(),
-                'total' => $this->getServicePrice(),
+                'total' => $this->calculatePrice(),
                 'currency' => 'INR',
+            ],
+            'payment' => [
+                'status' => $this->payment_status,
+                'amount' => $this->payment_amount,
+                'method' => $this->payment_method,
+                'reference' => $this->payment_reference,
+                'requires_payment' => $this->requiresPayment(),
+            ],
+            'verification' => [
+                'requires_manual_verify' => $this->requiresManualVerify(),
+                'manual_verify_notes' => $this->manual_verify_notes,
             ],
             'overdue' => [
                 'is_overdue' => $this->isOverdue(),

@@ -226,19 +226,37 @@ export const useAuthStore = create<AuthState>()(
         name: 'auth-storage',
         storage: {
           getItem: async (name: string) => {
+            // Token is stored securely, other data in AsyncStorage
+            const token = await SecureStorage.getToken();
             const value = await AsyncStorage.getItem(name);
-            return value ? JSON.parse(value) : null;
+            const data = value ? JSON.parse(value) : {};
+            
+            // Merge token from SecureStorage
+            if (token) {
+              data.token = token;
+            }
+            
+            return data;
           },
           setItem: async (name: string, value: any) => {
-            await AsyncStorage.setItem(name, JSON.stringify(value));
+            // Store token separately in SecureStorage
+            if (value.token) {
+              await SecureStorage.setToken(value.token);
+              // Don't store token in AsyncStorage
+              const { token, ...rest } = value;
+              await AsyncStorage.setItem(name, JSON.stringify(rest));
+            } else {
+              await AsyncStorage.setItem(name, JSON.stringify(value));
+            }
           },
           removeItem: async (name: string) => {
+            await SecureStorage.removeToken();
             await AsyncStorage.removeItem(name);
           },
         },
         partialize: (state) => ({
           user: state.user,
-          token: state.token,
+          token: state.token, // This will be stored in SecureStorage via custom storage above
           role: state.role,
         }),
       }

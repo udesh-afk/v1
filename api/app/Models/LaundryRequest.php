@@ -22,6 +22,7 @@ class LaundryRequest extends Model
         'service_type',
         'status',
         'bag_count',
+        'weight_kg',
         'requested_at',
         'ready_at',
         'completed_at',
@@ -31,6 +32,11 @@ class LaundryRequest extends Model
         'actual_completion_at',
         'collection_notes',
         'delivery_notes',
+        'manual_verify_notes',
+        'payment_status',
+        'payment_amount',
+        'payment_method',
+        'payment_reference',
     ];
 
     protected $casts = [
@@ -39,6 +45,8 @@ class LaundryRequest extends Model
         'completed_at' => 'datetime',
         'estimated_completion_at' => 'datetime',
         'actual_completion_at' => 'datetime',
+        'weight_kg' => 'decimal:2',
+        'payment_amount' => 'decimal:2',
         'metadata' => 'array',
         'status' => LaundryRequestStatus::class,
         'service_type' => LaundryServiceType::class,
@@ -196,5 +204,65 @@ class LaundryRequest extends Model
 
         $estimatedCompletion = $this->calculateEstimatedCompletion();
         return $estimatedCompletion->diffInDays(now());
+    }
+
+    /**
+     * Check if manual verification is required
+     */
+    public function requiresManualVerify(): bool
+    {
+        return in_array($this->status, [LaundryRequestStatus::READY]);
+    }
+
+    /**
+     * Perform manual verification
+     */
+    public function manualVerify(string $notes): bool
+    {
+        if (!$this->requiresManualVerify()) {
+            return false;
+        }
+
+        $this->manual_verify_notes = $notes;
+        $this->transitionTo(LaundryRequestStatus::DELIVERED, $notes);
+
+        return $this->save();
+    }
+
+    /**
+     * Check if payment is required
+     */
+    public function requiresPayment(): bool
+    {
+        return $this->payment_status === 'pending' || $this->payment_status === null;
+    }
+
+    /**
+     * Mark payment as completed
+     */
+    public function markPaymentCompleted(string $method, string $reference, float $amount): bool
+    {
+        $this->payment_status = 'completed';
+        $this->payment_method = $method;
+        $this->payment_reference = $reference;
+        $this->payment_amount = $amount;
+
+        return $this->save();
+    }
+
+    /**
+     * Calculate service price based on type, bag count, and weight
+     */
+    public function calculatePrice(): float
+    {
+        $basePrice = 50; // Base price per bag
+        $serviceMultiplier = $this->service_type->getPriceMultiplier();
+        $weightMultiplier = 1; // Default multiplier
+
+        if ($this->weight_kg && $this->weight_kg > 0) {
+            $weightMultiplier = $this->weight_kg / 5; // 5kg is standard weight
+        }
+
+        return $basePrice * $this->bag_count * $serviceMultiplier * $weightMultiplier;
     }
 }

@@ -54,6 +54,11 @@ Route::prefix('admin')->group(function () {
         Route::post('/', [NoticeController::class, 'store']);
         Route::get('/{notice}', [NoticeController::class, 'show']);
         Route::put('/{notice}', [NoticeController::class, 'update']);
+        Route::post('/{notice}/publish', [NoticeController::class, 'publish']);
+        Route::post('/{notice}/schedule', [NoticeController::class, 'schedule']);
+        Route::get('/{notice}/attachments', [NoticeController::class, 'attachments']);
+        Route::post('/{notice}/attachments', [NoticeController::class, 'attach']);
+        Route::delete('/{notice}/attachments', [NoticeController::class, 'detach']);
         Route::delete('/{notice}', [NoticeController::class, 'destroy']);
     });
     

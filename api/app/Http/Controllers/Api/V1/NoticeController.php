@@ -6,11 +6,14 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Notice\StoreNoticeRequest;
 use App\Http\Requests\Notice\UpdateNoticeRequest;
 use App\Http\Resources\NoticeResource;
+use App\Models\Attachment;
 use App\Models\Notice;
 use App\Support\Feature;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Notification;
+use Illuminate\Support\Facades\Storage;
 use Symfony\Component\HttpFoundation\Response;
 
 class NoticeController extends Controller
@@ -30,9 +33,19 @@ class NoticeController extends Controller
                 })
                 ->where(fn ($inner) => $inner->where('status', 'published')->orWhere('publish_at', '<=', now())))
             ->latest('publish_at')
+            ->with('attachments')
             ->paginate($request->integer('per_page', 25));
 
         return NoticeResource::collection($notices)->response();
+    }
+
+    public function show(Notice $notice): JsonResponse
+    {
+        abort_unless(Feature::isEnabled('notices_module'), Response::HTTP_NOT_FOUND);
+
+        $this->authorize('view', $notice);
+
+        return NoticeResource::make($notice->load('attachments'))->response();
     }
 
     public function store(StoreNoticeRequest $request): JsonResponse
@@ -88,15 +101,110 @@ class NoticeController extends Controller
             abort(Response::HTTP_FORBIDDEN, 'Cannot publish notice from another tenant.');
         }
 
-        $notice->forceFill([
-            'status' => 'published',
-            'publish_at' => now(),
-            'published_at' => now(),
-        ])->save();
+        $notice->publish();
+
+        // Dispatch notifications if channels are specified
+        if ($notice->shouldSendPush() || $notice->shouldSendEmail()) {
+            // TODO: Implement notification dispatch
+            // NoticePublished::dispatch($notice);
+        }
 
         return NoticeResource::make($notice)
             ->response()
             ->setStatusCode(Response::HTTP_ACCEPTED);
+    }
+
+    public function schedule(Notice $notice, Request $request): JsonResponse
+    {
+        abort_unless(Feature::isEnabled('notices_module'), Response::HTTP_NOT_FOUND);
+
+        $this->authorize('update', $notice);
+
+        if ($notice->tenant_id !== Auth::user()->tenant_id) {
+            abort(Response::HTTP_FORBIDDEN, 'Cannot schedule notice from another tenant.');
+        }
+
+        $validated = $request->validate([
+            'publish_at' => 'required|date|after:now',
+        ]);
+
+        $publishAt = \Illuminate\Support\Carbon::parse($validated['publish_at']);
+        $notice->scheduleFor($publishAt);
+
+        return NoticeResource::make($notice)
+            ->response()
+            ->setStatusCode(Response::HTTP_ACCEPTED);
+    }
+
+    public function attachments(Notice $notice): JsonResponse
+    {
+        abort_unless(Feature::isEnabled('notices_module'), Response::HTTP_NOT_FOUND);
+
+        $this->authorize('view', $notice);
+
+        return response()->json([
+            'data' => $notice->attachments()->get()->map(function (Attachment $attachment) {
+                return [
+                    'id' => $attachment->id,
+                    'filename' => $attachment->filename,
+                    'mime_type' => $attachment->mime_type,
+                    'size' => $attachment->size,
+                    'download_url' => $attachment->status === 'clean'
+                        ? ($attachment->key ? url('/storage/' . $attachment->key) : null)
+                        : null,
+                ];
+            }),
+        ]);
+    }
+
+    public function attach(Notice $notice, Request $request): JsonResponse
+    {
+        abort_unless(Feature::isEnabled('notices_module'), Response::HTTP_NOT_FOUND);
+
+        $this->authorize('update', $notice);
+
+        if ($notice->tenant_id !== Auth::user()->tenant_id) {
+            abort(Response::HTTP_FORBIDDEN, 'Cannot attach to notice from another tenant.');
+        }
+
+        $validated = $request->validate([
+            'attachment_id' => 'required|exists:attachments,id',
+        ]);
+
+        $attachment = Attachment::where('tenant_id', Auth::user()->tenant_id)
+            ->where('user_id', Auth::id())
+            ->findOrFail($validated['attachment_id']);
+
+        $notice->attachments()->syncWithoutDetaching([$attachment->id]);
+
+        return response()->json([
+            'message' => 'Attachment added successfully',
+        ]);
+    }
+
+    public function detach(Notice $notice, Request $request): JsonResponse
+    {
+        abort_unless(Feature::isEnabled('notices_module'), Response::HTTP_NOT_FOUND);
+
+        $this->authorize('update', $notice);
+
+        if ($notice->tenant_id !== Auth::user()->tenant_id) {
+            abort(Response::HTTP_FORBIDDEN, 'Cannot detach from notice from another tenant.');
+        }
+
+        $validated = $request->validate([
+            'attachment_id' => 'required|exists:attachments,id',
+        ]);
+
+        $attachment = Attachment::where('tenant_id', Auth::user()->tenant_id)
+            ->where('user_id', Auth::id())
+            ->findOrFail($validated['attachment_id']);
+
+        $notice->attachments()->detach($attachment->id);
+
+        return response()->json([
+            'message' => 'Attachment removed successfully',
+        ]);
     }
 
     public function destroy(Notice $notice): JsonResponse

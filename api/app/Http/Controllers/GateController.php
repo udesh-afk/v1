@@ -19,6 +19,7 @@ use App\Domain\Gate\Models\GateDevice;
 use App\Domain\Gate\Models\GateEntry;
 use App\Domain\Visitors\Models\GuestVisit;
 use App\Models\Domain\OutPass\OutPass;
+use App\Models\GateDutyHandover;
 use App\Models\Hostel;
 use App\Models\Student;
 use App\Services\AuditLogger;
@@ -549,6 +550,201 @@ class GateController extends Controller
         ]);
 
         return response()->json(['ok' => true]);
+    }
+
+    /**
+     * Get today's duty handovers for the caller's hostel(s)
+     *
+     * @param Request $request HTTP request with user authentication
+     * @return JsonResponse List of duty handovers for today
+     */
+    public function listDutyHandovers(Request $request): JsonResponse
+    {
+        $this->authorize('listDutyHandovers', GateDutyHandover::class);
+
+        $handovers = GateDutyHandover::query()
+            ->where('tenant_id', auth()->user()->tenant_id)
+            ->whereHas('hostel', function ($query) {
+                $query->whereIn('id', auth()->user()->getAccessibleHostelIds());
+            })
+            ->where(function ($query) {
+                $query->whereDate('shift_start', today())
+                    ->orWhereDate('shift_end', today());
+            })
+            ->with(['guardUser', 'hostel'])
+            ->orderBy('shift_start')
+            ->get();
+
+        return response()->json([
+            'data' => $handovers->map(function (GateDutyHandover $handover) {
+                return [
+                    'id' => $handover->id,
+                    'guard' => [
+                        'id' => $handover->guardUser->id,
+                        'name' => $handover->guardUser->name,
+                    ],
+                    'hostel' => [
+                        'id' => $handover->hostel->id,
+                        'name' => $handover->hostel->name,
+                    ],
+                    'shift_start' => $handover->shift_start->toISOString(),
+                    'shift_end' => $handover->shift_end->toISOString(),
+                    'status' => $handover->status,
+                    'incidents_count' => $handover->incidents_count,
+                    'entries_processed' => $handover->entries_processed,
+                    'issues_reported' => $handover->issues_reported,
+                    'is_active' => $handover->isActive(),
+                    'is_today' => $handover->isToday(),
+                    'shift_duration_hours' => $handover->getShiftDuration(),
+                ];
+            }),
+        ]);
+    }
+
+    /**
+     * Create a duty handover record
+     *
+     * @param Request $request HTTP request with handover details
+     * @return JsonResponse Created handover record
+     */
+    public function createDutyHandover(Request $request): JsonResponse
+    {
+        $this->authorize('createDutyHandover', GateDutyHandover::class);
+
+        $validated = $request->validate([
+            'hostel_id' => 'required|exists:hostels,id',
+            'shift_start' => 'required|date|after:now',
+            'shift_end' => 'required|date|after:shift_start',
+            'notes' => 'nullable|string|max:1000',
+        ]);
+
+        // Ensure user has access to the specified hostel
+        $hostel = Hostel::where('id', $validated['hostel_id'])
+            ->where('tenant_id', auth()->user()->tenant_id)
+            ->firstOrFail();
+
+        $handover = GateDutyHandover::create([
+            'tenant_id' => auth()->user()->tenant_id,
+            'hostel_id' => $validated['hostel_id'],
+            'guard_id' => auth()->id(),
+            'shift_start' => $validated['shift_start'],
+            'shift_end' => $validated['shift_end'],
+            'notes' => $validated['notes'],
+            'status' => 'active',
+        ]);
+
+        $this->auditLogger->log('gate.duty_handover.created', [
+            'handover_id' => $handover->id,
+            'hostel_id' => $handover->hostel_id,
+            'shift_start' => $handover->shift_start,
+            'shift_end' => $handover->shift_end,
+        ]);
+
+        return response()->json([
+            'message' => 'Duty handover created successfully',
+            'handover' => $handover->load(['guardUser', 'hostel']),
+        ], 201);
+    }
+
+    /**
+     * Complete a duty handover
+     *
+     * @param GateDutyHandover $handover The handover to complete
+     * @param Request $request HTTP request with completion details
+     * @return JsonResponse Updated handover record
+     */
+    public function completeDutyHandover(Request $request, GateDutyHandover $handover): JsonResponse
+    {
+        $this->authorize('completeDutyHandover', $handover);
+
+        $validated = $request->validate([
+            'incidents_count' => 'required|integer|min:0',
+            'entries_processed' => 'required|integer|min:0',
+            'issues_reported' => 'nullable|string|max:2000',
+            'completion_notes' => 'nullable|string|max:1000',
+        ]);
+
+        $handover->update([
+            'incidents_count' => $validated['incidents_count'],
+            'entries_processed' => $validated['entries_processed'],
+            'issues_reported' => $validated['issues_reported'],
+        ]);
+
+        $handover->markCompleted($validated['completion_notes']);
+
+        $this->auditLogger->log('gate.duty_handover.completed', [
+            'handover_id' => $handover->id,
+            'incidents_count' => $handover->incidents_count,
+            'entries_processed' => $handover->entries_processed,
+        ]);
+
+        return response()->json([
+            'message' => 'Duty handover completed successfully',
+            'handover' => $handover->load(['guardUser', 'hostel']),
+        ]);
+    }
+
+    /**
+     * Process QR scan for gate entry
+     *
+     * @param Request $request HTTP request with QR data
+     * @return JsonResponse Scan result with student info
+     */
+    public function scanQR(Request $request): JsonResponse
+    {
+        $this->authorize('scanQR', GateEntry::class);
+
+        $validated = $request->validate([
+            'qr_data' => 'required|string',
+            'action' => 'required|in:out,in',
+        ]);
+
+        $qrData = json_decode($validated['qr_data'], true);
+
+        if (!$qrData || !isset($qrData['student_uid'])) {
+            return response()->json([
+                'error' => 'Invalid QR code format',
+            ], 422);
+        }
+
+        // Find student by UID
+        $student = Student::where('student_uid', $qrData['student_uid'])
+            ->whereHas('user', function ($query) {
+                $query->where('tenant_id', auth()->user()->tenant_id);
+            })
+            ->first();
+
+        if (!$student) {
+            return response()->json([
+                'error' => 'Student not found',
+            ], 404);
+        }
+
+        // Check if there's an approved outpass for this student
+        $outpass = OutPass::where('student_id', $student->id)
+            ->where('status', 'approved')
+            ->where('tenant_id', auth()->user()->tenant_id)
+            ->where(function ($query) {
+                $query->whereNull('return_by')
+                    ->orWhere('return_by', '>', now());
+            })
+            ->first();
+
+        return response()->json([
+            'student' => [
+                'id' => $student->id,
+                'student_uid' => $student->student_uid,
+                'name' => $student->user->name,
+                'hostel' => $student->hostel->name,
+            ],
+            'outpass' => $outpass ? [
+                'id' => $outpass->id,
+                'valid_until' => $outpass->return_by,
+                'is_valid' => $outpass->isValidForExit(),
+            ] : null,
+            'action' => $validated['action'],
+            'timestamp' => now()->toISOString(),
+        ]);
     }
 }
 

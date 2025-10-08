@@ -27,8 +27,8 @@ class Student extends Model
     ];
 
     protected $casts = [
-        'guardian' => 'array',
-        'medical_notes' => 'array',
+        'guardian' => 'encrypted:array', // PII - encrypted at rest
+        'medical_notes' => 'encrypted:array', // PHI - encrypted at rest
         'correspondence_address' => 'array',
     ];
 

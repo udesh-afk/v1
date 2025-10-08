@@ -18,22 +18,48 @@ class PaymentsWebhookController extends Controller
 
         $payload = $request->all();
         $signature = $request->header('X-Razorpay-Signature');
+        $event = $payload['event'] ?? null;
+        $eventId = $payload['payload']['payment']['entity']['id'] ?? null;
+
+        if (!$event || !$eventId) {
+            return response()->json(['error' => 'Invalid webhook payload'], Response::HTTP_BAD_REQUEST);
+        }
+
+        // Check for duplicate webhook using event_id (idempotency)
+        if (\App\Models\WebhookLog::eventExists($eventId)) {
+            Log::info('Duplicate Razorpay webhook received, skipping', [
+                'event' => $event,
+                'event_id' => $eventId,
+            ]);
+            
+            return response()->json(['status' => 'success', 'duplicate' => true]);
+        }
 
         // Verify webhook signature
-        if (!$this->verifyWebhookSignature($payload, $signature)) {
+        $validSignature = $this->verifyWebhookSignature($payload, $signature);
+        
+        // Log webhook (even if signature is invalid for forensics)
+        \App\Models\WebhookLog::logWebhook(
+            source: 'razorpay',
+            eventType: $event,
+            eventId: $eventId,
+            validSignature: $validSignature,
+            payload: $payload
+        );
+
+        if (!$validSignature) {
             Log::warning('Invalid Razorpay webhook signature', [
-                'payload' => $payload,
-                'signature' => $signature,
+                'event' => $event,
+                'event_id' => $eventId,
             ]);
             
             return response()->json(['error' => 'Invalid signature'], Response::HTTP_UNAUTHORIZED);
         }
 
-        $event = $payload['event'] ?? null;
         $paymentData = $payload['payload']['payment']['entity'] ?? null;
 
-        if (!$event || !$paymentData) {
-            return response()->json(['error' => 'Invalid webhook payload'], Response::HTTP_BAD_REQUEST);
+        if (!$paymentData) {
+            return response()->json(['error' => 'Invalid payment data'], Response::HTTP_BAD_REQUEST);
         }
 
         // Handle payment events

@@ -143,9 +143,80 @@ class StudentNoticesTest extends TestCase
 
         // Students should see active notices even without active_only param
         $response->assertStatus(200);
-        
+
         // The API should return notices (either 0 or more depending on implementation)
         $notices = $response->json('data');
         $this->assertIsArray($notices);
+
+        // Test notice with attachments
+        $noticeWithAttachment = Notice::factory()->create([
+            'tenant_id' => $tenant->id,
+            'status' => 'published',
+            'publish_at' => now('Asia/Kolkata')->subHour(),
+            'expires_at' => now('Asia/Kolkata')->addDays(7),
+            'audience' => 'all_students',
+        ]);
+
+        // Create attachment for notice
+        $attachment = \App\Models\Attachment::factory()->create([
+            'tenant_id' => $tenant->id,
+            'user_id' => $student->id,
+        ]);
+
+        $noticeWithAttachment->attachments()->attach($attachment->id);
+
+        // Fetch notice with attachments
+        $response = $this->actingAs($student)->getJson('/api/v1/notices?active_only=true');
+
+        $response->assertStatus(200);
+
+        // Verify attachments are included
+        $noticeData = collect($response->json('data'))->firstWhere('id', $noticeWithAttachment->id);
+        $this->assertNotNull($noticeData);
+        $this->assertArrayHasKey('attachments', $noticeData);
+        $this->assertCount(1, $noticeData['attachments']);
+
+        // Test admin endpoints (publish, schedule, attach)
+        $campusManager = User::factory()->create([
+            'kind' => 'CampusManager',
+            'tenant_id' => $tenant->id,
+        ]);
+        $campusManager->assignRole('Campus Manager');
+        Sanctum::actingAs($campusManager);
+
+        // Test publish endpoint
+        $draftNotice = Notice::factory()->create([
+            'tenant_id' => $tenant->id,
+            'status' => 'draft',
+        ]);
+
+        $response = $this->postJson("/api/v1/admin/notices/{$draftNotice->id}/publish");
+        $response->assertStatus(202);
+
+        $draftNotice->refresh();
+        $this->assertEquals('published', $draftNotice->status);
+        $this->assertNotNull($draftNotice->published_at);
+
+        // Test schedule endpoint
+        $scheduledNotice = Notice::factory()->create([
+            'tenant_id' => $tenant->id,
+            'status' => 'draft',
+        ]);
+
+        $futureDate = now()->addDays(2);
+        $response = $this->postJson("/api/v1/admin/notices/{$scheduledNotice->id}/schedule", [
+            'publish_at' => $futureDate->toISOString(),
+        ]);
+
+        $response->assertStatus(202);
+
+        $scheduledNotice->refresh();
+        $this->assertEquals('scheduled', $scheduledNotice->status);
+        $this->assertNotNull($scheduledNotice->publish_at);
+        $this->assertTrue($scheduledNotice->publish_at->isAfter(now()));
+
+        // Test attachments endpoint
+        $response = $this->getJson("/api/v1/admin/notices/{$noticeWithAttachment->id}/attachments");
+        $response->assertStatus(200);
     }
 }

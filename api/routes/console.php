@@ -26,3 +26,26 @@ Schedule::job(new ChecklistEscalationJob())->everyFifteenMinutes();
 Schedule::job(new OpenSessionsJob())->timezone('Asia/Kolkata')->dailyAt('17:30');
 Schedule::job(new ActivateSessionsJob())->timezone('Asia/Kolkata')->everyFiveMinutes();
 Schedule::job(new CloseSessionsJob(app(\App\Services\AuditLogger::class)))->timezone('Asia/Kolkata')->hourly();
+
+// Out-Pass Auto-Expiry
+Schedule::command('app:expire-outpasses')->daily();
+
+// Attendance Session Auto-Scheduler
+Schedule::command('app:attendance-session-scheduler')->everyFifteenMinutes();
+
+// Missed Attendance Incidents
+Schedule::command('app:create-missed-attendance-incidents')->everyThirtyMinutes();
+
+// Payment Auto-Expiry & Reminders
+Schedule::command('app:expire-payments')->hourly();
+Schedule::command('app:send-payment-reminders')->hourly();
+
+// Sports No-Show
+Schedule::command('app:mark-sports-no-show')->everyFiveMinutes();
+
+// Data Retention & Purge (runs weekly on Sundays at 2 AM)
+Schedule::command('app:purge-old-audit-logs')->weekly()->sundays()->at('02:00');
+Schedule::command('app:archive-old-product-events')->weekly()->sundays()->at('02:30');
+Schedule::command('app:purge-expired-exports')->daily()->at('03:00');
+Schedule::command('app:purge-old-import-files')->daily()->at('03:30');
+Schedule::command('app:archive-old-attachments')->weekly()->sundays()->at('04:00');
