@@ -1,0 +1,669 @@
+{
+	"info": {
+		"name": "MAP-HMS Demo v1.3",
+		"description": "Complete API collection for MAP-HMS demo environment",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+	},
+	"variable": [
+		{
+			"key": "API_BASE",
+			"value": "http://localhost:8000/api/v1",
+			"type": "string"
+		},
+		{
+			"key": "TOKEN",
+			"value": "",
+			"type": "string"
+		}
+	],
+	"auth": {
+		"type": "bearer",
+		"bearer": [
+			{
+				"key": "token",
+				"value": "{{TOKEN}}",
+				"type": "string"
+			}
+		]
+	},
+	"item": [
+		{
+			"name": "Auth",
+			"item": [
+				{
+					"name": "Login (Guard)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"if (pm.response.code === 200) {",
+									"    const response = pm.response.json();",
+									"    pm.collectionVariables.set('TOKEN', response.token);",
+									"}"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"phone\": \"+919900000008\",\n  \"password\": \"demo123\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{API_BASE}}/auth/login",
+							"host": ["{{API_BASE}}"],
+							"path": ["auth", "login"]
+						}
+					}
+				},
+				{
+					"name": "Login (Student)",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"phone\": \"+919901000001\",\n  \"password\": \"demo123\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{API_BASE}}/auth/login",
+							"host": ["{{API_BASE}}"],
+							"path": ["auth", "login"]
+						}
+					}
+				},
+				{
+					"name": "Logout",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"url": {
+							"raw": "{{API_BASE}}/auth/logout",
+							"host": ["{{API_BASE}}"],
+							"path": ["auth", "logout"]
+						}
+					}
+				}
+			]
+		},
+		{
+			"name": "Gate",
+			"item": [
+				{
+					"name": "List Today's Out-Passes",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{API_BASE}}/gate/outpasses/today",
+							"host": ["{{API_BASE}}"],
+							"path": ["gate", "outpasses", "today"]
+						}
+					}
+				},
+				{
+					"name": "Record OUT",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"student_uid\": \"STD-DEMO-0001\",\n  \"method\": \"manual\",\n  \"note\": \"Test OUT entry\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{API_BASE}}/gate/out",
+							"host": ["{{API_BASE}}"],
+							"path": ["gate", "out"]
+						}
+					}
+				},
+				{
+					"name": "Record IN",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"student_uid\": \"STD-DEMO-0001\",\n  \"method\": \"manual\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{API_BASE}}/gate/in",
+							"host": ["{{API_BASE}}"],
+							"path": ["gate", "in"]
+						}
+					}
+				},
+				{
+					"name": "List Today's Visitors",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{API_BASE}}/gate/visitors/today",
+							"host": ["{{API_BASE}}"],
+							"path": ["gate", "visitors", "today"]
+						}
+					}
+				},
+				{
+					"name": "Allow Visitor",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"url": {
+							"raw": "{{API_BASE}}/gate/visitors/1/allow",
+							"host": ["{{API_BASE}}"],
+							"path": ["gate", "visitors", "1", "allow"]
+						}
+					}
+				},
+				{
+					"name": "Deny Visitor",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"url": {
+							"raw": "{{API_BASE}}/gate/visitors/1/deny",
+							"host": ["{{API_BASE}}"],
+							"path": ["gate", "visitors", "1", "deny"]
+						}
+					}
+				},
+				{
+					"name": "Register Device",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"device_uuid\": \"DEMO-TABLET-03\",\n  \"device_name\": \"Test Tablet\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{API_BASE}}/gate/devices/register",
+							"host": ["{{API_BASE}}"],
+							"path": ["gate", "devices", "register"]
+						}
+					}
+				},
+				{
+					"name": "Device Heartbeat",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"url": {
+							"raw": "{{API_BASE}}/gate/devices/heartbeat",
+							"host": ["{{API_BASE}}"],
+							"path": ["gate", "devices", "heartbeat"]
+						}
+					}
+				}
+			]
+		},
+		{
+			"name": "Out-Passes",
+			"item": [
+				{
+					"name": "List Out-Passes",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{API_BASE}}/outpasses",
+							"host": ["{{API_BASE}}"],
+							"path": ["outpasses"]
+						}
+					}
+				},
+				{
+					"name": "Create Out-Pass",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"type\": \"Normal\",\n  \"reason\": \"Going to city for shopping\",\n  \"overnight\": false,\n  \"valid_until\": \"2025-10-01T20:00:00+05:30\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{API_BASE}}/outpasses",
+							"host": ["{{API_BASE}}"],
+							"path": ["outpasses"]
+						}
+					}
+				},
+				{
+					"name": "Get Out-Pass",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{API_BASE}}/outpasses/1",
+							"host": ["{{API_BASE}}"],
+							"path": ["outpasses", "1"]
+						}
+					}
+				},
+				{
+					"name": "Cancel Out-Pass",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"url": {
+							"raw": "{{API_BASE}}/outpasses/1/cancel",
+							"host": ["{{API_BASE}}"],
+							"path": ["outpasses", "1", "cancel"]
+						}
+					}
+				},
+				{
+					"name": "Export Out-Passes",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"hostel_id\": 1,\n  \"start_date\": \"2025-10-01\",\n  \"end_date\": \"2025-10-07\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{API_BASE}}/outpasses/export",
+							"host": ["{{API_BASE}}"],
+							"path": ["outpasses", "export"]
+						}
+					}
+				}
+			]
+		},
+		{
+			"name": "Attendance",
+			"item": [
+				{
+					"name": "Get Today's Session",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{API_BASE}}/attendance/session/today",
+							"host": ["{{API_BASE}}"],
+							"path": ["attendance", "session", "today"]
+						}
+					}
+				},
+				{
+					"name": "Get Session Rooms",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{API_BASE}}/attendance/sessions/1/rooms",
+							"host": ["{{API_BASE}}"],
+							"path": ["attendance", "sessions", "1", "rooms"]
+						}
+					}
+				},
+				{
+					"name": "Get Room Roster",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{API_BASE}}/attendance/sessions/1/rooms/1",
+							"host": ["{{API_BASE}}"],
+							"path": ["attendance", "sessions", "1", "rooms", "1"]
+						}
+					}
+				},
+				{
+					"name": "Mark Single Student",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"student_id\": 1,\n  \"mark\": \"Present\",\n  \"comment\": \"On time\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{API_BASE}}/attendance/sessions/1/rooms/1/mark",
+							"host": ["{{API_BASE}}"],
+							"path": ["attendance", "sessions", "1", "rooms", "1", "mark"]
+						}
+					}
+				},
+				{
+					"name": "Batch Mark Students",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"marks\": [\n    {\"student_id\": 1, \"mark\": \"Present\"},\n    {\"student_id\": 2, \"mark\": \"Present\"},\n    {\"student_id\": 3, \"mark\": \"Absent\"}\n  ]\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{API_BASE}}/attendance/sessions/1/rooms/1/marks/batch",
+							"host": ["{{API_BASE}}"],
+							"path": ["attendance", "sessions", "1", "rooms", "1", "marks", "batch"]
+						}
+					}
+				},
+				{
+					"name": "Submit Room",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"url": {
+							"raw": "{{API_BASE}}/attendance/sessions/1/rooms/1/submit",
+							"host": ["{{API_BASE}}"],
+							"path": ["attendance", "sessions", "1", "rooms", "1", "submit"]
+						}
+					}
+				}
+			]
+		},
+		{
+			"name": "Checklists",
+			"item": [
+				{
+					"name": "Get Today's Checklists",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{API_BASE}}/checklists/today",
+							"host": ["{{API_BASE}}"],
+							"path": ["checklists", "today"]
+						}
+					}
+				},
+				{
+					"name": "Mark Checklist Item",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"comment\": \"Task completed successfully\",\n  \"photo_url\": null\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{API_BASE}}/checklists/1/items/CHECK_MESS",
+							"host": ["{{API_BASE}}"],
+							"path": ["checklists", "1", "items", "CHECK_MESS"]
+						}
+					}
+				},
+				{
+					"name": "Submit Checklist",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"url": {
+							"raw": "{{API_BASE}}/checklists/1/submit",
+							"host": ["{{API_BASE}}"],
+							"path": ["checklists", "1", "submit"]
+						}
+					}
+				},
+				{
+					"name": "Approve Checklist",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"note\": \"Approved - good work\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{API_BASE}}/checklists/1/approve",
+							"host": ["{{API_BASE}}"],
+							"path": ["checklists", "1", "approve"]
+						}
+					}
+				},
+				{
+					"name": "Send Back Checklist",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"note\": \"Need clearer photos for corridor inspection\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{API_BASE}}/checklists/1/send-back",
+							"host": ["{{API_BASE}}"],
+							"path": ["checklists", "1", "send-back"]
+						}
+					}
+				}
+			]
+		},
+		{
+			"name": "Visitors",
+			"item": [
+				{
+					"name": "Create Visitor",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"visitor_name\": \"Ramesh Kumar\",\n  \"visitor_phone\": \"+919988776655\",\n  \"purpose\": \"Family Visit\",\n  \"planned_date\": \"2025-10-01\",\n  \"planned_time\": \"17:00:00\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{API_BASE}}/visitors",
+							"host": ["{{API_BASE}}"],
+							"path": ["visitors"]
+						}
+					}
+				},
+				{
+					"name": "Get My Today's Visitors",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{API_BASE}}/visitors/mine/today",
+							"host": ["{{API_BASE}}"],
+							"path": ["visitors", "mine", "today"]
+						}
+					}
+				},
+				{
+					"name": "Cancel Visitor",
+					"request": {
+						"method": "DELETE",
+						"header": [],
+						"url": {
+							"raw": "{{API_BASE}}/visitors/1",
+							"host": ["{{API_BASE}}"],
+							"path": ["visitors", "1"]
+						}
+					}
+				}
+			]
+		},
+		{
+			"name": "Notices",
+			"item": [
+				{
+					"name": "List Notices",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{API_BASE}}/notices",
+							"host": ["{{API_BASE}}"],
+							"path": ["notices"]
+						}
+					}
+				},
+				{
+					"name": "Create Notice",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"hostel_id\": 1,\n  \"audience\": \"Students\",\n  \"title\": \"Important Announcement\",\n  \"content\": \"Please attend the hostel meeting tomorrow at 6 PM.\",\n  \"start_at\": \"2025-10-01T00:00:00+05:30\",\n  \"end_at\": \"2025-10-07T23:59:59+05:30\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{API_BASE}}/notices",
+							"host": ["{{API_BASE}}"],
+							"path": ["notices"]
+						}
+					}
+				}
+			]
+		},
+		{
+			"name": "Laundry",
+			"item": [
+				{
+					"name": "List Laundry Requests",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{API_BASE}}/laundry/requests",
+							"host": ["{{API_BASE}}"],
+							"path": ["laundry", "requests"]
+						}
+					}
+				},
+				{
+					"name": "Create Laundry Request",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"cycle_id\": 1,\n  \"shirts\": 3,\n  \"pants\": 2,\n  \"jeans\": 1,\n  \"others\": 0\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{API_BASE}}/laundry/requests",
+							"host": ["{{API_BASE}}"],
+							"path": ["laundry", "requests"]
+						}
+					}
+				}
+			]
+		},
+		{
+			"name": "Sports",
+			"item": [
+				{
+					"name": "List Sports Events",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{API_BASE}}/sports/events",
+							"host": ["{{API_BASE}}"],
+							"path": ["sports", "events"]
+						}
+					}
+				},
+				{
+					"name": "Enroll in Event",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"url": {
+							"raw": "{{API_BASE}}/sports/events/1/enroll",
+							"host": ["{{API_BASE}}"],
+							"path": ["sports", "events", "1", "enroll"]
+						}
+					}
+				},
+				{
+					"name": "List Equipment",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{API_BASE}}/sports/equipment",
+							"host": ["{{API_BASE}}"],
+							"path": ["sports", "equipment"]
+						}
+					}
+				}
+			]
+		}
+	]
+}
+

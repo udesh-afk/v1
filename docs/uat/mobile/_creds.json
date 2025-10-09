@@ -1,0 +1,86 @@
+[
+  {
+    "role": "Super Admin",
+    "email": "super@demo.map.ac.in",
+    "password": "demo123",
+    "phone": "+919900000001",
+    "panel": "/admin"
+  },
+  {
+    "role": "Campus Manager", 
+    "email": "campus@demo.map.ac.in",
+    "password": "demo123",
+    "phone": "+919900000002",
+    "panel": "/campus-manager"
+  },
+  {
+    "role": "Rector",
+    "email": "rector@demo.map.ac.in", 
+    "password": "demo123",
+    "phone": "+919900000003",
+    "panel": "/admin"
+  },
+  {
+    "role": "Warden H1",
+    "email": "warden.h1@demo.map.ac.in",
+    "password": "demo123", 
+    "phone": "+919900000004",
+    "panel": "/mobile"
+  },
+  {
+    "role": "Warden H2",
+    "email": "warden.h2@demo.map.ac.in",
+    "password": "demo123",
+    "phone": "+919900000005", 
+    "panel": "/mobile"
+  },
+  {
+    "role": "Guard",
+    "email": "guard@demo.map.ac.in",
+    "password": "demo123",
+    "phone": "+919900000008",
+    "panel": "/mobile"
+  },
+  {
+    "role": "HK Supervisor",
+    "email": "hk@demo.map.ac.in",
+    "password": "demo123",
+    "phone": "+919900000006",
+    "panel": "/mobile"
+  },
+  {
+    "role": "RM Supervisor", 
+    "email": "rm@demo.map.ac.in",
+    "password": "demo123",
+    "phone": "+919900000007",
+    "panel": "/mobile"
+  },
+  {
+    "role": "Laundry Manager",
+    "email": "laundry@demo.map.ac.in",
+    "password": "demo123",
+    "phone": "+919900000009",
+    "panel": "/mobile"
+  },
+  {
+    "role": "Sports Manager",
+    "email": "sports@demo.map.ac.in", 
+    "password": "demo123",
+    "phone": "+919900000010",
+    "panel": "/mobile"
+  },
+  {
+    "role": "Student 1",
+    "email": "student1@demo.map.ac.in",
+    "password": "demo123",
+    "student_id": "a3bec309-30ab-317a-8b19-2e5b6db19f49",
+    "panel": "/mobile"
+  },
+  {
+    "role": "Student 2", 
+    "email": "student2@demo.map.ac.in",
+    "password": "demo123",
+    "student_id": "efcbcf44-a550-32f3-9295-1dd46bf9f545",
+    "panel": "/mobile"
+  }
+]

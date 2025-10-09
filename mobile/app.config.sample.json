@@ -1,0 +1,12 @@
+{
+  "API_BASE": "http://localhost:8000/api/v1",
+  "API_BASE_STUDENT": "http://localhost:8000/api/v1",
+  "API_BASE_STAFF": "http://localhost:8000/api/v1",
+  "DEVICE_UUID": "",
+  "HOSTEL_ID": null,
+  "ENVIRONMENT": "development",
+  "ANALYTICS_ENABLED": true,
+  "SENTRY_DSN": "",
+  "ENABLE_OFFLINE_SYNC": true,
+  "ENABLE_PUSH_NOTIFICATIONS": true
+}

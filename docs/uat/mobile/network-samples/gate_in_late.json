@@ -1,0 +1,15 @@
+{
+  "data": {
+    "id": "gate-entry-002",
+    "student_id": "STD-DEMO-0001",
+    "event": "in",
+    "occurred_at": "2025-10-06T23:45:00Z",
+    "method": "manual",
+    "verified": true,
+    "late_minutes": 75,
+    "curfew_time": "22:30:00",
+    "return_by": "22:30:00",
+    "note": "Late return - 75 minutes past curfew"
+  },
+  "message": "Student IN recorded successfully - Late by 75 minutes"
+}
