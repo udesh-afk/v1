@@ -1,0 +1,91 @@
+<?php
+
+namespace App\Providers;
+
+use App\Domain\Attendance\Models\AttendanceSession;
+use App\Domain\Checklists\Models\ChecklistInstance;
+use App\Models\Campus;
+use App\Models\Domain\OutPass\OutPass;
+use App\Models\Domain\OutPass\OutPassExport;
+use App\Models\GateEntry;
+use App\Domain\Gate\Models\GateEntry as DomainGateEntry;
+use App\Domain\Visitors\Models\GuestVisit;
+use App\Models\Hostel;
+use App\Models\ImportJob;
+use App\Models\LaundryCycle;
+use App\Models\LaundryRequest;
+use App\Models\Notice;
+use App\Models\OnboardingWizard;
+use App\Models\RoomAllocation;
+use App\Models\SportsEquipmentLoan;
+use App\Models\SportsEvent;
+use App\Models\SportsEnrollment;
+use App\Models\User;
+use App\Domain\Tickets\Models\Ticket;
+use App\Policies\AttendancePolicy;
+use App\Policies\AttendanceSessionPolicy;
+use App\Policies\Auth\LoginPolicy;
+use App\Policies\CampusPolicy;
+use App\Policies\Filament\AccessPolicy as FilamentAccessPolicy;
+use App\Policies\GateEntryPolicy;
+use App\Policies\GatePolicy;
+use App\Policies\GuestVisitPolicy;
+use App\Policies\HostelPolicy;
+use App\Policies\ImportJobPolicy;
+use App\Policies\LaundryCyclePolicy;
+use App\Policies\LaundryRequestPolicy;
+use App\Policies\NoticePolicy;
+use App\Policies\OnboardingWizardPolicy;
+use App\Policies\OutPass\OutPassPolicy;
+use App\Policies\OutPassExportPolicy;
+use App\Policies\RoomAllocationPolicy;
+use App\Policies\ChecklistPolicy;
+use App\Policies\TicketPolicy;
+use App\Policies\SportsEquipmentLoanPolicy;
+use App\Policies\SportsEventPolicy;
+use App\Policies\SportsEnrollmentPolicy;
+use Illuminate\Foundation\Support\Providers\AuthServiceProvider as ServiceProvider;
+use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\Route;
+
+class AuthServiceProvider extends ServiceProvider
+{
+    protected $policies = [
+        OutPass::class => OutPassPolicy::class,
+        OutPassExport::class => OutPassExportPolicy::class,
+        Hostel::class => HostelPolicy::class,
+        OnboardingWizard::class => OnboardingWizardPolicy::class,
+        RoomAllocation::class => RoomAllocationPolicy::class,
+        Campus::class => CampusPolicy::class,
+        ImportJob::class => ImportJobPolicy::class,
+        GateEntry::class => GateEntryPolicy::class,
+        DomainGateEntry::class => GatePolicy::class,
+        GuestVisit::class => GuestVisitPolicy::class,
+        AttendanceSession::class => AttendancePolicy::class,
+        LaundryRequest::class => LaundryRequestPolicy::class,
+        LaundryCycle::class => LaundryCyclePolicy::class,
+        Notice::class => NoticePolicy::class,
+        SportsEvent::class => SportsEventPolicy::class,
+        SportsEnrollment::class => SportsEnrollmentPolicy::class,
+        SportsEquipmentLoan::class => SportsEquipmentLoanPolicy::class,
+        Ticket::class => TicketPolicy::class,
+            User::class => FilamentAccessPolicy::class,
+            ChecklistInstance::class => ChecklistPolicy::class,
+    ];
+
+    public function boot(): void
+    {
+        $this->registerPolicies();
+
+        Gate::define('viewFilament', [FilamentAccessPolicy::class, 'access']);
+        Gate::define('viewCampusManagerPanel', [FilamentAccessPolicy::class, 'campusManager']);
+        Gate::define('auth.login', [LoginPolicy::class, 'attempt']);
+
+        Route::bind('outpass', function ($value) {
+            return OutPass::query()
+                ->whereKey($value)
+                ->with(['student', 'hostel'])
+                ->firstOrFail();
+        });
+    }
+}

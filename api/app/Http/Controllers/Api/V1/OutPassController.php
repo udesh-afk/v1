@@ -1,0 +1,114 @@
+<?php
+
+namespace App\Http\Controllers\Api\V1;
+
+use App\Enums\OutPassStatus;
+use App\Enums\OutPassType;
+use App\Http\Controllers\Controller;
+use App\Http\Requests\OutPass\StoreOutPassRequest;
+use App\Http\Requests\OutPass\UpdateOutPassRequest;
+use App\Http\Resources\OutPassResource;
+use App\Models\Domain\OutPass\OutPass;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Str;
+use Symfony\Component\HttpFoundation\Response;
+
+class OutPassController extends Controller
+{
+    public function index(Request $request): JsonResponse
+    {
+        $this->authorize('viewAny', OutPass::class);
+
+        $outPasses = OutPass::query()
+            ->where('tenant_id', Auth::user()->tenant_id)
+            ->with(['student.user', 'hostel', 'histories.actor'])
+            ->latest('requested_at')
+            ->paginate($request->integer('per_page', 20));
+
+        return OutPassResource::collection($outPasses)->response();
+    }
+
+    public function store(StoreOutPassRequest $request): JsonResponse
+    {
+        $this->authorize('create', OutPass::class);
+
+        $user = Auth::user();
+        $idempotencyKey = $request->header('Idempotency-Key') ?: Str::uuid()->toString();
+
+        // Auto-fill student's hostel if not provided
+        $hostelId = $request->integer('hostel_id') ?: $user->student->hostel_id;
+        
+        // Auto-fill valid_until if not provided (default to 8 hours from now)
+        $validUntil = $request->date('valid_until') ?: now('Asia/Kolkata')->addHours(8);
+
+        $outPass = OutPass::firstOrCreate(
+            [
+                'tenant_id' => $user->tenant_id,
+                'student_id' => $user->student->id,
+                'idempotency_key' => $idempotencyKey,
+            ],
+            [
+                'hostel_id' => $hostelId,
+                'reason' => OutPassType::from($request->string('reason')->toString()),
+                'overnight' => $request->boolean('overnight'),
+                'status' => OutPassStatus::PENDING,
+                'requested_at' => now('Asia/Kolkata'),
+                'valid_until' => $validUntil,
+                'note' => $request->input('note'),
+            ]
+        );
+
+        if ($outPass->wasRecentlyCreated) {
+            $outPass->recordHistory(null, OutPassStatus::PENDING, 'Out-pass requested', label: 'Request Submitted', description: 'Student submitted the out-pass request');
+        }
+
+        return (new OutPassResource($outPass->load(['student.user', 'hostel', 'histories.actor'])))
+            ->response()
+            ->setStatusCode(Response::HTTP_CREATED);
+    }
+
+    public function show(OutPass $outPass): OutPassResource
+    {
+        $this->authorize('view', $outPass);
+
+        return new OutPassResource($outPass->load(['student.user', 'hostel', 'histories.actor']));
+    }
+
+    public function update(UpdateOutPassRequest $request, OutPass $outPass): OutPassResource
+    {
+        $this->authorize('update', $outPass);
+
+        $status = OutPassStatus::from($request->string('status')->toString());
+        $previousStatus = $outPass->status;
+
+        $outPass->forceFill([
+            'status' => $status,
+            'decided_at' => now(),
+            'note' => $request->input('note'),
+            'decision_by' => Auth::id(),
+        ])->save();
+
+        $outPass->recordHistory($previousStatus, $status, $request->input('note'), label: 'Decision Recorded', description: sprintf('Status changed to %s', $status->value));
+
+        return new OutPassResource($outPass->load(['student.user', 'hostel', 'histories.actor']));
+    }
+
+    public function cancel(OutPass $outPass): OutPassResource
+    {
+        $this->authorize('cancel', $outPass);
+
+        $previousStatus = $outPass->status;
+
+        $outPass->forceFill([
+            'status' => OutPassStatus::CANCELLED,
+            'decided_at' => now(),
+            'decision_by' => Auth::id(),
+        ])->save();
+
+        $outPass->recordHistory($previousStatus, OutPassStatus::CANCELLED, 'Out-pass cancelled', label: 'Cancelled', description: 'Out-pass was cancelled');
+
+        return new OutPassResource($outPass->load(['student.user', 'hostel', 'histories.actor']));
+    }
+}

@@ -1,0 +1,10 @@
+/vendor/
+/node_modules/
+/.env
+/.env.*
+/.DS_Store
+/coverage/
+/build/
+/dist/
+/public/storage
+/storage/*.key

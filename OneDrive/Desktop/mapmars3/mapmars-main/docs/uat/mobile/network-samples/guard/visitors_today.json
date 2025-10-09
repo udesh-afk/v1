@@ -1,0 +1,41 @@
+{
+  "visitors": [
+    {
+      "id": 1,
+      "student_id": 17,
+      "name": "Dr. Lawrence Kulas II",
+      "phone": "+15397525453",
+      "whom_to_meet": "Ernesto Wintheiser",
+      "within_window": false
+    },
+    {
+      "id": 8,
+      "student_id": 17,
+      "name": "May Mraz Sr.",
+      "phone": "+12178398475",
+      "whom_to_meet": "Ernesto Wintheiser",
+      "within_window": false
+    },
+    {
+      "id": 16,
+      "student_id": 23,
+      "name": "Vito Braun MD",
+      "phone": "+12518857099",
+      "whom_to_meet": "Jordane Abernathy",
+      "within_window": false
+    },
+    {
+      "id": 18,
+      "student_id": 69,
+      "name": "June Cruickshank",
+      "phone": "+16502872580",
+      "whom_to_meet": "Gunner Harris",
+      "within_window": false
+    }
+  ],
+  "window": {
+    "start": "2025-10-06T10:30:00.000000Z",
+    "end": "2025-10-06T13:30:00.000000Z",
+    "within_window": false
+  }
+}

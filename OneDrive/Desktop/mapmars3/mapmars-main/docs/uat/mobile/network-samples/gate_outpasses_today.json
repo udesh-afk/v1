@@ -1,0 +1,30 @@
+{
+  "data": [
+    {
+      "id": "outpass-001",
+      "student_id": "STD-DEMO-0001",
+      "student_name": "Arjun Kumar",
+      "requested_at": "2025-10-06T10:00:00Z",
+      "return_by": "2025-10-06T22:30:00Z",
+      "status": "approved",
+      "reason": "Family visit",
+      "verified": true
+    },
+    {
+      "id": "outpass-002", 
+      "student_id": "STD-DEMO-0002",
+      "student_name": "Rahul Sharma",
+      "requested_at": "2025-10-06T11:00:00Z",
+      "return_by": "2025-10-06T23:00:00Z",
+      "status": "approved",
+      "reason": "Medical appointment",
+      "verified": true
+    }
+  ],
+  "meta": {
+    "total": 25,
+    "approved": 25,
+    "pending": 0,
+    "late": 0
+  }
+}

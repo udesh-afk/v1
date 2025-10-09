@@ -1,0 +1,196 @@
+name: CI
+
+on:
+  push:
+    branches: [ main, develop ]
+  pull_request:
+    branches: [ main, develop ]
+  schedule:
+    - cron: '0 2 * * *' # Nightly at 2 AM UTC
+
+jobs:
+  fast-tests:
+    runs-on: ubuntu-latest
+    
+    services:
+      redis:
+        image: redis:7-alpine
+        ports:
+          - 6379:6379
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+
+    steps:
+    - uses: actions/checkout@v4
+
+    - name: Setup PHP
+      uses: shivammathur/setup-php@v2
+      with:
+        php-version: '8.2'
+        extensions: sqlite, pdo_sqlite, redis
+        coverage: xdebug
+
+    - name: Setup Node.js
+      uses: actions/setup-node@v4
+      with:
+        node-version: '18'
+
+    - name: Install PHP dependencies
+      run: |
+        cd api
+        composer install --no-interaction --prefer-dist --optimize-autoloader
+
+    - name: Install Node dependencies
+      run: |
+        cd api
+        npm ci
+
+    - name: Copy environment file
+      run: |
+        cd api
+        cp .env.example .env
+
+    - name: Generate app key
+      run: |
+        cd api
+        php artisan key:generate
+
+    - name: Create database
+      run: |
+        cd api
+        touch database/database.sqlite
+
+    - name: DB schema dump
+      run: |
+        cd api
+        php artisan migrate --force
+        php artisan schema:dump
+
+    - name: Tests (fast)
+      run: |
+        cd api
+        vendor/bin/pest --parallel --exclude-group=slow
+
+    - name: Upload coverage
+      uses: codecov/codecov-action@v3
+      with:
+        file: api/coverage.xml
+        flags: unittests
+        name: codecov-umbrella
+
+  slow-tests:
+    runs-on: ubuntu-latest
+    if: github.event_name == 'schedule'
+    
+    services:
+      redis:
+        image: redis:7-alpine
+        ports:
+          - 6379:6379
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+
+    steps:
+    - uses: actions/checkout@v4
+
+    - name: Setup PHP
+      uses: shivammathur/setup-php@v2
+      with:
+        php-version: '8.2'
+        extensions: sqlite, pdo_sqlite, redis
+
+    - name: Setup Node.js
+      uses: actions/setup-node@v4
+      with:
+        node-version: '18'
+
+    - name: Install PHP dependencies
+      run: |
+        cd api
+        composer install --no-interaction --prefer-dist --optimize-autoloader
+
+    - name: Install Node dependencies
+      run: |
+        cd api
+        npm ci
+
+    - name: Copy environment file
+      run: |
+        cd api
+        cp .env.example .env
+
+    - name: Generate app key
+      run: |
+        cd api
+        php artisan key:generate
+
+    - name: Create database
+      run: |
+        cd api
+        touch database/database.sqlite
+
+    - name: Tests (slow/nightly)
+      run: |
+        cd api
+        php artisan migrate:fresh --seed --force
+        vendor/bin/pest --group=slow
+
+  e2e-tests:
+    runs-on: ubuntu-latest
+    if: github.event_name == 'schedule'
+    
+    steps:
+    - uses: actions/checkout@v4
+
+    - name: Setup PHP
+      uses: shivammathur/setup-php@v2
+      with:
+        php-version: '8.2'
+        extensions: sqlite, pdo_sqlite
+
+    - name: Setup Node.js
+      uses: actions/setup-node@v4
+      with:
+        node-version: '18'
+
+    - name: Install PHP dependencies
+      run: |
+        cd api
+        composer install --no-interaction --prefer-dist --optimize-autoloader
+
+    - name: Install Node dependencies
+      run: |
+        cd api
+        npm ci
+
+    - name: Install Playwright
+      run: |
+        cd api
+        npx playwright install --with-deps
+
+    - name: Copy environment file
+      run: |
+        cd api
+        cp .env.example .env
+
+    - name: Generate app key
+      run: |
+        cd api
+        php artisan key:generate
+
+    - name: Create database
+      run: |
+        cd api
+        touch database/database.sqlite
+
+    - name: E2E Tests
+      run: |
+        cd api
+        php artisan migrate:fresh --seed --force
+        npm run e2e

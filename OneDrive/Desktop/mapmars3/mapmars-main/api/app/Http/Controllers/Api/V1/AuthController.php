@@ -1,0 +1,230 @@
+<?php
+
+namespace App\Http\Controllers\Api\V1;
+
+use App\Http\Controllers\Controller;
+use App\Http\Requests\Auth\LoginRequest;
+use App\Models\User;
+use App\Policies\Auth\LoginPolicy;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Support\Facades\Hash;
+
+class AuthController extends Controller
+{
+    public function login(LoginRequest $request): JsonResponse
+    {
+        $credentials = $request->validated();
+
+        $user = User::query()
+            ->with(['student', 'tenant'])
+            ->where('email', $credentials['email'])
+            ->first();
+
+        $policy = app(LoginPolicy::class);
+        if ($user !== null && ! $policy->attempt($user)) {
+            return response()->json([
+                'errors' => [
+                    'status' => 403,
+                    'code' => 'AUTH_FORBIDDEN',
+                    'title' => 'Login not allowed',
+                    'detail' => 'You do not have access to this application.',
+                ],
+            ], 403);
+        }
+
+        if (! $user || ! Hash::check($credentials['password'], $user->password)) {
+            return response()->json([
+                'errors' => [
+                    'status' => 401,
+                    'code' => 'AUTH_INVALID_CREDENTIALS',
+                    'title' => 'Invalid credentials',
+                    'detail' => 'The provided credentials are incorrect.',
+                ],
+            ], 401);
+        }
+
+        $token = $user->createToken($credentials['device_name']);
+
+        return response()->json([
+            'data' => [
+                'token' => $token->plainTextToken,
+                'user' => [
+                    'id' => (string) $user->id,
+                    'name' => $user->name,
+                    'email' => $user->email,
+                    'tenant_id' => $user->tenant_id,
+                    'kind' => $user->kind,
+                    'student' => $user->student ? [
+                        'id' => (string) $user->student->id,
+                        'map_student_id' => $user->student->map_student_id,
+                    ] : null,
+                ],
+            ],
+        ]);
+    }
+
+    public function logout(): JsonResponse
+    {
+        $user = auth()->user();
+
+        if ($user) {
+            $user->currentAccessToken()?->delete();
+        }
+
+        return response()->noContent();
+    }
+
+    public function me(): JsonResponse
+    {
+        $user = auth()->user();
+
+        if (!$user) {
+            return response()->json([
+                'errors' => [
+                    'status' => 401,
+                    'code' => 'AUTH_REQUIRED',
+                    'title' => 'Authentication required',
+                    'detail' => 'You must be logged in to access this resource.',
+                ],
+            ], 401);
+        }
+
+        return response()->json([
+            'data' => [
+                'id' => (string) $user->id,
+                'name' => $user->name,
+                'email' => $user->email,
+                'phone' => $user->phone,
+                'tenant_id' => $user->tenant_id,
+                'kind' => $user->kind,
+                'student' => $user->student ? [
+                    'id' => (string) $user->student->id,
+                    'map_student_id' => $user->student->map_student_id,
+                ] : null,
+            ],
+        ]);
+    }
+
+    /**
+     * Send OTP to phone number for login
+     */
+    public function sendOtp(\Illuminate\Http\Request $request): JsonResponse
+    {
+        $validated = $request->validate([
+            'phone' => ['required', 'string', 'regex:/^\+?[1-9]\d{1,14}$/'],
+            'device_name' => ['required', 'string', 'max:255'],
+        ]);
+
+        // Find user by phone
+        $user = User::where('phone', $validated['phone'])->first();
+
+        if (!$user) {
+            return response()->json([
+                'errors' => [
+                    'status' => 404,
+                    'code' => 'USER_NOT_FOUND',
+                    'title' => 'User not found',
+                    'detail' => 'No account exists with this phone number.',
+                ],
+            ], 404);
+        }
+
+        // Check if user is allowed to login
+        $policy = app(LoginPolicy::class);
+        if (!$policy->attempt($user)) {
+            return response()->json([
+                'errors' => [
+                    'status' => 403,
+                    'code' => 'AUTH_FORBIDDEN',
+                    'title' => 'Login not allowed',
+                    'detail' => 'You do not have access to this application.',
+                ],
+            ], 403);
+        }
+
+        // Generate 6-digit OTP
+        $otp = sprintf('%06d', mt_rand(0, 999999));
+        
+        // Store OTP in cache for 5 minutes
+        $cacheKey = "otp:login:{$user->id}";
+        \Illuminate\Support\Facades\Cache::put($cacheKey, password_hash($otp, PASSWORD_DEFAULT), now()->addMinutes(5));
+
+        // Send OTP via SMS (use OtpService for production)
+        // For now, log it (in production, integrate with MSG91)
+        \Illuminate\Support\Facades\Log::info("OTP Login Code for {$user->phone}: {$otp}");
+
+        return response()->json([
+            'data' => [
+                'message' => 'OTP sent successfully',
+                'expires_in' => 300, // 5 minutes
+                // In development, include OTP for testing
+                'otp' => app()->environment('local') ? $otp : null,
+            ],
+        ]);
+    }
+
+    /**
+     * Verify OTP and login
+     */
+    public function verifyOtp(\Illuminate\Http\Request $request): JsonResponse
+    {
+        $validated = $request->validate([
+            'phone' => ['required', 'string', 'regex:/^\+?[1-9]\d{1,14}$/'],
+            'otp' => ['required', 'string', 'size:6', 'regex:/^\d{6}$/'],
+            'device_name' => ['required', 'string', 'max:255'],
+        ]);
+
+        // Find user by phone
+        $user = User::with(['student', 'tenant'])->where('phone', $validated['phone'])->first();
+
+        if (!$user) {
+            return response()->json([
+                'errors' => [
+                    'status' => 404,
+                    'code' => 'USER_NOT_FOUND',
+                    'title' => 'User not found',
+                    'detail' => 'No account exists with this phone number.',
+                ],
+            ], 404);
+        }
+
+        // Verify OTP
+        $cacheKey = "otp:login:{$user->id}";
+        $storedHash = \Illuminate\Support\Facades\Cache::get($cacheKey);
+
+        if (!$storedHash || !password_verify($validated['otp'], $storedHash)) {
+            return response()->json([
+                'errors' => [
+                    'status' => 401,
+                    'code' => 'INVALID_OTP',
+                    'title' => 'Invalid OTP',
+                    'detail' => 'The provided OTP is invalid or expired.',
+                ],
+            ], 401);
+        }
+
+        // Clear OTP from cache
+        \Illuminate\Support\Facades\Cache::forget($cacheKey);
+
+        // Create token
+        $token = $user->createToken($validated['device_name']);
+
+        return response()->json([
+            'data' => [
+                'token' => $token->plainTextToken,
+                'user' => [
+                    'id' => (string) $user->id,
+                    'name' => $user->name,
+                    'email' => $user->email,
+                    'phone' => $user->phone,
+                    'tenant_id' => $user->tenant_id,
+                    'kind' => $user->kind,
+                    'student' => $user->student ? [
+                        'id' => (string) $user->student->id,
+                        'map_student_id' => $user->student->map_student_id,
+                    ] : null,
+                ],
+            ],
+        ]);
+    }
+}
