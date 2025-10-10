@@ -27,4 +27,7 @@ return [
     'notices_module' => env('NOTICES_MODULE', true),
     'super_admin_staff_mgmt' => env('FEATURE_SUPER_ADMIN_STAFF_MGMT', false),
     'super_admin_reports' => env('FEATURE_SUPER_ADMIN_REPORTS', false),
+
+    // Onboarding v2
+    'onboarding_v2' => env('FEATURE_ONBOARDING_V2', false),
 ];

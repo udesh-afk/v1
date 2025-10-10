@@ -12,27 +12,49 @@ use Laravel\Sanctum\HasApiTokens;
 use Spatie\Permission\Traits\HasRoles;
 use Filament\Panel;
 
+/**
+ * User Model (Central Database)
+ *
+ * These records live in the central database and are scoped by tenant_id.
+ * Tenant-specific databases may also contain user-like tables for mobile apps,
+ * but provisioning and admin flows rely on this central model.
+ */
 class User extends Authenticatable
 {
     /** @use HasFactory<\Database\Factories\UserFactory> */
     use HasApiTokens;
-
     use HasFactory;
     use HasRoles;
     use Notifiable;
+    // NOTE: NO TenantScoped trait needed - isolation is automatic by database
 
     protected $fillable = [
         'tenant_id',
         'phone',
+        'username',
         'name',
         'email',
         'password',
         'kind',
+        'profile_photo_path',
+        'gender',
+        'dob',
+        'id_type',
+        'id_number',
+        'address',
+        'status',
+        'date_of_joining',
+        'emergency_contact_name',
+        'emergency_contact_phone',
         'archived',
         'archived_at',
     ];
 
     protected $casts = [
+        'tenant_id' => 'string',
+        'address' => 'array',
+        'dob' => 'date',
+        'date_of_joining' => 'date',
         'archived' => 'boolean',
         'archived_at' => 'datetime',
         'password' => 'hashed',

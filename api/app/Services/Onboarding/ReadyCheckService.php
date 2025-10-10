@@ -11,7 +11,7 @@ class ReadyCheckService
 {
     public function flags(OnboardingWizard $wizard): array
     {
-        $staffPlanned = (bool) count(data_get($wizard->payload, 'staff', []));
+        $staffPlanned = (bool) count(data_get($wizard->payload, 'wizard.staff', []));
         $staffProvisioned = $wizard->tenant_id ? User::query()
             ->where('tenant_id', $wizard->tenant_id)
             ->where('kind', 'staff')
@@ -23,6 +23,9 @@ class ReadyCheckService
             'rector_present' => $this->checkRector($wizard),
             'campus_manager_present' => $this->checkCampusManager($wizard),
             'hostel_configured' => $this->checkHostel($wizard),
+            'rooms_configured' => $this->checkRooms($wizard),
+            'amenities_assigned' => $this->checkAmenities($wizard),
+            'modules_assigned' => $this->checkModules($wizard),
         ];
     }
 
@@ -71,5 +74,78 @@ class ReadyCheckService
         return DB::table('hostels')
             ->where('tenant_id', $wizard->tenant_id)
             ->exists();
+    }
+
+    private function checkRooms(OnboardingWizard $wizard): bool
+    {
+        if (!$wizard->tenant_id) {
+            return false;
+        }
+
+        $floors = data_get($wizard->payload, 'wizard.hostel_config.floors', []);
+        if (empty($floors)) {
+            return false;
+        }
+
+        $totalRooms = collect($floors)->sum('rooms');
+        if ($totalRooms === 0) {
+            return false;
+        }
+
+        return DB::table('rooms')
+            ->where('tenant_id', $wizard->tenant_id)
+            ->count() >= $totalRooms;
+    }
+
+    private function checkAmenities(OnboardingWizard $wizard): bool
+    {
+        if (!$wizard->tenant_id) {
+            return false;
+        }
+
+        $amenities = data_get($wizard->payload, 'wizard.hostel_config.amenities', []);
+        if (empty($amenities)) {
+            return true; // No amenities selected is still valid
+        }
+
+        $hostel = DB::table('hostels')
+            ->where('tenant_id', $wizard->tenant_id)
+            ->first();
+
+        if (!$hostel) {
+            return false;
+        }
+
+        $assignedCount = DB::table('hostel_amenities')
+            ->where('hostel_id', $hostel->id)
+            ->count();
+
+        return $assignedCount >= count($amenities);
+    }
+
+    private function checkModules(OnboardingWizard $wizard): bool
+    {
+        if (!$wizard->tenant_id) {
+            return false;
+        }
+
+        $modules = data_get($wizard->payload, 'wizard.hostel_config.modules', []);
+        if (empty($modules)) {
+            return true; // No modules selected is still valid
+        }
+
+        $hostel = DB::table('hostels')
+            ->where('tenant_id', $wizard->tenant_id)
+            ->first();
+
+        if (!$hostel) {
+            return false;
+        }
+
+        $assignedCount = DB::table('hostel_modules')
+            ->where('hostel_id', $hostel->id)
+            ->count();
+
+        return $assignedCount >= count($modules);
     }
 }
