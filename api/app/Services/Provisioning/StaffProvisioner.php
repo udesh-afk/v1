@@ -20,29 +20,39 @@ class StaffProvisioner
 
     private function createStaffUser(int $tenantId, array $staff): User
     {
-        $email = $staff['email'];
         $role = $staff['role'] ?? 'Staff';
-        
-        // Ensure role exists
         Role::findOrCreate($role);
-        
-        // Create or update user (idempotent by email)
+
+        $phone = $staff['phone'] ?? '+91'.str_pad((string) random_int(1000000000, 9999999999), 10, '0');
+        $username = $staff['username'] ?? null;
+
+        $attrs = [
+            'name' => $staff['name'] ?? $this->generateNameFromRole($role),
+            'kind' => $this->mapRoleToKind($role),
+            'password' => Hash::make($staff['password'] ?? Str::random(16)),
+            'phone' => $phone,
+            'username' => $username,
+            'email' => $staff['email'] ?? null,
+            'email_verified_at' => now(),
+            'profile_photo_path' => $staff['profile_photo_path'] ?? null,
+            'gender' => $staff['gender'] ?? null,
+            'dob' => isset($staff['dob']) ? \Carbon\Carbon::createFromFormat('d-m-Y', $staff['dob'])->toDateString() : null,
+            'id_type' => $staff['id_type'] ?? null,
+            'id_number' => $staff['id_number'] ?? null,
+            'address' => $staff['address'] ?? null,
+            'status' => $staff['status'] ?? 'Active',
+            'date_of_joining' => isset($staff['date_of_joining']) ? \Carbon\Carbon::createFromFormat('d-m-Y', $staff['date_of_joining'])->toDateString() : null,
+            'emergency_contact_name' => $staff['emergency_contact_name'] ?? null,
+            'emergency_contact_phone' => $staff['emergency_contact_phone'] ?? null,
+        ];
+
         $user = User::updateOrCreate(
-            ['email' => $email],
-            [
-                'tenant_id' => $tenantId,
-                'name' => $staff['name'] ?? $this->generateNameFromRole($role),
-                'kind' => $this->mapRoleToKind($role),
-                'password' => Hash::make($staff['password'] ?? Str::random(16)),
-                'phone' => $staff['phone'] ?? '+1' . str_pad((string) rand(1000000000, 9999999999), 10, '0'),
-                'email_verified_at' => now(),
-            ]
+            ['phone' => $phone],
+            $attrs
         );
 
-        // Sync roles
         $user->syncRoles([$role]);
 
-        // Assign to hostels if specified
         if (!empty($staff['hostel_ids'])) {
             $user->staffHostels()->sync($staff['hostel_ids']);
         }

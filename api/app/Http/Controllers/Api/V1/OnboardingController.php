@@ -50,4 +50,26 @@ class OnboardingController extends Controller
             ],
         ], Response::HTTP_OK);
     }
+
+    public function provision(OnboardingWizard $wizard): OnboardingWizardResource
+    {
+        $this->authorize('update', $wizard);
+
+        // Idempotency via header
+        $key = request()->header('Idempotency-Key');
+        if ($key) {
+            $cacheKey = 'onb_provision_'.$wizard->id.'_'.$key;
+            if (cache()->has($cacheKey)) {
+                return OnboardingWizardResource::make($wizard->fresh());
+            }
+        }
+
+        $wizard = $this->wizardService->provision($wizard);
+
+        if ($key) {
+            cache()->put('onb_provision_'.$wizard->id.'_'.$key, true, now()->addMinutes(10));
+        }
+
+        return OnboardingWizardResource::make($wizard);
+    }
 }

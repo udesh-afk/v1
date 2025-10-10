@@ -20,6 +20,7 @@ class Room extends Model
         'floor_code',
         'number',
         'capacity',
+        'room_type',
         'is_active',
     ];
 
@@ -27,9 +28,13 @@ class Room extends Model
         'is_active' => 'boolean',
     ];
 
-    public function tenant(): BelongsTo
+    /**
+     * Get the tenant this model belongs to.
+     * With database-per-tenant, tenant context is automatic.
+     */
+    public function tenant(): ?\App\Models\Tenant
     {
-        return $this->belongsTo(Tenant::class);
+        return tenancy()->tenant;
     }
 
     public function campus(): BelongsTo

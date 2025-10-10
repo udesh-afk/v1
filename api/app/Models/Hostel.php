@@ -12,11 +12,13 @@ class Hostel extends Model
     use HasFactory;
 
     protected $fillable = [
-        'tenant_id',
+        // 'tenant_id', // REMOVED - automatic isolation
         'campus_id',
         'code',
         'name',
         'gender_mode',
+        'location',
+        'address',
         'curfew_time',
         'overnight_enabled',
         'visiting_start',
@@ -27,11 +29,16 @@ class Hostel extends Model
     protected $casts = [
         'overnight_enabled' => 'boolean',
         'settings' => 'array',
+        'address' => 'array',
     ];
 
-    public function tenant(): BelongsTo
+    /**
+     * Get the tenant this model belongs to.
+     * With database-per-tenant, tenant context is automatic.
+     */
+    public function tenant(): ?\App\Models\Tenant
     {
-        return $this->belongsTo(Tenant::class);
+        return tenancy()->tenant;
     }
 
     public function campus(): BelongsTo
@@ -48,5 +55,15 @@ class Hostel extends Model
     {
         return $this->belongsToMany(\App\Models\User::class, 'staff_assignments')
             ->wherePivotNull('revoked_at');
+    }
+
+    public function amenities()
+    {
+        return $this->belongsToMany(\App\Models\Amenity::class, 'hostel_amenities');
+    }
+
+    public function modules()
+    {
+        return $this->hasMany(\App\Models\HostelModule::class);
     }
 }

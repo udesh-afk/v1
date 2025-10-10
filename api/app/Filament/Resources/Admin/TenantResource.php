@@ -50,6 +50,32 @@ class TenantResource extends Resource
                         Forms\Components\Toggle::make('addon_laundry')->label('Laundry Module'),
                     ])
                     ->columns(3),
+                Section::make('Branding')
+                    ->schema([
+                        Forms\Components\FileUpload::make('settings.branding.logo_path')
+                            ->label('Logo')
+                            ->image()
+                            ->disk('s3')
+                            ->directory('branding/logos')
+                            ->maxSize(2048),
+                    ]),
+                Section::make('Contact & Address')
+                    ->schema([
+                        Grid::make(2)->schema([
+                            Forms\Components\TextInput::make('settings.contact.name')->label('Contact Person'),
+                            Forms\Components\TextInput::make('settings.contact.phone')->label('Mobile'),
+                        ]),
+                        Forms\Components\TextInput::make('settings.contact.email')->label('Email'),
+                        Grid::make(2)->schema([
+                            Forms\Components\TextInput::make('settings.address.street')->label('Street/Building'),
+                            Forms\Components\TextInput::make('settings.address.city')->label('City'),
+                        ]),
+                        Grid::make(2)->schema([
+                            Forms\Components\TextInput::make('settings.address.state')->label('State'),
+                            Forms\Components\TextInput::make('settings.address.pincode')->numeric()->length(6)->label('Pincode'),
+                        ]),
+                        Forms\Components\TextInput::make('settings.address.country')->default('India')->label('Country'),
+                    ]),
                 Section::make('Settings')
                     ->schema([
                         Forms\Components\KeyValue::make('settings')->label('Feature Flags / Settings')->columnSpanFull(),
