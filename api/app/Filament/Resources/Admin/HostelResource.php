@@ -20,9 +20,26 @@ class HostelResource extends Resource
 
     protected static ?string $navigationIcon = 'heroicon-o-home-modern';
 
-    protected static ?string $navigationGroup = 'Tenant Management';
+    protected static ?string $navigationGroup = 'Cross-Tenant View';
 
-    protected static ?int $navigationSort = 3;
+    protected static ?int $navigationSort = 11;
+    
+    protected static ?string $navigationLabel = 'Hostels (Read-Only)';
+    
+    public static function canCreate(): bool
+    {
+        return false; // Hostels are managed by tenant's Campus Manager
+    }
+    
+    public static function canEdit($record): bool
+    {
+        return false; // Read-only for Super Admin
+    }
+    
+    public static function canDelete($record): bool
+    {
+        return false; // Read-only for Super Admin
+    }
 
     public static function form(Form $form): Form
     {
@@ -53,24 +70,57 @@ class HostelResource extends Resource
     {
         return $table
             ->columns([
-                TextColumn::make('code')->searchable()->sortable(),
-                TextColumn::make('name')->searchable()->sortable(),
-                TextColumn::make('campus.name')->label('Campus')->sortable()->searchable(),
-                TextColumn::make('gender_mode')->label('Gender')->sortable(),
-                BooleanColumn::make('overnight_enabled')->label('Overnight'),
-                TextColumn::make('curfew_time')->label('Curfew')->time('H:i'),
+                TextColumn::make('tenant.name')
+                    ->label('Tenant')
+                    ->searchable()
+                    ->sortable()
+                    ->weight('bold'),
+                TextColumn::make('campus.name')
+                    ->label('Campus')
+                    ->sortable()
+                    ->searchable(),
+                TextColumn::make('code')
+                    ->searchable()
+                    ->sortable()
+                    ->copyable(),
+                TextColumn::make('name')
+                    ->searchable()
+                    ->sortable(),
+                TextColumn::make('gender_mode')
+                    ->label('Gender')
+                    ->badge()
+                    ->sortable(),
+                TextColumn::make('curfew_time')
+                    ->label('Curfew')
+                    ->time('H:i'),
+                TextColumn::make('created_at')
+                    ->label('Created')
+                    ->dateTime('d M Y')
+                    ->sortable()
+                    ->toggleable(),
             ])
             ->filters([
-                Tables\Filters\SelectFilter::make('campus')->relationship('campus', 'name'),
+                Tables\Filters\SelectFilter::make('tenant_id')
+                    ->label('Tenant')
+                    ->relationship('tenant', 'name'),
+                Tables\Filters\SelectFilter::make('campus_id')
+                    ->label('Campus')
+                    ->relationship('campus', 'name'),
+                Tables\Filters\SelectFilter::make('gender_mode')
+                    ->label('Gender Mode')
+                    ->options([
+                        'Male' => 'Male',
+                        'Female' => 'Female',
+                        'Coed' => 'Coed',
+                    ]),
             ])
             ->actions([
-                Tables\Actions\EditAction::make(),
+                Tables\Actions\ViewAction::make(),
             ])
-            ->bulkActions([
-                Tables\Actions\BulkActionGroup::make([
-                    Tables\Actions\DeleteBulkAction::make(),
-                ]),
-            ]);
+            ->bulkActions([])
+            ->emptyStateHeading('No hostels found')
+            ->emptyStateDescription('Hostels are created and managed by tenants via the Onboarding Wizard and Campus Manager panel.')
+            ->defaultSort('created_at', 'desc');
     }
 
     public static function getRelations(): array
@@ -82,8 +132,8 @@ class HostelResource extends Resource
     {
         return [
             'index' => Pages\ListHostels::route('/'),
-            'create' => Pages\CreateHostel::route('/create'),
-            'edit' => Pages\EditHostel::route('/{record}/edit'),
+            'view' => Pages\ViewHostel::route('/{record}'),
+            // Removed: 'create' and 'edit' - hostels are managed by tenant's Campus Manager
         ];
     }
 }

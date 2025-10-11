@@ -2,10 +2,13 @@
 
 use Illuminate\Support\Facades\Route;
 use Laravel\Horizon\Horizon;
+use App\Http\Controllers\TestController;
 
 Route::get('/', function () {
     return view('welcome');
 });
+
+Route::get('/test', [TestController::class, 'index']);
 
 // Demo landing page
 Route::get('/demo', function () {
@@ -86,6 +89,16 @@ Route::get('/admin/reports/download/{report}', function ($reportId) {
     
     return \Storage::download($report->storage_path);
 })->middleware(['auth', 'web'])->name('admin.reports.download');
+
+// Tenant Impersonation Routes (Super Admin only)
+Route::middleware(['auth', 'web'])->prefix('admin')->group(function () {
+    Route::get('/impersonate/{tenant}', [\App\Http\Controllers\Admin\TenantImpersonationController::class, 'start'])
+        ->middleware('can:impersonate,tenant')
+        ->name('admin.impersonate');
+    
+    Route::get('/stop-impersonation', [\App\Http\Controllers\Admin\TenantImpersonationController::class, 'stop'])
+        ->name('admin.stop-impersonation');
+});
 
 // Protect Horizon with Super Admin role
 Horizon::auth(function ($request) {

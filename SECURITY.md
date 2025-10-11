@@ -74,18 +74,21 @@ Include the following information in your report:
 - **Role-based access control** with granular permissions
 - **Multi-factor authentication** for sensitive operations
 - **Session management** with secure token handling
+- **Tenant impersonation** limited to Super Admin, with full audit log and explicit banner in UI
 
 ### Data Protection
 - **Multi-tenant data isolation** at database and application level
 - **Encryption at rest** for sensitive data
 - **HTTPS enforcement** for all communications
 - **Input validation** and sanitization
+- **Tenant lifecycle controls**: suspend/archive/reactivate tenants with access enforcement
 
 ### Audit & Monitoring
 - **Comprehensive audit logging** for all sensitive operations
 - **Real-time security monitoring** with alerting
 - **Failed login attempt tracking** with account lockout
 - **Suspicious activity detection**
+- **Tenant impersonation logs** capturing Super Admin ID, tenant, target user, timestamps, reason, and IP address
 
 ### API Security
 - **Rate limiting** to prevent abuse

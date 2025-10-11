@@ -23,16 +23,17 @@
 
 ## 1) Tenancy & Org
 ### TENANT
-- **Fields:** `id, code, name, addon_security, addon_sports, addon_laundry, settings(json), created_at, updated_at`  
-- **Notes:** `settings` holds feature flags (payments_s3, sms_events) and theming if ever needed.
+- **Fields:** `id, code, name, status(enum), suspended_at, suspended_reason, archived_at, subscription_plan, subscription_amount, subscription_starts_at, subscription_ends_at, payment_mode, payment_notes, addon_security, addon_sports, addon_laundry, settings(json), data(json), created_at, updated_at, deleted_at`  
+- **Status:** `provisioning` → `active` → `suspended` → `archived` → `deleted` (soft delete).  
+- **Notes:** Offline subscription tracking stored on tenant record (`subscription_*`, `payment_*`). `settings` holds feature flags (payments_s3, sms_events) and theming if ever needed. `deleted_at` used for soft delete with 30-day retention.
 
 ### CAMPUS
-- **Fields:** `id, tenant_id, code, name, address(json), created_at, updated_at`  
-- **Indexes:** `(tenant_id, code)` unique.
+- **Fields:** `id, code, name, address(json), created_at, updated_at`  
+- **Indexes:** `code` unique per tenant database (database-per-tenant).
 
 ### HOSTEL
 - **Fields:** `id, campus_id, code, name, gender_mode, curfew_time, overnight_enabled, visiting_start, visiting_end, settings(json), created_at, updated_at`  
-- **Indexes:** `(campus_id, code)` unique; `(tenant_id, gender_mode)` for filters.
+- **Indexes:** `(campus_id, code)` unique per tenant database.
 
 ### ROOM
 - **Fields:** `id, hostel_id, block_code, floor_code, room_no, created_at, updated_at`  
@@ -188,6 +189,13 @@
 ### IMPORT_ERROR
 - **Fields:** `id, import_job_id, row_number, code, message, row_snapshot(json), created_at, updated_at`  
 - **Indexes:** `(import_job_id, row_number)`.
+
+### Tenant Impersonation Logs (Central)
+- **Table:** `tenant_impersonation_logs`  
+- **Purpose:** Audit Super Admin impersonation sessions (MASVS control).  
+- **Fields:** `id, super_admin_id, tenant_id, impersonated_user_id, started_at, ended_at, ip_address, reason, created_at, updated_at`  
+- **Indexes:** `(super_admin_id)`, `(tenant_id)`, `(started_at)`.  
+- **Notes:** Only Super Admin can impersonate; reason required; UI banner shown; nested impersonation blocked; sessions expire when user stops.
 
 ---
 

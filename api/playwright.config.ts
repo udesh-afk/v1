@@ -5,14 +5,11 @@ export default defineConfig({
   timeout: 30_000,
   retries: 0,
   use: { 
-    baseURL: process.env.BASE_URL ?? 'http://localhost:8001' 
+    baseURL: process.env.BASE_URL ?? 'http://localhost:8000',
+    screenshot: 'only-on-failure',
+    video: 'retain-on-failure',
   },
-  webServer: {
-    command: 'php artisan serve --port=8001',
-    url: 'http://localhost:8001',
-    reuseExistingServer: true,
-    timeout: 60_000,
-  },
+  // webServer disabled - use existing server
   projects: [
     { 
       name: 'chromium', 

@@ -13,7 +13,7 @@ class ListCampuses extends ListRecords
     protected function getHeaderActions(): array
     {
         return [
-            Actions\CreateAction::make(),
+            // Read-only view - campuses are managed by tenant Campus Manager panel
         ];
     }
 }

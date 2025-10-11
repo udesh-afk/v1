@@ -9,13 +9,30 @@ test.describe('Onboarding Wizard v2', () => {
         await page.goto('http://localhost:8000/admin/login');
         await page.waitForLoadState('load');
         
+        // Wait for Livewire to be ready
+        await page.waitForFunction(() => {
+            return (window as any).Livewire !== undefined;
+        }, { timeout: 10000 });
+        
         // Use getByLabel for Filament forms
         await page.getByLabel(/email address/i).fill('superadmin@map.local');
-        await page.getByLabel(/^password/i).fill('password');
-        await page.getByRole('button', { name: /sign in/i }).click();
         
-        // Wait for dashboard
-        await page.waitForURL('**/admin', { timeout: 15000 });
+        // Wait a bit for the form to be fully interactive
+        await page.waitForTimeout(500);
+        
+        // Find password field by label
+        const passwordField = page.getByRole('textbox', { name: /password\*/i });
+        await passwordField.waitFor({ state: 'visible', timeout: 10000 });
+        await passwordField.fill('password');
+        
+        // Click sign in and wait for navigation
+        await Promise.all([
+            page.waitForResponse(response => response.url().includes('/livewire/update') && response.status() === 200, { timeout: 20000 }),
+            page.getByRole('button', { name: /sign in/i }).click()
+        ]);
+        
+        // Wait for successful navigation
+        await page.waitForURL('**/admin', { timeout: 20000 });
     });
 
     test('should display onboarding wizard with multi-step form', async ({ page }) => {

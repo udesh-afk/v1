@@ -29,63 +29,59 @@ class ReportIndex extends Page
                config('features.super_admin_reports', false);
     }
 
-    public ?array $data = [];
-
-    public function mount(): void
-    {
-        $this->form->fill();
-    }
-
-    public function form(Form $form): Form
-    {
-        return $form
-            ->schema([
-                Forms\Components\Select::make('report_name')
-                    ->label('Report Type')
-                    ->options(function () {
-                        $reports = Reports::getAvailableReports();
-                        return array_combine($reports, $reports);
-                    })
-                    ->required()
-                    ->searchable(),
-                    
-                Forms\Components\DatePicker::make('from_date')
-                    ->label('From Date')
-                    ->required()
-                    ->default(now()->subDays(30)->format('Y-m-d')),
-                    
-                Forms\Components\DatePicker::make('to_date')
-                    ->label('To Date')
-                    ->required()
-                    ->default(now()->format('Y-m-d')),
-                    
-                Forms\Components\Select::make('hostel_id')
-                    ->label('Hostel Filter')
-                    ->options(function () {
-                        $hostelIds = HostelScope::idsFor(auth()->user());
-                        return \App\Models\Hostel::whereIn('id', $hostelIds)
-                            ->pluck('name', 'id');
-                    })
-                    ->searchable()
-                    ->placeholder('All Hostels'),
-            ])
-            ->statePath('data');
-    }
-
-    protected function getActions(): array
+    protected function getHeaderActions(): array
     {
         return [
             Action::make('generate')
                 ->label('Generate Report')
                 ->icon('heroicon-o-document-plus')
                 ->color('primary')
-                ->action('generateReport'),
+                ->form([
+                    Forms\Components\Select::make('report_name')
+                        ->label('Report Type')
+                        ->options(function () {
+                            $reports = Reports::getAvailableReports();
+                            return array_combine($reports, $reports);
+                        })
+                        ->required()
+                        ->searchable(),
+                        
+                    Forms\Components\DatePicker::make('from_date')
+                        ->label('From Date')
+                        ->required()
+                        ->default(now()->subDays(30)->format('Y-m-d')),
+                        
+                    Forms\Components\DatePicker::make('to_date')
+                        ->label('To Date')
+                        ->required()
+                        ->default(now()->format('Y-m-d')),
+                        
+                    Forms\Components\Select::make('hostel_id')
+                        ->label('Hostel Filter')
+                        ->options(function () {
+                            $user = auth()->user();
+                            
+                            // Super Admin sees all hostels
+                            if (!$user->tenant_id) {
+                                return \App\Models\Hostel::pluck('name', 'id');
+                            }
+                            
+                            // Tenant users see only their hostels
+                            $hostelIds = HostelScope::idsFor($user);
+                            return \App\Models\Hostel::whereIn('id', $hostelIds)
+                                ->pluck('name', 'id');
+                        })
+                        ->searchable()
+                        ->placeholder('All Hostels'),
+                ])
+                ->action(function (array $data) {
+                    $this->generateReportFromAction($data);
+                }),
         ];
     }
 
-    public function generateReport(): void
+    public function generateReportFromAction(array $data): void
     {
-        $data = $this->form->getState();
         
         // Validate date range (max 90 days)
         $fromDate = \Carbon\Carbon::parse($data['from_date']);
@@ -101,8 +97,7 @@ class ReportIndex extends Page
         }
         
         // Create report record
-        $reportId = DB::table('reports')->insertGetId([
-            'tenant_id' => auth()->user()->tenant_id,
+        $reportData = [
             'name' => $data['report_name'],
             'params' => json_encode([
                 'from_date' => $data['from_date'],
@@ -112,7 +107,14 @@ class ReportIndex extends Page
             'status' => 'queued',
             'created_at' => now(),
             'updated_at' => now(),
-        ]);
+        ];
+        
+        // Add tenant_id only if user has one (Super Admin may not have tenant_id)
+        if (auth()->user()->tenant_id) {
+            $reportData['tenant_id'] = auth()->user()->tenant_id;
+        }
+        
+        $reportId = DB::table('reports')->insertGetId($reportData);
         
         // Dispatch job
         GenerateReport::dispatch($reportId);
@@ -122,15 +124,19 @@ class ReportIndex extends Page
             ->body('Your report is being generated. Check back in a few minutes.')
             ->success()
             ->send();
-            
-        $this->form->fill();
     }
 
     public function getReports()
     {
-        return DB::table('reports')
-            ->where('tenant_id', auth()->user()->tenant_id)
-            ->orderBy('created_at', 'desc')
+        $query = DB::table('reports');
+        
+        // If user has tenant_id, scope to that tenant only
+        // Super Admin (no tenant_id) sees all reports
+        if (auth()->user()->tenant_id) {
+            $query->where('tenant_id', auth()->user()->tenant_id);
+        }
+        
+        return $query->orderBy('created_at', 'desc')
             ->limit(20)
             ->get();
     }
@@ -139,7 +145,13 @@ class ReportIndex extends Page
     {
         $report = DB::table('reports')->find($reportId);
         
-        if (!$report || $report->tenant_id !== auth()->user()->tenant_id) {
+        // Check access: either Super Admin (no tenant_id) or matching tenant_id
+        $hasAccess = !$report ? false : (
+            !auth()->user()->tenant_id || // Super Admin can access all
+            $report->tenant_id === auth()->user()->tenant_id // Tenant user sees their reports only
+        );
+        
+        if (!$hasAccess) {
             abort(404);
         }
         

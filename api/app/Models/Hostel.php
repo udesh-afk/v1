@@ -33,12 +33,20 @@ class Hostel extends Model
     ];
 
     /**
-     * Get the tenant this model belongs to.
-     * With database-per-tenant, tenant context is automatic.
+     * Get the tenant this hostel belongs to.
+     * 
+     * Note: This relationship works in CENTRAL database context (Super Admin panel).
+     * In tenant database context, tenant is implicit.
      */
-    public function tenant(): ?\App\Models\Tenant
+    public function tenant()
     {
-        return tenancy()->tenant;
+        // If we're in tenant context, return the current tenant
+        if (tenancy()->initialized) {
+            return tenancy()->tenant;
+        }
+        
+        // Otherwise, use Eloquent relationship (central database)
+        return $this->belongsTo(Tenant::class, 'tenant_id', 'id');
     }
 
     public function campus(): BelongsTo

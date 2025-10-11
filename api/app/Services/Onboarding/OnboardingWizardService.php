@@ -157,7 +157,12 @@ class OnboardingWizardService
             tenancy()->end();
         }
         
-        // Step 4: Update wizard status in central database (outside tenancy)
+        // Step 4: Activate tenant - set status to 'active' after successful provisioning
+        $tenant->update([
+            'status' => 'active',
+        ]);
+        
+        // Step 5: Update wizard status in central database (outside tenancy)
         $wizard->forceFill([
                 'tenant_id' => $tenant->id,
                 'status' => 'completed',
@@ -194,6 +199,11 @@ class OnboardingWizardService
         return Tenant::query()->create([
             'name' => $name,
             'code' => $code,
+            'status' => 'provisioning', // Will be updated to 'active' after successful provisioning
+            'subscription_plan' => 'Basic', // Default plan
+            'subscription_starts_at' => now(),
+            'subscription_ends_at' => now()->addYear(), // Default 1 year
+            'payment_mode' => 'offline', // Offline sales model
             'settings' => [
                 'branding' => [
                     'logo_path' => $data['logo'] ?? null,

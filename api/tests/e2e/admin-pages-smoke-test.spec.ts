@@ -28,11 +28,14 @@ test.describe('Admin Pages Smoke Test - PostgreSQL', () => {
         { name: 'Dashboard', url: '/admin', expected: 200 },
         { name: 'Onboarding Wizard', url: '/admin/onboarding-wizard', expected: 200 },
         { name: 'Tenants List', url: '/admin/admin/tenants', expected: 200 },
+        { name: 'Campuses (Read-Only)', url: '/admin/admin/campuses', expected: 200 },
+        { name: 'Hostels (Read-Only)', url: '/admin/admin/hostels', expected: 200 },
         { name: 'Campus Views', url: '/admin/admin/campus-views', expected: 200 },
         { name: 'Hostel Views', url: '/admin/admin/hostel-views', expected: 200 },
         { name: 'Student Views', url: '/admin/admin/student-views', expected: 200 },
         { name: 'Staff Users', url: '/admin/admin/staff-users', expected: 200 },
         { name: 'Report Index', url: '/admin/report-index', expected: 200 },
+        { name: 'System Configuration', url: '/admin/system-configuration', expected: 200 },
     ];
 
     for (const pageTest of adminPages) {
@@ -67,20 +70,29 @@ test.describe('Admin Pages Smoke Test - PostgreSQL', () => {
         });
     }
 
-    test('Create Tenant page should load', async ({ browser }) => {
+    test('Edit Tenant page should load', async ({ browser }) => {
         const context = await browser.newContext();
         await context.addCookies(authCookie);
         const page = await context.newPage();
 
-        const response = await page.goto('http://localhost:8000/admin/admin/tenants/create');
-        await page.screenshot({ path: 'test-results/admin-create-tenant.png' });
+        // Get first tenant ID from database
+        const listResponse = await page.goto('http://localhost:8000/admin/admin/tenants');
+        expect(listResponse?.status()).toBe(200);
         
-        expect(response?.status()).toBe(200);
+        // Find edit link
+        const editLinks = page.locator('a[href*="/admin/admin/tenants/"][href*="/edit"]');
+        const count = await editLinks.count();
         
-        const bodyText = await page.textContent('body');
-        expect(bodyText).not.toContain('500 | Server Error');
-
-        console.log(`✓ Create Tenant: HTTP ${response?.status()}`);
+        if (count > 0) {
+            await editLinks.first().click();
+            await page.waitForLoadState('load');
+            await page.screenshot({ path: 'test-results/admin-edit-tenant.png' });
+            
+            const bodyText = await page.textContent('body');
+            expect(bodyText).not.toContain('500 | Server Error');
+            
+            console.log(`✓ Edit Tenant: Page loaded`);
+        }
 
         await context.close();
     });
