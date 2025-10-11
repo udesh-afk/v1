@@ -10,21 +10,32 @@ erDiagram
   ROOM ||--o{ BED : has
 
   TENANT {
-    bigint id PK
-    string code
+    string id PK // UUID
+    string code UNIQUE
     string name
+    enum status // provisioning|active|suspended|archived|deleted
+    datetime suspended_at
+    text suspended_reason
+    datetime archived_at
+    string subscription_plan
+    decimal subscription_amount
+    date subscription_starts_at
+    date subscription_ends_at
+    string payment_mode // offline|online
+    text payment_notes
     bool addon_security
     bool addon_sports
     bool addon_laundry
-    json settings // feature flags: payments_s3, sms_events, etc.
+    json settings // feature flags, branding, etc.
+    json data // stancl tenancy
     datetime created_at
     datetime updated_at
+    datetime deleted_at // soft delete
   }
 
   CAMPUS {
     bigint id PK
-    bigint tenant_id FK
-    string code
+    string code UNIQUE // per tenant DB
     string name
     json address
     datetime created_at
@@ -34,7 +45,7 @@ erDiagram
   HOSTEL {
     bigint id PK
     bigint campus_id FK
-    string code
+    string code UNIQUE // per tenant DB
     string name
     enum gender_mode // Male|Female|Coed
     time curfew_time
@@ -61,6 +72,21 @@ erDiagram
     bigint room_id FK
     enum state // Available|Occupied|Blocked
     string bed_code // A|B|C|D
+    datetime created_at
+    datetime updated_at
+  }
+
+  TENANT ||--o{ TENANT_IMPERSONATION_LOG : has
+
+  TENANT_IMPERSONATION_LOG {
+    bigint id PK
+    string tenant_id FK
+    bigint super_admin_id FK // User ID
+    bigint impersonated_user_id FK // Tenant admin user ID
+    datetime started_at
+    datetime ended_at
+    string ip_address
+    text reason
     datetime created_at
     datetime updated_at
   }

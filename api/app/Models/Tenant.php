@@ -2,6 +2,8 @@
 
 namespace App\Models;
 
+use App\Enums\TenantStatus;
+use Illuminate\Database\Eloquent\SoftDeletes;
 use Stancl\Tenancy\Database\Models\Tenant as BaseTenant;
 use Stancl\Tenancy\Contracts\TenantWithDatabase;
 use Stancl\Tenancy\Database\Concerns\HasDatabase;
@@ -23,15 +25,22 @@ use Stancl\Tenancy\Database\Concerns\HasDomains;
  * - Subdomain routing (e.g., jnu.yourapp.com)
  * - Complete data isolation
  * - Custom tenant settings (addons, configuration)
+ * - Lifecycle management (active, suspended, archived)
+ * - Subscription tracking (offline sales model)
  */
 class Tenant extends BaseTenant implements TenantWithDatabase
 {
-    use HasDatabase, HasDomains;
+    use HasDatabase, HasDomains, SoftDeletes;
 
     /**
      * The attributes that should be cast.
      */
     protected $casts = [
+        'status' => TenantStatus::class,
+        'suspended_at' => 'datetime',
+        'archived_at' => 'datetime',
+        'subscription_starts_at' => 'date',
+        'subscription_ends_at' => 'date',
         'addon_security' => 'boolean',
         'addon_sports' => 'boolean',
         'addon_laundry' => 'boolean',
@@ -91,6 +100,102 @@ class Tenant extends BaseTenant implements TenantWithDatabase
         data_set($settings, $key, $value);
         $this->settings = $settings;
         return $this;
+    }
+
+    /**
+     * Suspend the tenant (blocks all logins, keeps data)
+     */
+    public function suspend(string $reason): void
+    {
+        $this->update([
+            'status' => TenantStatus::SUSPENDED,
+            'suspended_at' => now(),
+            'suspended_reason' => $reason,
+        ]);
+        
+        // TODO: Dispatch event to terminate active sessions
+        // event(new TenantSuspended($this));
+    }
+
+    /**
+     * Archive the tenant (long-term inactive, can reactivate)
+     */
+    public function archive(): void
+    {
+        $this->update([
+            'status' => TenantStatus::ARCHIVED,
+            'archived_at' => now(),
+        ]);
+    }
+
+    /**
+     * Reactivate a suspended or archived tenant
+     */
+    public function reactivate(): void
+    {
+        $this->update([
+            'status' => TenantStatus::ACTIVE,
+            'suspended_at' => null,
+            'suspended_reason' => null,
+            'archived_at' => null,
+        ]);
+    }
+
+    /**
+     * Check if tenant can access the system
+     */
+    public function canAccess(): bool
+    {
+        if ($this->status instanceof TenantStatus) {
+            return $this->status->canAccess();
+        }
+        
+        // Fallback for string comparison
+        return in_array($this->status, ['active', 'provisioning']);
+    }
+
+    /**
+     * Check if subscription is expired
+     */
+    public function isSubscriptionExpired(): bool
+    {
+        if (!$this->subscription_ends_at) {
+            return false;
+        }
+        
+        return $this->subscription_ends_at->isPast();
+    }
+
+    /**
+     * Scope: Active tenants only
+     */
+    public function scopeActive($query)
+    {
+        return $query->where('status', TenantStatus::ACTIVE->value);
+    }
+
+    /**
+     * Scope: Suspended tenants
+     */
+    public function scopeSuspended($query)
+    {
+        return $query->where('status', TenantStatus::SUSPENDED->value);
+    }
+
+    /**
+     * Scope: Archived tenants
+     */
+    public function scopeArchived($query)
+    {
+        return $query->where('status', TenantStatus::ARCHIVED->value);
+    }
+
+    /**
+     * Scope: Provisioning (onboarding in progress)
+     */
+    public function scopeProvisioning($query)
+    {
+        return $query->where('status', TenantStatus::PROVISIONING->value);
     }
 }
 

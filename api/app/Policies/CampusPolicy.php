@@ -9,7 +9,8 @@ class CampusPolicy
 {
     public function viewAny(User $user): bool
     {
-        return $user->tenant_id !== null && $user->kind === 'Student';
+        // Allow Super Admin and users with tenant_id to view campuses
+        return $user->hasRole('Super Admin') || $user->tenant_id !== null;
     }
 
     public function view(User $user, Campus $campus): bool

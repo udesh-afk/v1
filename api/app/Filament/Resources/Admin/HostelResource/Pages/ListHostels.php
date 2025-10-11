@@ -13,7 +13,7 @@ class ListHostels extends ListRecords
     protected function getHeaderActions(): array
     {
         return [
-            Actions\CreateAction::make(),
+            // Read-only view - hostels are managed by tenant Campus Manager panel
         ];
     }
 }

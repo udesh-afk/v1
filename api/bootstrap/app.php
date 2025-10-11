@@ -20,9 +20,10 @@ return Application::configure(basePath: dirname(__DIR__))
         // Add idempotency middleware globally
         $middleware->append(\App\Http\Middleware\Idempotency::class);
         
-        // Add idempotency middleware to API routes
+        // Add idempotency and tenant status middleware to API routes
         $middleware->alias([
             'idempotency' => \App\Http\Middleware\IdempotencyMiddleware::class,
+            'tenant.status' => \App\Http\Middleware\CheckTenantStatus::class,
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {

@@ -430,7 +430,7 @@ class LaundryRequestController extends Controller
                 ->where('tenant_id', $tenantId)
                 ->whereNotNull('completed_at')
                 ->whereNotNull('requested_at')
-                ->selectRaw('AVG(TIMESTAMPDIFF(HOUR, requested_at, completed_at)) as avg_hours')
+                ->selectRaw('AVG(EXTRACT(EPOCH FROM (completed_at - requested_at))/3600) as avg_hours')
                 ->value('avg_hours'),
         ];
 

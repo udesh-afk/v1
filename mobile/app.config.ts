@@ -50,11 +50,6 @@ export default ({ config }: ConfigContext): ExpoConfig => {
     web: {
       favicon: './assets/favicon.png',
     },
-    plugins: [
-      'expo-camera',
-      'expo-image-picker',
-      'expo-notifications',
-    ],
     extra: {
       appVariant: variant,
       apiBase: appConfig.API_BASE || 'http://localhost:8000/api/v1',

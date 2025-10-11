@@ -1,22 +1,5 @@
 <x-filament-panels::page>
     <div class="space-y-6">
-        <!-- Report Generation Form -->
-        <x-filament::section>
-            <x-slot name="heading">
-                Generate New Report
-            </x-slot>
-            
-            <x-slot name="description">
-                Select a report type and date range to generate a CSV report.
-            </x-slot>
-            
-            {{ $this->form }}
-            
-            <div class="mt-6">
-                {{ $this->generateAction }}
-            </div>
-        </x-filament::section>
-        
         <!-- Recent Reports -->
         <x-filament::section>
             <x-slot name="heading">
@@ -24,7 +7,7 @@
             </x-slot>
             
             <x-slot name="description">
-                Your recently generated reports.
+                Your recently generated reports. Click "Generate Report" button above to create a new report.
             </x-slot>
             
             <div class="space-y-4">
@@ -71,7 +54,7 @@
                         </div>
                     </div>
                 @empty
-                    <p class="text-gray-500 dark:text-gray-400">No reports generated yet.</p>
+                    <p class="text-gray-500 dark:text-gray-400">No reports generated yet. Click "Generate Report" button above to create your first report.</p>
                 @endforelse
             </div>
         </x-filament::section>

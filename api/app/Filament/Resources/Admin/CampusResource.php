@@ -23,9 +23,26 @@ class CampusResource extends Resource
 
     protected static ?string $navigationIcon = 'heroicon-o-building-library';
 
-    protected static ?string $navigationGroup = 'Tenant Management';
+    protected static ?string $navigationGroup = 'Cross-Tenant View';
 
-    protected static ?int $navigationSort = 2;
+    protected static ?int $navigationSort = 10;
+    
+    protected static ?string $navigationLabel = 'Campuses (Read-Only)';
+    
+    public static function canCreate(): bool
+    {
+        return false; // Campuses are managed by tenant's Campus Manager
+    }
+    
+    public static function canEdit($record): bool
+    {
+        return false; // Read-only for Super Admin
+    }
+    
+    public static function canDelete($record): bool
+    {
+        return false; // Read-only for Super Admin
+    }
 
     public static function form(Form $form): Form
     {
@@ -58,29 +75,42 @@ class CampusResource extends Resource
     {
         return $table
             ->columns([
-                TextColumn::make('tenant.name')->label('Tenant')->searchable()->sortable(),
-                TextColumn::make('code')->label('Code')->searchable()->sortable(),
-                TextColumn::make('name')->label('Name')->searchable()->sortable(),
-                TextColumn::make('hostels_count')->counts('hostels')->label('Hostels')->sortable(),
-                TextColumn::make('created_at')->label('Created')->dateTime('d M Y H:i')->sortable(),
+                TextColumn::make('tenant.name')
+                    ->label('Tenant')
+                    ->searchable()
+                    ->sortable()
+                    ->weight('bold'),
+                TextColumn::make('code')
+                    ->label('Code')
+                    ->searchable()
+                    ->sortable()
+                    ->copyable(),
+                TextColumn::make('name')
+                    ->label('Name')
+                    ->searchable()
+                    ->sortable(),
+                TextColumn::make('hostels_count')
+                    ->counts('hostels')
+                    ->label('Hostels')
+                    ->sortable(),
+                TextColumn::make('created_at')
+                    ->label('Created')
+                    ->dateTime('d M Y')
+                    ->sortable()
+                    ->toggleable(),
             ])
             ->filters([
                 SelectFilter::make('tenant_id')
                     ->label('Tenant')
                     ->relationship('tenant', 'name'),
             ])
-            ->modifyQueryUsing(fn ($query) => $query->when(
-                Auth::user()?->tenant_id,
-                fn ($tenantScoped) => $tenantScoped->where('tenant_id', Auth::user()->tenant_id)
-            ))
             ->actions([
-                Tables\Actions\EditAction::make(),
+                Tables\Actions\ViewAction::make(),
             ])
-            ->bulkActions([
-                Tables\Actions\BulkActionGroup::make([
-                    Tables\Actions\DeleteBulkAction::make(),
-                ]),
-            ]);
+            ->bulkActions([])
+            ->emptyStateHeading('No campuses found')
+            ->emptyStateDescription('Campuses are created and managed by tenants via the Onboarding Wizard and Campus Manager panel.')
+            ->defaultSort('created_at', 'desc');
     }
 
     public static function getRelations(): array
@@ -94,8 +124,8 @@ class CampusResource extends Resource
     {
         return [
             'index' => Pages\ListCampuses::route('/'),
-            'create' => Pages\CreateCampus::route('/create'),
-            'edit' => Pages\EditCampus::route('/{record}/edit'),
+            'view' => Pages\ViewCampus::route('/{record}'),
+            // Removed: 'create' and 'edit' - campuses are managed by tenant's Campus Manager
         ];
     }
 }

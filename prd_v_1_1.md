@@ -27,9 +27,29 @@ Digitize and streamline daily hostel operations for multi‑college environments
 ---
 
 ## 3. Tenancy & Roles
-**Tenancy model:** Shared DB (logical isolation via `tenant_id` on all rows), designed migration path to DB‑per‑tenant for VIPs.
+**Tenancy model:** Database-per-tenant architecture (complete data isolation via separate PostgreSQL databases per tenant).
 
 **Add‑ons (tenant‑level; default OFF):** Security (Gate), Sports, Laundry.
+
+### 3.1 Tenant Lifecycle Management
+- **Status:** `provisioning` (during onboarding) → `active` → `suspended` (non-payment/policy violation) → `archived` (cancelled) → `deleted` (hard delete after 30 days)
+- Super Admin can suspend tenant (blocks all logins, keeps data)
+- Super Admin can archive tenant (long-term inactive, hides from lists)
+- Super Admin can reactivate suspended/archived tenants
+- Soft delete with 30-day grace period before hard delete
+
+### 3.2 Subscription Management
+- **Offline sales model:** tenants are pre-paid customers
+- Subscription tracking: plan (Basic/Premium/Enterprise), amount, start/end dates, payment mode
+- No automated billing - manual tracking only
+- Payment notes field for offline payment details (bank transfer, cheque, transaction ID)
+- Default: 1-year subscription, Basic plan
+
+### 3.3 Tenant Creation
+- **ONLY via Onboarding Wizard** (Super Admin)
+- Wizard creates: Tenant + PostgreSQL Database + Campus + Hostel + Rooms + Default Staff (Rector + Campus Manager)
+- No manual tenant creation outside wizard
+- Completed wizard sets tenant status to `active`
 
 **Roles & Access Surfaces**
 - **Web (Filament):** Super Admin, Campus Manager, Rector, College Mgmt (read‑only).
@@ -42,8 +62,11 @@ Digitize and streamline daily hostel operations for multi‑college environments
 
 ## 4. Core Policies & Workflows
 ### 4.1 Onboarding (Super Admin)
-- Wizard: Tenant (codes + add‑ons) → Campus → Hostel (gender, curfew, visiting 16:00–19:00 default, overnight OFF) → Staff provisioning → Integrations → Import templates → Launch.  
-- **Ready checks:** Rector + Campus Manager present; at least one hostel with curfew; add‑ons chosen.
+- Wizard: Tenant (name, logo, rector details, subscription) → Campus → Hostel (gender, address, floors) → Launch
+- **Status:** `provisioning` during wizard, `active` on completion
+- **Ready checks:** Rector + Campus Manager present; at least one hostel with curfew; rooms configured
+- **No duplicate tenant creation** - Tenant Management is view/edit only (no create button)
+- Auto-creates: PostgreSQL database, default staff (Rector + Campus Manager), rooms based on floor configuration
 
 ### 4.2 Imports (Campus Manager)
 - **Mode:** Self‑serve via web; **Dry‑run → Commit**; ad‑hoc cadence; row fix SLA **48h**.  
