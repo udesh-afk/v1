@@ -8,6 +8,11 @@ return new class extends Migration
 {
     public function up(): void
     {
+        // Only run if attendance_logs table exists
+        if (!Schema::hasTable('attendance_logs')) {
+            return;
+        }
+        
         // Ensure both session_id and attendance_session_id exist in attendance_logs
         Schema::table('attendance_logs', function (Blueprint $table) {
             if (!Schema::hasColumn('attendance_logs', 'session_id')) {

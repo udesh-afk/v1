@@ -11,14 +11,14 @@ use Spatie\Permission\Models\Role;
 
 class StaffProvisioner
 {
-    public function provision(int $tenantId, array $staffData): void
+    public function provision(string|int $tenantId, array $staffData): void
     {
         foreach ($staffData as $staff) {
             $this->createStaffUser($tenantId, $staff);
         }
     }
 
-    private function createStaffUser(int $tenantId, array $staff): User
+    private function createStaffUser(string|int $tenantId, array $staff): User
     {
         $role = $staff['role'] ?? 'Staff';
         Role::findOrCreate($role);
@@ -33,7 +33,6 @@ class StaffProvisioner
             'phone' => $phone,
             'username' => $username,
             'email' => $staff['email'] ?? null,
-            'email_verified_at' => now(),
             'profile_photo_path' => $staff['profile_photo_path'] ?? null,
             'gender' => $staff['gender'] ?? null,
             'dob' => isset($staff['dob']) ? \Carbon\Carbon::createFromFormat('d-m-Y', $staff['dob'])->toDateString() : null,

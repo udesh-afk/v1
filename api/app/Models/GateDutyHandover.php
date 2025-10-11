@@ -11,8 +11,8 @@ class GateDutyHandover extends Model
     use HasFactory;
 
     protected $fillable = [
-        'tenant_id',
-        'hostel_id',
+        // 'tenant_id', // REMOVED - automatic isolation
+'hostel_id',
         'guard_id',
         'shift_start',
         'shift_end',
@@ -30,9 +30,13 @@ class GateDutyHandover extends Model
         'entries_processed' => 'integer',
     ];
 
-    public function tenant(): BelongsTo
+    /**
+     * Get the tenant this model belongs to.
+     * With database-per-tenant, tenant context is automatic.
+     */
+    public function tenant(): ?\App\Models\Tenant
     {
-        return $this->belongsTo(Tenant::class);
+        return tenancy()->tenant;
     }
 
     public function hostel(): BelongsTo

@@ -18,7 +18,7 @@ return new class extends Migration
             $t->unsignedBigInteger('user_id')->index();
             $t->string('platform', 16)->index(); // ios|android|web
             $t->string('token', 512)->unique();
-            $t->json('meta')->nullable();
+            $t->jsonb('meta')->nullable();
             $t->timestamps();
             $t->unique(['tenant_id','user_id','platform']);
         });

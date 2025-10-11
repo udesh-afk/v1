@@ -10,10 +10,11 @@ return new class extends Migration
     {
         Schema::create('campuses', function (Blueprint $table): void {
             $table->id();
-            $table->foreignId('tenant_id')->constrained()->cascadeOnDelete();
+            $table->string('tenant_id'); // UUID from tenants table
+            $table->foreign('tenant_id')->references('id')->on('tenants')->onDelete('cascade');
             $table->string('code');
             $table->string('name');
-            $table->json('address')->nullable();
+            $table->jsonb('address')->nullable();
             $table->timestamps();
 
             $table->unique(['tenant_id', 'code']);

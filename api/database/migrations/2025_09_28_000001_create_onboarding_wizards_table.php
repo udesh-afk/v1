@@ -10,11 +10,12 @@ return new class extends Migration
     {
         Schema::create('onboarding_wizards', function (Blueprint $table): void {
             $table->id();
-            $table->foreignId('tenant_id')->nullable()->constrained()->cascadeOnDelete();
+            $table->string('tenant_id')->nullable(); // UUID from tenants table
+            $table->foreign('tenant_id')->references('id')->on('tenants')->onDelete('cascade');
             $table->string('status', 32)->default('draft');
-            $table->json('payload')->nullable();
-            $table->json('ready_checks')->nullable();
-            $table->json('summary')->nullable();
+            $table->jsonb('payload')->nullable();
+            $table->jsonb('ready_checks')->nullable();
+            $table->jsonb('summary')->nullable();
             $table->timestamp('completed_at')->nullable();
             $table->timestamps();
         });

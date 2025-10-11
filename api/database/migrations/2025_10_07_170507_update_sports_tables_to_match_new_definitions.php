@@ -10,10 +10,11 @@ return new class extends Migration
     public function up(): void
     {
         // Recreate sports_events table with new columns
-        Schema::dropIfExists('sports_events');
+        DB::statement('DROP TABLE IF EXISTS sports_events CASCADE');
         Schema::create('sports_events', function (Blueprint $table): void {
             $table->id();
-            $table->foreignId('tenant_id')->constrained()->cascadeOnDelete();
+            $table->string('tenant_id'); // UUID from tenants table
+            $table->foreign('tenant_id')->references('id')->on('tenants')->onDelete('cascade');
             $table->foreignId('campus_id')->nullable()->constrained()->nullOnDelete();
             $table->foreignId('hostel_id')->nullable()->constrained()->nullOnDelete();
             $table->string('sport', 80);
@@ -26,7 +27,7 @@ return new class extends Migration
             $table->string('venue', 160)->nullable();
             $table->enum('status', ['scheduled', 'ongoing', 'completed', 'cancelled'])->default('scheduled');
             $table->unsignedInteger('capacity')->default(0);
-            $table->json('metadata')->nullable();
+            $table->jsonb('metadata')->nullable();
             $table->timestamps();
 
             $table->index(['tenant_id', 'scheduled_at']);
@@ -34,10 +35,11 @@ return new class extends Migration
         });
 
         // Recreate sports_enrollments table with new columns
-        Schema::dropIfExists('sports_enrollments');
+        DB::statement('DROP TABLE IF EXISTS sports_enrollments CASCADE');
         Schema::create('sports_enrollments', function (Blueprint $table): void {
             $table->id();
-            $table->foreignId('tenant_id')->constrained()->cascadeOnDelete();
+            $table->string('tenant_id'); // UUID from tenants table
+            $table->foreign('tenant_id')->references('id')->on('tenants')->onDelete('cascade');
             $table->foreignId('sports_event_id')->constrained('sports_events')->cascadeOnDelete();
             $table->foreignId('student_id')->constrained()->cascadeOnDelete();
             $table->enum('status', ['registered', 'waitlisted', 'attended', 'no_show', 'cancelled'])->default('registered');
@@ -45,7 +47,7 @@ return new class extends Migration
             $table->timestamp('attended_at')->nullable();
             $table->integer('waitlist_position')->nullable();
             $table->text('notes')->nullable();
-            $table->json('metadata')->nullable();
+            $table->jsonb('metadata')->nullable();
             $table->timestamps();
 
             $table->unique(['sports_event_id', 'student_id']);
@@ -53,10 +55,11 @@ return new class extends Migration
         });
 
         // Recreate sports_equipment_loans table with new columns
-        Schema::dropIfExists('sports_equipment_loans');
+        DB::statement('DROP TABLE IF EXISTS sports_equipment_loans CASCADE');
         Schema::create('sports_equipment_loans', function (Blueprint $table): void {
             $table->id();
-            $table->foreignId('tenant_id')->constrained()->cascadeOnDelete();
+            $table->string('tenant_id'); // UUID from tenants table
+            $table->foreign('tenant_id')->references('id')->on('tenants')->onDelete('cascade');
             $table->foreignId('student_id')->constrained()->cascadeOnDelete();
             $table->string('item_name', 120);
             $table->text('item_description')->nullable();
@@ -67,7 +70,7 @@ return new class extends Migration
             $table->text('condition_notes')->nullable();
             $table->text('return_condition_notes')->nullable();
             $table->enum('status', ['checked_out', 'returned', 'overdue', 'lost', 'damaged'])->default('checked_out');
-            $table->json('metadata')->nullable();
+            $table->jsonb('metadata')->nullable();
             $table->timestamps();
 
             $table->index(['tenant_id', 'item_name']);
@@ -77,8 +80,8 @@ return new class extends Migration
 
     public function down(): void
     {
-        Schema::dropIfExists('sports_equipment_loans');
-        Schema::dropIfExists('sports_enrollments');
-        Schema::dropIfExists('sports_events');
+        DB::statement('DROP TABLE IF EXISTS sports_equipment_loans CASCADE');
+        DB::statement('DROP TABLE IF EXISTS sports_enrollments CASCADE');
+        DB::statement('DROP TABLE IF EXISTS sports_events CASCADE');
     }
 };

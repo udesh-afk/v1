@@ -30,9 +30,10 @@ class AttendanceComplianceReport
 
             // Calculate average closure time using DB aggregation
             // Using selectRaw to calculate hours difference in database
+            // PostgreSQL: EXTRACT(EPOCH FROM (closed_at - created_at))/3600 converts difference to hours
             $avgClosureTimeResult = (clone $query)
                 ->whereNotNull('closed_at')
-                ->selectRaw('AVG(TIMESTAMPDIFF(HOUR, created_at, closed_at)) as avg_hours')
+                ->selectRaw('AVG(EXTRACT(EPOCH FROM (closed_at - created_at))/3600) as avg_hours')
                 ->first();
 
             $avgClosureTime = $avgClosureTimeResult?->avg_hours

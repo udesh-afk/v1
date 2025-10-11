@@ -13,7 +13,8 @@ return new class extends Migration
     {
         Schema::create('incidents', function (Blueprint $table) {
             $table->id();
-            $table->foreignId('tenant_id')->constrained('tenants')->onDelete('cascade');
+            $table->string('tenant_id'); // UUID from tenants table
+            $table->foreign('tenant_id')->references('id')->on('tenants')->onDelete('cascade');
             $table->foreignId('hostel_id')->constrained('hostels')->onDelete('cascade');
             $table->enum('type', ['LateReturn', 'MissedAttendance', 'EmergencyExit', 'Security'])->default('Security');
             $table->foreignId('student_id')->nullable()->constrained('students')->onDelete('cascade');
@@ -24,7 +25,7 @@ return new class extends Migration
             $table->foreignId('closed_by')->nullable()->constrained('users')->onDelete('set null');
             $table->timestamp('closed_at')->nullable();
             $table->text('closure_note')->nullable();
-            $table->json('metadata')->nullable(); // Additional context (e.g., gate_entry_id, attendance_session_id)
+            $table->jsonb('metadata')->nullable(); // Additional context (e.g., gate_entry_id, attendance_session_id)
             $table->timestamps();
 
             // Indexes

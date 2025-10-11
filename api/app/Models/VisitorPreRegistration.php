@@ -12,8 +12,8 @@ class VisitorPreRegistration extends Model
     use HasFactory;
 
     protected $fillable = [
-        'tenant_id',
-        'hostel_id',
+        // 'tenant_id', // REMOVED - automatic isolation
+'hostel_id',
         'student_id',
         'guest_name',
         'guest_phone',
@@ -26,9 +26,13 @@ class VisitorPreRegistration extends Model
         'visiting_date' => 'date',
     ];
 
-    public function tenant(): BelongsTo
+    /**
+     * Get the tenant this model belongs to.
+     * With database-per-tenant, tenant context is automatic.
+     */
+    public function tenant(): ?\App\Models\Tenant
     {
-        return $this->belongsTo(Tenant::class);
+        return tenancy()->tenant;
     }
 
     public function hostel(): BelongsTo

@@ -13,7 +13,7 @@ return new class extends Migration
     {
         Schema::create('guest_visits', function (Blueprint $table) {
             $table->id();
-            $table->unsignedBigInteger('tenant_id');
+            $table->string('tenant_id'); // UUID from tenants table
             $table->unsignedBigInteger('hostel_id');
             $table->unsignedBigInteger('student_id');
             $table->string('name', 120);

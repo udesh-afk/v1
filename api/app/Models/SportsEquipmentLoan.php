@@ -12,8 +12,8 @@ class SportsEquipmentLoan extends Model
     use HasFactory;
 
     protected $fillable = [
-        'tenant_id',
-        'student_id',
+        // 'tenant_id', // REMOVED - automatic isolation
+'student_id',
         'item_name',
         'item_description',
         'quantity',

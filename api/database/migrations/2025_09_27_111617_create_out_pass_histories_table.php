@@ -10,7 +10,8 @@ return new class extends Migration
     {
         Schema::create('out_pass_histories', function (Blueprint $table): void {
             $table->id();
-            $table->foreignId('tenant_id')->constrained()->cascadeOnDelete();
+            $table->string('tenant_id'); // UUID from tenants table
+            $table->foreign('tenant_id')->references('id')->on('tenants')->onDelete('cascade');
             $table->foreignId('out_pass_id')->constrained('out_passes')->cascadeOnDelete();
             $table->foreignId('acted_by')->nullable()->constrained('users')->nullOnDelete();
             $table->string('from_status', 20)->nullable();

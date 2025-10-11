@@ -18,7 +18,8 @@ return new class extends Migration
         Schema::dropIfExists('laundry_requests');
         Schema::create('laundry_requests', function (Blueprint $table): void {
             $table->id();
-            $table->foreignId('tenant_id')->constrained()->cascadeOnDelete();
+            $table->string('tenant_id'); // UUID from tenants table
+            $table->foreign('tenant_id')->references('id')->on('tenants')->onDelete('cascade');
             $table->foreignId('campus_id')->nullable()->constrained()->nullOnDelete();
             $table->foreignId('hostel_id')->nullable()->constrained()->nullOnDelete();
             $table->foreignId('student_id')->constrained()->cascadeOnDelete();
@@ -37,7 +38,7 @@ return new class extends Migration
             $table->text('special_instructions')->nullable();
             $table->text('collection_notes')->nullable();
             $table->text('delivery_notes')->nullable();
-            $table->json('metadata')->nullable();
+            $table->jsonb('metadata')->nullable();
             $table->timestamps();
 
             $table->index(['tenant_id', 'status']);
@@ -45,10 +46,12 @@ return new class extends Migration
         });
 
         // Recreate laundry_cycles table with correct enum values and new columns
-        Schema::dropIfExists('laundry_cycles');
+        // PostgreSQL: Use CASCADE to drop dependent foreign keys
+        \DB::statement('DROP TABLE IF EXISTS laundry_cycles CASCADE');
         Schema::create('laundry_cycles', function (Blueprint $table): void {
             $table->id();
-            $table->foreignId('tenant_id')->constrained()->cascadeOnDelete();
+            $table->string('tenant_id'); // UUID from tenants table
+            $table->foreign('tenant_id')->references('id')->on('tenants')->onDelete('cascade');
             $table->foreignId('hostel_id')->nullable()->constrained()->nullOnDelete();
             $table->string('machine_label', 40);
             $table->enum('status', [
@@ -58,7 +61,7 @@ return new class extends Migration
             $table->timestamp('completed_at')->nullable();
             $table->timestamp('estimated_completion_at')->nullable();
             $table->timestamp('actual_completion_at')->nullable();
-            $table->json('metadata')->nullable();
+            $table->jsonb('metadata')->nullable();
             $table->text('cycle_notes')->nullable();
             $table->foreignId('operator_id')->nullable()->constrained('users')->nullOnDelete();
             $table->timestamps();
@@ -75,13 +78,14 @@ return new class extends Migration
 
         Schema::create('laundry_cycles', function (Blueprint $table): void {
             $table->id();
-            $table->foreignId('tenant_id')->constrained()->cascadeOnDelete();
+            $table->string('tenant_id'); // UUID from tenants table
+            $table->foreign('tenant_id')->references('id')->on('tenants')->onDelete('cascade');
             $table->foreignId('hostel_id')->nullable()->constrained()->nullOnDelete();
             $table->string('machine_label', 40);
             $table->enum('status', ['scheduled', 'in_progress', 'completed'])->default('scheduled');
             $table->timestamp('started_at')->nullable();
             $table->timestamp('completed_at')->nullable();
-            $table->json('metadata')->nullable();
+            $table->jsonb('metadata')->nullable();
             $table->timestamps();
 
             $table->index(['tenant_id', 'status']);
@@ -89,7 +93,8 @@ return new class extends Migration
 
         Schema::create('laundry_requests', function (Blueprint $table): void {
             $table->id();
-            $table->foreignId('tenant_id')->constrained()->cascadeOnDelete();
+            $table->string('tenant_id'); // UUID from tenants table
+            $table->foreign('tenant_id')->references('id')->on('tenants')->onDelete('cascade');
             $table->foreignId('campus_id')->nullable()->constrained()->nullOnDelete();
             $table->foreignId('hostel_id')->nullable()->constrained()->nullOnDelete();
             $table->foreignId('student_id')->constrained()->cascadeOnDelete();
@@ -101,7 +106,7 @@ return new class extends Migration
             $table->timestamp('ready_at')->nullable();
             $table->timestamp('completed_at')->nullable();
             $table->text('special_instructions')->nullable();
-            $table->json('metadata')->nullable();
+            $table->jsonb('metadata')->nullable();
             $table->timestamps();
 
             $table->index(['tenant_id', 'status']);

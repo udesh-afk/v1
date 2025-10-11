@@ -53,6 +53,7 @@ class Tenant extends BaseTenant implements TenantWithDatabase
             'addon_sports',
             'addon_laundry',
             'settings',
+            'data', // Required by stancl/tenancy
         ];
     }
 

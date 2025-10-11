@@ -13,9 +13,10 @@ return new class extends Migration
     {
         Schema::create('gate_duty_handovers', function (Blueprint $table) {
             $table->id();
-            $table->foreignId('tenant_id')->constrained()->cascadeOnDelete();
+            $table->string('tenant_id'); // UUID from tenants table
+            $table->foreign('tenant_id')->references('id')->on('tenants')->onDelete('cascade');
             $table->foreignId('hostel_id')->constrained()->cascadeOnDelete();
-            $table->foreignId('guard_id')->constrained()->cascadeOnDelete();
+            $table->foreignId('guard_id')->constrained('users')->cascadeOnDelete(); // Guard is a user
             $table->timestamp('shift_start');
             $table->timestamp('shift_end');
             $table->text('notes')->nullable();

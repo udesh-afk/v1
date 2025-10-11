@@ -10,7 +10,8 @@ return new class extends Migration
     {
         Schema::create('tickets', function (Blueprint $table) {
             $table->id();
-            $table->foreignId('tenant_id')->constrained()->onDelete('cascade');
+            $table->string('tenant_id'); // UUID from tenants table
+            $table->foreign('tenant_id')->references('id')->on('tenants')->onDelete('cascade');
             $table->foreignId('hostel_id')->constrained()->onDelete('cascade');
             $table->enum('category', ['housekeeping', 'maintenance', 'security', 'laundry', 'other'])->default('other');
             $table->enum('priority', ['low', 'medium', 'high'])->default('medium');
@@ -20,7 +21,7 @@ return new class extends Migration
             $table->foreignId('assignee_user_id')->nullable()->constrained('users')->onDelete('set null');
             $table->string('title', 160);
             $table->text('description');
-            $table->json('photos')->nullable();
+            $table->jsonb('photos')->nullable();
             $table->datetime('sla_due_at')->nullable();
             $table->datetime('closed_at')->nullable();
             $table->foreignId('created_by_user_id')->constrained('users')->onDelete('cascade');

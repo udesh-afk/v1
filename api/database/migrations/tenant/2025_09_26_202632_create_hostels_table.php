@@ -21,7 +21,7 @@ $table->foreignId('campus_id')->constrained()->cascadeOnDelete();
             $table->boolean('overnight_enabled')->default(false);
             $table->time('visiting_start')->nullable();
             $table->time('visiting_end')->nullable();
-            $table->json('settings')->nullable();
+            $table->jsonb('settings')->nullable();
             $table->timestamps();
 
             $table->unique('code'); // tenant_id removed from index

@@ -12,8 +12,8 @@ class AuditLog extends Model
     use HasFactory;
 
     protected $fillable = [
-        'tenant_id',
-        'user_id',
+        // 'tenant_id', // REMOVED - automatic isolation
+'user_id',
         'action',
         'auditable_type',
         'auditable_id',
@@ -26,9 +26,13 @@ class AuditLog extends Model
         'meta' => 'array',
     ];
 
-    public function tenant(): BelongsTo
+    /**
+     * Get the tenant this model belongs to.
+     * With database-per-tenant, tenant context is automatic.
+     */
+    public function tenant(): ?\App\Models\Tenant
     {
-        return $this->belongsTo(Tenant::class);
+        return tenancy()->tenant;
     }
 
     public function user(): BelongsTo

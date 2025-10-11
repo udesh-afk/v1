@@ -17,7 +17,7 @@ return new class extends Migration
             $table->string('event_type', 100); // payment.captured, payment.failed, etc.
             $table->string('event_id', 255)->unique(); // For idempotency
             $table->boolean('valid_signature')->default(false);
-            $table->json('payload')->nullable();
+            $table->jsonb('payload')->nullable();
             $table->timestamp('received_at');
             $table->timestamps();
 

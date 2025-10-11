@@ -12,8 +12,8 @@ class RoomAllocation extends Model
     use HasFactory;
 
     protected $fillable = [
-        'tenant_id',
-        'student_id',
+        // 'tenant_id', // REMOVED - automatic isolation
+'student_id',
         'room_bed_id',
         'hostel_id',
         'effective_from',
@@ -32,9 +32,13 @@ class RoomAllocation extends Model
         'is_active' => true,
     ];
 
-    public function tenant(): BelongsTo
+    /**
+     * Get the tenant this model belongs to.
+     * With database-per-tenant, tenant context is automatic.
+     */
+    public function tenant(): ?\App\Models\Tenant
     {
-        return $this->belongsTo(Tenant::class);
+        return tenancy()->tenant;
     }
 
     public function student(): BelongsTo

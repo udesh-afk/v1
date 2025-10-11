@@ -10,7 +10,8 @@ return new class extends Migration
     {
         Schema::create('students', function (Blueprint $table): void {
             $table->id();
-            $table->foreignId('tenant_id')->constrained()->cascadeOnDelete();
+            $table->string('tenant_id'); // UUID from tenants table
+            $table->foreign('tenant_id')->references('id')->on('tenants')->onDelete('cascade');
             $table->foreignId('user_id')->constrained()->cascadeOnDelete();
             $table->foreignId('hostel_id')->nullable()->constrained()->nullOnDelete();
             $table->string('map_student_id')->unique();
@@ -19,9 +20,9 @@ return new class extends Migration
             $table->string('program')->nullable();
             $table->unsignedTinyInteger('year_of_study')->nullable();
             $table->unsignedSmallInteger('admission_year')->nullable();
-            $table->json('guardian')->nullable();
-            $table->json('medical_notes')->nullable();
-            $table->json('correspondence_address')->nullable();
+            $table->jsonb('guardian')->nullable();
+            $table->jsonb('medical_notes')->nullable();
+            $table->jsonb('correspondence_address')->nullable();
             $table->timestamps();
 
             $table->unique(['tenant_id', 'student_uid']);

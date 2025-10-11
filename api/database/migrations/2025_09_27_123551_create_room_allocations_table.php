@@ -13,7 +13,8 @@ return new class extends Migration
     {
         Schema::create('room_allocations', function (Blueprint $table): void {
             $table->id();
-            $table->foreignId('tenant_id')->constrained()->cascadeOnDelete();
+            $table->string('tenant_id'); // UUID from tenants table
+            $table->foreign('tenant_id')->references('id')->on('tenants')->onDelete('cascade');
             $table->foreignId('student_id')->constrained()->cascadeOnDelete();
             $table->foreignId('room_bed_id')->constrained('room_beds')->cascadeOnDelete();
             $table->foreignId('hostel_id')->constrained()->cascadeOnDelete();

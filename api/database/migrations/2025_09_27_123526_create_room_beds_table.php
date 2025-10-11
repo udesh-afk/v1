@@ -10,14 +10,15 @@ return new class extends Migration
     {
         Schema::create('room_beds', function (Blueprint $table): void {
             $table->id();
-            $table->foreignId('tenant_id')->constrained()->cascadeOnDelete();
+            $table->string('tenant_id'); // UUID from tenants table
+            $table->foreign('tenant_id')->references('id')->on('tenants')->onDelete('cascade');
             $table->foreignId('room_id')->constrained('rooms')->cascadeOnDelete();
             $table->foreignId('hostel_id')->constrained()->cascadeOnDelete();
             $table->string('code', 16);
             $table->string('status', 20)->default('available');
             $table->timestamp('occupied_at')->nullable();
             $table->timestamp('released_at')->nullable();
-            $table->json('meta')->nullable();
+            $table->jsonb('meta')->nullable();
             $table->timestamps();
 
             $table->unique(['tenant_id', 'room_id', 'code']);

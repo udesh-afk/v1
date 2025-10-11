@@ -12,8 +12,8 @@ class RoomBed extends Model
     use HasFactory;
 
     protected $fillable = [
-        'tenant_id',
-        'room_id',
+        // 'tenant_id', // REMOVED - automatic isolation
+'room_id',
         'hostel_id',
         'code',
         'status',
@@ -28,9 +28,13 @@ class RoomBed extends Model
         'meta' => 'array',
     ];
 
-    public function tenant(): BelongsTo
+    /**
+     * Get the tenant this model belongs to.
+     * With database-per-tenant, tenant context is automatic.
+     */
+    public function tenant(): ?\App\Models\Tenant
     {
-        return $this->belongsTo(Tenant::class);
+        return tenancy()->tenant;
     }
 
     public function room(): BelongsTo

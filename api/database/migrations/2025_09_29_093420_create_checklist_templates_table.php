@@ -10,10 +10,11 @@ return new class extends Migration
     {
         Schema::create('checklist_templates', function (Blueprint $table): void {
             $table->id();
-            $table->foreignId('tenant_id')->constrained()->cascadeOnDelete();
+            $table->string('tenant_id'); // UUID from tenants table
+            $table->foreign('tenant_id')->references('id')->on('tenants')->onDelete('cascade');
             $table->string('role');
             $table->string('title', 120);
-            $table->json('tasks');
+            $table->jsonb('tasks');
             $table->boolean('active')->default(true);
             $table->foreignId('created_by_user_id')->constrained('users');
             $table->timestamps();

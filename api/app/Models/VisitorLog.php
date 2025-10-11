@@ -11,8 +11,8 @@ class VisitorLog extends Model
     use HasFactory;
 
     protected $fillable = [
-        'tenant_id',
-        'hostel_id',
+        // 'tenant_id', // REMOVED - automatic isolation
+'hostel_id',
         'pre_registration_id',
         'guest_name',
         'guest_phone',
@@ -26,9 +26,13 @@ class VisitorLog extends Model
         'occurred_at' => 'datetime',
     ];
 
-    public function tenant(): BelongsTo
+    /**
+     * Get the tenant this model belongs to.
+     * With database-per-tenant, tenant context is automatic.
+     */
+    public function tenant(): ?\App\Models\Tenant
     {
-        return $this->belongsTo(Tenant::class);
+        return tenancy()->tenant;
     }
 
     public function hostel(): BelongsTo
@@ -60,7 +64,8 @@ class VisitorLog extends Model
         ?string $reason = null
     ): self {
         return self::create([
-            'tenant_id' => $tenantId,
+        // 'tenant_id', // REMOVED - automatic isolation
+=> $tenantId,
             'hostel_id' => $hostelId,
             'guard_id' => $guardId,
             'guest_name' => $guestName,

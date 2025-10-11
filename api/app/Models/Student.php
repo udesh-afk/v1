@@ -7,12 +7,20 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
+/**
+ * Student Model (Tenant Database)
+ * 
+ * Stored in tenant database - automatic isolation by database.
+ * NO tenant_id needed with database-per-tenant architecture.
+ */
 class Student extends Model
 {
     use HasFactory;
 
     protected $fillable = [
-        'tenant_id',
+        //
+        // 'tenant_id', // REMOVED - automatic isolation
+// REMOVED - automatic isolation
         'user_id',
         'hostel_id',
         'map_student_id',
@@ -32,9 +40,13 @@ class Student extends Model
         'correspondence_address' => 'array',
     ];
 
-    public function tenant(): BelongsTo
+    /**
+     * Get the tenant this student belongs to.
+     * With database-per-tenant, tenant context is automatic.
+     */
+    public function tenant(): ?\App\Models\Tenant
     {
-        return $this->belongsTo(Tenant::class);
+        return tenancy()->tenant;
     }
 
     public function user(): BelongsTo

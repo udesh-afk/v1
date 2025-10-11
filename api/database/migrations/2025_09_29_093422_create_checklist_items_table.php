@@ -10,13 +10,14 @@ return new class extends Migration
     {
         Schema::create('checklist_items', function (Blueprint $table): void {
             $table->id();
-            $table->foreignId('tenant_id')->constrained()->cascadeOnDelete();
+            $table->string('tenant_id'); // UUID from tenants table
+            $table->foreign('tenant_id')->references('id')->on('tenants')->onDelete('cascade');
             $table->foreignId('instance_id')->constrained('checklist_instances')->cascadeOnDelete();
             $table->string('code');
             $table->string('label');
             $table->string('state')->default('Pending');
             $table->text('comment')->nullable();
-            $table->json('photo_urls')->nullable();
+            $table->jsonb('photo_urls')->nullable();
             $table->timestamp('completed_at')->nullable();
             $table->timestamps();
 

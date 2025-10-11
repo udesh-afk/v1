@@ -16,6 +16,7 @@ return new class extends Migration
             $table->string('phone')->unique();
             $table->string('name');
             $table->string('email')->nullable();
+            $table->string('password'); // Required for authentication
             $table->string('kind');
             $table->boolean('archived')->default(false);
             $table->timestamp('archived_at')->nullable();

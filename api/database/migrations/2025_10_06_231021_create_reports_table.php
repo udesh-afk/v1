@@ -13,9 +13,9 @@ return new class extends Migration
     {
         Schema::create('reports', function (Blueprint $table) {
             $table->id();
-            $table->unsignedBigInteger('tenant_id')->index();
+            $table->string('tenant_id')->index(); // UUID from tenants table
             $table->string('name'); // e.g. hostel_performance
-            $table->json('params'); // {"from":"...","to":"...","hostel_id":null}
+            $table->jsonb('params'); // {"from":"...","to":"...","hostel_id":null}
             $table->string('status')->default('queued'); // queued|running|done|failed
             $table->string('storage_path')->nullable();
             $table->text('error')->nullable();
