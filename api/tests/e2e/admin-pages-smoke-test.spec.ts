@@ -32,6 +32,7 @@ test.describe('Admin Pages Smoke Test - PostgreSQL', () => {
         { name: 'Hostels', url: '/admin/admin/hostels', expected: 200 },
         { name: 'Students', url: '/admin/admin/students', expected: 200 },
         { name: 'Staff Users', url: '/admin/admin/staff-users', expected: 200 },
+        { name: 'Staff Management', url: '/admin/admin/staff-managements', expected: 200 },
         { name: 'Report Index', url: '/admin/report-index', expected: 200 },
         { name: 'System Configuration', url: '/admin/system-configuration', expected: 200 },
     ];

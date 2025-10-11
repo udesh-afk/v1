@@ -51,10 +51,20 @@ Digitize and streamline daily hostel operations for multi‑college environments
 - No manual tenant creation outside wizard
 - Completed wizard sets tenant status to `active`
 
+### 3.4 Staff Assignment (MAP HMS Team)
+- **Staff are MAP HMS employees**, assigned by Super Admin
+- Super Admin manages all staff via Staff Management resource
+- Each staff has ONE active hostel assignment at any time
+- Supports cross-tenant reassignment (e.g., MIT → IIT)
+- Role + Hostel assigned together (atomic operation)
+- Staff without active assignment **cannot access mobile app**
+- Complete audit trail: who assigned, when, why, revocation history
+- Notifications sent on assignment/reassignment (email, SMS, push)
+
 **Roles & Access Surfaces**
-- **Web (Filament):** Super Admin, Campus Manager, Rector, College Mgmt (read‑only).
+- **Web (Filament):** Super Admin (full system access), Campus Manager (tenant admin), Rector (tenant representative with web + mobile access), College Mgmt (read‑only).
 - **Mobile — Student App (RN):** Student-only experience (self-service out-pass, payments, notices, tickets). Bundle ID: `com.mapmars.hmsstudent`. Authentication restricted to Student role only; attempting to log in with a staff role displays an error and forces logout.
-- **Mobile — Staff App (RN):** Warden; Guard (add‑on); HK Supervisor; R&M Supervisor; Laundry Manager (add‑on); Sports Manager (add‑on); Rector (mobile approvals companion); Super Admin (diagnostics). Bundle ID: `com.mapmars.hmsstaff`. Authentication restricted to operational roles; attempting to log in with a Student role displays an error and forces logout.
+- **Mobile — Staff App (RN):** Campus Manager (web + mobile), Rector (web + mobile approvals), Warden, Guard (add‑on), HK Supervisor, R&M Supervisor, Laundry Manager (add‑on), Sports Manager (add‑on), Super Admin (diagnostics). Bundle ID: `com.mapmars.hmsstaff`. Authentication restricted to operational roles; attempting to log in with a Student role displays an error and forces logout. **Note:** Staff must have active hostel assignment to access mobile app (enforced by assignment validation).
 
 **Device policy:** Two distinct mobile binaries enforce role separation at the application level. Student App and Staff App are distributed as separate downloads on app stores. Each app validates role on login and bootstrap, rejecting unsupported roles immediately. **One active device per user per app variant.** Audit logs include `device_name` field to distinguish student-app vs staff-app authentications.
 
