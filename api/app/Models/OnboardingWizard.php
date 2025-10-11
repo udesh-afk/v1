@@ -11,8 +11,8 @@ class OnboardingWizard extends Model
     use HasFactory;
 
     protected $fillable = [
-        'tenant_id',
-        'status',
+        // 'tenant_id', // REMOVED - automatic isolation
+'status',
         'payload',
         'ready_checks',
         'summary',
@@ -30,8 +30,12 @@ class OnboardingWizard extends Model
         'status' => 'draft',
     ];
 
-    public function tenant(): BelongsTo
+    /**
+     * Get the tenant this model belongs to.
+     * With database-per-tenant, tenant context is automatic.
+     */
+    public function tenant(): ?\App\Models\Tenant
     {
-        return $this->belongsTo(Tenant::class);
+        return tenancy()->tenant;
     }
 }

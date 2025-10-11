@@ -11,8 +11,8 @@ class RoomBlockedBed extends Model
     use HasFactory;
 
     protected $fillable = [
-        'tenant_id',
-        'room_bed_id',
+        // 'tenant_id', // REMOVED - automatic isolation
+'room_bed_id',
         'blocked_by',
         'reason',
         'effective_from',

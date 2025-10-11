@@ -21,9 +21,9 @@ $table->foreignId('user_id')->constrained()->cascadeOnDelete();
             $table->string('program')->nullable();
             $table->unsignedTinyInteger('year_of_study')->nullable();
             $table->unsignedSmallInteger('admission_year')->nullable();
-            $table->json('guardian')->nullable();
-            $table->json('medical_notes')->nullable();
-            $table->json('correspondence_address')->nullable();
+            $table->text('guardian')->nullable(); // Encrypted - stored as text, not JSONB
+            $table->text('medical_notes')->nullable(); // Encrypted - stored as text, not JSONB
+            $table->jsonb('correspondence_address')->nullable();
             $table->timestamps();
 
             $table->unique('student_uid'); // tenant_id removed from index

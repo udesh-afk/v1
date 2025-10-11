@@ -12,8 +12,8 @@ class SportsEnrollment extends Model
     use HasFactory;
 
     protected $fillable = [
-        'tenant_id',
-        'sports_event_id',
+        // 'tenant_id', // REMOVED - automatic isolation
+'sports_event_id',
         'student_id',
         'status',
         'enrolled_at',

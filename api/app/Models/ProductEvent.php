@@ -12,8 +12,8 @@ class ProductEvent extends Model
     use HasFactory;
 
     protected $fillable = [
-        'tenant_id',
-        'campus_id',
+        // 'tenant_id', // REMOVED - automatic isolation
+'campus_id',
         'hostel_id',
         'user_id',
         'role',
@@ -29,9 +29,13 @@ class ProductEvent extends Model
         'happened_at' => 'datetime',
     ];
 
-    public function tenant(): BelongsTo
+    /**
+     * Get the tenant this model belongs to.
+     * With database-per-tenant, tenant context is automatic.
+     */
+    public function tenant(): ?\App\Models\Tenant
     {
-        return $this->belongsTo(Tenant::class);
+        return tenancy()->tenant;
     }
 
     public function campus(): BelongsTo

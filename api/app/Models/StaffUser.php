@@ -17,4 +17,13 @@ class StaffUser extends User
     {
         return $query->where('kind', '!=', 'student');
     }
+    
+    /**
+     * Relationship to tenant (central DB - stancl/tenancy)
+     * Note: For Super Admin viewing in central panel, uses BelongsTo relationship
+     */
+    public function tenantRelation()
+    {
+        return $this->belongsTo(Tenant::class, 'tenant_id');
+    }
 }

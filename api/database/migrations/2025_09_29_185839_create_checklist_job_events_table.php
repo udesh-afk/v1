@@ -10,7 +10,7 @@ return new class extends Migration
     {
         Schema::create('checklist_job_events', function (Blueprint $table): void {
             $table->id();
-            $table->unsignedBigInteger('tenant_id');
+            $table->string('tenant_id'); // UUID from tenants table
             $table->unsignedBigInteger('instance_id');
             $table->string('event_type'); // 'reminder' or 'escalation'
             $table->string('phase')->nullable(); // 'T-60' | 'T-15' | NULL (for escalation)

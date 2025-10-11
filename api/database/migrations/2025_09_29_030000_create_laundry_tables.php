@@ -10,13 +10,14 @@ return new class extends Migration
     {
         Schema::create('laundry_cycles', function (Blueprint $table): void {
             $table->id();
-            $table->foreignId('tenant_id')->constrained()->cascadeOnDelete();
+            $table->string('tenant_id'); // UUID from tenants table
+            $table->foreign('tenant_id')->references('id')->on('tenants')->onDelete('cascade');
             $table->foreignId('hostel_id')->nullable()->constrained()->nullOnDelete();
             $table->string('machine_label', 40);
             $table->enum('status', ['scheduled', 'in_progress', 'completed'])->default('scheduled');
             $table->timestamp('started_at')->nullable();
             $table->timestamp('completed_at')->nullable();
-            $table->json('metadata')->nullable();
+            $table->jsonb('metadata')->nullable();
             $table->timestamps();
 
             $table->index(['tenant_id', 'status']);
@@ -24,7 +25,8 @@ return new class extends Migration
 
         Schema::create('laundry_requests', function (Blueprint $table): void {
             $table->id();
-            $table->foreignId('tenant_id')->constrained()->cascadeOnDelete();
+            $table->string('tenant_id'); // UUID from tenants table
+            $table->foreign('tenant_id')->references('id')->on('tenants')->onDelete('cascade');
             $table->foreignId('campus_id')->nullable()->constrained()->nullOnDelete();
             $table->foreignId('hostel_id')->nullable()->constrained()->nullOnDelete();
             $table->foreignId('student_id')->constrained()->cascadeOnDelete();
@@ -36,7 +38,7 @@ return new class extends Migration
             $table->timestamp('ready_at')->nullable();
             $table->timestamp('completed_at')->nullable();
             $table->text('special_instructions')->nullable();
-            $table->json('metadata')->nullable();
+            $table->jsonb('metadata')->nullable();
             $table->timestamps();
 
             $table->index(['tenant_id', 'status']);

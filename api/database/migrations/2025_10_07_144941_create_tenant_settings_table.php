@@ -14,7 +14,7 @@ return new class extends Migration
         if (!Schema::hasTable('tenant_settings')) {
             Schema::create('tenant_settings', function (Blueprint $table) {
                 $table->id();
-                $table->unsignedBigInteger('tenant_id');
+                $table->string('tenant_id'); // UUID from tenants table
                 $table->string('key');
                 $table->text('value');
                 $table->timestamps();

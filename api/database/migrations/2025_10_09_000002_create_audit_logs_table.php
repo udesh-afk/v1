@@ -13,12 +13,13 @@ return new class extends Migration
     {
         Schema::create('audit_logs', function (Blueprint $table) {
             $table->id();
-            $table->foreignId('tenant_id')->constrained('tenants')->onDelete('cascade');
+            $table->string('tenant_id'); // UUID from tenants table
+            $table->foreign('tenant_id')->references('id')->on('tenants')->onDelete('cascade');
             $table->foreignId('user_id')->nullable()->constrained('users')->onDelete('set null');
             $table->string('action', 100); // login, approval, pii_reveal, mark_as_paid, export, etc.
             $table->string('auditable_type', 100)->nullable();
             $table->unsignedBigInteger('auditable_id')->nullable();
-            $table->json('meta')->nullable(); // Additional context
+            $table->jsonb('meta')->nullable(); // Additional context
             $table->ipAddress('ip_address')->nullable();
             $table->string('user_agent', 500)->nullable();
             $table->timestamps();

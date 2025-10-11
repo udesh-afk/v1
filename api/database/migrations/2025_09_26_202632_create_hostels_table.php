@@ -10,7 +10,8 @@ return new class extends Migration
     {
         Schema::create('hostels', function (Blueprint $table): void {
             $table->id();
-            $table->foreignId('tenant_id')->constrained()->cascadeOnDelete();
+            $table->string('tenant_id'); // UUID from tenants table
+            $table->foreign('tenant_id')->references('id')->on('tenants')->onDelete('cascade');
             $table->foreignId('campus_id')->constrained()->cascadeOnDelete();
             $table->string('code');
             $table->string('name');
@@ -19,7 +20,7 @@ return new class extends Migration
             $table->boolean('overnight_enabled')->default(false);
             $table->time('visiting_start')->nullable();
             $table->time('visiting_end')->nullable();
-            $table->json('settings')->nullable();
+            $table->jsonb('settings')->nullable();
             $table->timestamps();
 
             $table->unique(['tenant_id', 'code']);

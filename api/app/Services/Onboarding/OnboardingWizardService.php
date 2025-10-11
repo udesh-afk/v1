@@ -45,10 +45,31 @@ class OnboardingWizardService
             return $wizard;
         }
 
-        return DB::transaction(function () use ($wizard) {
-            $payload = $wizard->payload ?? [];
+        $payload = $wizard->payload ?? [];
 
-            $tenant = $this->createTenant($payload['tenant'] ?? []);
+        // Step 1: Create tenant (PostgreSQL: CREATE DATABASE cannot run inside transaction)
+        $tenant = $this->createTenant($payload['tenant'] ?? []);
+        
+        // Step 2: Create tenant database (must be outside transaction for PostgreSQL)
+        try {
+            $tenant->database()->manager()->createDatabase($tenant);
+            
+            // Run tenant migrations
+            \Artisan::call('tenants:migrate', [
+                '--tenants' => [$tenant->id],
+                '--force' => true,
+            ]);
+        } catch (\Exception $e) {
+            // Database might already exist from previous failed attempt
+            if (!str_contains($e->getMessage(), 'already exists')) {
+                throw $e;
+            }
+        }
+
+        // Step 3: Initialize tenancy and provision inside tenant database
+        tenancy()->initialize($tenant);
+        
+        try {
             $campus = $this->createCampus($tenant, $payload['campus'] ?? []);
             $hostel = $this->createHostel($tenant, $campus, $payload['hostel'] ?? []);
 
@@ -87,18 +108,25 @@ class OnboardingWizardService
                 }
             }
 
-            // Assign amenities
+            // Assign amenities (must be done in tenant context)
             $amenities = data_get($payload, 'hostel_config.amenities', []);
             if (!empty($amenities)) {
-                $ids = \App\Models\Amenity::query()->whereIn('key', $amenities)->pluck('id')->all();
-                \DB::table('hostel_amenities')->where('hostel_id', $hostel->id)->delete();
-                foreach ($ids as $aid) {
-                    \DB::table('hostel_amenities')->insert([
-                        'hostel_id' => $hostel->id,
-                        'amenity_id' => $aid,
-                        'created_at' => now(),
-                        'updated_at' => now(),
-                    ]);
+                // Initialize tenancy to access tenant database
+                tenancy()->initialize($tenant);
+                
+                try {
+                    $ids = \App\Models\Amenity::query()->whereIn('id', $amenities)->pluck('id')->all();
+                    \DB::table('hostel_amenities')->where('hostel_id', $hostel->id)->delete();
+                    foreach ($ids as $aid) {
+                        \DB::table('hostel_amenities')->insert([
+                            'hostel_id' => $hostel->id,
+                            'amenity_id' => $aid,
+                            'created_at' => now(),
+                            'updated_at' => now(),
+                        ]);
+                    }
+                } finally {
+                    tenancy()->end();
                 }
             }
 
@@ -115,8 +143,22 @@ class OnboardingWizardService
                     ]);
                 }
             }
-
-            $wizard->forceFill([
+            
+            // Capture data for summary before ending tenancy
+            $campusId = $campus->id;
+            $campusName = $campus->name;
+            $campusCode = $campus->code;
+            $hostelId = $hostel->id;
+            $hostelName = $hostel->name;
+            $hostelCode = $hostel->code;
+            $roomsCreated = collect($floors)->sum('rooms');
+            
+        } finally {
+            tenancy()->end();
+        }
+        
+        // Step 4: Update wizard status in central database (outside tenancy)
+        $wizard->forceFill([
                 'tenant_id' => $tenant->id,
                 'status' => 'completed',
                 'completed_at' => now(),
@@ -130,17 +172,17 @@ class OnboardingWizardService
                     'modules_assigned' => !empty($modules),
                 ],
                 'summary' => [
-                    'tenant' => ['id' => $tenant->id, 'name' => $tenant->name],
-                    'campus' => ['id' => $campus->id, 'name' => $campus->name],
-                    'hostel' => ['id' => $hostel->id, 'name' => $hostel->name],
-                    'rooms_created' => collect($floors)->sum('rooms'),
+                    'tenant' => ['id' => $tenant->id, 'name' => $tenant->name, 'code' => $tenant->code],
+                    'campus' => ['id' => $campusId, 'name' => $campusName, 'code' => $campusCode],
+                    'hostel' => ['id' => $hostelId, 'name' => $hostelName, 'code' => $hostelCode],
+                    'rooms_created' => $roomsCreated,
                     'amenities_count' => count($amenities),
                     'modules_count' => count($modules),
+                    'staff_provisioned' => count($payload['staff'] ?? []),
                 ],
             ])->save();
 
-            return $wizard->fresh();
-        });
+        return $wizard->fresh();
     }
 
     private function createTenant(array $data): Tenant
@@ -152,19 +194,10 @@ class OnboardingWizardService
         return Tenant::query()->create([
             'name' => $name,
             'code' => $code,
-            'addon_security' => $data['addon_security'] ?? false,
-            'addon_sports' => $data['addon_sports'] ?? false,
-            'addon_laundry' => $data['addon_laundry'] ?? false,
             'settings' => [
                 'branding' => [
                     'logo_path' => $data['logo'] ?? null,
                 ],
-                'contact' => [
-                    'name' => $data['contact']['name'] ?? null,
-                    'phone' => $data['contact']['phone'] ?? null,
-                    'email' => $data['contact']['email'] ?? null,
-                ],
-                'address' => $data['address'] ?? [],
                 'rector' => [
                     'name' => $data['rector_name'] ?? null,
                     'phone' => $data['rector_phone'] ?? null,
@@ -202,6 +235,18 @@ class OnboardingWizardService
         
         $code = (strlen($initials) > 0 ? substr($initials, 0, 3) : 'HST') . '-01';
         
+        // Build address from individual fields
+        $address = null;
+        if (isset($data['address']) && is_array($data['address'])) {
+            $address = [
+                'street' => $data['address']['street'] ?? '',
+                'city' => $data['address']['city'] ?? '',
+                'state' => $data['address']['state'] ?? '',
+                'pincode' => $data['address']['pincode'] ?? '',
+                'country' => 'India', // Always India
+            ];
+        }
+        
         return Hostel::query()->create([
             'tenant_id' => $tenant->id,
             'campus_id' => $campus->id,
@@ -209,7 +254,7 @@ class OnboardingWizardService
             'code' => $code,
             'gender_mode' => $data['gender_mode'] ?? 'Coed',
             'location' => $data['location'] ?? null,
-            'address' => $data['address'] ?? null,
+            'address' => $address,
             'curfew_time' => '22:00:00',
             'overnight_enabled' => false,
             'visiting_start' => '16:00:00',
@@ -219,13 +264,13 @@ class OnboardingWizardService
 
     private function createDefaultStaff(Tenant $tenant, Campus $campus, Hostel $hostel): void
     {
-        // Create default Rector if none exists
-        if (! User::where('tenant_id', $tenant->id)->whereHas('roles', fn ($q) => $q->where('name', 'Rector'))->exists()) {
+        // Create default Rector if none exists (already in tenant context, no tenant_id needed)
+        if (! User::whereHas('roles', fn ($q) => $q->where('name', 'Rector'))->exists()) {
             $this->createUser($tenant, 'Rector', null);
         }
 
         // Create default Campus Manager if none exists
-        if (! User::where('tenant_id', $tenant->id)->whereHas('roles', fn ($q) => $q->where('name', 'Campus Manager'))->exists()) {
+        if (! User::whereHas('roles', fn ($q) => $q->where('name', 'Campus Manager'))->exists()) {
             $this->createUser($tenant, 'Campus Manager', null);
         }
     }
@@ -240,8 +285,8 @@ class OnboardingWizardService
 
         Role::findOrCreate($roleName);
 
+        // Already in tenant context, no tenant_id column in tenant database
         $user = User::query()->create([
-            'tenant_id' => $tenant->id,
             'phone' => $phone ?? Str::random(10),
             'name' => $roleName.' '.Str::random(4),
             'kind' => Str::of($roleName)->replace(' ', '')->toString(),

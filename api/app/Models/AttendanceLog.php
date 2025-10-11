@@ -11,8 +11,8 @@ class AttendanceLog extends Model
     use HasFactory;
 
     protected $fillable = [
-        'tenant_id',
-        'attendance_session_id',
+        // 'tenant_id', // REMOVED - automatic isolation
+'attendance_session_id',
         'session_id',
         'student_id',
         'status',

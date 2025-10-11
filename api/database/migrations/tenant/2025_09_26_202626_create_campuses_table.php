@@ -15,7 +15,7 @@ return new class extends Migration
             // tenant_id removed - automatic isolation by database
 $table->string('code');
             $table->string('name');
-            $table->json('address')->nullable();
+            $table->jsonb('address')->nullable();
             $table->timestamps();
 
             $table->unique('code'); // tenant_id removed from index

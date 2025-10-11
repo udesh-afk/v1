@@ -2,7 +2,7 @@
 
 **Release:** MAP‑HMS v1.0  
 **Date:** 26‑Sep‑2025 (IST)  
-**Conventions:** InnoDB, `utf8mb4_0900_ai_ci`; all app tables (except system/webhook) include `tenant_id`, `created_at`, `updated_at`. Timezone IST. IDs are `BIGINT` snowflakes or auto‑inc (TBD). Attachments in S3 private with presigned access. Audit via `AUDIT_LOG` + per‑module notes below.
+**Conventions:** PostgreSQL 15+, UTF8 encoding, JSONB columns for structured data; all app tables (except system/webhook) include `tenant_id`, `created_at`, `updated_at`. Timezone IST. IDs are `BIGINT` snowflakes or auto‑inc, Tenant IDs are UUID (VARCHAR). Attachments in S3 private with presigned access. Audit via `AUDIT_LOG` + per‑module notes below.
 
 ---
 

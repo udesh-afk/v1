@@ -41,10 +41,11 @@ class HostelPerformanceReport
                 ->whereBetween('created_at', [$fromDate, $toDate])
                 ->count();
                 
+            // PostgreSQL: EXTRACT(EPOCH FROM (resolved_at - created_at))/3600 converts difference to hours
             $avgTicketResolution = Ticket::where('hostel_id', $hostel->id)
                 ->whereBetween('created_at', [$fromDate, $toDate])
                 ->whereNotNull('resolved_at')
-                ->selectRaw('AVG(TIMESTAMPDIFF(HOUR, created_at, resolved_at)) as avg_hours')
+                ->selectRaw('AVG(EXTRACT(EPOCH FROM (resolved_at - created_at))/3600) as avg_hours')
                 ->value('avg_hours');
                 
             yield [

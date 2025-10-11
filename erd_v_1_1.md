@@ -1,7 +1,7 @@
 ```mermaid
 %% MAP-HMS v1.1 ERD (Mermaid)
 %% Note: All application tables (except system tables) include tenant_id, created_at, updated_at.
-%% Time columns are in IST; storage engine InnoDB; charset utf8mb4.
+%% Time columns are in IST; database PostgreSQL 15+; JSONB columns for JSON data; Tenant IDs are UUID (VARCHAR).
 
 erDiagram
   TENANT ||--o{ CAMPUS : has

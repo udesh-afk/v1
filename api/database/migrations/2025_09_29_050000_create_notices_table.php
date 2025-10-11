@@ -10,14 +10,15 @@ return new class extends Migration
     {
         Schema::create('notices', function (Blueprint $table): void {
             $table->id();
-            $table->foreignId('tenant_id')->constrained()->cascadeOnDelete();
+            $table->string('tenant_id'); // UUID from tenants table
+            $table->foreign('tenant_id')->references('id')->on('tenants')->onDelete('cascade');
             $table->foreignId('campus_id')->nullable()->constrained()->nullOnDelete();
             $table->foreignId('hostel_id')->nullable()->constrained()->nullOnDelete();
             $table->string('title', 160);
             $table->text('body');
             $table->enum('status', ['draft', 'scheduled', 'published', 'archived'])->default('draft');
             $table->enum('audience', ['all_students', 'hostel_students', 'staff']);
-            $table->json('channels')->nullable();
+            $table->jsonb('channels')->nullable();
             $table->timestamp('publish_at')->nullable();
             $table->timestamp('published_at')->nullable();
             $table->timestamp('expires_at')->nullable();

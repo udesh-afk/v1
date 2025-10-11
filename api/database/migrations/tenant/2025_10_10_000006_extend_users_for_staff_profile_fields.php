@@ -28,7 +28,7 @@ return new class extends Migration
                 $table->string('id_number', 64)->nullable()->after('id_type');
             }
             if (! Schema::hasColumn('users', 'address')) {
-                $table->json('address')->nullable()->after('id_number');
+                $table->jsonb('address')->nullable()->after('id_number');
             }
             if (! Schema::hasColumn('users', 'status')) {
                 $table->string('status', 16)->default('Active')->after('address');

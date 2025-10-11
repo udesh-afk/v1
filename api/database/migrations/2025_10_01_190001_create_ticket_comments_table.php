@@ -13,7 +13,7 @@ return new class extends Migration
             $table->foreignId('ticket_id')->constrained()->onDelete('cascade');
             $table->foreignId('user_id')->constrained()->onDelete('cascade');
             $table->text('body');
-            $table->json('attachments')->nullable();
+            $table->jsonb('attachments')->nullable();
             $table->timestamps();
 
             // Indexes for performance

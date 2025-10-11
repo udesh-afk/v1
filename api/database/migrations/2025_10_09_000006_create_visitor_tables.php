@@ -14,7 +14,8 @@ return new class extends Migration
         // Visitor Pre-Registration by Students
         Schema::create('visitor_pre_registrations', function (Blueprint $table) {
             $table->id();
-            $table->foreignId('tenant_id')->constrained('tenants')->onDelete('cascade');
+            $table->string('tenant_id'); // UUID from tenants table
+            $table->foreign('tenant_id')->references('id')->on('tenants')->onDelete('cascade');
             $table->foreignId('hostel_id')->constrained('hostels')->onDelete('cascade');
             $table->foreignId('student_id')->constrained('students')->onDelete('cascade');
             $table->string('guest_name', 255);
@@ -32,7 +33,8 @@ return new class extends Migration
         // Visitor Log by Guards
         Schema::create('visitor_logs', function (Blueprint $table) {
             $table->id();
-            $table->foreignId('tenant_id')->constrained('tenants')->onDelete('cascade');
+            $table->string('tenant_id'); // UUID from tenants table
+            $table->foreign('tenant_id')->references('id')->on('tenants')->onDelete('cascade');
             $table->foreignId('hostel_id')->constrained('hostels')->onDelete('cascade');
             $table->foreignId('pre_registration_id')->nullable()->constrained('visitor_pre_registrations')->onDelete('set null');
             $table->string('guest_name', 255);

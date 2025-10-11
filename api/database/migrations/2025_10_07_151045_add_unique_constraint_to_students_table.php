@@ -12,15 +12,12 @@ return new class extends Migration
     public function up(): void
     {
         // Add unique constraint on (tenant_id, map_student_id) to prevent duplicates
-        Schema::table('students', function (Blueprint $table) {
-            // Check if the unique constraint doesn't already exist
-            $indexes = \DB::select("SELECT name FROM sqlite_master WHERE type='index' AND tbl_name='students'");
-            $indexNames = collect($indexes)->pluck('name')->toArray();
-            
-            if (!in_array('students_tenant_map_student_id_unique', $indexNames)) {
+        // PostgreSQL: Use Schema::hasIndex() instead of sqlite_master
+        if (!Schema::hasIndex('students', 'students_tenant_map_student_id_unique')) {
+            Schema::table('students', function (Blueprint $table) {
                 $table->unique(['tenant_id', 'map_student_id'], 'students_tenant_map_student_id_unique');
-            }
-        });
+            });
+        }
     }
 
     /**

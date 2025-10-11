@@ -13,10 +13,11 @@ return new class extends Migration
     {
         Schema::create('export_jobs', function (Blueprint $table) {
             $table->id();
-            $table->foreignId('tenant_id')->constrained('tenants')->onDelete('cascade');
+            $table->string('tenant_id'); // UUID from tenants table
+            $table->foreign('tenant_id')->references('id')->on('tenants')->onDelete('cascade');
             $table->foreignId('user_id')->constrained('users')->onDelete('cascade');
             $table->string('type', 100); // students, outpasses, attendance, gate_entries, payments
-            $table->json('filters')->nullable(); // Export filters/parameters
+            $table->jsonb('filters')->nullable(); // Export filters/parameters
             $table->enum('status', ['Queued', 'Running', 'Ready', 'Failed'])->default('Queued');
             $table->string('file_url', 500)->nullable(); // S3 presigned URL
             $table->string('file_key', 500)->nullable(); // S3 key

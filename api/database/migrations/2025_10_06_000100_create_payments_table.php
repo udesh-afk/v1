@@ -15,7 +15,7 @@ return new class extends Migration {
             $t->enum('mode',['cash','upi','card','bank']);
             $t->enum('status',['pending','confirmed','failed'])->default('pending');
             $t->string('receipt_key')->nullable(); // S3 key
-            $t->json('meta')->nullable();
+            $t->jsonb('meta')->nullable();
             $t->timestamps();
         });
     }

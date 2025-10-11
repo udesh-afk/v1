@@ -8,15 +8,19 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 class RoomBlock extends Model
 {
     protected $fillable = [
-        'tenant_id',
-        'hostel_id',
+        // 'tenant_id', // REMOVED - automatic isolation
+'hostel_id',
         'code',
         'name',
     ];
 
-    public function tenant(): BelongsTo
+    /**
+     * Get the tenant this model belongs to.
+     * With database-per-tenant, tenant context is automatic.
+     */
+    public function tenant(): ?\App\Models\Tenant
     {
-        return $this->belongsTo(Tenant::class);
+        return tenancy()->tenant;
     }
 
     public function hostel(): BelongsTo

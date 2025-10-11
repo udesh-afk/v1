@@ -10,7 +10,8 @@ return new class extends Migration
     {
         Schema::create('import_jobs', function (Blueprint $table): void {
             $table->id();
-            $table->foreignId('tenant_id')->constrained()->cascadeOnDelete();
+            $table->string('tenant_id'); // UUID from tenants table
+            $table->foreign('tenant_id')->references('id')->on('tenants')->onDelete('cascade');
             $table->string('kind');
             $table->string('status');
             $table->string('filename');
@@ -19,7 +20,7 @@ return new class extends Migration
             $table->unsignedInteger('processed_rows')->default(0);
             $table->unsignedInteger('inserted_rows')->default(0);
             $table->unsignedInteger('updated_rows')->default(0);
-            $table->json('meta')->nullable();
+            $table->jsonb('meta')->nullable();
             $table->timestamp('committed_at')->nullable();
             $table->timestamps();
 
@@ -32,7 +33,7 @@ return new class extends Migration
             $table->unsignedInteger('row_number');
             $table->string('code');
             $table->string('message');
-            $table->json('row_snapshot')->nullable();
+            $table->jsonb('row_snapshot')->nullable();
             $table->timestamps();
         });
     }

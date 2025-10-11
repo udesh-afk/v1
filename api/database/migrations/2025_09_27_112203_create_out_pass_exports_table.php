@@ -10,10 +10,11 @@ return new class extends Migration
     {
         Schema::create('out_pass_exports', function (Blueprint $table): void {
             $table->id();
-            $table->foreignId('tenant_id')->constrained()->cascadeOnDelete();
+            $table->string('tenant_id'); // UUID from tenants table
+            $table->foreign('tenant_id')->references('id')->on('tenants')->onDelete('cascade');
             $table->foreignId('requested_by')->constrained('users')->cascadeOnDelete();
             $table->string('status', 20)->default('pending');
-            $table->json('filters')->nullable();
+            $table->jsonb('filters')->nullable();
             $table->string('file_path')->nullable();
             $table->text('error')->nullable();
             $table->timestamps();

@@ -13,7 +13,7 @@ return new class extends Migration
                 $table->string('location')->nullable()->after('name');
             }
             if (! Schema::hasColumn('hostels', 'address')) {
-                $table->json('address')->nullable()->after('location');
+                $table->jsonb('address')->nullable()->after('location');
             }
         });
     }

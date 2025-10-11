@@ -13,14 +13,15 @@ return new class extends Migration
     {
         Schema::create('attachments', function (Blueprint $table) {
             $table->id();
-            $table->foreignId('tenant_id')->constrained()->cascadeOnDelete();
+            $table->string('tenant_id'); // UUID from tenants table
+            $table->foreign('tenant_id')->references('id')->on('tenants')->onDelete('cascade');
             $table->foreignId('user_id')->constrained()->cascadeOnDelete();
             $table->string('filename');
             $table->string('mime_type');
             $table->bigInteger('size');
             $table->string('key')->unique(); // S3 key
             $table->enum('status', ['pending', 'uploaded', 'clean', 'infected'])->default('pending');
-            $table->json('metadata')->nullable();
+            $table->jsonb('metadata')->nullable();
             $table->timestamps();
 
             $table->index(['tenant_id', 'status']);
