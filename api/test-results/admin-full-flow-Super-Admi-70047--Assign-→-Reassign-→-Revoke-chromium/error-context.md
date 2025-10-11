@@ -1,0 +1,42 @@
+# Page snapshot
+
+```yaml
+- generic [active] [ref=e1]:
+  - main [ref=e4]:
+    - generic [ref=e5]:
+      - generic [ref=e6]:
+        - generic [ref=e7]:
+          - img "MAP - HMS (Super Admin) logo" [ref=e8]
+          - heading "Sign in" [level=1] [ref=e9]
+        - generic [ref=e10]:
+          - generic [ref=e11]:
+            - generic [ref=e14]:
+              - generic [ref=e17]:
+                - text: Email address
+                - superscript [ref=e18]: "*"
+              - generic [ref=e19]:
+                - textbox "Email address*" [ref=e22]: superadmin@map.local
+                - paragraph [ref=e23]: These credentials do not match our records.
+            - generic [ref=e26]:
+              - generic [ref=e29]:
+                - text: Password
+                - superscript [ref=e30]: "*"
+              - generic [ref=e32]:
+                - textbox "Password*" [ref=e34]: password
+                - button "Show password" [ref=e37] [cursor=pointer]:
+                  - generic [ref=e38] [cursor=pointer]: Show password
+                  - img [ref=e39] [cursor=pointer]
+            - generic [ref=e46]:
+              - checkbox "Remember me" [ref=e47]
+              - generic [ref=e48]: Remember me
+          - button "Sign in" [ref=e51] [cursor=pointer]:
+            - generic [ref=e52] [cursor=pointer]: Sign in
+      - generic:
+        - dialog
+      - generic:
+        - dialog
+      - generic:
+        - dialog
+  - generic:
+    - status
+```

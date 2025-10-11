@@ -58,12 +58,35 @@ class Tenant extends BaseTenant implements TenantWithDatabase
             'id',
             'code',
             'name',
+            'status',
+            'suspended_at',
+            'suspended_reason',
+            'archived_at',
+            'subscription_plan',
+            'subscription_amount',
+            'subscription_starts_at',
+            'subscription_ends_at',
+            'payment_mode',
+            'payment_notes',
             'addon_security',
             'addon_sports',
             'addon_laundry',
             'settings',
             'data', // Required by stancl/tenancy
+            'deleted_at',
         ];
+    }
+    
+    /**
+     * Get status as string for display
+     */
+    public function getStatusLabelAttribute(): string
+    {
+        if ($this->status instanceof TenantStatus) {
+            return $this->status->label();
+        }
+        
+        return ucfirst($this->status ?? 'unknown');
     }
 
     /**

@@ -124,7 +124,8 @@ class TenantResource extends Resource
                                 ])
                                 ->default('active')
                                 ->required()
-                                ->helperText('Change status carefully - suspended tenants cannot login'),
+                                ->disabled() // Status changes via lifecycle actions only
+                                ->helperText('Use lifecycle actions (Suspend/Archive/Reactivate) to change status'),
                         ]),
                         Forms\Components\Textarea::make('payment_notes')
                             ->label('Payment Details/Notes')

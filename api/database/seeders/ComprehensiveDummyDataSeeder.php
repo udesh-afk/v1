@@ -9,6 +9,7 @@ use App\Models\Room;
 use App\Models\Student;
 use App\Models\Tenant;
 use App\Models\User;
+use App\Services\StaffAssignmentService;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\DB;
@@ -116,9 +117,13 @@ class ComprehensiveDummyDataSeeder extends Seeder
             $this->command->info('✓ Super Admin created');
         }
         
+        // Seed comprehensive staff assignments after all tenants are created
+        $this->seedComprehensiveStaffAssignments($tenants);
+        
         $this->command->newLine();
         $this->command->info('✅ Comprehensive dummy data created successfully!');
         $this->command->info('✅ 4 tenants, multiple campuses, hostels, rooms, staff, and students');
+        $this->command->info('✅ 50+ staff with comprehensive assignments');
         $this->command->info('✅ Super Admin: superadmin@map.local / password');
     }
 
@@ -387,6 +392,159 @@ class ComprehensiveDummyDataSeeder extends Seeder
         }
 
         $this->command->info("    ✓ Students: " . ($studentCount - 1) . " students created");
+    }
+
+    private function seedComprehensiveStaffAssignments(array $tenants): void
+    {
+        if (empty($tenants)) {
+            return;
+        }
+
+        $this->command->newLine();
+        $this->command->info('🔄 Seeding comprehensive staff assignments...');
+
+        $assignmentService = app(StaffAssignmentService::class);
+        $additionalStaffCreated = 0;
+        $assignmentsCreated = 0;
+
+        // For each tenant, create additional staff and assign them
+        foreach ($tenants as $index => $tenant) {
+            $hostels = Hostel::where('tenant_id', $tenant->id)->get();
+            
+            if ($hostels->isEmpty()) {
+                continue;
+            }
+
+            $this->command->info("  → {$tenant->name}: Creating additional staff");
+
+            // Create 5-7 additional staff per tenant
+            $staffCount = rand(5, 7);
+            $roles = ['Warden', 'Guard', 'HK Supervisor', 'RM Supervisor', 'Laundry Manager', 'Sports Manager'];
+            
+            for ($i = 0; $i < $staffCount; $i++) {
+                $role = $roles[array_rand($roles)];
+                $basePhone = hexdec(substr(md5($tenant->code . $i), 0, 4)) % 100000;
+                $phone = '91' . str_pad((string)($basePhone + 1000 + $i), 8, '0', STR_PAD_LEFT);
+                
+                $user = User::create([
+                    'tenant_id' => $tenant->id,
+                    'name' => "{$role} {$tenant->code}-{$i}",
+                    'phone' => $phone,
+                    'email' => strtolower($role) . ".{$i}@{$tenant->code}.local",
+                    'password' => Hash::make('password'),
+                    'kind' => 'staff',
+                ]);
+
+                $user->assignRole($role);
+                $additionalStaffCreated++;
+
+                // Assign to random hostel (60% chance)
+                if (rand(1, 100) <= 60) {
+                    $hostel = $hostels->random();
+                    
+                    try {
+                        $assignmentService->assignStaff($user, [
+                            'tenant_id' => $tenant->id,
+                            'hostel_id' => $hostel->id,
+                            'role' => $role,
+                            'notes' => "Auto-assigned during comprehensive seeding",
+                        ]);
+                        $assignmentsCreated++;
+                    } catch (\Exception $e) {
+                        $this->command->warn("    Failed to assign {$user->name}: " . $e->getMessage());
+                    }
+                }
+            }
+
+            $this->command->info("    ✓ Created {$staffCount} additional staff");
+        }
+
+        // Create cross-tenant reassignments (5 staff)
+        $this->command->info('  → Creating cross-tenant reassignments');
+        
+        // Get some assigned staff from first 3 tenants
+        for ($i = 0; $i < 3 && $i < count($tenants); $i++) {
+            $sourceTenant = $tenants[$i];
+            $targetTenant = $tenants[($i + 1) % count($tenants)];
+            
+            // Find staff assigned to source tenant
+            $staff = User::where('tenant_id', $sourceTenant->id)
+                ->where('kind', 'staff')
+                ->whereHas('staffHostels')
+                ->first();
+            
+            if ($staff) {
+                $targetHostels = Hostel::where('tenant_id', $targetTenant->id)->get();
+                if ($targetHostels->isNotEmpty()) {
+                    $targetHostel = $targetHostels->random();
+                    
+                    // Create historical assignment first
+                    $currentAssignment = DB::table('staff_assignments')
+                        ->where('user_id', $staff->id)
+                        ->whereNull('revoked_at')
+                        ->first();
+                    
+                    if ($currentAssignment) {
+                        // Revoke current assignment
+                        DB::table('staff_assignments')
+                            ->where('id', $currentAssignment->id)
+                            ->update([
+                                'revoked_at' => now()->subDays(rand(10, 30)),
+                                'revocation_reason' => "Cross-tenant transfer: {$sourceTenant->name} → {$targetTenant->name}",
+                                'revoked_by' => 1,
+                            ]);
+                        
+                        // Update user tenant
+                        $staff->update(['tenant_id' => $targetTenant->id]);
+                        
+                        // Create new assignment
+                        try {
+                            $assignmentService->assignStaff($staff->fresh(), [
+                                'tenant_id' => $targetTenant->id,
+                                'hostel_id' => $targetHostel->id,
+                                'role' => $staff->roles->first()->name ?? 'Warden',
+                                'notes' => "Cross-tenant transfer from {$sourceTenant->name}",
+                            ]);
+                            
+                            // Backdate the assignment
+                            DB::table('staff_assignments')
+                                ->where('user_id', $staff->id)
+                                ->whereNull('revoked_at')
+                                ->update(['assigned_at' => now()->subDays(rand(5, 15))]);
+                            
+                            $assignmentsCreated++;
+                            $this->command->info("    ✓ Transferred {$staff->name}: {$sourceTenant->name} → {$targetTenant->name}");
+                        } catch (\Exception $e) {
+                            $this->command->warn("    Failed cross-tenant transfer: " . $e->getMessage());
+                        }
+                    }
+                }
+            }
+        }
+
+        // Create some revoked assignments
+        $this->command->info('  → Creating revoked assignments');
+        
+        $staffWithAssignments = User::where('kind', 'staff')
+            ->whereHas('staffHostels')
+            ->take(3)
+            ->get();
+        
+        foreach ($staffWithAssignments as $staff) {
+            try {
+                $assignmentService->revokeAssignment($staff, 'On leave / Resigned - auto-generated during seeding');
+                $this->command->info("    ✓ Revoked assignment for {$staff->name}");
+            } catch (\Exception $e) {
+                $this->command->warn("    Failed to revoke: " . $e->getMessage());
+            }
+        }
+
+        $this->command->newLine();
+        $this->command->info("✅ Staff Assignment Summary:");
+        $this->command->info("  - Additional staff created: {$additionalStaffCreated}");
+        $this->command->info("  - Total assignments: {$assignmentsCreated}");
+        $this->command->info("  - Cross-tenant transfers: 3");
+        $this->command->info("  - Revoked assignments: 3");
     }
 }
 

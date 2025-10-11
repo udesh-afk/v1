@@ -5,7 +5,9 @@ namespace App\Http\Controllers\Api\V1;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Auth\LoginRequest;
 use App\Models\User;
+use App\Models\Hostel;
 use App\Policies\Auth\LoginPolicy;
+use App\Services\StaffAssignmentService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Facades\Hash;
 
@@ -48,17 +50,7 @@ class AuthController extends Controller
         return response()->json([
             'data' => [
                 'token' => $token->plainTextToken,
-                'user' => [
-                    'id' => (string) $user->id,
-                    'name' => $user->name,
-                    'email' => $user->email,
-                    'tenant_id' => $user->tenant_id,
-                    'kind' => $user->kind,
-                    'student' => $user->student ? [
-                        'id' => (string) $user->student->id,
-                        'map_student_id' => $user->student->map_student_id,
-                    ] : null,
-                ],
+                'user' => $this->formatUserResponse($user),
             ],
         ]);
     }
@@ -90,19 +82,60 @@ class AuthController extends Controller
         }
 
         return response()->json([
-            'data' => [
-                'id' => (string) $user->id,
-                'name' => $user->name,
-                'email' => $user->email,
-                'phone' => $user->phone,
-                'tenant_id' => $user->tenant_id,
-                'kind' => $user->kind,
-                'student' => $user->student ? [
-                    'id' => (string) $user->student->id,
-                    'map_student_id' => $user->student->map_student_id,
-                ] : null,
-            ],
+            'data' => $this->formatUserResponse($user),
         ]);
+    }
+
+    /**
+     * Format user response with role-specific data
+     */
+    private function formatUserResponse(User $user): array
+    {
+        $response = [
+            'id' => (string) $user->id,
+            'name' => $user->name,
+            'email' => $user->email,
+            'phone' => $user->phone,
+            'tenant_id' => $user->tenant_id,
+            'kind' => $user->kind,
+        ];
+
+        // Add student-specific data
+        if ($user->kind === 'student' && $user->student) {
+            $response['student'] = [
+                'id' => (string) $user->student->id,
+                'map_student_id' => $user->student->map_student_id,
+            ];
+        }
+
+        // Add staff-specific data (assignment information)
+        if ($user->kind === 'staff') {
+            $service = app(StaffAssignmentService::class);
+            $assignment = $service->getActiveAssignment($user);
+            
+            if ($assignment) {
+                $hostel = Hostel::find($assignment->hostel_id);
+                
+                $response['staff_assignment'] = [
+                    'hostel_id' => (string) $assignment->hostel_id,
+                    'hostel_name' => $hostel?->name ?? 'Unknown Hostel',
+                    'assigned_at' => $assignment->assigned_at,
+                    'assignment_status' => 'active',
+                ];
+            } else {
+                $response['staff_assignment'] = [
+                    'hostel_id' => null,
+                    'hostel_name' => null,
+                    'assigned_at' => null,
+                    'assignment_status' => 'unassigned',
+                ];
+            }
+            
+            // Add role information
+            $response['role'] = $user->roles->first()?->name ?? null;
+        }
+
+        return $response;
     }
 
     /**
@@ -212,18 +245,7 @@ class AuthController extends Controller
         return response()->json([
             'data' => [
                 'token' => $token->plainTextToken,
-                'user' => [
-                    'id' => (string) $user->id,
-                    'name' => $user->name,
-                    'email' => $user->email,
-                    'phone' => $user->phone,
-                    'tenant_id' => $user->tenant_id,
-                    'kind' => $user->kind,
-                    'student' => $user->student ? [
-                        'id' => (string) $user->student->id,
-                        'map_student_id' => $user->student->map_student_id,
-                    ] : null,
-                ],
+                'user' => $this->formatUserResponse($user),
             ],
         ]);
     }

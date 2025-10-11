@@ -16,13 +16,15 @@ class HostelViewResource extends Resource
     
     protected static ?string $navigationIcon = 'heroicon-o-home-modern';
     
-    protected static ?string $navigationLabel = 'All Hostels';
+    protected static ?string $navigationLabel = 'Hostels';
     
     protected static ?string $pluralLabel = 'All Hostels';
     
     protected static ?string $navigationGroup = 'Cross-Tenant View';
     
     protected static ?int $navigationSort = 11;
+    
+    protected static ?string $slug = 'admin/hostels';
     
     public static function canAccess(): bool
     {

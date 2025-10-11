@@ -17,13 +17,15 @@ class CampusViewResource extends Resource
     
     protected static ?string $navigationIcon = 'heroicon-o-building-library';
     
-    protected static ?string $navigationLabel = 'All Campuses';
+    protected static ?string $navigationLabel = 'Campuses';
     
     protected static ?string $pluralLabel = 'All Campuses';
     
     protected static ?string $navigationGroup = 'Cross-Tenant View';
     
     protected static ?int $navigationSort = 10;
+    
+    protected static ?string $slug = 'admin/campuses';
     
     public static function canAccess(): bool
     {

@@ -98,6 +98,19 @@ export const createAuthStore = (
             }
           }
           
+          // For staff users in staff app, check if they have active hostel assignment
+          if (result.user.kind === 'staff' && deviceName === 'staff-app') {
+            const assignment = result.user.staff_assignment;
+            
+            if (!assignment || assignment.assignment_status !== 'active') {
+              set({
+                error: 'You are not assigned to any hostel. Please contact MAP HMS administrator.',
+                loading: false,
+              });
+              throw new Error('You are not assigned to any hostel. Please contact MAP HMS administrator.');
+            }
+          }
+          
           set({ 
             user: result.user, 
             token: result.token,
@@ -172,6 +185,22 @@ export const createAuthStore = (
                 devOtp: null,
               });
               throw new Error(`Role ${userRole} is not permitted in this app`);
+            }
+          }
+          
+          // For staff users in staff app, check if they have active hostel assignment
+          if (result.user.kind === 'staff' && deviceName === 'staff-app') {
+            const assignment = result.user.staff_assignment;
+            
+            if (!assignment || assignment.assignment_status !== 'active') {
+              set({
+                error: 'You are not assigned to any hostel. Please contact MAP HMS administrator.',
+                loading: false,
+                otpSent: false,
+                otpPhone: null,
+                devOtp: null,
+              });
+              throw new Error('You are not assigned to any hostel. Please contact MAP HMS administrator.');
             }
           }
           
@@ -257,6 +286,25 @@ export const createAuthStore = (
                     role: null,
                     isInitialized: true,
                     error: `Role ${userRole} is not permitted in this app`,
+                  });
+                  return;
+                }
+              }
+              
+              // For staff users in staff app, check if they have active hostel assignment
+              if (user.kind === 'staff' && deviceName === 'staff-app') {
+                const assignment = user.staff_assignment;
+                
+                if (!assignment || assignment.assignment_status !== 'active') {
+                  // Staff user without active assignment - clear auth state
+                  await SecureStorage.removeToken();
+                  await api.clearAuthToken();
+                  set({ 
+                    user: null, 
+                    token: null, 
+                    role: null,
+                    isInitialized: true,
+                    error: 'You are not assigned to any hostel. Please contact MAP HMS administrator.',
                   });
                   return;
                 }

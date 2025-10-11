@@ -13,7 +13,7 @@ return new class extends Migration
     {
         Schema::create('staff_assignments', function (Blueprint $table) {
             $table->id();
-            $table->unsignedBigInteger('tenant_id')->index();
+            $table->string('tenant_id')->index(); // UUID string to match tenants table
             $table->unsignedBigInteger('user_id')->index();
             $table->unsignedBigInteger('hostel_id')->index();
             $table->timestamp('assigned_at')->nullable();
