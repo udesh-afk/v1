@@ -16,13 +16,15 @@ class StudentViewResource extends Resource
     
     protected static ?string $navigationIcon = 'heroicon-o-academic-cap';
     
-    protected static ?string $navigationLabel = 'All Students';
+    protected static ?string $navigationLabel = 'Students';
     
     protected static ?string $pluralLabel = 'All Students';
     
     protected static ?string $navigationGroup = 'Cross-Tenant View';
     
     protected static ?int $navigationSort = 12;
+    
+    protected static ?string $slug = 'admin/students';
     
     public static function canAccess(): bool
     {

@@ -109,7 +109,7 @@
                     - cell [ref=e168]:
                       - button [ref=e173] [cursor=pointer]:
                         - img [ref=e174] [cursor=pointer]
-                  - row "Select/deselect item 78960c6c-07aa-44fa-b3a8-da4ff38c9749 for bulk actions. IITD Indian Institute of Technology Delhi Active 11 Oct 2026 11 Oct 2025" [ref=e176]:
+                  - row "Select/deselect item 78960c6c-07aa-44fa-b3a8-da4ff38c9749 for bulk actions. IITD Indian Institute of Technology Delhi Archived 11 Oct 2026 11 Oct 2025" [ref=e176]:
                     - cell "Select/deselect item 78960c6c-07aa-44fa-b3a8-da4ff38c9749 for bulk actions." [ref=e177]:
                       - generic [ref=e179]:
                         - checkbox "Select/deselect item 78960c6c-07aa-44fa-b3a8-da4ff38c9749 for bulk actions." [ref=e180]
@@ -120,10 +120,10 @@
                       - link "Indian Institute of Technology Delhi" [ref=e192] [cursor=pointer]:
                         - /url: http://localhost:8000/admin/admin/tenants/78960c6c-07aa-44fa-b3a8-da4ff38c9749
                         - generic [ref=e197] [cursor=pointer]: Indian Institute of Technology Delhi
-                    - cell "Active" [ref=e198]:
-                      - link "Active" [ref=e200] [cursor=pointer]:
+                    - cell "Archived" [ref=e198]:
+                      - link "Archived" [ref=e200] [cursor=pointer]:
                         - /url: http://localhost:8000/admin/admin/tenants/78960c6c-07aa-44fa-b3a8-da4ff38c9749
-                        - generic [ref=e206] [cursor=pointer]: Active
+                        - generic [ref=e206] [cursor=pointer]: Archived
                     - cell "11 Oct 2026" [ref=e207]:
                       - link "11 Oct 2026" [ref=e209] [cursor=pointer]:
                         - /url: http://localhost:8000/admin/admin/tenants/78960c6c-07aa-44fa-b3a8-da4ff38c9749
@@ -288,42 +288,32 @@
                 - img [ref=e437] [cursor=pointer]
             - list [ref=e439]:
               - listitem [ref=e440]:
-                - link "Campuses (Read-Only)" [ref=e441] [cursor=pointer]:
+                - link "Campuses" [ref=e441] [cursor=pointer]:
                   - /url: http://localhost:8000/admin/admin/campuses
                   - img [ref=e442] [cursor=pointer]
-                  - generic [ref=e444] [cursor=pointer]: Campuses (Read-Only)
+                  - generic [ref=e444] [cursor=pointer]: Campuses
               - listitem [ref=e445]:
-                - link "All Campuses" [ref=e446] [cursor=pointer]:
-                  - /url: http://localhost:8000/admin/admin/campus-views
-                  - img [ref=e447] [cursor=pointer]
-                  - generic [ref=e449] [cursor=pointer]: All Campuses
-              - listitem [ref=e450]:
-                - link "Hostels (Read-Only)" [ref=e451] [cursor=pointer]:
+                - link "Hostels" [ref=e446] [cursor=pointer]:
                   - /url: http://localhost:8000/admin/admin/hostels
+                  - img [ref=e447] [cursor=pointer]
+                  - generic [ref=e449] [cursor=pointer]: Hostels
+              - listitem [ref=e450]:
+                - link "Students" [ref=e451] [cursor=pointer]:
+                  - /url: http://localhost:8000/admin/admin/students
                   - img [ref=e452] [cursor=pointer]
-                  - generic [ref=e454] [cursor=pointer]: Hostels (Read-Only)
-              - listitem [ref=e455]:
-                - link "All Hostels" [ref=e456] [cursor=pointer]:
-                  - /url: http://localhost:8000/admin/admin/hostel-views
-                  - img [ref=e457] [cursor=pointer]
-                  - generic [ref=e459] [cursor=pointer]: All Hostels
-              - listitem [ref=e460]:
-                - link "All Students" [ref=e461] [cursor=pointer]:
-                  - /url: http://localhost:8000/admin/admin/student-views
-                  - img [ref=e462] [cursor=pointer]
-                  - generic [ref=e464] [cursor=pointer]: All Students
-          - listitem [ref=e465]:
-            - generic [ref=e466] [cursor=pointer]:
-              - generic [ref=e467] [cursor=pointer]: System
-              - button "System" [expanded] [ref=e468] [cursor=pointer]:
-                - generic [ref=e469] [cursor=pointer]: System
-                - img [ref=e470] [cursor=pointer]
-            - list [ref=e472]:
-              - listitem [ref=e473]:
-                - link "System Settings" [ref=e474] [cursor=pointer]:
+                  - generic [ref=e454] [cursor=pointer]: Students
+          - listitem [ref=e455]:
+            - generic [ref=e456] [cursor=pointer]:
+              - generic [ref=e457] [cursor=pointer]: System
+              - button "System" [expanded] [ref=e458] [cursor=pointer]:
+                - generic [ref=e459] [cursor=pointer]: System
+                - img [ref=e460] [cursor=pointer]
+            - list [ref=e462]:
+              - listitem [ref=e463]:
+                - link "System Settings" [ref=e464] [cursor=pointer]:
                   - /url: http://localhost:8000/admin/system-configuration
-                  - img [ref=e475] [cursor=pointer]
-                  - generic [ref=e478] [cursor=pointer]: System Settings
+                  - img [ref=e465] [cursor=pointer]
+                  - generic [ref=e468] [cursor=pointer]: System Settings
   - generic:
     - status
 ```
