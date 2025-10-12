@@ -9,20 +9,15 @@ import {
   FlatList,
 } from 'react-native';
 import { useWarden } from '../../store/wardenV2';
-import { useNavigation } from '@react-navigation/native';
+import { useNavigation, useRoute } from '@react-navigation/native';
+import type { RouteProp } from '@react-navigation/native';
+import type { WardenStackParamList } from '../../navigation/WardenNavigator';
 
-interface RoomRosterV2Props {
-  route: {
-    params: {
-      sessionId: number;
-      roomId: number;
-      roomName: string;
-    };
-  };
-}
+type RoomRosterV2RouteProp = RouteProp<WardenStackParamList, 'RoomRosterV2'>;
 
-const RoomRosterV2: React.FC<RoomRosterV2Props> = ({ route }) => {
-  const { sessionId, roomId, roomName } = route.params;
+const RoomRosterV2: React.FC = () => {
+  const route = useRoute<RoomRosterV2RouteProp>();
+  const { sessionId, roomId, roomName, readOnly = false } = route.params;
   const navigation = useNavigation();
   const { roster, loading, mark, submit, loadRoster } = useWarden();
   const [submitting, setSubmitting] = useState(false);
@@ -104,7 +99,7 @@ const RoomRosterV2: React.FC<RoomRosterV2Props> = ({ route }) => {
         </View>
       )}
       
-      {!student.leave && (
+      {!student.leave && !readOnly && (
         <View style={styles.markButtons}>
           <TouchableOpacity
             style={getMarkButtonStyle(student, 'present')}
@@ -119,6 +114,24 @@ const RoomRosterV2: React.FC<RoomRosterV2Props> = ({ route }) => {
           >
             <Text style={getMarkButtonTextStyle(student, 'absent')}>Absent</Text>
           </TouchableOpacity>
+        </View>
+      )}
+      
+      {!student.leave && readOnly && student.mark && (
+        <View style={styles.finalStatus}>
+          <Text style={[styles.finalStatusText, { 
+            color: student.mark === 'present' ? '#10B981' : '#EF4444' 
+          }]}>
+            {student.mark === 'present' ? '✅ Present' : '❌ Absent'}
+          </Text>
+        </View>
+      )}
+      
+      {!student.leave && readOnly && !student.mark && (
+        <View style={styles.finalStatus}>
+          <Text style={[styles.finalStatusText, { color: '#F59E0B' }]}>
+            ⚠️ Unmarked
+          </Text>
         </View>
       )}
     </View>
@@ -156,26 +169,38 @@ const RoomRosterV2: React.FC<RoomRosterV2Props> = ({ route }) => {
             showsVerticalScrollIndicator={false}
           />
           
-          <View style={styles.footer}>
-            <Text style={styles.footerText}>
-              {currentRoster?.students.filter(s => s.mark !== null).length || 0} / {currentRoster?.students.length || 0} marked
-            </Text>
-            
-            <TouchableOpacity
-              style={[
-                styles.submitButton,
-                { opacity: allMarked ? 1 : 0.5 }
-              ]}
-              onPress={handleSubmit}
-              disabled={!allMarked || submitting}
-            >
-              {submitting ? (
-                <ActivityIndicator color="white" size="small" />
-              ) : (
-                <Text style={styles.submitButtonText}>Submit Room</Text>
-              )}
-            </TouchableOpacity>
-          </View>
+          {!readOnly && (
+            <View style={styles.footer}>
+              <Text style={styles.footerText}>
+                {currentRoster?.students.filter(s => s.mark !== null).length || 0} / {currentRoster?.students.length || 0} marked
+              </Text>
+              
+              <TouchableOpacity
+                style={[
+                  styles.submitButton,
+                  { opacity: allMarked ? 1 : 0.5 }
+                ]}
+                onPress={handleSubmit}
+                disabled={!allMarked || submitting}
+              >
+                {submitting ? (
+                  <ActivityIndicator color="white" size="small" />
+                ) : (
+                  <Text style={styles.submitButtonText}>Submit Room</Text>
+                )}
+              </TouchableOpacity>
+            </View>
+          )}
+          
+          {readOnly && (
+            <View style={styles.footer}>
+              <View style={styles.readOnlyBanner}>
+                <Text style={styles.readOnlyText}>
+                  📋 Read-only view - This session is closed
+                </Text>
+              </View>
+            </View>
+          )}
         </>
       )}
     </View>
@@ -315,6 +340,29 @@ const styles = StyleSheet.create({
     color: 'white',
     fontSize: 16,
     fontWeight: '600',
+  },
+  finalStatus: {
+    paddingVertical: 8,
+    paddingHorizontal: 12,
+    borderRadius: 6,
+    backgroundColor: '#F3F4F6',
+    alignSelf: 'flex-start',
+  },
+  finalStatusText: {
+    fontSize: 14,
+    fontWeight: '600',
+  },
+  readOnlyBanner: {
+    flex: 1,
+    backgroundColor: '#FEF3C7',
+    padding: 12,
+    borderRadius: 8,
+  },
+  readOnlyText: {
+    color: '#92400E',
+    fontSize: 14,
+    fontWeight: '500',
+    textAlign: 'center',
   },
 });
 
