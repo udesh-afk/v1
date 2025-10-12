@@ -9,19 +9,16 @@ import {
   Alert,
 } from 'react-native';
 import {useNavigation} from '@react-navigation/native';
-import {NativeStackNavigationProp} from '@react-navigation/native-stack';
+import type {NavigationProp} from '@react-navigation/native';
 import {WardenStackParamList} from '../../navigation/WardenNavigator';
-import {useWardenStore} from '../../store/warden';
+import {useWarden} from '../../store/wardenV2';
 
-type SessionHistoryNavigationProp = NativeStackNavigationProp<
-  WardenStackParamList,
-  'SessionHistory'
->;
+type SessionHistoryNavigationProp = NavigationProp<WardenStackParamList>;
 
 interface SessionItem {
-  id: string;
+  id: number;
   date: string;
-  status: 'open' | 'closed';
+  status: 'scheduled' | 'active' | 'closed';
   total_rooms: number;
   completed_rooms: number;
   attendance_percentage: number;
@@ -29,17 +26,23 @@ interface SessionItem {
 
 const SessionHistory: React.FC = () => {
   const navigation = useNavigation<SessionHistoryNavigationProp>();
-  const {fetchSessionHistory, sessionHistory, loading} = useWardenStore();
+  const {loadSessionHistory, sessionHistory, loading, error, clearError} = useWarden();
   const [refreshing, setRefreshing] = useState(false);
 
   useEffect(() => {
-    fetchSessionHistory('7d');
-  }, [fetchSessionHistory]);
+    loadSessionHistory(7);
+  }, [loadSessionHistory]);
+
+  useEffect(() => {
+    if (error) {
+      Alert.alert('Error', error, [{ text: 'OK', onPress: clearError }]);
+    }
+  }, [error, clearError]);
 
   const onRefresh = async () => {
     setRefreshing(true);
     try {
-      await fetchSessionHistory('7d');
+      await loadSessionHistory(7);
     } catch (error) {
       Alert.alert('Error', 'Failed to refresh session history');
     } finally {
@@ -48,11 +51,21 @@ const SessionHistory: React.FC = () => {
   };
 
   const getStatusColor = (status: string) => {
-    return status === 'open' ? '#4CAF50' : '#757575';
+    switch (status) {
+      case 'active': return '#10B981';
+      case 'scheduled': return '#F59E0B';
+      case 'closed': return '#6B7280';
+      default: return '#6B7280';
+    }
   };
 
   const getStatusText = (status: string) => {
-    return status === 'open' ? 'Open' : 'Closed';
+    switch (status) {
+      case 'active': return 'Active';
+      case 'scheduled': return 'Scheduled';
+      case 'closed': return 'Closed';
+      default: return status.charAt(0).toUpperCase() + status.slice(1);
+    }
   };
 
   const formatDate = (dateString: string) => {
@@ -75,18 +88,10 @@ const SessionHistory: React.FC = () => {
   };
 
   const handleSessionPress = (session: SessionItem) => {
-    if (session.status === 'open') {
-      navigation.navigate('RoomRoster', {sessionId: session.id});
-    } else {
-      Alert.alert(
-        'Session Closed',
-        'This session is already closed. You can view the attendance details.',
-        [
-          {text: 'View Details', onPress: () => navigation.navigate('RoomRoster', {sessionId: session.id})},
-          {text: 'Cancel', style: 'cancel'},
-        ]
-      );
-    }
+    navigation.navigate('SessionDetail', { 
+      sessionId: session.id,
+      sessionDate: session.date,
+    });
   };
 
   const renderSessionItem = ({item}: {item: SessionItem}) => (
@@ -145,7 +150,7 @@ const SessionHistory: React.FC = () => {
 
       <FlatList
         data={sessionHistory}
-        keyExtractor={(item) => item.id}
+        keyExtractor={(item) => String(item.id)}
         renderItem={renderSessionItem}
         refreshControl={
           <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />

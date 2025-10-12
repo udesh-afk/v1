@@ -1,5 +1,5 @@
 import { create } from 'zustand';
-import { apiClient } from '../utils/http';
+import httpClient from '../utils/http';
 import { useOfflineQueue } from './offlineQueue';
 import { API_BASE } from '../lib/api';
 import AsyncStorage from '@react-native-async-storage/async-storage';
@@ -24,10 +24,12 @@ export interface AttendanceSession {
 export interface Room {
   room_id: number;
   room: string;
-  total: number;
-  marked: number;
-  present: number;
-  absent: number;
+  counts: {
+    total: number;
+    present: number;
+    absent: number;
+    unmarked: number;
+  };
   percent_complete: number;
 }
 
@@ -46,11 +48,28 @@ export interface RoomRoster {
   students: Student[];
 }
 
+export interface SessionHistoryItem {
+  id: number;
+  date: string;
+  hostel_id: number;
+  status: 'scheduled' | 'active' | 'closed';
+  total_rooms: number;
+  completed_rooms: number;
+  attendance_percentage: number;
+  counts: {
+    total: number;
+    present: number;
+    absent: number;
+    unmarked: number;
+  };
+}
+
 interface WardenStore {
   // State
   session: AttendanceSession | null;
   rooms: Room[];
   roster: Record<number, RoomRoster>;
+  sessionHistory: SessionHistoryItem[];
   
   // Loading states
   loading: {
@@ -68,7 +87,9 @@ interface WardenStore {
   loadRooms: (sessionId: number) => Promise<void>;
   loadRoster: (sessionId: number, roomId: number) => Promise<void>;
   mark: (sessionId: number, roomId: number, studentId: number, mark: 'present' | 'absent') => Promise<void>;
-  submit: (sessionId: number, roomId: number) => Promise<void>;
+  submit: (sessionId: number, roomId: number) => Promise<boolean>;
+  loadSessionHistory: (days?: number) => Promise<void>;
+  loadSpecificSession: (sessionId: number) => Promise<void>;
   clearError: () => void;
 }
 
@@ -77,6 +98,7 @@ export const useWarden = create<WardenStore>((set, get) => ({
   session: null,
   rooms: [],
   roster: {},
+  sessionHistory: [],
   
   loading: {
     session: false,
@@ -96,7 +118,7 @@ export const useWarden = create<WardenStore>((set, get) => ({
     }));
 
     try {
-      const response = await apiClient.get('/attendance/session/today');
+      const response = await httpClient.get('/attendance/session/today');
       set({ 
         session: response.data.data || null,
         loading: { ...get().loading, session: false }
@@ -116,7 +138,7 @@ export const useWarden = create<WardenStore>((set, get) => ({
     }));
 
     try {
-      const response = await apiClient.get(`/attendance/sessions/${sessionId}/rooms`);
+      const response = await httpClient.get(`/attendance/sessions/${sessionId}/rooms`);
       set({ 
         rooms: response.data.data || [],
         loading: { ...get().loading, rooms: false }
@@ -136,7 +158,7 @@ export const useWarden = create<WardenStore>((set, get) => ({
     }));
 
     try {
-      const response = await apiClient.get(`/attendance/sessions/${sessionId}/rooms/${roomId}/roster`);
+      const response = await httpClient.get(`/attendance/sessions/${sessionId}/rooms/${roomId}/roster`);
       set(state => ({ 
         roster: { ...state.roster, [roomId]: response.data.data || null },
         loading: { ...state.loading, roster: false }
@@ -170,7 +192,7 @@ export const useWarden = create<WardenStore>((set, get) => ({
 
       // Try to mark directly if online
       try {
-        const response = await apiClient.post(
+        const response = await httpClient.post(
           `/attendance/sessions/${sessionId}/rooms/${roomId}/mark`,
           payload
         );
@@ -249,7 +271,7 @@ export const useWarden = create<WardenStore>((set, get) => ({
     }));
 
     try {
-      const response = await apiClient.post(`/attendance/sessions/${sessionId}/rooms/${roomId}/submit`);
+      const response = await httpClient.post(`/attendance/sessions/${sessionId}/rooms/${roomId}/submit`);
       
       set(state => ({ 
         loading: { ...state.loading, submitting: false }
@@ -262,6 +284,46 @@ export const useWarden = create<WardenStore>((set, get) => ({
         loading: { ...get().loading, submitting: false }
       });
       return false;
+    }
+  },
+
+  loadSessionHistory: async (days: number = 7) => {
+    set(state => ({ 
+      loading: { ...state.loading, session: true },
+      error: null 
+    }));
+
+    try {
+      const response = await httpClient.get(`/attendance/sessions/history?days=${days}`);
+      set({ 
+        sessionHistory: response.data.data || [],
+        loading: { ...get().loading, session: false }
+      });
+    } catch (error: any) {
+      set({ 
+        error: error.response?.data?.message || 'Failed to load session history',
+        loading: { ...get().loading, session: false }
+      });
+    }
+  },
+
+  loadSpecificSession: async (sessionId: number) => {
+    set(state => ({ 
+      loading: { ...state.loading, session: true },
+      error: null 
+    }));
+
+    try {
+      const response = await httpClient.get(`/attendance/sessions/${sessionId}`);
+      set({ 
+        session: response.data.data || null,
+        loading: { ...get().loading, session: false }
+      });
+    } catch (error: any) {
+      set({ 
+        error: error.response?.data?.message || 'Failed to load session',
+        loading: { ...get().loading, session: false }
+      });
     }
   },
 

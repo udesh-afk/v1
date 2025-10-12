@@ -375,6 +375,105 @@ class AttendanceV2Controller extends Controller
         ]);
     }
 
+    public function history(Request $request): JsonResponse
+    {
+        $user = $request->user();
+        $hostelIds = HostelScope::idsFor($user);
+        
+        $validated = $request->validate([
+            'days' => ['nullable', 'integer', 'min:1', 'max:90']
+        ]);
+        
+        $days = $validated['days'] ?? 7;
+        
+        $sessions = AttendanceSessionV2::query()
+            ->forTenant($user->tenant_id)
+            ->whereIn('hostel_id', $hostelIds)
+            ->whereBetween('session_date', [
+                now('Asia/Kolkata')->subDays($days)->toDateString(),
+                now('Asia/Kolkata')->addDay()->toDateString()
+            ])
+            ->orderByDesc('session_date')
+            ->limit(100)
+            ->get()
+            ->map(function (AttendanceSessionV2 $session) {
+                $counts = $this->calculateSessionCounts($session);
+                $marked = ($counts['present'] ?? 0) + ($counts['absent'] ?? 0);
+                $completionPercent = $counts['total'] > 0 
+                    ? round(($marked / $counts['total']) * 100, 1)
+                    : 0;
+                
+                // Calculate room counts
+                $rooms = Room::where('hostel_id', $session->hostel_id)->get();
+                $completedRooms = 0;
+                $totalRooms = 0;
+                
+                foreach ($rooms as $room) {
+                    $allocations = \App\Models\RoomAllocation::whereHas('roomBed', function ($query) use ($room) {
+                            $query->where('room_id', $room->id);
+                        })
+                        ->where('is_active', true)
+                        ->count();
+                    
+                    if ($allocations > 0) {
+                        $totalRooms++;
+                        
+                        $roomMarks = AttendanceLog::where('session_id', $session->id)
+                            ->whereHas('student', function ($query) use ($room) {
+                                $query->whereHas('allocations.roomBed', function ($q) use ($room) {
+                                    $q->where('room_id', $room->id);
+                                });
+                            })
+                            ->count();
+                        
+                        if ($roomMarks >= $allocations) {
+                            $completedRooms++;
+                        }
+                    }
+                }
+                
+                return [
+                    'id' => $session->id,
+                    'date' => $session->session_date,
+                    'hostel_id' => $session->hostel_id,
+                    'status' => strtolower($session->status),
+                    'total_rooms' => $totalRooms,
+                    'completed_rooms' => $completedRooms,
+                    'attendance_percentage' => $completionPercent,
+                    'counts' => $counts,
+                ];
+            });
+        
+        return response()->json(['data' => $sessions]);
+    }
+
+    public function show(Request $request, AttendanceSessionV2 $session): JsonResponse
+    {
+        $user = $request->user();
+        
+        // Check authorization
+        $hostelIds = HostelScope::idsFor($user);
+        if (!in_array($session->hostel_id, $hostelIds)) {
+            return response()->json(['error' => 'Unauthorized'], 403);
+        }
+        
+        $counts = $this->calculateSessionCounts($session);
+        
+        return response()->json([
+            'data' => [
+                'id' => $session->id,
+                'hostel_id' => $session->hostel_id,
+                'date' => $session->session_date,
+                'window' => $session->metadata['window'] ?? [
+                    'start' => $session->scheduled_at?->toISOString(),
+                    'end' => $session->scheduled_at?->addHours(2)->toISOString(),
+                ],
+                'status' => strtolower($session->status),
+                'counts' => $counts,
+            ]
+        ]);
+    }
+
     private function calculateSessionCounts(AttendanceSessionV2 $session): array
     {
         $logs = AttendanceLog::where('session_id', $session->id)->get();
@@ -430,7 +529,7 @@ class AttendanceV2Controller extends Controller
     private function isStudentOnLeave(int $studentId, string $date): bool
     {
         // Check if student has active outpass for the date
-        $hasOutpass = \App\Models\Outpass::where('student_id', $studentId)
+        $hasOutpass = \App\Models\Domain\OutPass\OutPass::where('student_id', $studentId)
             ->where('status', 'approved')
             ->whereDate('from_date', '<=', $date)
             ->whereDate('to_date', '>=', $date)

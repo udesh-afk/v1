@@ -9,10 +9,10 @@ import React from 'react';
 import { render, screen, fireEvent, waitFor } from '@testing-library/react-native';
 import { Alert } from 'react-native';
 import SessionHistory from '../../src/screens/Warden/SessionHistory';
-import { useWardenStore } from '../../src/store/warden';
+import { useWarden } from '../../src/store/wardenV2';
 
 // Mock dependencies
-jest.mock('../../src/store/warden');
+jest.mock('../../src/store/wardenV2');
 jest.mock('react-native/Libraries/Alert/Alert', () => ({
   alert: jest.fn(),
 }));
@@ -27,16 +27,19 @@ jest.mock('@react-navigation/native', () => ({
   useNavigation: () => mockNavigation,
 }));
 
-const mockFetchSessionHistory = jest.fn();
-const mockUseWardenStore = useWardenStore as jest.MockedFunction<typeof useWardenStore>;
+const mockLoadSessionHistory = jest.fn();
+const mockClearError = jest.fn();
+const mockUseWarden = useWarden as jest.MockedFunction<typeof useWarden>;
 
 describe('SessionHistory Screen', () => {
   beforeEach(() => {
     jest.clearAllMocks();
-    mockUseWardenStore.mockReturnValue({
-      fetchSessionHistory: mockFetchSessionHistory,
+    mockUseWarden.mockReturnValue({
+      loadSessionHistory: mockLoadSessionHistory,
       sessionHistory: [],
-      loading: false,
+      loading: { session: false, rooms: false, roster: false, marking: false, submitting: false },
+      error: null,
+      clearError: mockClearError,
     } as any);
   });
 
@@ -48,10 +51,12 @@ describe('SessionHistory Screen', () => {
     });
 
     it('should show loading state when loading', () => {
-      mockUseWardenStore.mockReturnValue({
-        fetchSessionHistory: mockFetchSessionHistory,
+      mockUseWarden.mockReturnValue({
+        loadSessionHistory: mockFetchSessionHistory,
         sessionHistory: [],
-        loading: true,
+        loading: { session: true, rooms: false, roster: false, marking: false, submitting: false },
+        error: null,
+        clearError: mockClearError,
       } as any);
 
       render(<SessionHistory />);
@@ -79,10 +84,12 @@ describe('SessionHistory Screen', () => {
         },
       ];
 
-      mockUseWardenStore.mockReturnValue({
-        fetchSessionHistory: mockFetchSessionHistory,
+      mockUseWarden.mockReturnValue({
+        loadSessionHistory: mockFetchSessionHistory,
         sessionHistory: mockSessionHistory,
-        loading: false,
+        loading: { session: false, rooms: false, roster: false, marking: false, submitting: false },
+        error: null,
+        clearError: mockClearError,
       } as any);
 
       render(<SessionHistory />);
@@ -120,10 +127,12 @@ describe('SessionHistory Screen', () => {
         },
       ];
 
-      mockUseWardenStore.mockReturnValue({
-        fetchSessionHistory: mockFetchSessionHistory,
+      mockUseWarden.mockReturnValue({
+        loadSessionHistory: mockFetchSessionHistory,
         sessionHistory: mockSessionHistory,
-        loading: false,
+        loading: { session: false, rooms: false, roster: false, marking: false, submitting: false },
+        error: null,
+        clearError: mockClearError,
       } as any);
 
       render(<SessionHistory />);
@@ -147,10 +156,12 @@ describe('SessionHistory Screen', () => {
         },
       ];
 
-      mockUseWardenStore.mockReturnValue({
-        fetchSessionHistory: mockFetchSessionHistory,
+      mockUseWarden.mockReturnValue({
+        loadSessionHistory: mockFetchSessionHistory,
         sessionHistory: mockSessionHistory,
-        loading: false,
+        loading: { session: false, rooms: false, roster: false, marking: false, submitting: false },
+        error: null,
+        clearError: mockClearError,
       } as any);
 
       render(<SessionHistory />);
@@ -172,10 +183,12 @@ describe('SessionHistory Screen', () => {
         },
       ];
 
-      mockUseWardenStore.mockReturnValue({
-        fetchSessionHistory: mockFetchSessionHistory,
+      mockUseWarden.mockReturnValue({
+        loadSessionHistory: mockFetchSessionHistory,
         sessionHistory: mockSessionHistory,
-        loading: false,
+        loading: { session: false, rooms: false, roster: false, marking: false, submitting: false },
+        error: null,
+        clearError: mockClearError,
       } as any);
 
       render(<SessionHistory />);
@@ -195,10 +208,12 @@ describe('SessionHistory Screen', () => {
         },
       ];
 
-      mockUseWardenStore.mockReturnValue({
-        fetchSessionHistory: mockFetchSessionHistory,
+      mockUseWarden.mockReturnValue({
+        loadSessionHistory: mockFetchSessionHistory,
         sessionHistory: mockSessionHistory,
-        loading: false,
+        loading: { session: false, rooms: false, roster: false, marking: false, submitting: false },
+        error: null,
+        clearError: mockClearError,
       } as any);
 
       render(<SessionHistory />);
@@ -242,10 +257,12 @@ describe('SessionHistory Screen', () => {
 
   describe('Loading States', () => {
     it('should show loading indicator when loading', () => {
-      mockUseWardenStore.mockReturnValue({
-        fetchSessionHistory: mockFetchSessionHistory,
+      mockUseWarden.mockReturnValue({
+        loadSessionHistory: mockFetchSessionHistory,
         sessionHistory: [],
-        loading: true,
+        loading: { session: true, rooms: false, roster: false, marking: false, submitting: false },
+        error: null,
+        clearError: mockClearError,
       } as any);
 
       render(<SessionHistory />);
@@ -291,10 +308,12 @@ describe('SessionHistory Screen', () => {
         },
       ];
 
-      mockUseWardenStore.mockReturnValue({
-        fetchSessionHistory: mockFetchSessionHistory,
+      mockUseWarden.mockReturnValue({
+        loadSessionHistory: mockFetchSessionHistory,
         sessionHistory: mockSessionHistory,
-        loading: false,
+        loading: { session: false, rooms: false, roster: false, marking: false, submitting: false },
+        error: null,
+        clearError: mockClearError,
       } as any);
 
       render(<SessionHistory />);
@@ -306,10 +325,12 @@ describe('SessionHistory Screen', () => {
 
   describe('Error Handling', () => {
     it('should handle fetch errors gracefully', () => {
-      mockUseWardenStore.mockReturnValue({
-        fetchSessionHistory: jest.fn().mockRejectedValue(new Error('Network error')),
+      mockUseWarden.mockReturnValue({
+        loadSessionHistory: jest.fn().mockRejectedValue(new Error('Network error')),
         sessionHistory: [],
-        loading: false,
+        loading: { session: false, rooms: false, roster: false, marking: false, submitting: false },
+        error: null,
+        clearError: mockClearError,
       } as any);
 
       render(<SessionHistory />);
@@ -326,10 +347,12 @@ describe('SessionHistory Screen', () => {
         },
       ];
 
-      mockUseWardenStore.mockReturnValue({
-        fetchSessionHistory: mockFetchSessionHistory,
+      mockUseWarden.mockReturnValue({
+        loadSessionHistory: mockFetchSessionHistory,
         sessionHistory: malformedSessions,
-        loading: false,
+        loading: { session: false, rooms: false, roster: false, marking: false, submitting: false },
+        error: null,
+        clearError: mockClearError,
       } as any);
 
       render(<SessionHistory />);
@@ -352,10 +375,12 @@ describe('SessionHistory Screen', () => {
         },
       ];
 
-      mockUseWardenStore.mockReturnValue({
-        fetchSessionHistory: mockFetchSessionHistory,
+      mockUseWarden.mockReturnValue({
+        loadSessionHistory: mockFetchSessionHistory,
         sessionHistory: mockSessionHistory,
-        loading: false,
+        loading: { session: false, rooms: false, roster: false, marking: false, submitting: false },
+        error: null,
+        clearError: mockClearError,
       } as any);
 
       render(<SessionHistory />);
@@ -384,10 +409,12 @@ describe('SessionHistory Screen', () => {
         attendance_percentage: Math.random() * 100,
       }));
 
-      mockUseWardenStore.mockReturnValue({
-        fetchSessionHistory: mockFetchSessionHistory,
+      mockUseWarden.mockReturnValue({
+        loadSessionHistory: mockFetchSessionHistory,
         sessionHistory: largeSessionHistory,
-        loading: false,
+        loading: { session: false, rooms: false, roster: false, marking: false, submitting: false },
+        error: null,
+        clearError: mockClearError,
       } as any);
 
       const startTime = Date.now();
@@ -424,10 +451,12 @@ describe('SessionHistory Screen', () => {
         },
       ];
 
-      mockUseWardenStore.mockReturnValue({
-        fetchSessionHistory: mockFetchSessionHistory,
+      mockUseWarden.mockReturnValue({
+        loadSessionHistory: mockFetchSessionHistory,
         sessionHistory: incompleteSessions,
-        loading: false,
+        loading: { session: false, rooms: false, roster: false, marking: false, submitting: false },
+        error: null,
+        clearError: mockClearError,
       } as any);
 
       render(<SessionHistory />);
@@ -449,10 +478,12 @@ describe('SessionHistory Screen', () => {
         },
       ];
 
-      mockUseWardenStore.mockReturnValue({
-        fetchSessionHistory: mockFetchSessionHistory,
+      mockUseWarden.mockReturnValue({
+        loadSessionHistory: mockFetchSessionHistory,
         sessionHistory: mockSessionHistory,
-        loading: false,
+        loading: { session: false, rooms: false, roster: false, marking: false, submitting: false },
+        error: null,
+        clearError: mockClearError,
       } as any);
 
       render(<SessionHistory />);
@@ -473,10 +504,12 @@ describe('SessionHistory Screen', () => {
         },
       ];
 
-      mockUseWardenStore.mockReturnValue({
-        fetchSessionHistory: mockFetchSessionHistory,
+      mockUseWarden.mockReturnValue({
+        loadSessionHistory: mockFetchSessionHistory,
         sessionHistory: mockSessionHistory,
-        loading: false,
+        loading: { session: false, rooms: false, roster: false, marking: false, submitting: false },
+        error: null,
+        clearError: mockClearError,
       } as any);
 
       render(<SessionHistory />);
@@ -496,10 +529,12 @@ describe('SessionHistory Screen', () => {
         },
       ];
 
-      mockUseWardenStore.mockReturnValue({
-        fetchSessionHistory: mockFetchSessionHistory,
+      mockUseWarden.mockReturnValue({
+        loadSessionHistory: mockFetchSessionHistory,
         sessionHistory: mockSessionHistory,
-        loading: false,
+        loading: { session: false, rooms: false, roster: false, marking: false, submitting: false },
+        error: null,
+        clearError: mockClearError,
       } as any);
 
       render(<SessionHistory />);
@@ -508,10 +543,12 @@ describe('SessionHistory Screen', () => {
     });
 
     it('should handle undefined or null data', () => {
-      mockUseWardenStore.mockReturnValue({
-        fetchSessionHistory: mockFetchSessionHistory,
+      mockUseWarden.mockReturnValue({
+        loadSessionHistory: mockFetchSessionHistory,
         sessionHistory: undefined as any,
-        loading: false,
+        loading: { session: false, rooms: false, roster: false, marking: false, submitting: false },
+        error: null,
+        clearError: mockClearError,
       } as any);
 
       render(<SessionHistory />);
@@ -549,10 +586,12 @@ describe('SessionHistory Screen', () => {
         },
       ];
 
-      mockUseWardenStore.mockReturnValue({
-        fetchSessionHistory: mockFetchSessionHistory,
+      mockUseWarden.mockReturnValue({
+        loadSessionHistory: mockFetchSessionHistory,
         sessionHistory: mockSessionHistory,
-        loading: false,
+        loading: { session: false, rooms: false, roster: false, marking: false, submitting: false },
+        error: null,
+        clearError: mockClearError,
       } as any);
 
       render(<SessionHistory />);
@@ -599,10 +638,12 @@ describe('SessionHistory Screen', () => {
         },
       ];
 
-      mockUseWardenStore.mockReturnValue({
-        fetchSessionHistory: mockFetchSessionHistory,
+      mockUseWarden.mockReturnValue({
+        loadSessionHistory: mockFetchSessionHistory,
         sessionHistory: mockSessionHistory,
-        loading: false,
+        loading: { session: false, rooms: false, roster: false, marking: false, submitting: false },
+        error: null,
+        clearError: mockClearError,
       } as any);
 
       rerender(<SessionHistory />);

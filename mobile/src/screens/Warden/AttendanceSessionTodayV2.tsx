@@ -10,9 +10,13 @@ import {
 } from 'react-native';
 import { useWarden } from '../../store/wardenV2';
 import { useNavigation } from '@react-navigation/native';
+import type { NavigationProp } from '@react-navigation/native';
+import type { WardenStackParamList } from '../../navigation/WardenNavigator';
+
+type AttendanceNavigationProp = NavigationProp<WardenStackParamList>;
 
 const AttendanceSessionTodayV2: React.FC = () => {
-  const navigation = useNavigation();
+  const navigation = useNavigation<AttendanceNavigationProp>();
   const { session, rooms, loading, error, loadToday, loadRooms, clearError } = useWarden();
 
   useEffect(() => {
@@ -49,11 +53,13 @@ const AttendanceSessionTodayV2: React.FC = () => {
   };
 
   const navigateToRoom = (room: any) => {
-    navigation.navigate('RoomRosterV2' as never, {
-      sessionId: session?.id,
+    if (!session?.id) return;
+    navigation.navigate('RoomRosterV2', {
+      sessionId: session.id,
       roomId: room.room_id,
       roomName: room.room,
-    } as never);
+      readOnly: false,
+    });
   };
 
   if (loading.session) {
@@ -154,13 +160,13 @@ const AttendanceSessionTodayV2: React.FC = () => {
             >
               <View style={styles.roomHeader}>
                 <Text style={styles.roomNumber}>{room.room}</Text>
-                <Text style={styles.roomCapacity}>Total: {room.total}</Text>
+                <Text style={styles.roomCapacity}>Total: {room.counts.total}</Text>
               </View>
               
               <View style={styles.roomStats}>
-                <Text style={styles.roomStat}>Present: {room.present}</Text>
-                <Text style={styles.roomStat}>Absent: {room.absent}</Text>
-                <Text style={styles.roomStat}>Marked: {room.marked}/{room.total}</Text>
+                <Text style={styles.roomStat}>Present: {room.counts.present}</Text>
+                <Text style={styles.roomStat}>Absent: {room.counts.absent}</Text>
+                <Text style={styles.roomStat}>Unmarked: {room.counts.unmarked}</Text>
               </View>
               
               <View style={styles.progressContainer}>
