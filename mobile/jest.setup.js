@@ -88,15 +88,6 @@ jest.mock('react-native-keychain', () => ({
   resetGenericPassword: jest.fn(() => Promise.resolve()),
 }));
 
-// Mock react-native-razorpay
-jest.mock('react-native-razorpay', () => ({
-  open: jest.fn(() => Promise.resolve({
-    razorpay_payment_id: 'pay_mock123',
-    razorpay_order_id: 'order_mock123',
-    razorpay_signature: 'sig_mock',
-  })),
-}));
-
 // Mock react-native-qrcode-scanner
 jest.mock('react-native-qrcode-scanner', () => {
   const React = require('react');

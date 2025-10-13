@@ -46,6 +46,7 @@ Route::middleware([
     require __DIR__.'/api/onboarding.php';
     require __DIR__.'/api/notices.php';
     require __DIR__.'/modules/attendance_v2.php';
+    require __DIR__.'/api/rector.php';
     
     // Admin routes are still available per tenant
     // Each tenant has their own admins in their database

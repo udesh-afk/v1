@@ -3,7 +3,7 @@
  * Submit maintenance requests with photo evidence
  */
 
-import React, { useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import {
   View,
   Text,
@@ -13,19 +13,27 @@ import {
   ScrollView,
   Image,
   Alert,
+  ActivityIndicator,
 } from 'react-native';
 import { cameraService, PhotoResult } from '../../../services/CameraService';
 import { LoadingState } from '../../../components/common/LoadingState';
 import { apiClient } from '../../../lib/api-client';
+import { uploadPhotosToS3 } from '../../../utils/s3Upload';
 
 export default function RMRequestScreen({ navigation }: any) {
+  const { user } = useAuthStore();
+  const { profile } = useStudentStore();
+
   const [description, setDescription] = useState('');
   const [location, setLocation] = useState('');
   const [priority, setPriority] = useState<'low' | 'medium' | 'high'>('medium');
-  const [photo, setPhoto] = useState<PhotoResult | null>(null);
+  const [photos, setPhotos] = useState<PhotoResult[]>([]);
+  const [uploading, setUploading] = useState(false);
   const [loading, setLoading] = useState(false);
 
-  const handleCapturePhoto = async () => {
+  const allowMorePhotos = useMemo(() => photos.length < 3, [photos.length]);
+
+  const capturePhoto = async () => {
     try {
       const result = await cameraService.capturePhoto({
         maxWidth: 1920,
@@ -39,14 +47,14 @@ export default function RMRequestScreen({ navigation }: any) {
           Alert.alert('Error', 'Photo size must be less than 5MB');
           return;
         }
-        setPhoto(result);
+        setPhotos((prev) => [...prev, result]);
       }
     } catch (error: any) {
       Alert.alert('Error', error.message || 'Failed to capture photo');
     }
   };
 
-  const handleSelectPhoto = async () => {
+  const selectPhoto = async () => {
     try {
       const result = await cameraService.selectPhoto({
         maxWidth: 1920,
@@ -59,11 +67,15 @@ export default function RMRequestScreen({ navigation }: any) {
           Alert.alert('Error', 'Photo size must be less than 5MB');
           return;
         }
-        setPhoto(result);
+        setPhotos((prev) => [...prev, result]);
       }
     } catch (error: any) {
       Alert.alert('Error', error.message || 'Failed to select photo');
     }
+  };
+
+  const removePhoto = (index: number) => {
+    setPhotos((prev) => prev.filter((_, i) => i !== index));
   };
 
   const handleSubmit = async () => {
@@ -79,27 +91,33 @@ export default function RMRequestScreen({ navigation }: any) {
 
     setLoading(true);
     try {
-      const formData = new FormData();
-      formData.append('description', description);
-      formData.append('location', location);
-      formData.append('priority', priority);
-      formData.append('category', 'maintenance');
-      
-      if (photo) {
-        formData.append('photo', {
-          uri: photo.uri,
-          type: photo.type,
-          name: photo.fileName,
-        } as any);
+      let uploadedPhotos: string[] = [];
+
+      if (photos.length > 0) {
+        setUploading(true);
+        uploadedPhotos = await Promise.all(
+          photos.map(async (p) => {
+            return s3Service.uploadFile(p, 'maintenance');
+          })
+        );
+        setUploading(false);
+      }
+
+      const payload: Record<string, any> = {
+        description: description.trim(),
+        location: location.trim(),
+        priority,
+        category: 'maintenance',
+      };
+
+      if (uploadedPhotos.length > 0) {
+        payload.photos = uploadedPhotos;
       }
 
       await apiClient.request({
         method: 'POST',
         url: '/tickets',
-        data: formData,
-        headers: {
-          'Content-Type': 'multipart/form-data',
-        },
+        data: payload,
       });
 
       Alert.alert(
@@ -175,30 +193,48 @@ export default function RMRequestScreen({ navigation }: any) {
 
         <View style={styles.formGroup}>
           <Text style={styles.label}>Photo Evidence</Text>
+
           <View style={styles.photoButtons}>
             <TouchableOpacity
-              style={styles.photoButton}
-              onPress={handleCapturePhoto}
+              style={[styles.photoButton, !allowMorePhotos && styles.photoButtonDisabled]}
+              onPress={capturePhoto}
+              disabled={!allowMorePhotos}
             >
               <Text style={styles.photoButtonText}>📷 Capture</Text>
             </TouchableOpacity>
             <TouchableOpacity
-              style={styles.photoButton}
-              onPress={handleSelectPhoto}
+              style={[styles.photoButton, !allowMorePhotos && styles.photoButtonDisabled]}
+              onPress={selectPhoto}
+              disabled={!allowMorePhotos}
             >
               <Text style={styles.photoButtonText}>🖼️ Gallery</Text>
             </TouchableOpacity>
           </View>
-          
-          {photo && (
-            <View style={styles.photoPreview}>
-              <Image source={{ uri: photo.uri }} style={styles.photoImage} />
-              <TouchableOpacity
-                style={styles.photoRemove}
-                onPress={() => setPhoto(null)}
-              >
-                <Text style={styles.photoRemoveText}>✕</Text>
-              </TouchableOpacity>
+
+          {photos.length > 0 && (
+            <View style={styles.photoGrid}>
+              {photos.map((p, index) => (
+                <View key={`${p.uri}-${index}`} style={styles.photoPreview}>
+                  <Image source={{ uri: p.uri }} style={styles.photoImage} />
+                  <TouchableOpacity
+                    style={styles.photoRemove}
+                    onPress={() => removePhoto(index)}
+                  >
+                    <Text style={styles.photoRemoveText}>✕</Text>
+                  </TouchableOpacity>
+                </View>
+              ))}
+            </View>
+          )}
+
+          {!allowMorePhotos && (
+            <Text style={styles.photoLimitText}>Maximum 3 photos allowed</Text>
+          )}
+
+          {uploading && (
+            <View style={styles.uploadingRow}>
+              <ActivityIndicator color="#1E56D9" />
+              <Text style={styles.uploadingText}>Uploading photos...</Text>
             </View>
           )}
         </View>

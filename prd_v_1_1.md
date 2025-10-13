@@ -121,13 +121,14 @@ Digitize and streamline daily hostel operations for multi‑college environments
 ### 4.10 Notices
 - Target by hostel + audience (Students/Staff/Both); schedule start/end; rich text + one attachment; Push + Email; no read receipts.
 
-### 4.11 Payments (S3 mode)
-- **Ad‑hoc Payment Request** (Campus Manager): amount + note + due (default 7d).  
-- Status: Sent → Paid / Cancelled / Expired. No partials. Reminder Push+Email **24h before & at due**. Auto‑expire at due.  
-- Razorpay Orders; reconciliation via `order.notes`.  
-- **Mark‑as‑Paid (non‑financial)** by Campus Manager with evidence+note; can revoke; banner **Unreconciled**.  
-- **Invoicing entity:** College (settlements offline; out of scope).  
-- **No refunds UI**.
+### 4.11 Payments (Simplified Tracking)
+- **Payment status tracked per student** during admission/import for entry purposes only.
+- Fields: `hostel_fee_paid` (boolean), `payment_mode` (cash/upi/card/bank/cheque), `payment_amount`, `payment_date`, `payment_reference`, `payment_notes`.
+- Campus Manager can update payment status via Student management interface (Filament).
+- Import via Students CSV with optional payment columns: `hostel_fee_paid`, `payment_mode`, `payment_amount`, `payment_date`, `payment_reference`.
+- Student list displays fee payment status with filters (Paid/Unpaid).
+- **No online payments, no Razorpay integration, no payment requests, no reminders.**
+- Settlements and receipts handled offline by college administration.
 
 ---
 
@@ -143,7 +144,7 @@ Digitize and streamline daily hostel operations for multi‑college environments
 ---
 
 ## 6. Dashboards & Analytics (Chart.js)
-**Rector/College Mgmt default cards** (read‑only): Occupancy %, Beds available, Approvals median (7d), Pending today, Auto‑expired, Late returns (today/7d), Tickets backlog & aging, Checklists on‑time % (7d), Attendance coverage % (last session), Sports utilization % (7d), Payments (count & ₹) if S3 ON.
+**Rector/College Mgmt default cards** (read‑only): Occupancy %, Beds available, Approvals median (7d), Pending today, Auto‑expired, Late returns (today/7d), Tickets backlog & aging, Checklists on‑time % (7d), Attendance coverage % (last session), Sports utilization % (7d), Fee payment status (Paid/Unpaid count).
 
 **Campus Manager** sees above + exports + incidents list.
 
@@ -188,13 +189,13 @@ Event catalog & formulas — see OpsAnalytics_v1.0.md.
 - Scheduled notices display only within window; Push+Email delivered; attachment accessible via presigned URL.
 
 **Payments**  
-- Cannot pay Expired/Cancelled; Paid set only on webhook confirm; Mark‑as‑Paid flagged Unreconciled; revoke restores Sent.
+- Campus Manager can mark student fee payment status; payment details recorded (mode, amount, date, reference); filterable by payment status in student list.
 
 ---
 
 ## 8. Dependencies
 - **Infra:** AWS (EC2+ALB, RDS, Redis, S3).  
-- **Integrations:** Razorpay (Orders, Webhooks), MSG91 (DLT header **MAPHST**), FCM/APNs, SendGrid.  
+- **Integrations:** MSG91 (DLT header **MAPHST**), FCM/APNs, SendGrid.  
 - **Frameworks:** Laravel 11, Filament v3, Livewire 3; React Native; Chart.js; Spatie packages.
 
 ---
@@ -202,7 +203,6 @@ Event catalog & formulas — see OpsAnalytics_v1.0.md.
 ## 9. Risks & Mitigations
 - **Rector load:** Bulk approve/decline + filters; dashboards highlight backlog.  
 - **Offline gate abuse:** Cached‑approval‑only exits; Emergency Exit audited; reconcile diffs on sync.  
-- **Single‑actor mark‑as‑paid:** Evidence+note required; Unreconciled banner; audit & reporting; maker‑checker later.  
 - **CSV data quality:** Dry‑run; error CSV; 48h correction SLA; import retention 7d.  
 - **PII exposure:** Tap‑to‑reveal + screenshot block; audit; restricted exports.
 

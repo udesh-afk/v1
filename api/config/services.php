@@ -47,11 +47,4 @@ return [
         'template_id' => env('MSG91_OTP_TEMPLATE_ID'),
     ],
 
-    'razorpay' => [
-        'enabled' => env('RAZORPAY_ENABLED', false),
-        'key_id' => env('RAZORPAY_KEY_ID'),
-        'key_secret' => env('RAZORPAY_KEY_SECRET'),
-        'webhook_secret' => env('RAZORPAY_WEBHOOK_SECRET'),
-    ],
-
 ];

@@ -1,22 +1,26 @@
 import React from 'react';
-import { createNativeStackNavigator } from '@react-navigation/native-stack';
-import { View, Text, StyleSheet } from 'react-native';
+import {createNativeStackNavigator} from '@react-navigation/native-stack';
+import RectorDashboard from '../screens/Rector/RectorDashboard';
+import ApprovalQueue from '../screens/Rector/ApprovalQueue';
+import IncidentTimeline from '../screens/Rector/IncidentTimeline';
+import HostelHealth from '../screens/Rector/HostelHealth';
+import RectorReports from '../screens/Rector/RectorReports';
+import RectorSettings from '../screens/Rector/RectorSettings';
+import ChecklistList from '../screens/Checklist/ChecklistList';
+import ChecklistDetail from '../screens/Checklist/ChecklistDetail';
 
 export type RectorStackParamList = {
   Dashboard: undefined;
   Approvals: undefined;
+  Incidents: undefined;
+  HostelHealth: undefined;
   Reports: undefined;
   Settings: undefined;
+  ChecklistList: undefined;
+  ChecklistDetail: {checklistId: number};
 };
 
 const Stack = createNativeStackNavigator<RectorStackParamList>();
-
-const RectorDashboard = () => (
-  <View style={styles.container}>
-    <Text style={styles.title}>Rector Dashboard</Text>
-    <Text style={styles.subtitle}>Coming Soon</Text>
-  </View>
-);
 
 const RectorNavigator = () => {
   return (
@@ -34,29 +38,45 @@ const RectorNavigator = () => {
       <Stack.Screen
         name="Dashboard"
         component={RectorDashboard}
-        options={{ title: 'Rector' }}
+        options={{title: 'Rector Dashboard'}}
+      />
+      <Stack.Screen
+        name="Approvals"
+        component={ApprovalQueue}
+        options={{title: 'Approval Queue'}}
+      />
+      <Stack.Screen
+        name="Incidents"
+        component={IncidentTimeline}
+        options={{title: 'Incident Timeline'}}
+      />
+      <Stack.Screen
+        name="HostelHealth"
+        component={HostelHealth}
+        options={{title: 'Hostel Health'}}
+      />
+      <Stack.Screen
+        name="Reports"
+        component={RectorReports}
+        options={{title: 'Reports & Analytics'}}
+      />
+      <Stack.Screen
+        name="Settings"
+        component={RectorSettings}
+        options={{title: 'Settings'}}
+      />
+      <Stack.Screen
+        name="ChecklistList"
+        component={ChecklistList}
+        options={{title: 'My Checklists'}}
+      />
+      <Stack.Screen
+        name="ChecklistDetail"
+        component={ChecklistDetail}
+        options={{title: 'Checklist Detail'}}
       />
     </Stack.Navigator>
   );
 };
-
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    justifyContent: 'center',
-    alignItems: 'center',
-    backgroundColor: '#f5f5f5',
-  },
-  title: {
-    fontSize: 24,
-    fontWeight: 'bold',
-    marginBottom: 8,
-    color: '#333',
-  },
-  subtitle: {
-    fontSize: 16,
-    color: '#666',
-  },
-});
 
 export default RectorNavigator;

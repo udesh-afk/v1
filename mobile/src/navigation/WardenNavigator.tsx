@@ -5,6 +5,8 @@ import AttendanceSessionTodayV2 from '../screens/Warden/AttendanceSessionTodayV2
 import RoomRosterV2 from '../screens/Warden/RoomRosterV2';
 import SessionHistory from '../screens/Warden/SessionHistory';
 import SessionDetail from '../screens/Warden/SessionDetail';
+import ChecklistList from '../screens/Checklist/ChecklistList';
+import ChecklistDetail from '../screens/Checklist/ChecklistDetail';
 
 export type WardenStackParamList = {
   AttendanceSessionTodayV2: undefined;
@@ -19,6 +21,8 @@ export type WardenStackParamList = {
     sessionId: number;
     sessionDate: string;
   };
+  ChecklistList: undefined;
+  ChecklistDetail: {checklistId: number};
 };
 
 const Stack = createNativeStackNavigator<WardenStackParamList>();
@@ -65,6 +69,16 @@ const WardenNavigator = () => {
         name="SessionDetail"
         component={SessionDetail}
         options={{title: 'Session Detail'}}
+      />
+      <Stack.Screen
+        name="ChecklistList"
+        component={ChecklistList}
+        options={{title: 'My Checklists'}}
+      />
+      <Stack.Screen
+        name="ChecklistDetail"
+        component={ChecklistDetail}
+        options={{title: 'Checklist Detail'}}
       />
     </Stack.Navigator>
   );

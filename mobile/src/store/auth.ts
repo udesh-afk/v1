@@ -3,7 +3,7 @@
  * Purpose: Manage user authentication state and login/logout operations
  * State shape: { user: User | null, loading: boolean, error?: string }
  * Actions: login, logout, bootstrap
- * Persistence: JWT token stored securely in AsyncStorage
+ * Persistence: JWT token stored securely in OS keychain storage
  * Offline behavior: Works offline, syncs authentication on reconnect
  * API deps: /auth/login, /auth/logout endpoints
  * Owner: MAP Co-Pilot
@@ -15,7 +15,11 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { login, logout, sendOtp, verifyOtp } from '../api/auth';
 import { identify, track } from '../lib/analytics';
 import { api } from '../lib/api-client';
-import { SecureStorage } from '../lib/secure-storage';
+import {
+  getAuthToken as getSecureToken,
+  setAuthToken as storeSecureToken,
+  clearAuthToken as clearSecureToken,
+} from '../lib/secure-storage';
 import { ApiError } from '../lib/api-client';
 
 export type AuthState = {
@@ -111,15 +115,15 @@ export const createAuthStore = (
             }
           }
           
-          set({ 
-            user: result.user, 
+          set({
+            user: result.user,
             token: result.token,
             role: userRole,
             loading: false,
             isInitialized: true,
           });
           
-          await SecureStorage.setToken(result.token);
+          await storeSecureToken(result.token);
           await api.setAuthToken(result.token);
           identify(result.user.id, { email: result.user.email, kind: result.user.kind });
           track('login_success', { userId: result.user.id, deviceName });
@@ -140,7 +144,7 @@ export const createAuthStore = (
             device_name: deviceName,
           });
           
-          set({ 
+          set({
             loading: false,
             otpSent: true,
             otpPhone: phone,
@@ -204,8 +208,8 @@ export const createAuthStore = (
             }
           }
           
-          set({ 
-            user: result.user, 
+          set({
+            user: result.user,
             token: result.token,
             role: userRole,
             loading: false,
@@ -215,7 +219,7 @@ export const createAuthStore = (
             devOtp: null,
           });
           
-          await SecureStorage.setToken(result.token);
+          await storeSecureToken(result.token);
           await api.setAuthToken(result.token);
           identify(result.user.id, { phone: result.user.phone, kind: result.user.kind });
           track('otp_login_success', { userId: result.user.id, deviceName });
@@ -234,27 +238,27 @@ export const createAuthStore = (
           await logout();
           track('logout', { deviceName });
         } finally {
-          set({ 
-            user: null, 
-            token: null, 
-            role: null, 
+          set({
+            user: null,
+            token: null,
+            role: null,
             loading: false,
             isInitialized: true,
           });
-          await SecureStorage.removeToken();
+          await clearSecureToken();
           await api.clearAuthToken();
         }
       },
       async bootstrap() {
         try {
           // Try secure storage first
-          let token = await SecureStorage.getToken();
+          let token = await getSecureToken();
           
           // Migrate from old storage if needed
           if (!token) {
             const oldToken = await api.getAuthToken();
             if (oldToken) {
-              await SecureStorage.setToken(oldToken);
+              await storeSecureToken(oldToken);
               await api.clearAuthToken();
               token = oldToken;
             }
@@ -278,7 +282,7 @@ export const createAuthStore = (
                 
                 if (!isRoleAllowed) {
                   // Role not allowed - clear auth state
-                  await SecureStorage.removeToken();
+                  await clearSecureToken();
                   await api.clearAuthToken();
                   set({ 
                     user: null, 
@@ -297,7 +301,7 @@ export const createAuthStore = (
                 
                 if (!assignment || assignment.assignment_status !== 'active') {
                   // Staff user without active assignment - clear auth state
-                  await SecureStorage.removeToken();
+                  await clearSecureToken();
                   await api.clearAuthToken();
                   set({ 
                     user: null, 
@@ -318,7 +322,7 @@ export const createAuthStore = (
               });
             } catch (error) {
               // Token invalid, clear it
-              await SecureStorage.removeToken();
+              await clearSecureToken();
               await api.clearAuthToken();
               set({ 
                 user: null, 
@@ -331,11 +335,15 @@ export const createAuthStore = (
             set({ isInitialized: true });
           }
         } catch (error) {
-          await SecureStorage.removeToken();
+          await clearSecureToken();
           await api.clearAuthToken();
-          set({ 
-            user: null, 
-            token: null, 
+          set({
+            user: null,
+            token: null,
+            role: null,
+          set({
+            user: null,
+            token: null,
             role: null,
             isInitialized: true,
           });
@@ -349,7 +357,7 @@ export const createAuthStore = (
           storage: {
             getItem: async (name: string) => {
               // Token is stored securely, other data in AsyncStorage
-              const token = await SecureStorage.getToken();
+              const token = await getSecureToken();
               const value = await AsyncStorage.getItem(name);
               const data = value ? JSON.parse(value) : {};
               
@@ -363,7 +371,7 @@ export const createAuthStore = (
             setItem: async (name: string, value: any) => {
               // Store token separately in SecureStorage
               if (value.token) {
-                await SecureStorage.setToken(value.token);
+                await storeSecureToken(value.token);
                 // Don't store token in AsyncStorage
                 const { token, ...rest } = value;
                 await AsyncStorage.setItem(name, JSON.stringify(rest));
@@ -372,7 +380,7 @@ export const createAuthStore = (
               }
             },
             removeItem: async (name: string) => {
-              await SecureStorage.removeToken();
+              await clearSecureToken();
               await AsyncStorage.removeItem(name);
             },
           },

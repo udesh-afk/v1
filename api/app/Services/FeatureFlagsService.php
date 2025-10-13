@@ -12,10 +12,10 @@ class FeatureFlagsService
      * Check if a feature is enabled for a tenant
      * 
      * @param string $key Feature key from config/features.php
-     * @param int|null $tenantId Tenant ID (null for global check)
+     * @param int|string|null $tenantId Tenant ID (null for global check) - supports both int and UUID string
      * @return bool
      */
-    public function enabled(string $key, ?int $tenantId = null): bool
+    public function enabled(string $key, int|string|null $tenantId = null): bool
     {
         // Get global default from config
         $global = config("features.$key");
@@ -63,10 +63,10 @@ class FeatureFlagsService
      * 
      * @param string $key Feature key
      * @param bool $value Feature value
-     * @param int $tenantId Tenant ID
+     * @param int|string $tenantId Tenant ID - supports both int and UUID string
      * @return void
      */
-    public function set(string $key, bool $value, int $tenantId): void
+    public function set(string $key, bool $value, int|string $tenantId): void
     {
         try {
             // Get existing tenant settings
@@ -108,10 +108,10 @@ class FeatureFlagsService
     /**
      * Get all feature flags for a tenant
      * 
-     * @param int $tenantId Tenant ID
+     * @param int|string $tenantId Tenant ID - supports both int and UUID string
      * @return array
      */
-    public function getAllForTenant(int $tenantId): array
+    public function getAllForTenant(int|string $tenantId): array
     {
         $result = [];
         $allFeatures = config('features');
@@ -126,11 +126,11 @@ class FeatureFlagsService
     /**
      * Clear cache for a tenant
      * 
-     * @param int $tenantId Tenant ID
+     * @param int|string $tenantId Tenant ID - supports both int and UUID string
      * @param string|null $key Specific feature key (optional)
      * @return void
      */
-    public function clearCache(int $tenantId, ?string $key = null): void
+    public function clearCache(int|string $tenantId, ?string $key = null): void
     {
         if ($key) {
             Cache::forget("tenant:{$tenantId}:feature:$key");

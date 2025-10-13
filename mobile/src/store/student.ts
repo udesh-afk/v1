@@ -51,6 +51,7 @@ export interface StudentProfile {
   email: string;
   phone?: string;
   student_uid: string;
+  hostel_id?: string;
   roll_no?: string;
   program?: string;
   year_of_study?: number;

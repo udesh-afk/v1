@@ -111,7 +111,6 @@ class TenantResource extends Resource
                                 ->label('Payment Mode')
                                 ->options([
                                     'offline' => 'Offline (Bank Transfer/Cheque)',
-                                    'online' => 'Online (Razorpay)',
                                 ])
                                 ->default('offline'),
                             Forms\Components\Select::make('status')

@@ -12,6 +12,8 @@ import {
 import {useGateStore} from '../../store/gate';
 import {getHostelId} from '../../utils/device';
 import type {ApiError} from '../../utils/http';
+import {QRScanner} from '../../components/QRScanner';
+import {qrScannerService} from '../../services/QRScannerService';
 
 const GateIn = () => {
   const {gateIn} = useGateStore();
@@ -21,6 +23,39 @@ const GateIn = () => {
   const [otpCode, setOtpCode] = useState('');
   const [note, setNote] = useState('');
   const [loading, setLoading] = useState(false);
+  const [showQRScanner, setShowQRScanner] = useState(false);
+
+  const handleQRScan = (payload: string) => {
+    setShowQRScanner(false);
+
+    const studentData = qrScannerService.parseStudentQR(payload);
+
+    if (!studentData) {
+      Alert.alert('Invalid QR', 'This QR code does not belong to a MAP HMS student.');
+      return;
+    }
+
+    if (!qrScannerService.isQRValid(studentData)) {
+      Alert.alert('Expired QR', 'This QR code has expired. Ask the student to refresh their pass.');
+      return;
+    }
+
+    setStudentUid(studentData.student_uid?.toUpperCase());
+
+    Alert.alert(
+      'QR Scanned',
+      `Student UID ${studentData.student_uid} scanned successfully. Confirm details before recording entry.`
+    );
+  };
+
+  const handleOpenQRScanner = async () => {
+    const hasPermission = await qrScannerService.requestCameraPermission();
+    if (hasPermission) {
+      setShowQRScanner(true);
+    } else {
+      Alert.alert('Permission Denied', 'Camera permission is required to scan QR codes');
+    }
+  };
 
   const handleSubmit = async () => {
     if (!studentUid.trim()) {
@@ -64,6 +99,27 @@ const GateIn = () => {
       );
     } catch (error) {
       const apiError = error as ApiError;
+      
+      // Check if action was queued offline
+      if (apiError.message === 'Offline - queued for retry') {
+        Alert.alert(
+          '📡 Queued for Sync',
+          'You are offline. This entry record will be synced when connection is restored.',
+          [
+            {
+              text: 'OK',
+              onPress: () => {
+                setStudentUid('');
+                setOtpCode('');
+                setNote('');
+              },
+            },
+          ],
+        );
+        setLoading(false);
+        return;
+      }
+      
       Alert.alert('Error', apiError.message || 'Failed to record IN');
     } finally {
       setLoading(false);
@@ -74,14 +130,22 @@ const GateIn = () => {
     <ScrollView style={styles.container}>
       <View style={styles.content}>
         <Text style={styles.label}>Student UID *</Text>
-        <TextInput
-          style={styles.input}
-          value={studentUid}
-          onChangeText={setStudentUid}
-          placeholder="Enter student UID"
-          autoCapitalize="characters"
-          editable={!loading}
-        />
+        <View style={styles.inputRow}>
+          <TextInput
+            style={[styles.input, {flex: 1}]}
+            value={studentUid}
+            onChangeText={setStudentUid}
+            placeholder="Enter student UID"
+            autoCapitalize="characters"
+            editable={!loading}
+          />
+          <TouchableOpacity
+            style={styles.qrButton}
+            onPress={handleOpenQRScanner}
+            disabled={loading}>
+            <Text style={styles.qrButtonText}>📷 Scan</Text>
+          </TouchableOpacity>
+        </View>
 
         <Text style={styles.label}>Verification Method *</Text>
         <View style={styles.methodContainer}>
@@ -154,6 +218,13 @@ const GateIn = () => {
           )}
         </TouchableOpacity>
       </View>
+
+      <QRScanner
+        visible={showQRScanner}
+        onScan={handleQRScan}
+        onClose={() => setShowQRScanner(false)}
+        instructions="Scan MAP HMS student ID to mark entry."
+      />
     </ScrollView>
   );
 };
@@ -225,6 +296,24 @@ const styles = StyleSheet.create({
     color: '#FFF',
     fontSize: 18,
     fontWeight: 'bold',
+  },
+  inputRow: {
+    flexDirection: 'row',
+    gap: 8,
+    alignItems: 'center',
+  },
+  qrButton: {
+    backgroundColor: '#10B981',
+    padding: 12,
+    borderRadius: 8,
+    justifyContent: 'center',
+    minWidth: 80,
+  },
+  qrButtonText: {
+    color: '#FFF',
+    fontSize: 14,
+    fontWeight: 'bold',
+    textAlign: 'center',
   },
 });
 
