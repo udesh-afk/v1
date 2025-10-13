@@ -15,7 +15,16 @@ class Campus extends Model
         'tenant_id',
         'code',
         'name',
+        'logo',
+        'rector_name',
+        'rector_phone',
         'address',
+        'latitude',
+        'longitude',
+        'contact_person_name',
+        'contact_mobile',
+        'contact_email',
+        'auto_generated_code',
     ];
 
     protected $casts = [

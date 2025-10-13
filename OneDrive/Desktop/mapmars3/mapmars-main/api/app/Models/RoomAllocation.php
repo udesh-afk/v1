@@ -51,4 +51,16 @@ class RoomAllocation extends Model
     {
         return $this->belongsTo(Hostel::class);
     }
+
+    public function room()
+    {
+        return $this->hasOneThrough(
+            \App\Models\Room::class,
+            \App\Models\RoomBed::class,
+            'id', // Foreign key on room_beds table
+            'id', // Foreign key on rooms table
+            'room_bed_id', // Local key on room_allocations table
+            'room_id' // Local key on room_beds table
+        );
+    }
 }

@@ -30,12 +30,30 @@ class User extends Authenticatable
         'kind',
         'archived',
         'archived_at',
+        'profile_photo',
+        'gender',
+        'date_of_birth',
+        'id_type',
+        'id_number',
+        'address',
+        'location',
+        'username',
+        'is_active',
+        'date_of_joining',
+        'emergency_contact_name',
+        'emergency_contact_number',
+        'remarks',
+        'staff_code',
     ];
 
     protected $casts = [
         'archived' => 'boolean',
         'archived_at' => 'datetime',
         'password' => 'hashed',
+        'is_active' => 'boolean',
+        'date_of_birth' => 'date',
+        'date_of_joining' => 'date',
+        'address' => 'array',
     ];
 
     public function tenant(): BelongsTo
