@@ -9,11 +9,16 @@ import {
   Alert,
   Image,
 } from 'react-native';
+import QRCode from 'react-native-qrcode-svg';
 import {useStudentStore} from '../../store/student';
+import {useAuthStore} from '../../store/auth';
 
 const Profile: React.FC = () => {
   const {fetchProfile, profile, loading} = useStudentStore();
+  const {user} = useAuthStore();
   const [refreshing, setRefreshing] = useState(false);
+  const [qrValue, setQrValue] = useState<string | null>(null);
+  const [isRegeneratingQR, setIsRegeneratingQR] = useState(false);
 
   useEffect(() => {
     fetchProfile();
@@ -53,6 +58,34 @@ const Profile: React.FC = () => {
       </View>
     );
   }
+
+  const regenerateQR = () => {
+    if (!profile?.student_uid) {
+      return;
+    }
+
+    setIsRegeneratingQR(true);
+
+    const payload = {
+      student_uid: profile.student_uid,
+      student_id: profile.id,
+      hostel_id: profile.hostel_id,
+      hostel_name: profile.hostel_name,
+      generated_at: new Date().toISOString(),
+      session: `${profile.student_uid}-${Date.now()}`,
+    };
+
+    setQrValue(JSON.stringify(payload));
+
+    setTimeout(() => {
+      setIsRegeneratingQR(false);
+    }, 400);
+  };
+
+  useEffect(() => {
+    regenerateQR();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [profile]);
 
   return (
     <ScrollView
@@ -148,6 +181,42 @@ const Profile: React.FC = () => {
           <Text style={styles.reportButtonText}>Report Issue</Text>
         </TouchableOpacity>
       </View>
+
+      {profile.student_uid && qrValue ? (
+        <View style={[styles.section, styles.qrSection]}>
+          <Text style={styles.sectionTitle}>Gate QR Code</Text>
+          <Text style={styles.qrHint}>
+            Guards will scan this QR at the gate. The code regenerates every refresh.
+          </Text>
+          <View style={styles.qrCard}>
+            <View style={styles.qrCodeContainer} accessible accessibilityLabel="Student QR code">
+              <QRCode
+                value={qrValue}
+                size={200}
+                backgroundColor="#FFFFFF"
+                color="#111827"
+              />
+            </View>
+            <Text style={styles.qrCaption}>{profile.student_uid}</Text>
+
+            <TouchableOpacity
+              style={[styles.qrRefreshButton, isRegeneratingQR && styles.qrRefreshButtonDisabled]}
+              onPress={regenerateQR}
+              disabled={isRegeneratingQR}
+              accessibilityRole="button"
+              accessibilityLabel="Refresh QR code"
+            >
+              <Text style={styles.qrRefreshButtonText}>
+                {isRegeneratingQR ? 'Refreshing...' : 'Refresh QR Code'}
+              </Text>
+            </TouchableOpacity>
+
+            <Text style={styles.qrFooterText}>
+              Updated {new Date().toLocaleTimeString()} · Do not share screenshots
+            </Text>
+          </View>
+        </View>
+      ) : null}
     </ScrollView>
   );
 };
@@ -242,6 +311,58 @@ const styles = StyleSheet.create({
     color: '#fff',
     fontSize: 16,
     fontWeight: '600',
+  },
+  qrSection: {
+    alignItems: 'center',
+  },
+  qrHint: {
+    fontSize: 13,
+    color: '#6B7280',
+    textAlign: 'center',
+    marginBottom: 16,
+    lineHeight: 18,
+  },
+  qrCard: {
+    backgroundColor: '#F9FAFB',
+    borderRadius: 16,
+    paddingVertical: 24,
+    paddingHorizontal: 16,
+    alignItems: 'center',
+    width: '100%',
+  },
+  qrCodeContainer: {
+    padding: 12,
+    backgroundColor: '#FFFFFF',
+    borderRadius: 16,
+    elevation: 2,
+  },
+  qrCaption: {
+    marginTop: 16,
+    fontSize: 16,
+    fontWeight: '600',
+    color: '#111827',
+    letterSpacing: 2,
+  },
+  qrRefreshButton: {
+    marginTop: 20,
+    backgroundColor: '#1E56D9',
+    borderRadius: 10,
+    paddingVertical: 12,
+    paddingHorizontal: 24,
+  },
+  qrRefreshButtonDisabled: {
+    opacity: 0.5,
+  },
+  qrRefreshButtonText: {
+    color: '#FFFFFF',
+    fontSize: 14,
+    fontWeight: '600',
+  },
+  qrFooterText: {
+    marginTop: 12,
+    fontSize: 12,
+    color: '#6B7280',
+    textAlign: 'center',
   },
 });
 

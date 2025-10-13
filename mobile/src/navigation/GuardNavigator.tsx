@@ -5,6 +5,9 @@ import GateOut from '../screens/Guard/GateOut';
 import GateIn from '../screens/Guard/GateIn';
 import OutPassesToday from '../screens/Guard/OutPassesToday';
 import VisitorsToday from '../screens/Guard/VisitorsToday';
+import SecurityIncident from '../screens/Guard/SecurityIncident';
+import ChecklistList from '../screens/Checklist/ChecklistList';
+import ChecklistDetail from '../screens/Checklist/ChecklistDetail';
 
 export type GuardStackParamList = {
   GateHome: undefined;
@@ -12,6 +15,9 @@ export type GuardStackParamList = {
   GateIn: undefined;
   OutPassesToday: undefined;
   VisitorsToday: undefined;
+  SecurityIncident: undefined;
+  ChecklistList: undefined;
+  ChecklistDetail: {checklistId: number};
 };
 
 const Stack = createNativeStackNavigator<GuardStackParamList>();
@@ -53,6 +59,21 @@ const GuardNavigator = () => {
         name="VisitorsToday"
         component={VisitorsToday}
         options={{title: "Today's Visitors"}}
+      />
+      <Stack.Screen
+        name="SecurityIncident"
+        component={SecurityIncident}
+        options={{title: 'Report Security Incident'}}
+      />
+      <Stack.Screen
+        name="ChecklistList"
+        component={ChecklistList}
+        options={{title: 'My Checklists'}}
+      />
+      <Stack.Screen
+        name="ChecklistDetail"
+        component={ChecklistDetail}
+        options={{title: 'Checklist Detail'}}
       />
     </Stack.Navigator>
   );

@@ -16,7 +16,7 @@ const VisitorsToday = () => {
   const {
     visitors,
     visitorsWindow,
-    loading,
+    fetchingVisitors,
     fetchVisitors,
     allowVisitor,
     denyVisitor,
@@ -43,6 +43,16 @@ const VisitorsToday = () => {
       fetchVisitors(getHostelId());
     } catch (error) {
       const apiError = error as ApiError;
+      
+      // Check if action was queued offline
+      if (apiError.message === 'Offline - queued for retry') {
+        Alert.alert(
+          '📡 Queued',
+          'You are offline. This action will be synced when connection is restored.',
+        );
+        // Don't refetch when offline - just show the queued message
+        return;
+      }
       
       if (apiError.code?.includes('E_VISIT_WINDOW')) {
         Alert.alert(
@@ -73,6 +83,16 @@ const VisitorsToday = () => {
             fetchVisitors(getHostelId());
           } catch (error) {
             const apiError = error as ApiError;
+            
+            // Check if action was queued offline
+            if (apiError.message === 'Offline - queued for retry') {
+              Alert.alert(
+                '📡 Queued',
+                'You are offline. This action will be synced when connection is restored.',
+              );
+              return;
+            }
+            
             Alert.alert('Error', apiError.message || 'Failed to deny visitor');
           } finally {
             setProcessingId(null);
@@ -152,7 +172,7 @@ const VisitorsToday = () => {
         contentContainerStyle={styles.listContent}
         ListEmptyComponent={renderEmpty}
         refreshControl={
-          <RefreshControl refreshing={loading} onRefresh={handleRefresh} />
+          <RefreshControl refreshing={fetchingVisitors} onRefresh={handleRefresh} />
         }
       />
     </View>

@@ -36,10 +36,6 @@ Schedule::command('app:attendance-session-scheduler')->everyFifteenMinutes();
 // Missed Attendance Incidents
 Schedule::command('app:create-missed-attendance-incidents')->everyThirtyMinutes();
 
-// Payment Auto-Expiry & Reminders
-Schedule::command('app:expire-payments')->hourly();
-Schedule::command('app:send-payment-reminders')->hourly();
-
 // Sports No-Show
 Schedule::command('app:mark-sports-no-show')->everyFiveMinutes();
 

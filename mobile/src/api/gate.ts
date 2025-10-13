@@ -5,7 +5,7 @@ export interface OutPass {
   student_id: number;
   start_at: string;
   return_by: string;
-  status: string;
+  status: 'pending' | 'approved' | 'rejected' | 'expired' | 'completed';
 }
 
 export interface Visitor {

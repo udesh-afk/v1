@@ -3,7 +3,7 @@
 **Release:** MAP‑HMS v1.0  
 **Date:** 26‑Sep‑2025 (IST)  
 **Audience:** Engineers/DevOps  
-**Scope:** Razorpay (Orders + Webhooks), MSG91 (OTP + Alerts), SendGrid (transactional email), Firebase (FCM/APNs), S3 (uploads), AV Scan, Presigned URLs, DLT (SMS)
+**Scope:** MSG91 (OTP + Alerts), SendGrid (transactional email), Firebase (FCM/APNs), S3 (uploads), AV Scan, Presigned URLs, DLT (SMS)
 
 > This runbook gives **environment variables, onboarding steps, test procedures, sample payloads, and failure handling**. All callbacks must be **idempotent**.
 
@@ -13,11 +13,6 @@
 Create in AWS SSM/Secrets Manager and map via `.env`:
 
 ```
-# Razorpay
-RAZORPAY_KEY_ID=...
-RAZORPAY_KEY_SECRET=...
-RAZORPAY_WEBHOOK_SECRET=...
-
 # MSG91
 MSG91_API_KEY=...
 MSG91_SENDER=MAPHST
@@ -48,68 +43,19 @@ APP_ENV=staging|production
 
 ---
 
-## 1) Razorpay — Orders & Webhooks
+## 1) MSG91 — OTP & Limited Alerts
 
-### 1.1 Purpose & Flow
-- We **do not** run settlements; S3 = *Standard PG on MAP account* with **College as invoicing entity (offline)**.  
-- Campus Manager creates **Payment Request** → Student starts checkout → API creates **Razorpay Order** (idempotent per request) → Razorpay **webhook** confirms `payment.captured` → Payment Request set to **Paid**.  
-- **Mark‑as‑Paid** is non‑financial with evidence; independent of Razorpay.
-
-### 1.2 API Contract
-- **Create order**: `POST /payments/requests/{id}/razorpay/order`  
-  - Header: `Idempotency-Key: <uuid>`  
-  - Server puts attribution in `order.notes`: `{tenant_id, campus_id, student_id, payment_request_id}`.
-
-### 1.3 Webhook Setup
-- Endpoint: `POST {APP_URL}/v1/webhooks/razorpay`  
-- Events to subscribe: `payment.captured`, `order.paid`, `payment.failed` (optional).  
-- Secret: `RAZORPAY_WEBHOOK_SECRET`.
-
-**Verify signature (Laravel/PHP):**
-```php
-function verifyRzpSignature(string $payload, string $signature): bool {
-    $secret = env('RAZORPAY_WEBHOOK_SECRET');
-    $computed = hash_hmac('sha256', $payload, $secret);
-    return hash_equals($computed, $signature);
-}
-```
-
-**Idempotency:**
-- Store `event_id` from header/body in `WEBHOOK_LOG.event_id` (unique). Ignore duplicates.  
-- Transition rules: only accept `Paid` if `payment.captured` for the **same order** and Payment Request is currently `Sent`.
-
-**Replay test (curl):**
-```bash
-curl -X POST \
-  -H 'Content-Type: application/json' \
-  -H 'X-Razorpay-Signature: <computed>' \
-  -d @rzp-payment-captured.json \
-  https://api.map-hostels.app/v1/webhooks/razorpay
-```
-
-### 1.4 Sandbox / QA
-- Use Razorpay **test mode** keys on Staging.  
-- Create fake payment via Razorpay Checkout test card; verify webhook processes to `Paid`.
-
-### 1.5 Monitoring & Alerts
-- **CloudWatch metric filters**: signature failures, unknown event types, missing order notes.  
-- **SLO:** webhook to state update ≤ 30s p95; error rate < 0.5%.
-
----
-
-## 2) MSG91 — OTP & Limited Alerts
-
-### 2.1 Policies
+### 1.1 Policies
 - Minimal SMS usage. Events: **OTP (login/step‑up)**, **Out‑Pass/Leave decision** (fallback), **Late return** (optional per tenant).  
 - Everything else via **Push/Email**.
 
-### 2.2 DLT Setup (India)
+### 1.2 DLT Setup (India)
 - Register Entity ID for `MAP-Hostels`.  
 - Approve **two templates** (keep flexible variables):  
   - **OTP**: `Your MAP login code is {{code}}. It expires in 5 minutes.`  
   - **Decision/Late**: `Update: {{type}} {{status}} for {{student}} at {{time}}.`
 
-### 2.3 OTP API (server‑generated code)
+### 1.3 OTP API (server‑generated code)
 **Send (pseudo HTTP):**
 ```
 POST https://api.msg91.com/api/v5/otp
@@ -118,7 +64,7 @@ Body: { mobile: "+91XXXXXXXXXX", template_id: MSG91_OTP_TEMPLATE_ID, otp: "12345
 ```
 **Verify (server):** We generate & store OTP hash; do **not** rely on provider verify API for security. Apply rate limits: sends/day, resend cooldown, wrong attempts lockout.
 
-### 2.4 Transactional SMS (fallback)
+### 1.4 Transactional SMS (fallback)
 **Send (example):**
 ```
 POST https://api.msg91.com/api/v2/sendsms
@@ -130,24 +76,23 @@ Body: {
 }
 ```
 
-### 2.5 Monitoring
+### 1.5 Monitoring
 - Store MSG91 callback (optional): `POST /v1/webhooks/msg91` to log delivery; failures < 10% over 10 min or alert.
 
 ---
 
-## 3) SendGrid — Transactional Email
+## 2) SendGrid — Transactional Email
 
-### 3.1 Domain & Authentication
+### 2.1 Domain & Authentication
 - Add & verify `map-hostels.app` in SendGrid.  
 - Enable **Domain Authentication** (DKIM) & **Link Branding**.  
 - Set `FROM`: `noreply@map-hostels.app`.
 
-### 3.2 Templates (recommended)
+### 2.2 Templates (recommended)
 - **Notice** (title, content, link)  
-- **Payment Request** (amount, due date, pay link)  
 - **Export Ready** (download link, expiry)
 
-### 3.3 API Use
+### 2.3 API Use
 ```http
 POST https://api.sendgrid.com/v3/mail/send
 Authorization: Bearer {SENDGRID_API_KEY}
@@ -218,8 +163,6 @@ Content-Type: application/json
 
 | Integration | Retry Policy | Idempotency Key | Notes |
 |---|---|---|---|
-| Razorpay Webhook | Provider retries; we must be idempotent | `WEBHOOK_LOG.event_id` unique | Signature verify → 401 on fail |
-| Razorpay Order create | Client supplies `Idempotency-Key` | Header `Idempotency-Key` | 409 if already exists |
 | MSG91 Send | 3× with exp backoff on 5xx | N/A | No retry on 4xx (template/account) |
 | SendGrid | 3× on 5xx | N/A | Log 4xx and alert |
 | FCM | 2× for HTTP 5xx | N/A | Drop if invalid token; clean token |
@@ -230,7 +173,6 @@ Content-Type: application/json
 ## 7) Test Plans (per env)
 
 ### Staging Smoke
-- Razorpay: create Payment Request → order → webhook → Paid.  
 - MSG91: OTP deliver (masked test numbers) → verify; rate‑limit working.  
 - SendGrid: send Notice → receives within 2 min.  
 - FCM: send test push `/notifications/push/test` → receives; action deep‑links open.  
@@ -239,8 +181,7 @@ Content-Type: application/json
 ### Failure Injection
 - Webhook with wrong signature → rejected & logged.  
 - Push to invalid token → token removed.  
-- S3 upload wrong MIME → 415.  
-- Razorpay duplicate webhook → dedup works.
+- S3 upload wrong MIME → 415.
 
 ---
 
@@ -255,7 +196,6 @@ Content-Type: application/json
 ## 9) Rollout Checklist
 - [ ] Keys present for all envs  
 - [ ] DLT templates approved (OTP, Decision/Late)  
-- [ ] Razorpay webhook pointing to Staging/Prod with secret set  
 - [ ] Firebase APNs key uploaded (iOS)  
 - [ ] SendGrid domain authenticated & templates live  
 - [ ] S3 lifecycle rules active (attachments 1y → cold; exports 7d purge)  

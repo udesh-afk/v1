@@ -14,10 +14,13 @@ export interface QRScanResult {
 
 export interface StudentQRData {
   student_uid: string;
-  student_id: number;
-  name: string;
-  hostel_id: number;
+  student_id: string | number;
+  name?: string;
+  hostel_id?: string | number;
+  hostel_name?: string;
   expiry?: string;
+  generated_at?: string;
+  session?: string;
 }
 
 class QRScannerService {
@@ -70,16 +73,17 @@ class QRScannerService {
         student_id: data.student_id,
         name: data.name,
         hostel_id: data.hostel_id,
+        hostel_name: data.hostel_name,
         expiry: data.expiry,
+        generated_at: data.generated_at,
+        session: data.session,
       };
     } catch (error) {
       // Try simple format: STUDENT_UID only
       if (typeof qrData === 'string' && qrData.length > 0) {
         return {
           student_uid: qrData,
-          student_id: 0,
-          name: '',
-          hostel_id: 0,
+          student_id: '',
         };
       }
 
@@ -92,14 +96,26 @@ class QRScannerService {
    * Validate QR code expiry
    */
   isQRValid(data: StudentQRData): boolean {
-    if (!data.expiry) {
-      return true; // No expiry means valid
+    if (data.expiry) {
+      const expiryDate = new Date(data.expiry);
+      const now = new Date();
+
+      if (expiryDate <= now) {
+        return false;
+      }
     }
 
-    const expiryDate = new Date(data.expiry);
-    const now = new Date();
+    if (data.generated_at) {
+      const generatedAt = new Date(data.generated_at);
+      const now = new Date();
+      const hoursDiff = (now.getTime() - generatedAt.getTime()) / (1000 * 60 * 60);
 
-    return expiryDate > now;
+      if (hoursDiff > 24) {
+        return false;
+      }
+    }
+
+    return true;
   }
 
   /**

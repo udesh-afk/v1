@@ -17,6 +17,7 @@ import { View, ActivityIndicator } from 'react-native';
 import RNBootSplash from 'react-native-bootsplash';
 import { NavigationContainer } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
+import OTPLoginScreen from '../screens/Auth/OtpLoginScreen';
 import { LoginScreen } from '../screens/Auth/LoginScreen';
 import UnsupportedRoleScreen from '../screens/Auth/UnsupportedRoleScreen';
 import { registerPush } from '../utils/push';
@@ -78,7 +79,11 @@ export const createAppShell = ({
       return (
         <NavigationContainer>
           <Stack.Navigator screenOptions={{ headerShown: false }}>
-            <Stack.Screen name="Login" component={LoginScreen} />
+            <Stack.Screen
+              name="OTPLogin"
+              component={OTPLoginScreen}
+              options={{ animation: 'slide_from_right' }}
+            />
           </Stack.Navigator>
         </NavigationContainer>
       );

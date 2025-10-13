@@ -9,6 +9,7 @@ export interface OutPass {
   student_id: number;
   start_at: string;
   return_by: string;
+  status: 'pending' | 'approved' | 'rejected' | 'expired' | 'completed';
 }
 
 export interface Visitor {
@@ -33,7 +34,10 @@ interface GateState {
     end: string;
     within_window: boolean;
   };
-  loading: boolean;
+  // Split loading states for better UX
+  fetchingOutpasses: boolean;
+  fetchingVisitors: boolean;
+  mutating: boolean; // for gate in/out/visitor actions
   lastError?: string;
   offlineQueue: OfflineAction[];
   isOnline: boolean;
@@ -59,34 +63,36 @@ export const useGateStore = create<GateState>((set, get) => ({
   outpasses: [],
   visitors: [],
   visitorsWindow: undefined,
-  loading: false,
+  fetchingOutpasses: false,
+  fetchingVisitors: false,
+  mutating: false,
   lastError: undefined,
   offlineQueue: [],
   isOnline: true,
 
   fetchOutpasses: async (hostelId?: number) => {
-    set({loading: true, lastError: undefined});
+    set({fetchingOutpasses: true, lastError: undefined});
     try {
       const outpasses = await GateAPI.getOutpassesToday(hostelId);
-      set({outpasses, loading: false});
+      set({outpasses, fetchingOutpasses: false});
     } catch (error) {
       const apiError = error as ApiError;
-      set({lastError: apiError.message, loading: false});
+      set({lastError: apiError.message, fetchingOutpasses: false});
     }
   },
 
   fetchVisitors: async (hostelId?: number) => {
-    set({loading: true, lastError: undefined});
+    set({fetchingVisitors: true, lastError: undefined});
     try {
       const response = await GateAPI.getVisitorsToday(hostelId);
       set({
         visitors: response.visitors,
         visitorsWindow: response.window,
-        loading: false,
+        fetchingVisitors: false,
       });
     } catch (error) {
       const apiError = error as ApiError;
-      set({lastError: apiError.message, loading: false});
+      set({lastError: apiError.message, fetchingVisitors: false});
     }
   },
 
@@ -104,14 +110,14 @@ export const useGateStore = create<GateState>((set, get) => ({
       throw new Error('Offline - queued for retry');
     }
 
-    set({loading: true, lastError: undefined});
+    set({mutating: true, lastError: undefined});
     try {
       const result = await GateAPI.postGateOut(payload);
-      set({loading: false});
+      set({mutating: false});
       return result;
     } catch (error) {
       const apiError = error as ApiError;
-      set({lastError: apiError.message, loading: false});
+      set({lastError: apiError.message, mutating: false});
       throw apiError;
     }
   },
@@ -130,14 +136,14 @@ export const useGateStore = create<GateState>((set, get) => ({
       throw new Error('Offline - queued for retry');
     }
 
-    set({loading: true, lastError: undefined});
+    set({mutating: true, lastError: undefined});
     try {
       const result = await GateAPI.postGateIn(payload);
-      set({loading: false});
+      set({mutating: false});
       return result;
     } catch (error) {
       const apiError = error as ApiError;
-      set({lastError: apiError.message, loading: false});
+      set({lastError: apiError.message, mutating: false});
       throw apiError;
     }
   },
@@ -155,13 +161,13 @@ export const useGateStore = create<GateState>((set, get) => ({
       throw new Error('Offline - queued for retry');
     }
 
-    set({loading: true, lastError: undefined});
+    set({mutating: true, lastError: undefined});
     try {
       await GateAPI.postVisitorAllow(id, payload);
-      set({loading: false});
+      set({mutating: false});
     } catch (error) {
       const apiError = error as ApiError;
-      set({lastError: apiError.message, loading: false});
+      set({lastError: apiError.message, mutating: false});
       throw apiError;
     }
   },
@@ -179,19 +185,21 @@ export const useGateStore = create<GateState>((set, get) => ({
       throw new Error('Offline - queued for retry');
     }
 
-    set({loading: true, lastError: undefined});
+    set({mutating: true, lastError: undefined});
     try {
       await GateAPI.postVisitorDeny(id, payload);
-      set({loading: false});
+      set({mutating: false});
     } catch (error) {
       const apiError = error as ApiError;
-      set({lastError: apiError.message, loading: false});
+      set({lastError: apiError.message, mutating: false});
       throw apiError;
     }
   },
 
   startHeartbeat: (hostelId: number) => {
-    startHeartbeatUtil(hostelId, GateAPI.postHeartbeat);
+    startHeartbeatUtil(hostelId, async (payload) => {
+      await GateAPI.postHeartbeat(payload);
+    });
   },
 
   retryOfflineQueue: async () => {

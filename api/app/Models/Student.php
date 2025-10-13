@@ -32,12 +32,22 @@ class Student extends Model
         'guardian',
         'medical_notes',
         'correspondence_address',
+        // Payment tracking fields (simplified - no Razorpay)
+        'hostel_fee_paid',
+        'payment_mode',
+        'payment_amount',
+        'payment_date',
+        'payment_reference',
+        'payment_notes',
     ];
 
     protected $casts = [
         'guardian' => 'encrypted:array', // PII - encrypted at rest
         'medical_notes' => 'encrypted:array', // PHI - encrypted at rest
         'correspondence_address' => 'array',
+        'hostel_fee_paid' => 'boolean',
+        'payment_amount' => 'decimal:2',
+        'payment_date' => 'date',
     ];
 
     /**

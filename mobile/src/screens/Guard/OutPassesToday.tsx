@@ -11,7 +11,7 @@ import {useGateStore} from '../../store/gate';
 import {getHostelId} from '../../utils/device';
 
 const OutPassesToday = () => {
-  const {outpasses, loading, fetchOutpasses} = useGateStore();
+  const {outpasses, fetchingOutpasses, fetchOutpasses} = useGateStore();
 
   useEffect(() => {
     fetchOutpasses(getHostelId());
@@ -55,7 +55,7 @@ const OutPassesToday = () => {
         contentContainerStyle={styles.listContent}
         ListEmptyComponent={renderEmpty}
         refreshControl={
-          <RefreshControl refreshing={loading} onRefresh={handleRefresh} />
+          <RefreshControl refreshing={fetchingOutpasses} onRefresh={handleRefresh} />
         }
       />
     </View>

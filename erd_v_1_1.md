@@ -140,6 +140,12 @@ erDiagram
     json guardian // names/phones/emails
     json medical_notes // PHI
     json correspondence_address
+    bool hostel_fee_paid // Payment tracking (admission/entry)
+    string payment_mode // cash|upi|card|bank|cheque
+    decimal payment_amount
+    date payment_date
+    string payment_reference // Receipt/Transaction no
+    text payment_notes
     datetime created_at
     datetime updated_at
   }
@@ -328,25 +334,9 @@ erDiagram
     datetime updated_at
   }
 
-  PAYMENT_REQUEST {
-    bigint id PK
-    bigint tenant_id FK
-    bigint student_id FK
-    decimal amount
-    string note
-    datetime due_at
-    enum status // Sent|Paid|Cancelled|Expired
-    string razorpay_order_id NULL
-    bool marked_as_paid
-    string evidence_url NULL
-    datetime paid_at NULL
-    datetime created_at
-    datetime updated_at
-  }
-
   WEBHOOK_LOG {
     bigint id PK
-    string source // razorpay|msg91|sendgrid
+    string source // msg91|sendgrid
     string event_type
     string event_id UNIQUE
     bool valid_signature

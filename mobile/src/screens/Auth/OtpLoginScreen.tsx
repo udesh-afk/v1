@@ -1,254 +1,404 @@
-import React, { useState, useEffect } from 'react';
-import { View, StyleSheet, TextInput, Button, Text, ActivityIndicator, Alert, TouchableOpacity } from 'react-native';
+import React, { useEffect, useMemo, useState } from 'react';
+import {
+  ActivityIndicator,
+  Alert,
+  KeyboardAvoidingView,
+  Platform,
+  ScrollView,
+  StyleSheet,
+  Text,
+  TextInput,
+  TouchableOpacity,
+  View,
+} from 'react-native';
 import { useAuthStore } from '../../store/auth';
+import { isBiometricsAvailable, getBiometryType } from '../../lib/secure-storage';
+import { useNavigation } from '@react-navigation/native';
 
-export default function OtpLoginScreen(): JSX.Element {
-  const { sendOtp: sendOtpAction, verifyOtp: verifyOtpAction, loading, error, otpSent, otpPhone, devOtp } = useAuthStore();
-  const [phone, setPhone] = useState('+919900000999'); // Default for testing
+const OTP_LENGTH = 6;
+const OTP_EXPIRY_SECONDS = 5 * 60; // 5 minutes
+
+const OTPLoginScreen: React.FC = () => {
+  const {
+    sendOtp,
+    verifyOtp,
+    otpSent,
+    otpPhone,
+    devOtp,
+    loading,
+    error,
+    clearError,
+  } = useAuthStore();
+
+  const [phone, setPhone] = useState('');
   const [otp, setOtp] = useState('');
   const [timer, setTimer] = useState(0);
+  const [showDevOtpHint, setShowDevOtpHint] = useState(false);
+  const [biometryType, setBiometryType] = useState<string | null>(null);
+  const navigation = useNavigation<any>();
+
+  // Derived state
+  const isOtpValid = useMemo(() => otp.length === OTP_LENGTH, [otp]);
+  const isPhoneValid = useMemo(() => /^\d{10}$/.test(phone.replace(/\D/g, '')), [phone]);
 
   useEffect(() => {
-    let interval: NodeJS.Timeout;
-    if (timer > 0) {
-      interval = setInterval(() => {
-        setTimer((prev) => prev - 1);
-      }, 1000);
+    let interval: NodeJS.Timeout | undefined;
+    if (otpSent && timer > 0) {
+      interval = setInterval(() => setTimer((prev) => prev - 1), 1000);
     }
-    return () => clearInterval(interval);
-  }, [timer]);
+    return () => {
+      if (interval) clearInterval(interval);
+    };
+  }, [otpSent, timer]);
 
   useEffect(() => {
-    // Auto-fill OTP in development
-    if (devOtp && __DEV__) {
-      setOtp(devOtp);
-      Alert.alert('Development Mode', `OTP auto-filled: ${devOtp}`);
+    let timeout: NodeJS.Timeout | undefined;
+
+    // Show dev OTP hint automatically in development mode
+    if (__DEV__ && devOtp) {
+      setShowDevOtpHint(true);
+      timeout = setTimeout(() => setShowDevOtpHint(false), 10000);
     }
+
+    return () => {
+      if (timeout) clearTimeout(timeout);
+    };
   }, [devOtp]);
 
+  useEffect(() => {
+    (async () => {
+      if (await isBiometricsAvailable()) {
+        const type = await getBiometryType();
+        if (type) {
+          switch (type) {
+            case 'TouchID':
+              setBiometryType('Touch ID');
+              break;
+            case 'FaceID':
+              setBiometryType('Face ID');
+              break;
+            default:
+              setBiometryType('Biometrics');
+          }
+        }
+      }
+    })();
+  }, []);
+
   const handleSendOtp = async () => {
+    // Strip all non-digit characters to avoid formatting issues before validation/API call
+    const sanitizedPhone = phone.replace(/\D/g, '');
+    if (!/^\d{10}$/.test(sanitizedPhone)) {
+      Alert.alert('Invalid number', 'Please enter a valid 10-digit mobile number');
+      return;
+    }
+
     try {
-      await sendOtpAction(phone);
-      setTimer(300); // 5 minutes countdown
-    } catch (err) {
-      Alert.alert('Error', error || 'Failed to send OTP');
+      await sendOtp(`+91${sanitizedPhone}`);
+      setTimer(OTP_EXPIRY_SECONDS);
+      setOtp('');
+      clearError();
+    } catch (err: any) {
+      Alert.alert(
+        'Failed to send OTP',
+        err?.detail || err?.message || 'Please try again'
+      );
     }
   };
 
   const handleVerifyOtp = async () => {
-    if (!otp || otp.length !== 6) {
-      Alert.alert('Invalid OTP', 'Please enter a 6-digit OTP');
+    if (!otpSent || !otpPhone) {
+      Alert.alert('Send OTP first', 'Please send an OTP before verifying');
       return;
     }
+
+    if (!isOtpValid) {
+      Alert.alert('Invalid OTP', 'Enter the 6-digit OTP received on your phone');
+      return;
+    }
+
     try {
-      await verifyOtpAction(phone, otp);
-    } catch (err) {
-      Alert.alert('Error', error || 'Invalid OTP');
+      await verifyOtp(otpPhone, otp);
+      clearError();
+    } catch (err: any) {
+      Alert.alert(
+        'Invalid OTP',
+        err?.detail || err?.message || 'Please try again'
+      );
     }
   };
 
-  const formatTime = (seconds: number): string => {
-    const mins = Math.floor(seconds / 60);
-    const secs = seconds % 60;
-    return `${mins}:${secs.toString().padStart(2, '0')}`;
+  const handleResend = () => {
+    // Prevent spamming the endpoint; respect the cooldown timer
+    if (timer > 0) {
+      return;
+    }
+    handleSendOtp();
+  };
+
+  const handleChangeNumber = () => {
+    setOtp('');
+    setTimer(0);
+    useAuthStore.setState({ otpSent: false, otpPhone: null, devOtp: null });
+    clearError();
   };
 
   return (
-    <View style={styles.container}>
-      <Text style={styles.heading}>MAP HMS Login</Text>
-      <Text style={styles.subheading}>Login with Mobile Number</Text>
+    <KeyboardAvoidingView
+      style={styles.container}
+      behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+    >
+      <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
+        <View style={styles.header}>
+          <Text style={styles.appName}>MAP HMS</Text>
+          <Text style={styles.subtitle}>Secure OTP Login</Text>
+        </View>
 
-      {!otpSent ? (
-        <>
-          <View style={styles.field}>
+        {!otpSent ? (
+          <View style={styles.card}>
             <Text style={styles.label}>Mobile Number</Text>
             <TextInput
               style={styles.input}
-              autoCapitalize="none"
+              placeholder="Enter 10-digit mobile number"
               keyboardType="phone-pad"
               value={phone}
-              onChangeText={setPhone}
-              placeholder="Enter your mobile number"
+              onChangeText={(text) => {
+                clearError();
+                setPhone(text.replace(/[^\d]/g, ''));
+              }}
+              maxLength={10}
               editable={!loading}
+              accessibilityLabel="Mobile number"
+              accessibilityHint="Enter the mobile number registered with your account"
             />
-            <Text style={styles.hint}>Enter with country code (e.g., +919900000999)</Text>
-          </View>
 
-          {error && <Text style={styles.errorText}>{error}</Text>}
+            {error ? <Text style={styles.errorText}>{error}</Text> : null}
 
-          <View style={styles.button}>
-            <Button
-              title={loading ? 'Sending OTP...' : 'Send OTP'}
+            <TouchableOpacity
+              style={[styles.primaryButton, (!isPhoneValid || loading) && styles.disabledButton]}
               onPress={handleSendOtp}
-              disabled={loading || !phone}
-              color="#1E56D9"
-            />
-            {loading && <ActivityIndicator style={styles.spinner} size="small" color="#1E56D9" />}
-          </View>
-        </>
-      ) : (
-        <>
-          <View style={styles.successBox}>
-            <Text style={styles.successText}>✅ OTP Sent to {otpPhone}</Text>
-            <Text style={styles.successSubtext}>Valid for {formatTime(timer)}</Text>
-            {devOtp && __DEV__ && (
-              <Text style={styles.devOtpText}>🔧 Dev OTP: {devOtp}</Text>
-            )}
-          </View>
+              disabled={!isPhoneValid || loading}
+              accessibilityRole="button"
+              accessibilityLabel="Send one time password"
+            >
+              {loading ? (
+                <ActivityIndicator color="#FFFFFF" />
+              ) : (
+                <Text style={styles.primaryButtonText}>Send OTP</Text>
+              )}
+            </TouchableOpacity>
 
-          <View style={styles.field}>
-            <Text style={styles.label}>Enter OTP</Text>
+            <Text style={styles.helperText}>
+              OTP will be sent via SMS. You may need {biometryType ? `${biometryType} or ` : ''}SMS to complete sensitive actions.
+            </Text>
+          </View>
+        ) : (
+          <View style={styles.card}>
+            <View style={styles.otpHeader}>
+              <Text style={styles.label}>Enter OTP</Text>
+              <TouchableOpacity onPress={handleChangeNumber}>
+                <Text style={styles.changeNumber}>Change number</Text>
+              </TouchableOpacity>
+            </View>
+
+            <Text style={styles.otpHint}>OTP sent to {otpPhone}</Text>
+
             <TextInput
               style={[styles.input, styles.otpInput]}
-              keyboardType="number-pad"
-              maxLength={6}
               value={otp}
-              onChangeText={setOtp}
+              onChangeText={(text) => {
+                clearError();
+                setOtp(text.replace(/[^\d]/g, '').slice(0, OTP_LENGTH));
+              }}
+              keyboardType="number-pad"
+              maxLength={OTP_LENGTH}
               placeholder="000000"
-              editable={!loading}
               autoFocus
+              accessibilityLabel="One time password"
             />
-          </View>
 
-          {error && <Text style={styles.errorText}>{error}</Text>}
+            {error ? <Text style={styles.errorText}>{error}</Text> : null}
 
-          <View style={styles.button}>
-            <Button
-              title={loading ? 'Verifying...' : 'Verify & Login'}
+            <TouchableOpacity
+              style={[styles.primaryButton, (!isOtpValid || loading) && styles.disabledButton]}
               onPress={handleVerifyOtp}
-              disabled={loading || otp.length !== 6}
-              color="#1E56D9"
-            />
-            {loading && <ActivityIndicator style={styles.spinner} size="small" color="#1E56D9" />}
+              disabled={!isOtpValid || loading}
+              accessibilityRole="button"
+              accessibilityLabel="Verify one time password"
+            >
+              {loading ? (
+                <ActivityIndicator color="#FFFFFF" />
+              ) : (
+                <Text style={styles.primaryButtonText}>Verify & Continue</Text>
+              )}
+            </TouchableOpacity>
+
+            <TouchableOpacity
+              onPress={handleResend}
+              disabled={timer > 0 || loading}
+              accessibilityRole="button"
+              accessibilityLabel="Resend one time password"
+            >
+              <Text style={styles.resendText}>
+                {timer > 0 ? `Resend OTP in ${Math.floor(timer / 60)}:${(timer % 60).toString().padStart(2, '0')}` : 'Resend OTP'}
+              </Text>
+            </TouchableOpacity>
+
+            {__DEV__ && devOtp && showDevOtpHint ? (
+              <View style={styles.devHint}>
+                <Text style={styles.devHintTitle}>Development OTP</Text>
+                <Text style={styles.devHintValue}>{devOtp}</Text>
+              </View>
+            ) : null}
           </View>
+        )}
 
-          <TouchableOpacity
-            style={styles.resendButton}
-            onPress={handleSendOtp}
-            disabled={timer > 0 || loading}
-          >
-            <Text style={[styles.resendText, (timer > 0 || loading) && styles.resendTextDisabled]}>
-              {timer > 0 ? `Resend OTP in ${formatTime(timer)}` : 'Resend OTP'}
-            </Text>
-          </TouchableOpacity>
-
-          <TouchableOpacity
-            style={styles.backButton}
-            onPress={() => {
-              setOtp('');
-              useAuthStore.setState({ otpSent: false, otpPhone: null, devOtp: null, error: undefined });
-            }}
-          >
-            <Text style={styles.backText}>← Change Number</Text>
-          </TouchableOpacity>
-        </>
-      )}
-    </View>
+        <View style={styles.footer}>
+          <Text style={styles.footerText}>Need help? Contact your Campus Manager.</Text>
+          <Text style={styles.footerVersion}>Version 1.0.0 · Secure OTP Login</Text>
+          {/* TODO: Link to help center when available */}
+        </View>
+      </ScrollView>
+    </KeyboardAvoidingView>
   );
-}
+};
 
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    padding: 24,
-    justifyContent: 'center',
-    gap: 16,
-    backgroundColor: '#f8f8f8',
+    backgroundColor: '#F3F4F6',
   },
-  heading: {
+  content: {
+    flexGrow: 1,
+    paddingVertical: 32,
+    paddingHorizontal: 24,
+  },
+  header: {
+    alignItems: 'center',
+    marginBottom: 32,
+  },
+  appName: {
     fontSize: 32,
-    fontWeight: 'bold',
-    textAlign: 'center',
-    marginBottom: 8,
+    fontWeight: '700',
     color: '#1E56D9',
   },
-  subheading: {
-    fontSize: 16,
-    textAlign: 'center',
-    marginBottom: 24,
-    color: '#666',
+  subtitle: {
+    fontSize: 14,
+    color: '#6B7280',
+    marginTop: 4,
   },
-  field: {
-    gap: 8,
+  card: {
+    backgroundColor: '#FFFFFF',
+    borderRadius: 16,
+    padding: 20,
+    marginBottom: 24,
+    shadowColor: '#000',
+    shadowOpacity: 0.08,
+    shadowRadius: 12,
+    shadowOffset: { width: 0, height: 2 },
+    elevation: 3,
   },
   label: {
     fontSize: 14,
     fontWeight: '600',
-    color: '#333',
+    color: '#111827',
+    marginBottom: 8,
   },
   input: {
-    borderWidth: 1,
-    borderColor: '#D0D4DD',
+    backgroundColor: '#F9FAFB',
     borderRadius: 12,
-    padding: 12,
-    backgroundColor: '#fff',
+    borderWidth: 1,
+    borderColor: '#D1D5DB',
+    paddingHorizontal: 16,
+    paddingVertical: 14,
     fontSize: 16,
+    color: '#111827',
+    marginBottom: 12,
+  },
+  otpHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    marginBottom: 8,
+  },
+  changeNumber: {
+    fontSize: 14,
+    fontWeight: '600',
+    color: '#1E56D9',
+  },
+  otpHint: {
+    fontSize: 13,
+    color: '#6B7280',
+    marginBottom: 12,
   },
   otpInput: {
     fontSize: 24,
-    letterSpacing: 8,
+    fontWeight: '700',
+    letterSpacing: 12,
     textAlign: 'center',
-    fontWeight: 'bold',
   },
-  hint: {
+  primaryButton: {
+    backgroundColor: '#1E56D9',
+    borderRadius: 12,
+    paddingVertical: 14,
+    alignItems: 'center',
+    marginTop: 4,
+  },
+  primaryButtonText: {
+    color: '#FFFFFF',
+    fontSize: 16,
+    fontWeight: '600',
+  },
+  disabledButton: {
+    opacity: 0.5,
+  },
+  helperText: {
+    marginTop: 16,
     fontSize: 12,
-    color: '#888',
-  },
-  button: {
-    marginTop: 24,
+    color: '#6B7280',
+    lineHeight: 18,
   },
   errorText: {
-    color: '#EF4444',
-    textAlign: 'center',
-    marginTop: 10,
-    fontSize: 14,
-  },
-  spinner: {
-    marginTop: 10,
-  },
-  successBox: {
-    backgroundColor: '#D1FAE5',
-    padding: 16,
-    borderRadius: 12,
-    marginBottom: 16,
-    alignItems: 'center',
-  },
-  successText: {
-    fontSize: 16,
-    fontWeight: 'bold',
-    color: '#065F46',
-    marginBottom: 4,
-  },
-  successSubtext: {
-    fontSize: 14,
-    color: '#047857',
-  },
-  devOtpText: {
-    fontSize: 18,
-    fontWeight: 'bold',
-    color: '#F59E0B',
-    marginTop: 8,
-    letterSpacing: 2,
-  },
-  resendButton: {
-    marginTop: 16,
-    alignItems: 'center',
+    color: '#DC2626',
+    marginBottom: 8,
   },
   resendText: {
     fontSize: 14,
     fontWeight: '600',
     color: '#1E56D9',
+    textAlign: 'center',
+    marginTop: 16,
   },
-  resendTextDisabled: {
-    color: '#999',
+  devHint: {
+    marginTop: 16,
+    padding: 12,
+    borderRadius: 12,
+    backgroundColor: '#EEF2FF',
   },
-  backButton: {
-    marginTop: 8,
+  devHintTitle: {
+    fontSize: 12,
+    fontWeight: '600',
+    color: '#4338CA',
+    marginBottom: 4,
+  },
+  devHintValue: {
+    fontSize: 20,
+    fontWeight: '700',
+    color: '#4338CA',
+    letterSpacing: 4,
+  },
+  footer: {
     alignItems: 'center',
   },
-  backText: {
-    fontSize: 14,
-    color: '#666',
+  footerText: {
+    fontSize: 12,
+    color: '#6B7280',
+  },
+  footerVersion: {
+    fontSize: 11,
+    color: '#9CA3AF',
+    marginTop: 4,
   },
 });
 
+export default OTPLoginScreen;

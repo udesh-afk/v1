@@ -11,7 +11,8 @@ import type {NativeStackNavigationProp} from '@react-navigation/native-stack';
 import {useNavigation} from '@react-navigation/native';
 import type {GuardStackParamList} from '../../navigation/GuardNavigator';
 import {useGateStore} from '../../store/gate';
-import {getHostelId} from '../../utils/device';
+import {getHostelId, stopHeartbeat} from '../../utils/device';
+import {OfflineBanner} from '../../components/OfflineBanner';
 
 type NavigationProp = NativeStackNavigationProp<GuardStackParamList, 'GateHome'>;
 
@@ -20,18 +21,27 @@ const GateHome = () => {
   const {
     outpasses,
     visitors,
-    loading,
+    fetchingOutpasses,
+    fetchingVisitors,
     lastError,
     fetchOutpasses,
     fetchVisitors,
     startHeartbeat,
   } = useGateStore();
 
+  // Combined loading state for global spinner
+  const loading = fetchingOutpasses || fetchingVisitors;
+
   useEffect(() => {
     const hostelId = getHostelId();
     fetchOutpasses(hostelId);
     fetchVisitors(hostelId);
     startHeartbeat(hostelId);
+
+    // Cleanup on unmount
+    return () => {
+      stopHeartbeat();
+    };
   }, []);
 
   useEffect(() => {
@@ -42,6 +52,7 @@ const GateHome = () => {
 
   return (
     <View style={styles.container}>
+      <OfflineBanner />
       <Text style={styles.title}>Guard Gate Control</Text>
 
       {/* Stat Cards */}
@@ -85,6 +96,20 @@ const GateHome = () => {
           style={styles.linkButton}
           onPress={() => navigation.navigate('VisitorsToday')}>
           <Text style={styles.linkText}>View Today's Visitors →</Text>
+        </TouchableOpacity>
+
+        <TouchableOpacity
+          style={styles.linkButton}
+          onPress={() => navigation.navigate('SecurityIncident')}>
+          <Text style={[styles.linkText, styles.incidentLink]}>
+            🚨 Report Security Incident →
+          </Text>
+        </TouchableOpacity>
+
+        <TouchableOpacity
+          style={styles.linkButton}
+          onPress={() => navigation.navigate('ChecklistList')}>
+          <Text style={styles.linkText}>📋 My Checklists →</Text>
         </TouchableOpacity>
       </View>
 
@@ -164,6 +189,10 @@ const styles = StyleSheet.create({
   linkText: {
     color: '#1E56D9',
     fontSize: 16,
+  },
+  incidentLink: {
+    color: '#EF4444',
+    fontWeight: '600',
   },
   loadingContainer: {
     position: 'absolute',

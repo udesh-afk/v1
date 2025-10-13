@@ -49,7 +49,6 @@ class SystemConfiguration extends Page
             'feature_flags' => config('features', []),
             'default_subscription_plan' => 'Basic',
             'default_subscription_duration' => 12,
-            'razorpay_key_id' => config('services.razorpay.key_id', ''),
             'msg91_auth_key' => config('services.msg91.auth_key', ''),
             's3_bucket' => config('filesystems.disks.s3.bucket', ''),
             'maintenance_mode' => app()->isDownForMaintenance(),
@@ -74,10 +73,6 @@ class SystemConfiguration extends Page
                                 ->default(false),
                         ]),
                         Grid::make(2)->schema([
-                            Toggle::make('feature_flags.payments_s3')
-                                ->label('Payments (Offline Tracking)')
-                                ->helperText('Enable payment tracking and Razorpay integration')
-                                ->default(true),
                             Toggle::make('feature_flags.sms_events')
                                 ->label('SMS Notifications')
                                 ->helperText('Enable MSG91 SMS notifications')
@@ -117,11 +112,6 @@ class SystemConfiguration extends Page
                     ->collapsed()
                     ->schema([
                         Grid::make(2)->schema([
-                            TextInput::make('razorpay_key_id')
-                                ->label('Razorpay Key ID')
-                                ->helperText('Payment gateway key ID')
-                                ->password()
-                                ->revealable(),
                             TextInput::make('msg91_auth_key')
                                 ->label('MSG91 Auth Key')
                                 ->helperText('SMS gateway authentication key')

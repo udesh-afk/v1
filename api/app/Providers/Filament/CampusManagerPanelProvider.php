@@ -65,7 +65,7 @@ class CampusManagerPanelProvider extends PanelProvider
                 AddQueuedCookiesToResponse::class,
                 StartSession::class,
                 InitializeTenancyByDomain::class, // Initialize tenant context from subdomain
-                PreventAccessFromCentralDomains::class, // Block central domains
+                // PreventAccessFromCentralDomains::class, // Temporarily disabled for localhost testing
                 AuthenticateSession::class,
                 ShareErrorsFromSession::class,
                 VerifyCsrfToken::class,
