@@ -4,9 +4,9 @@ A comprehensive multi-tenant hostel management system built with Laravel API, Fi
 
 ## 🏗️ Architecture
 
-- **Backend**: Laravel 11 with multi-tenant architecture
+- **Backend**: Laravel 12 with multi-tenant architecture (database-per-tenant)
 - **Admin Panel**: Filament v3 with role-based access control
-- **Mobile Apps**: React Native with offline-first design
+- **Mobile Apps**: React Native 0.72 with offline-first design
 - **Database**: SQLite (development) / PostgreSQL (production)
 - **Queue**: Redis with Laravel Horizon
 - **Storage**: AWS S3 with presigned URLs
@@ -47,10 +47,21 @@ cd ../mobile && npm start &
 - **Student**: `student1@demo.com` / `password`
 - **Guard**: `guard1@demo.com` / `password`
 
+## 📊 Current Status
+
+**📍 [View Complete Project Status](PROJECT_STATUS.md)** - Implementation status, testing results, known issues, and deployment readiness.
+
+**Recent Updates (Oct 13, 2025):**
+- ✅ Deep-linking configuration added (`maphms://` scheme)
+- ✅ AsyncStorage size guards implemented (5MB limit)
+- ✅ Documentation cleanup and consolidation
+- ✅ Code review blockers resolved
+
 ## 📚 Documentation
 
 ### Getting Started
 - **[Quick Start Guide](docs/ONBOARDING_QuickStart.md)** - Complete setup in 60 minutes
+- **[Project Status](PROJECT_STATUS.md)** - Current implementation status and roadmap
 - **[Architecture Overview](docs/ARCHITECTURE_Overview.md)** - System design and components
 - **[Development Guide](docs/DEVELOPMENT_Guide.md)** - Coding standards and conventions
 
@@ -170,5 +181,6 @@ This project is proprietary software. All rights reserved.
 
 ---
 
-*Last updated: $(date)*
-*Owner: MAP Co-Pilot*
+**Last Updated:** October 13, 2025  
+**Version:** v1.0 (Pre-Production)  
+**License:** Proprietary - All Rights Reserved

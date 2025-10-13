@@ -91,12 +91,23 @@ map-hms/
 ---
 
 ## 2) Toolchain Versions
-- **PHP** 8.3.x  
-- **Composer** 2.x  
-- **Node** 18 LTS (set via `.nvmrc` or Volta)  
-- **Java** 17 (Android builds)  
-- **CocoaPods** latest (iOS)  
-- **MySQL** 8.0.x, **Redis** 7.x
+
+### Backend / API
+- **PHP** 8.2+ (8.3.x recommended)
+- **Laravel** 12.x (composer.json defines ^12.0, currently 12.33.0)
+- **Composer** 2.x
+- **Database**: MySQL 8.0.x / PostgreSQL 14+
+- **Redis** 7.x (for queues & caching)
+
+### Mobile / React Native
+- **Node.js** 18 LTS (set via `.nvmrc` or Volta)
+- **React Native** 0.72.x (package.json defines ^0.72.10)
+- **Java** 17 (Android builds)
+- **CocoaPods** latest (iOS)
+
+### Build Tools
+- **Filament** v3.3+ (UI admin panel)
+- **Stancl Tenancy** v3.9+ (multi-tenant architecture)
 
 Optional: install **asdf** to pin versions uniformly.
 

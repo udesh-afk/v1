@@ -1,12 +1,12 @@
 # Document Index_v1.1.md
 
 **Release:** MAP‑HMS v1.0  
-**Date:** 26‑Sep‑2025 (IST)  
+**Date:** 13‑Oct‑2025 (IST)  
 **Owner:** MAP Co‑Pilot  
-**Tenancy Model:** Shared DB with path to DB‑per‑tenant (Option C)  
-**Stack:** Laravel 11 + Filament v3 + Livewire 3, MySQL 8, React Native, Redis, S3, FCM, MSG91, SendGrid, AWS (EC2+ALB, RDS, ElastiCache), Sentry, CloudWatch
+**Tenancy Model:** Database-per-tenant (Stancl Tenancy v3.9)  
+**Stack:** Laravel 12 + Filament v3 + Livewire 3, PostgreSQL 14, React Native 0.72, Redis 7, S3, FCM, MSG91, SendGrid, AWS (EC2+ALB, RDS, ElastiCache), Sentry, CloudWatch
 
-> **What’s new in v1.1 (docs):** deeper PRD sections, expanded ERD+Data Dictionary, complete API spec in one file, Cursor IDE rules & repo setup, design system guidelines, and additional engineering standards. All items are printable and zip‑ready.
+> **What's new in v1.1 (Oct 2025 update):** Full database-per-tenant implementation, Laravel 12 migration, deep-linking support (maphms://), AsyncStorage size guards, documentation cleanup with archived historical reports, and code review fixes applied.
 
 ---
 
@@ -50,7 +50,9 @@
 20. **ConfigSamples_v1.0.zip (text listing)** — `.editorconfig`, `pint.json`, `phpstan.neon`, `.eslintrc.json`, `.prettierrc`, `tsconfig.json`, `package.json` scripts, `composer.json` scripts, `.gitattributes`, `.gitignore`, `commitlint.config.js`, Husky hooks, `docker-compose.yml` (optional), `devcontainer.json` (optional).
 
 ### Status & Reporting
-21. **docs/status/prd_progress_2025-09-27.md** — PRD progress snapshot (rooms & allocation milestone, risk/gap tracker).
+21. **PROJECT_STATUS.md** — Current implementation status, testing results, known issues, deployment readiness (updated Oct 13, 2025).
+22. **CODE_REVIEW_FIXES_COMPLETE.md** — October 2025 code review findings and resolutions.
+23. **.archive/** — Historical implementation reports, git push logs, and deprecated quick-start guides (not tracked in git).
 
 ---
 
