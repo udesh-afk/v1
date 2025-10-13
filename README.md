@@ -4,9 +4,9 @@ A comprehensive multi-tenant hostel management system built with Laravel API, Fi
 
 ## 🏗️ Architecture
 
-- **Backend**: Laravel 11 with multi-tenant architecture
+- **Backend**: Laravel 12 with multi-tenant architecture (database-per-tenant)
 - **Admin Panel**: Filament v3 with role-based access control
-- **Mobile Apps**: React Native with offline-first design
+- **Mobile Apps**: React Native 0.72 with offline-first design
 - **Database**: SQLite (development) / PostgreSQL (production)
 - **Queue**: Redis with Laravel Horizon
 - **Storage**: AWS S3 with presigned URLs
