@@ -1,0 +1,34 @@
+appId: com.mobile
+---
+# Student Out-Pass Creation Flow
+# Tests creating a new out-pass request
+
+- launchApp
+- tapOn: "Phone Number"
+- inputText: "9876543210"
+- tapOn: "Send OTP"
+- tapOn: "OTP"
+- inputText: "123456"
+- tapOn: "Verify"
+- assertVisible: "Home"
+
+# Navigate to Out-Pass section
+- tapOn: "Out-Pass|OutPass"
+- assertVisible: "My Out-Passes|Out-Passes"
+
+# Create new out-pass
+- tapOn: "Create|New|Request"
+- assertVisible: "Request Out-Pass|Create Out-Pass"
+
+# Fill out-pass form
+- tapOn: "Reason"
+- inputText: "Medical Appointment"
+- tapOn: "From Date"
+- tapOn: "OK|Select|Confirm"
+- tapOn: "To Date"
+- tapOn: "OK|Select|Confirm"
+- tapOn: "Submit|Request"
+
+# Verify submission
+- assertVisible: "Pending|Submitted|Success"
+

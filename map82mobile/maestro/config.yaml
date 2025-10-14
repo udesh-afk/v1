@@ -1,0 +1,16 @@
+# Maestro Configuration for MAP HMS Mobile
+# Global settings for E2E tests
+
+env:
+  APP_ID: com.mobile
+  API_BASE_URL: ${API_BASE_URL-http://localhost:8000/api/v1}
+  TEST_TIMEOUT: 30000
+
+flows:
+  - student-login.yaml
+  - student-outpass-create.yaml
+  - staff-login.yaml
+  - guard-gate-entry.yaml
+  - warden-attendance.yaml
+  - rector-outpass-approval.yaml
+
