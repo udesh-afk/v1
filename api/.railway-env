@@ -1,0 +1,55 @@
+# Railway Environment Variables
+# Generated for deployment
+
+# Copy these to Railway Dashboard → Variables
+
+# Application
+APP_NAME=MAP-HMS
+APP_ENV=production
+APP_DEBUG=false
+APP_KEY=base64:fAeBz1853U3BOlXL7KV9qdJz/ou0WT0E9klfxMl57MQ=
+
+# Database (Railway auto-configures)
+DB_CONNECTION=pgsql
+
+# Redis (Railway auto-configures)
+REDIS_CLIENT=phpredis
+CACHE_DRIVER=redis
+SESSION_DRIVER=redis
+QUEUE_CONNECTION=redis
+
+# File Storage - CONFIGURE THESE WITH YOUR AWS CREDENTIALS
+FILESYSTEM_DISK=s3
+AWS_ACCESS_KEY_ID=your_aws_access_key_here
+AWS_SECRET_ACCESS_KEY=your_aws_secret_key_here
+AWS_DEFAULT_REGION=ap-south-1
+AWS_BUCKET=map-hms-demo
+AWS_USE_PATH_STYLE_ENDPOINT=false
+
+# Mail - CONFIGURE WITH YOUR SENDGRID KEY
+MAIL_MAILER=sendgrid
+MAIL_FROM_ADDRESS=noreply@yourdomain.com
+MAIL_FROM_NAME=MAP-HMS
+SENDGRID_API_KEY=your_sendgrid_api_key_here
+
+# SMS - CONFIGURE WITH YOUR MSG91 KEY
+MSG91_AUTH_KEY=your_msg91_auth_key_here
+MSG91_SENDER_ID=MAPHST
+MSG91_ROUTE=4
+
+# Push Notifications - CONFIGURE WITH YOUR FCM KEY
+FCM_SERVER_KEY=your_fcm_server_key_here
+
+# Payments - CONFIGURE WITH YOUR RAZORPAY KEYS
+RAZORPAY_KEY_ID=your_razorpay_key_id
+RAZORPAY_KEY_SECRET=your_razorpay_secret
+RAZORPAY_WEBHOOK_SECRET=your_webhook_secret
+
+# Monitoring (Optional)
+SENTRY_LARAVEL_DSN=
+
+# Security
+SESSION_LIFETIME=120
+LOG_CHANNEL=stack
+LOG_LEVEL=info
+
