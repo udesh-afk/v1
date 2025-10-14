@@ -45,7 +45,9 @@ class OnboardingWizardService
             return $wizard;
         }
 
-        $payload = $wizard->payload ?? [];
+        // Handle both payload structures: new (with 'wizard' wrapper) and old (direct)
+        $rawPayload = $wizard->payload ?? [];
+        $payload = $rawPayload['wizard'] ?? $rawPayload;
 
         // Step 1: Create tenant (PostgreSQL: CREATE DATABASE cannot run inside transaction)
         $tenant = $this->createTenant($payload['tenant'] ?? []);
@@ -91,7 +93,7 @@ class OnboardingWizardService
 
                 for ($i = 1; $i <= $count; $i++) {
                     \App\Models\Room::query()->create([
-                        'tenant_id' => $tenant->id,
+                        // tenant_id removed - we're inside tenant context, no tenant_id column in tenant DB
                         'campus_id' => $campus->id,
                         'hostel_id' => $hostel->id,
                         'block_code' => null,
@@ -111,22 +113,17 @@ class OnboardingWizardService
             // Assign amenities (must be done in tenant context)
             $amenities = data_get($payload, 'hostel_config.amenities', []);
             if (!empty($amenities)) {
-                // Initialize tenancy to access tenant database
-                tenancy()->initialize($tenant);
-                
-                try {
-                    $ids = \App\Models\Amenity::query()->whereIn('id', $amenities)->pluck('id')->all();
-                    \DB::table('hostel_amenities')->where('hostel_id', $hostel->id)->delete();
-                    foreach ($ids as $aid) {
-                        \DB::table('hostel_amenities')->insert([
-                            'hostel_id' => $hostel->id,
-                            'amenity_id' => $aid,
-                            'created_at' => now(),
-                            'updated_at' => now(),
-                        ]);
-                    }
-                } finally {
-                    tenancy()->end();
+                // amenities are passed as keys (wifi, gym, etc), not IDs
+                // We're already inside tenant context, so we can query Amenity directly
+                $ids = \App\Models\Amenity::query()->whereIn('key', $amenities)->pluck('id')->all();
+                \DB::table('hostel_amenities')->where('hostel_id', $hostel->id)->delete();
+                foreach ($ids as $aid) {
+                    \DB::table('hostel_amenities')->insert([
+                        'hostel_id' => $hostel->id,
+                        'amenity_id' => $aid,
+                        'created_at' => now(),
+                        'updated_at' => now(),
+                    ]);
                 }
             }
 
@@ -196,7 +193,10 @@ class OnboardingWizardService
         $name = $data['name'] ?? 'New Tenant';
         $code = $this->generateCodeFromName($name, 6);
         
-        return Tenant::query()->create([
+        // Get subdomain from form or fallback to code (lowercase, alphanumeric with hyphens)
+        $subdomain = $data['subdomain'] ?? strtolower(str_replace(' ', '-', preg_replace('/[^a-zA-Z0-9\s-]/', '', $code)));
+        
+        $tenant = Tenant::query()->create([
             'name' => $name,
             'code' => $code,
             'status' => 'provisioning', // Will be updated to 'active' after successful provisioning
@@ -214,6 +214,24 @@ class OnboardingWizardService
                 ],
             ],
         ]);
+        
+        // Create subdomain for tenant
+        $domain = env('APP_ENV') === 'local' 
+            ? $subdomain . '.localhost' 
+            : $subdomain . '.' . config('app.domain', 'yourapp.com');
+        
+        $tenant->domains()->create([
+            'domain' => $domain,
+        ]);
+        
+        Log::info('onboarding_wizard.tenant_created', [
+            'tenant_id' => $tenant->id,
+            'tenant_code' => $tenant->code,
+            'subdomain' => $subdomain,
+            'full_domain' => $domain,
+        ]);
+        
+        return $tenant;
     }
 
     private function createCampus(Tenant $tenant, array $data): Campus
@@ -222,8 +240,8 @@ class OnboardingWizardService
         $name = $data['name'] ?? 'Main Campus';
         $code = $this->generateCodeFromName($name, 6);
         
+        // Note: tenant_id removed - we're inside tenant context, no tenant_id column in tenant DB
         return Campus::query()->create([
-            'tenant_id' => $tenant->id,
             'name' => $name,
             'code' => $code,
             'address' => $data['address'] ?? null,
@@ -257,8 +275,8 @@ class OnboardingWizardService
             ];
         }
         
+        // Note: tenant_id removed - we're inside tenant context, no tenant_id column in tenant DB
         return Hostel::query()->create([
-            'tenant_id' => $tenant->id,
             'campus_id' => $campus->id,
             'name' => $name,
             'code' => $code,
