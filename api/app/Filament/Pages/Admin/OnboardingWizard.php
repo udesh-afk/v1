@@ -126,6 +126,7 @@ class OnboardingWizard extends Page
                         $fieldChecks = [
                             // Step 1: College & Campus
                             ['path' => 'tenant.name', 'label' => 'College Name', 'icon' => '🏛️'],
+                            ['path' => 'tenant.subdomain', 'label' => 'Subdomain', 'icon' => '🌐', 'validator' => fn($v) => filled($v) && preg_match('/^[a-z0-9][a-z0-9-]*[a-z0-9]$/', $v)],
                             ['path' => 'tenant.rector_name', 'label' => 'Rector Name', 'icon' => '👤'],
                             ['path' => 'tenant.rector_phone', 'label' => 'Rector Phone', 'icon' => '📱', 'validator' => fn($v) => filled($v) && preg_match('/^[6-9]\d{9}$/', $v)],
                             ['path' => 'campus.name', 'label' => 'Campus Name', 'icon' => '🗺️'],
@@ -189,9 +190,9 @@ class OnboardingWizard extends Page
                         
                         // Step-by-step breakdown
                         $steps = [
-                            ['name' => 'College & Campus', 'icon' => '🏛️', 'complete' => $completedFields >= 4],
-                            ['name' => 'Hostel Details', 'icon' => '🏠', 'complete' => $completedFields >= 10],
-                            ['name' => 'Configuration', 'icon' => '⚙️', 'complete' => $completedFields >= 11],
+                            ['name' => 'College & Campus', 'icon' => '🏛️', 'complete' => $completedFields >= 5],
+                            ['name' => 'Hostel Details', 'icon' => '🏠', 'complete' => $completedFields >= 11],
+                            ['name' => 'Configuration', 'icon' => '⚙️', 'complete' => $completedFields >= 12],
                             ['name' => 'Launch', 'icon' => '🚀', 'complete' => $this->wizardRecord?->status === 'completed'],
                         ];
                         
@@ -268,6 +269,16 @@ class OnboardingWizard extends Page
                                         ->suffixIconColor(fn ($state) => filled($state) ? 'success' : 'gray')
                                         ->disabled($this->isCompleted())
                                         ->helperText('A unique code will be auto-generated from this name'),
+                                    TextInput::make('wizard.tenant.subdomain')
+                                        ->label('Subdomain')
+                                        ->required()
+                                        ->regex('/^[a-z0-9][a-z0-9-]*[a-z0-9]$/')
+                                        ->placeholder('myuniversity')
+                                        ->live(onBlur: true)
+                                        ->suffixIcon(fn ($state) => filled($state) && preg_match('/^[a-z0-9][a-z0-9-]*[a-z0-9]$/', $state) ? 'heroicon-o-check-circle' : 'heroicon-o-x-circle')
+                                        ->suffixIconColor(fn ($state) => filled($state) && preg_match('/^[a-z0-9][a-z0-9-]*[a-z0-9]$/', $state) ? 'success' : 'gray')
+                                        ->disabled($this->isCompleted())
+                                        ->helperText('Lowercase letters, numbers, and hyphens only. Will be: subdomain.yourapp.com'),
                                     FileUpload::make('wizard.tenant.logo')
                                         ->label('College Logo (Optional)')
                                         ->image()
@@ -649,6 +660,7 @@ class OnboardingWizard extends Page
         Validator::make($payload, [
             // College & Campus
             'wizard.tenant.name' => ['required', 'string', 'max:120'],
+            'wizard.tenant.subdomain' => ['required', 'string', 'regex:/^[a-z0-9][a-z0-9-]*[a-z0-9]$/', 'max:63'],
             'wizard.tenant.rector_name' => ['required', 'string', 'max:120'],
             'wizard.tenant.rector_phone' => ['required', 'regex:/^[6-9]\d{9}$/'],
             'wizard.campus.name' => ['required', 'string', 'max:120'],
@@ -701,6 +713,7 @@ class OnboardingWizard extends Page
     {
         return collect([
             Arr::get($this->wizard, 'tenant.name'),
+            Arr::get($this->wizard, 'tenant.subdomain'),
             Arr::get($this->wizard, 'campus.name'),
             Arr::get($this->wizard, 'hostel.name'),
             Arr::get($this->wizard, 'hostel.gender_mode'),

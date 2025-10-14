@@ -26,6 +26,7 @@ class OnboardingWizardV2Test extends TestCase
         $wizard = $this->wizardService->start([
             'tenant' => [
                 'name' => 'Test University',
+                'subdomain' => 'testuni',
                 'code' => 'TESTUNI',
                 'rector_name' => 'Dr. John Doe',
                 'rector_phone' => '9876543210',
@@ -128,6 +129,7 @@ class OnboardingWizardV2Test extends TestCase
         $wizard = $this->wizardService->start([
             'tenant' => [
                 'name' => 'Test University',
+                'subdomain' => 'testuni',
                 'code' => 'TESTUNI',
                 'rector_name' => 'Dr. John Doe',
                 'rector_phone' => '9876543210',
@@ -226,6 +228,7 @@ class OnboardingWizardV2Test extends TestCase
         $wizard = $this->wizardService->start([
             'tenant' => [
                 'name' => 'Test University',
+                'subdomain' => 'testuni2',
                 'code' => 'TESTUNI2',
             ],
             'campus' => [
@@ -256,5 +259,57 @@ class OnboardingWizardV2Test extends TestCase
         // Should return the same completed wizard
         $this->assertEquals($provisionedWizard1->id, $provisionedWizard2->id);
         $this->assertEquals('completed', $provisionedWizard2->status);
+    }
+
+    public function test_provisioning_creates_subdomain_for_tenant(): void
+    {
+        // Create wizard with custom subdomain
+        $wizard = $this->wizardService->start([
+            'tenant' => [
+                'name' => 'JNU College',
+                'subdomain' => 'jnu-college',
+                'rector_name' => 'Dr. Jane Doe',
+                'rector_phone' => '9876543210',
+            ],
+            'campus' => [
+                'name' => 'Main Campus',
+            ],
+            'hostel' => [
+                'name' => 'Boys Hostel',
+                'gender_mode' => 'Male',
+                'address' => [
+                    'street' => '123 Test St',
+                    'city' => 'Test City',
+                    'state' => 'Test State',
+                    'pincode' => '123456',
+                ],
+            ],
+            'hostel_config' => [
+                'floors' => [
+                    [
+                        'number' => 1,
+                        'rooms' => 3,
+                        'room_type' => 'Double',
+                    ],
+                ],
+            ],
+            'staff' => [],
+        ]);
+
+        // Provision the wizard
+        $provisionedWizard = $this->wizardService->provision($wizard);
+
+        $this->assertEquals('completed', $provisionedWizard->status);
+        $this->assertNotNull($provisionedWizard->tenant_id);
+
+        // Verify tenant was created
+        $tenant = \App\Models\Tenant::find($provisionedWizard->tenant_id);
+        $this->assertNotNull($tenant);
+        $this->assertEquals('JNU College', $tenant->name);
+
+        // Verify domain was created
+        $domains = $tenant->domains;
+        $this->assertCount(1, $domains);
+        $this->assertEquals('jnu-college.localhost', $domains->first()->domain);
     }
 }
