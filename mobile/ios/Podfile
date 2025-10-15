@@ -5,7 +5,7 @@ require Pod::Executable.execute_command('node', ['-p',
     {paths: [process.argv[1]]},
   )', __dir__]).strip
 
-platform :ios, '15.0'
+platform :ios, min_ios_version_supported
 prepare_react_native_project!
 
 linkage = ENV['USE_FRAMEWORKS']
@@ -14,8 +14,7 @@ if linkage != nil
   use_frameworks! :linkage => linkage.to_sym
 end
 
-target 'mobile' do
-  use_modular_headers!
+target 'rn082template' do
   config = use_native_modules!
 
   use_react_native!(
@@ -25,22 +24,11 @@ target 'mobile' do
   )
 
   post_install do |installer|
-    # https://github.com/facebook/react-native/blob/main/packages/react-native/scripts/react_native_pods.rb#L197-L202
     react_native_post_install(
       installer,
       config[:reactNativePath],
       :mac_catalyst_enabled => false,
       # :ccache_enabled => true
     )
-    
-    # Fix deployment target warnings and iOS 18 / Xcode 16 compatibility
-    installer.pods_project.targets.each do |target|
-      target.build_configurations.each do |config|
-        config.build_settings['IPHONEOS_DEPLOYMENT_TARGET'] = '15.0'
-      end
-    end
-    
-    # Fix for React Native 0.72 + Xcode 16 compatibility
-    `sed -i '' 's/typedef uint8_t clockid_t;/#ifndef clockid_t\\n#define clockid_t uint8_t\\n#endif/g' "#{installer.sandbox.root}/RCT-Folly/folly/portability/Time.h"`
   end
 end

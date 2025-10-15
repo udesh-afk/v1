@@ -1,7 +1,0 @@
-appId: com.map82mobile
----
-# Simple test to see what's on screen
-
-- launchApp
-- takeScreenshot: "simple-test"
-- assertVisible: ".*"

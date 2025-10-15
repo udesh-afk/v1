@@ -1,7 +1,0 @@
-appId: com.map82mobile
----
-# Debug test to see what's actually on the screen
-
-- launchApp
-- takeScreenshot: "app-launched"
-- assertVisible: ".*"  # Match any text to see what's visible

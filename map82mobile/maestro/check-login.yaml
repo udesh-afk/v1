@@ -1,7 +1,0 @@
-appId: com.map82mobile
----
-# Check what login elements are actually visible
-
-- launchApp
-- takeScreenshot: "login-screen"
-- assertVisible: "Phone|OTP|Login|Send|Verify|MAP|Student|HMS"

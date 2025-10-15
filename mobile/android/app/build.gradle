@@ -1,9 +1,5 @@
-plugins {
-    id("com.android.application")
-    id("org.jetbrains.kotlin.android")
-    id("com.facebook.react")
-}
-
+apply plugin: "com.android.application"
+apply plugin: "org.jetbrains.kotlin.android"
 apply plugin: "com.facebook.react"
 
 /**
@@ -55,13 +51,13 @@ react {
     // hermesFlags = ["-O", "-output-source-map"]
 
     /* Autolinking */
-    // autolinkLibrariesWithApp() // Deprecated in newer RN versions
+    autolinkLibrariesWithApp()
 }
 
 /**
  * Set this to true to Run Proguard on Release builds to minify the Java bytecode.
  */
-def enableProguardInReleaseBuilds = true
+def enableProguardInReleaseBuilds = false
 
 /**
  * The preferred build flavor of JavaScriptCore (JSC)
@@ -79,16 +75,28 @@ def jscFlavor = 'io.github.react-native-community:jsc-android:2026004.+'
 android {
     ndkVersion rootProject.ext.ndkVersion
     buildToolsVersion rootProject.ext.buildToolsVersion
-    compileSdkVersion 33
-    compileSdk 33
+    compileSdk 36
 
-    namespace "com.mobile"
+    namespace "com.mapmars.hms"
     defaultConfig {
-        applicationId "com.mobile"
-        minSdkVersion 24
-        targetSdkVersion 33
+        minSdkVersion rootProject.ext.minSdkVersion
+        targetSdkVersion 36
         versionCode 1
         versionName "1.0"
+    }
+
+    flavorDimensions "default"
+    productFlavors {
+        student {
+            dimension "default"
+            applicationId "com.mapmars.hmsstudent"
+            resValue "string", "app_name", "MAP HMS Student"
+        }
+        staff {
+            dimension "default"
+            applicationId "com.mapmars.hmsstaff"
+            resValue "string", "app_name", "MAP HMS Staff"
+        }
     }
     signingConfigs {
         debug {

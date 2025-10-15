@@ -1,95 +1,256 @@
 import React, { useState } from 'react';
-import { View, StyleSheet, TextInput, Button } from 'react-native';
-import { useForm } from 'react-hook-form';
-import { zodResolver } from '@hookform/resolvers/zod';
-import { loginSchema, LoginFormValues } from '../../validation/login';
-import { useAuthStore } from '../../store/auth';
-import { Text } from '../../components/outpass/Text';
+import {
+  View,
+  Text,
+  TextInput,
+  TouchableOpacity,
+  StyleSheet,
+  ActivityIndicator,
+  Alert,
+  KeyboardAvoidingView,
+  Platform,
+  ScrollView,
+} from 'react-native';
+import { useAuthStore } from '../../store/auth.store';
+import { APP_CONFIG, isStudentApp } from '../../config/app.config';
 
-export function LoginScreen(): JSX.Element {
-  const { login, loading, error } = useAuthStore();
-  const [genericError, setGenericError] = useState<string | undefined>(undefined);
+export const LoginScreen = () => {
+  const [phone, setPhone] = useState('');
+  const [otp, setOTP] = useState('');
+  const [otpSent, setOtpSent] = useState(false);
+  
+  const { sendOTP, verifyOTP, isLoading, error, clearError } = useAuthStore();
 
-  const {
-    handleSubmit,
-    setValue,
-    formState: { errors },
-  } = useForm<LoginFormValues>({
-    defaultValues: {
-      email: '',
-      password: '',
-    },
-    resolver: zodResolver(loginSchema),
-  });
-
-  const onSubmit = handleSubmit(async ({ email, password }) => {
-    setGenericError(undefined);
-    try {
-      await login(email, password);
-    } catch (err) {
-      setGenericError((err as { title?: string }).title ?? 'Login failed');
+  const handleSendOTP = async () => {
+    if (!phone || phone.length < 10) {
+      Alert.alert('Error', 'Please enter a valid 10-digit phone number');
+      return;
     }
-  });
+
+    try {
+      const response = await sendOTP(phone);
+      if (response.success) {
+        setOtpSent(true);
+        Alert.alert('Success', response.message || 'OTP sent successfully');
+      }
+    } catch (error: any) {
+      Alert.alert('Error', error.message);
+    }
+  };
+
+  const handleVerifyOTP = async () => {
+    if (!otp || otp.length !== 6) {
+      Alert.alert('Error', 'Please enter a valid 6-digit OTP');
+      return;
+    }
+
+    try {
+      await verifyOTP(phone, otp);
+      // Navigation will be handled by the root navigator
+    } catch (error: any) {
+      Alert.alert('Error', error.message);
+    }
+  };
+
+  const handleResendOTP = () => {
+    setOTP('');
+    setOtpSent(false);
+  };
 
   return (
-    <View style={styles.container}>
-      <Text variant="title" style={styles.heading}>
-        MAP HMS
-      </Text>
+    <KeyboardAvoidingView
+      style={styles.container}
+      behavior={Platform.OS === 'ios' ? 'padding' : 'height'}>
+      <ScrollView contentContainerStyle={styles.scrollContent}>
+        <View style={styles.content}>
+          {/* Header */}
+          <View style={styles.header}>
+            <Text style={styles.title}>{APP_CONFIG.APP_NAME}</Text>
+            <Text style={styles.subtitle}>
+              {isStudentApp() ? 'Student App' : 'Staff App'}
+            </Text>
+          </View>
 
-      <View style={styles.field}>
-        <Text>Email</Text>
-        <TextInput
-          style={styles.input}
-          autoCapitalize="none"
-          keyboardType="email-address"
-          onChangeText={(value) => setValue('email', value)}
-        />
-        {errors.email ? <Text color="danger">{errors.email.message}</Text> : null}
-      </View>
+          {/* Form */}
+          <View style={styles.form}>
+            {/* Phone Input */}
+            <View style={styles.inputContainer}>
+              <Text style={styles.label}>Phone Number</Text>
+              <TextInput
+                style={[styles.input, otpSent && styles.inputDisabled]}
+                placeholder="Enter 10-digit phone number"
+                keyboardType="phone-pad"
+                maxLength={10}
+                value={phone}
+                onChangeText={setPhone}
+                editable={!otpSent && !isLoading}
+              />
+            </View>
 
-      <View style={styles.field}>
-        <Text>Password</Text>
-        <TextInput
-          style={styles.input}
-          secureTextEntry
-          onChangeText={(value) => setValue('password', value)}
-        />
-        {errors.password ? <Text color="danger">{errors.password.message}</Text> : null}
-      </View>
+            {/* OTP Input */}
+            {otpSent && (
+              <View style={styles.inputContainer}>
+                <Text style={styles.label}>OTP</Text>
+                <TextInput
+                  style={styles.input}
+                  placeholder="Enter 6-digit OTP"
+                  keyboardType="number-pad"
+                  maxLength={6}
+                  value={otp}
+                  onChangeText={setOTP}
+                  editable={!isLoading}
+                  autoFocus
+                />
+              </View>
+            )}
 
-      {error || genericError ? (
-        <Text color="danger">{error ?? genericError}</Text>
-      ) : null}
+            {/* Error Message */}
+            {error && (
+              <View style={styles.errorContainer}>
+                <Text style={styles.errorText}>{error}</Text>
+              </View>
+            )}
 
-      <View style={styles.button}>
-        <Button title={loading ? 'Signing in…' : 'Sign In'} onPress={onSubmit} disabled={loading} />
-      </View>
-    </View>
+            {/* Buttons */}
+            {!otpSent ? (
+              <TouchableOpacity
+                style={[styles.button, isLoading && styles.buttonDisabled]}
+                onPress={handleSendOTP}
+                disabled={isLoading}>
+                {isLoading ? (
+                  <ActivityIndicator color="#fff" />
+                ) : (
+                  <Text style={styles.buttonText}>Send OTP</Text>
+                )}
+              </TouchableOpacity>
+            ) : (
+              <>
+                <TouchableOpacity
+                  style={[styles.button, isLoading && styles.buttonDisabled]}
+                  onPress={handleVerifyOTP}
+                  disabled={isLoading}>
+                  {isLoading ? (
+                    <ActivityIndicator color="#fff" />
+                  ) : (
+                    <Text style={styles.buttonText}>Verify & Login</Text>
+                  )}
+                </TouchableOpacity>
+
+                <TouchableOpacity
+                  style={styles.linkButton}
+                  onPress={handleResendOTP}
+                  disabled={isLoading}>
+                  <Text style={styles.linkText}>Resend OTP</Text>
+                </TouchableOpacity>
+              </>
+            )}
+          </View>
+
+          {/* Footer */}
+          <View style={styles.footer}>
+            <Text style={styles.footerText}>
+              Version {APP_CONFIG.APP_VERSION}
+            </Text>
+          </View>
+        </View>
+      </ScrollView>
+    </KeyboardAvoidingView>
   );
-}
+};
+
 const styles = StyleSheet.create({
   container: {
     flex: 1,
+    backgroundColor: '#f5f5f5',
+  },
+  scrollContent: {
+    flexGrow: 1,
+  },
+  content: {
+    flex: 1,
     padding: 24,
     justifyContent: 'center',
-    gap: 16,
   },
-  heading: {
-    textAlign: 'center',
-    marginBottom: 12,
+  header: {
+    alignItems: 'center',
+    marginBottom: 48,
   },
-  field: {
-    gap: 8,
+  title: {
+    fontSize: 32,
+    fontWeight: 'bold',
+    color: '#1a1a1a',
+    marginBottom: 8,
+  },
+  subtitle: {
+    fontSize: 18,
+    color: '#666',
+  },
+  form: {
+    marginBottom: 32,
+  },
+  inputContainer: {
+    marginBottom: 20,
+  },
+  label: {
+    fontSize: 16,
+    fontWeight: '600',
+    color: '#333',
+    marginBottom: 8,
   },
   input: {
+    backgroundColor: '#fff',
     borderWidth: 1,
-    borderColor: '#D0D4DD',
-    borderRadius: 12,
-    padding: 12,
+    borderColor: '#ddd',
+    borderRadius: 8,
+    padding: 16,
+    fontSize: 16,
+    color: '#333',
+  },
+  inputDisabled: {
+    backgroundColor: '#f5f5f5',
+    color: '#999',
   },
   button: {
-    marginTop: 16,
+    backgroundColor: '#4CAF50',
+    borderRadius: 8,
+    padding: 16,
+    alignItems: 'center',
+    marginTop: 8,
+  },
+  buttonDisabled: {
+    backgroundColor: '#ccc',
+  },
+  buttonText: {
+    color: '#fff',
+    fontSize: 16,
+    fontWeight: '600',
+  },
+  linkButton: {
+    padding: 16,
+    alignItems: 'center',
+  },
+  linkText: {
+    color: '#4CAF50',
+    fontSize: 16,
+    fontWeight: '600',
+  },
+  errorContainer: {
+    backgroundColor: '#ffebee',
+    padding: 12,
+    borderRadius: 8,
+    marginBottom: 16,
+  },
+  errorText: {
+    color: '#c62828',
+    fontSize: 14,
+  },
+  footer: {
+    alignItems: 'center',
+    marginTop: 32,
+  },
+  footerText: {
+    color: '#999',
+    fontSize: 14,
   },
 });
 

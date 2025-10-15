@@ -1,6 +1,0 @@
-{
-  "API_BASE": "http://192.168.0.198:8000/api/v1/mobile",
-  "SENTRY_DSN": "",
-  "ENVIRONMENT": "development"
-}
-
