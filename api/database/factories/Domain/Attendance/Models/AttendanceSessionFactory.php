@@ -17,11 +17,9 @@ class AttendanceSessionFactory extends Factory
     public function definition(): array
     {
         $tenant = Tenant::factory()->create();
-        $hostel = Hostel::factory()->create(['tenant_id' => $tenant->id]);
-
+        $hostel = Hostel::factory()->create([
         return [
-            'tenant_id' => $tenant->id,
-            'campus_id' => $hostel->campus_id,
+                        'campus_id' => $hostel->campus_id,
             'hostel_id' => $hostel->id,
             'name' => 'Night Check - ' . $hostel->name,
             'kind' => 'night_check',

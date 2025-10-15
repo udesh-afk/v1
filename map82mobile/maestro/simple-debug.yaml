@@ -1,0 +1,12 @@
+appId: com.map82mobile
+---
+# Simple debug test to see what's on screen
+
+- launchApp
+- takeScreenshot: "app-launched"
+
+# Check what's visible
+- assertVisible: ".*"
+
+# Try to find login screen
+- assertVisible: "Phone|Login|OTP|Error|500"

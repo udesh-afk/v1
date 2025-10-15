@@ -16,11 +16,9 @@ class AttendanceSessionFactory extends Factory
     public function definition(): array
     {
         $tenant = Tenant::factory()->create();
-        $hostel = \App\Models\Hostel::factory()->create(['tenant_id' => $tenant->id]);
-        
+        $hostel = \App\Models\Hostel::factory()->create([        
         return [
-            'tenant_id' => $tenant->id,
-            'hostel_id' => $hostel->id,
+                        'hostel_id' => $hostel->id,
             'name' => $this->faker->sentence(3),
             'kind' => $this->faker->randomElement(['roll_call', 'event', 'night_check']),
             'scheduled_at' => now()->addHour(),

@@ -11,7 +11,7 @@ class CreateIncident extends CreateRecord
 
     protected function mutateFormDataBeforeCreate(array $data): array
     {
-        $data['tenant_id'] = auth()->user()->tenant_id;
+        // tenant_id is handled automatically in tenant database context
         $data['opened_by'] = auth()->id();
         $data['opened_at'] = now();
         $data['status'] = 'Open';

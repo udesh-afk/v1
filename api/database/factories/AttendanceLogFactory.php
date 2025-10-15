@@ -18,8 +18,7 @@ class AttendanceLogFactory extends Factory
     {
         return [
             'attendance_session_id' => AttendanceSession::factory(),
-            'tenant_id' => Tenant::factory(),
-            'student_id' => Student::factory(),
+                        'student_id' => Student::factory(),
             'status' => $this->faker->randomElement(['present', 'absent', 'late', 'excused']),
             'marked_at' => now(),
         ];

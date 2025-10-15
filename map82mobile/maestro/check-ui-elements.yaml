@@ -1,0 +1,24 @@
+appId: com.map82mobile
+---
+# Check if any UI elements are visible
+
+- launchApp
+- takeScreenshot: "app-launched"
+
+# Check for Android UI elements
+- runScript: |
+    if (visible("TextView") || visible("EditText") || visible("Button") || visible("View") || visible("ImageView")) {
+      echo("Android UI elements found")
+    } else {
+      echo("No Android UI elements found")
+    }
+
+# Check for React Native specific elements
+- runScript: |
+    if (visible(".*")) {
+      echo("Some UI elements are visible")
+    } else {
+      echo("No UI elements visible")
+    }
+
+- takeScreenshot: "final-state"

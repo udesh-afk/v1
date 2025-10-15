@@ -27,20 +27,26 @@ make api
 - **Rooms:** 84 (42 per hostel, 3 floors, 2 blocks, 7 rooms/floor)
 - **Beds:** 252 (3 beds per room)
 
-### 🔑 **Login Credentials**
+### 🔑 **Login Credentials - Phone/OTP Based**
 
-| Role | Email | Password | Panel URL |
-|------|-------|----------|-----------|
-| **Super Admin** | super@demo.map.ac.in | demo123 | http://localhost:8000/admin |
-| **Campus Manager** | campus@demo.map.ac.in | demo123 | http://localhost:8000/campus-manager |
-| **Rector** | rector@demo.map.ac.in | demo123 | http://localhost:8000/admin |
-| **Warden H1** | warden.h1@demo.map.ac.in | demo123 | Mobile App |
-| **Warden H2** | warden.h2@demo.map.ac.in | demo123 | Mobile App |
-| **HK Supervisor** | hk@demo.map.ac.in | demo123 | Mobile App |
-| **RM Supervisor** | rm@demo.map.ac.in | demo123 | Mobile App |
-| **Guard** | guard@demo.map.ac.in | demo123 | Mobile App |
-| **Laundry Manager** | laundry@demo.map.ac.in | demo123 | Mobile App |
-| **Sports Manager** | sports@demo.map.ac.in | demo123 | Mobile App |
+| Role | Phone | Panel URL |
+|------|-------|-----------|
+| **Super Admin** | +919900000001 | http://localhost:8000/admin |
+| **Campus Manager** | +919900000002 | http://demo-college.localhost:8000/campus-manager |
+| **Rector** | +919900000003 | http://demo-college.localhost:8000/campus-manager |
+| **Warden H1** | +919900000004 | Mobile App |
+| **Warden H2** | +919900000005 | Mobile App |
+| **HK Supervisor** | +919900000006 | Mobile App |
+| **RM Supervisor** | +919900000007 | Mobile App |
+| **Guard** | +919900000008 | Mobile App |
+| **Laundry Manager** | +919900000009 | Mobile App |
+| **Sports Manager** | +919900000010 | Mobile App |
+
+**🔐 Login Process:**
+1. Enter phone number (with country code, e.g., +919900000002)
+2. Click "Send OTP"
+3. Enter 6-digit OTP (in development, use `123456` for any user)
+4. Access granted!
 
 ### 🎓 **Sample Students**
 | Student ID | Name | Phone | Hostel | Room |
@@ -55,8 +61,9 @@ make api
 ## 🎯 **Demo Scenarios**
 
 ### **Scenario 1: Super Admin - System Overview**
-1. Login: `super@demo.map.ac.in` / `demo123`
-2. Navigate: http://localhost:8000/admin
+1. Navigate: http://localhost:8000/admin
+2. Enter phone: `+919900000001`
+3. Send OTP → Enter `123456` (dev mode)
 3. **Explore:**
    - Dashboard analytics
    - Tenant settings
@@ -65,8 +72,9 @@ make api
    - System-wide out-pass approvals
 
 ### **Scenario 2: Campus Manager - Daily Operations**
-1. Login: `campus@demo.map.ac.in` / `demo123`
-2. Navigate: http://localhost:8000/campus-manager
+1. Navigate: http://demo-college.localhost:8000/campus-manager
+2. Enter phone: `+919900000002`
+3. Send OTP → Enter `123456` (dev mode)
 3. **Test Operations:**
    - **Students:** View 150 students, search by name/phone, filter by hostel
    - **Rooms:** View 84 rooms, check bed availability, see allocation status
@@ -77,8 +85,9 @@ make api
    - **Checklists:** Review submitted checklists, approve/reject
 
 ### **Scenario 3: Rector - Out-Pass Approvals**
-1. Login: `rector@demo.map.ac.in` / `demo123`
-2. Navigate: http://localhost:8000/admin
+1. Navigate: http://demo-college.localhost:8000/campus-manager
+2. Enter phone: `+919900000003`
+3. Send OTP → Enter `123456` (dev mode)
 3. **Approval Workflow:**
    - View 15 pending out-passes for tomorrow
    - Bulk approve normal out-passes
@@ -87,7 +96,7 @@ make api
    - Export approval reports
 
 ### **Scenario 4: Warden - Attendance Management**
-1. Login: `warden.h1@demo.map.ac.in` / `demo123`
+1. Login: Phone `+919900000004` + OTP `123456`
 2. **Attendance Session:**
    - View today's open session (auto-opened at 21:30)
    - Mark rooms: Present/Absent/Unmarked
@@ -96,7 +105,7 @@ make api
    - Close session with notes
 
 ### **Scenario 5: Supervisor - Ticket Management**
-1. Login: `hk@demo.map.ac.in` / `demo123`
+1. Login: Phone `+919900000006` + OTP `123456`
 2. **Ticket Workflow:**
    - View assigned Housekeeping tickets
    - Update ticket status: Open → In-Progress → Resolved
@@ -105,7 +114,7 @@ make api
    - Check SLA compliance
 
 ### **Scenario 6: Guard - Gate Operations**
-1. Login: `guard@demo.map.ac.in` / `demo123`
+1. Login: Phone `+919900000008` + OTP `123456`
 2. **Gate Functions:**
    - Scan student QR codes (static MAP Student ID)
    - Check approved out-pass list
@@ -115,7 +124,7 @@ make api
    - Review gate entry history
 
 ### **Scenario 7: Laundry Manager - Service Management**
-1. Login: `laundry@demo.map.ac.in` / `demo123`
+1. Login: Phone `+919900000009` + OTP `123456`
 2. **Laundry Operations:**
    - Create laundry requests for students
    - Set item counts and weight
@@ -124,7 +133,7 @@ make api
    - Review laundry cycle reports
 
 ### **Scenario 8: Sports Manager - Event Management**
-1. Login: `sports@demo.map.ac.in` / `demo123`
+1. Login: Phone `+919900000010` + OTP `123456`
 2. **Sports Operations:**
    - View upcoming basketball tournament
    - Manage 10 student enrollments

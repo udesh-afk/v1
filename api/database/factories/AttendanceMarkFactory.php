@@ -18,8 +18,7 @@ class AttendanceMarkFactory extends Factory
     public function definition(): array
     {
         return [
-            'tenant_id' => Tenant::factory(),
-            'attendance_session_id' => AttendanceSession::factory(),
+                        'attendance_session_id' => AttendanceSession::factory(),
             'student_id' => User::factory(),
             'status' => $this->faker->randomElement(['present', 'absent', 'late', 'excused']),
             'marked_at' => now(),

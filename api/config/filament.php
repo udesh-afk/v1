@@ -101,6 +101,8 @@ return [
     'testing' => [
         'panels' => [
             'campus-manager' => \App\Providers\Filament\CampusManagerPanelProvider::class,
+            'rector' => \App\Providers\Filament\RectorPanelProvider::class,
+            'college-mgmt' => \App\Providers\Filament\CollegeMgmtPanelProvider::class,
         ],
     ],
 

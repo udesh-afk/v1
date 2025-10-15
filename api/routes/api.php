@@ -62,5 +62,47 @@ Route::prefix('v1/super-admin')->middleware([
     // More super admin routes...
 });
 
+// Mobile API routes (bypass tenancy for mobile app)
+Route::prefix('v1/mobile')->group(function () {
+    Route::post('/auth/send-otp', function (\Illuminate\Http\Request $request) {
+        // Use the first available tenant for demo purposes
+        $tenant = \App\Models\Tenant::first();
+        if (!$tenant) {
+            return response()->json(['error' => 'No tenant available'], 500);
+        }
+        
+        // Initialize tenancy for this request
+        tenancy()->initialize($tenant);
+        
+        // Call the actual auth controller
+        $controller = new \App\Http\Controllers\Api\V1\AuthController();
+        return $controller->sendOtp($request);
+    });
+    
+    Route::post('/auth/verify-otp', function (\Illuminate\Http\Request $request) {
+        // Use the first available tenant for demo purposes
+        $tenant = \App\Models\Tenant::first();
+        if (!$tenant) {
+            return response()->json(['error' => 'No tenant available'], 500);
+        }
+        
+        // Initialize tenancy for this request
+        tenancy()->initialize($tenant);
+        
+        // Call the actual auth controller
+        $controller = new \App\Http\Controllers\Api\V1\AuthController();
+        return $controller->verifyOtp($request);
+    });
+    
+    Route::get('/healthz', function () {
+        $tenant = \App\Models\Tenant::first();
+        return response()->json([
+            'status' => 'ok',
+            'tenant' => $tenant ? $tenant->code : 'none',
+            'timestamp' => now()->toISOString(),
+        ]);
+    });
+});
+
 // NOTE: All tenant-specific API routes have moved to routes/tenant.php
 // Access them via tenant subdomains: https://{tenant}.yourapp.com/v1/...

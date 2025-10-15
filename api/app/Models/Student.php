@@ -17,6 +17,11 @@ class Student extends Model
 {
     use HasFactory;
 
+    /**
+     * Students are in tenant databases when tenancy is initialized.
+     * The connection is automatically set by the tenancy middleware.
+     */
+
     protected $fillable = [
         //
         // 'tenant_id', // REMOVED - automatic isolation
@@ -61,7 +66,22 @@ class Student extends Model
 
     public function user(): BelongsTo
     {
-        return $this->belongsTo(User::class);
+        // Cross-database relationship: Student (tenant DB) -> User (central DB)
+        return $this->belongsTo(User::class, 'user_id', 'id');
+    }
+
+    /**
+     * Get the user from central database manually
+     * This method is used when we need to bypass the relationship
+     */
+    public function getUserFromCentral()
+    {
+        return User::on('pgsql')->where('id', $this->user_id)->first();
+    }
+
+    public function hostel(): BelongsTo
+    {
+        return $this->belongsTo(Hostel::class);
     }
 
     public function roomAllocations(): HasMany

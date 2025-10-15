@@ -3,22 +3,28 @@
 **Generated:** October 1, 2025  
 **Tenant:** DEMO-COLLEGE
 
-## Staff Login Credentials
+## Staff Login Credentials - Phone/OTP Based
 
-All staff accounts use password: `demo123`
+**All staff login using Phone + OTP authentication**
 
-| Role | Email | Phone | Panel | Notes |
-|------|-------|-------|-------|-------|
-| Super Admin | super@demo.map.ac.in | +919900000001 | Web (Admin) | Full system access |
-| Campus Manager | campus@demo.map.ac.in | +919900000002 | Web (Campus Manager) | Campus-wide operations |
-| Rector | rector@demo.map.ac.in | +919900000003 | Web + Mobile | Approve outpasses |
-| Warden H1 | warden.h1@demo.map.ac.in | +919900000004 | Mobile | Hostel 1 (Boys) |
-| Warden H2 | warden.h2@demo.map.ac.in | +919900000005 | Mobile | Hostel 2 (Girls) |
-| HK Supervisor | hk@demo.map.ac.in | +919900000006 | Mobile | Housekeeping tasks |
-| RM Supervisor | rm@demo.map.ac.in | +919900000007 | Mobile | Repairs & Maintenance |
-| Guard | guard@demo.map.ac.in | +919900000008 | Mobile (Guard App) | Gate operations |
-| Laundry Manager | laundry@demo.map.ac.in | +919900000009 | Mobile | Laundry cycles |
-| Sports Manager | sports@demo.map.ac.in | +919900000010 | Mobile | Sports events/equipment |
+| Role | Phone | Panel | Notes |
+|------|-------|-------|-------|
+| Super Admin | +919900000001 | Web (Admin) | Full system access |
+| Campus Manager | +919900000002 | Web (Campus Manager) | Campus-wide operations |
+| Rector | +919900000003 | Web (Campus Manager) | Approve outpasses |
+| Warden H1 | +919900000004 | Mobile | Hostel 1 (Boys) |
+| Warden H2 | +919900000005 | Mobile | Hostel 2 (Girls) |
+| HK Supervisor | +919900000006 | Mobile | Housekeeping tasks |
+| RM Supervisor | +919900000007 | Mobile | Repairs & Maintenance |
+| Guard | +919900000008 | Mobile (Guard App) | Gate operations |
+| Laundry Manager | +919900000009 | Mobile | Laundry cycles |
+| Sports Manager | +919900000010 | Mobile | Sports events/equipment |
+
+**Login Process:**
+1. Enter your phone number (with +91 country code)
+2. Click "Send OTP"
+3. Enter the 6-digit OTP received
+4. In development mode, use OTP: `123456` (works for all users)
 
 ## Student Login Credentials
 
@@ -38,8 +44,16 @@ Sample student accounts (password: `demo123`):
 ## Access URLs
 
 ### Web Panels
-- **Admin Panel:** http://localhost:8000/admin
-- **Campus Manager Panel:** http://localhost:8000/campus-manager
+
+**⚠️ Prerequisites:** Add this line to `/etc/hosts`:
+```
+127.0.0.1 demo-college.localhost
+```
+
+- **Admin Panel:** http://localhost:8000/admin (Super Admin, no tenant context)
+- **Campus Manager Panel:** http://demo-college.localhost:8000/campus-manager (Campus Manager, Rector, Wardens)
+  - Requires subdomain for tenant identification
+  - All campus/hostel roles use this panel
 
 ### API
 - **Base URL:** http://localhost:8000/api/v1
@@ -84,15 +98,15 @@ make print-creds
 # Run review
 make review
 
-# Test API login (Super Admin)
-curl -X POST http://localhost:8000/api/v1/auth/login \
+# Test OTP flow (Send OTP)
+curl -X POST http://localhost:8000/api/v1/auth/send-otp \
   -H "Content-Type: application/json" \
-  -d '{"phone": "+919900000001", "password": "demo123"}'
+  -d '{"phone": "+919900000002", "device_name": "test-device"}'
 
-# Test API login (Guard)
-curl -X POST http://localhost:8000/api/v1/auth/login \
+# Test OTP flow (Verify OTP - use 123456 in dev)
+curl -X POST http://localhost:8000/api/v1/auth/verify-otp \
   -H "Content-Type: application/json" \
-  -d '{"phone": "+919900000008", "password": "demo123"}'
+  -d '{"phone": "+919900000002", "otp": "123456", "device_name": "test-device"}'
 ```
 
 ## Feature Flags
@@ -108,9 +122,12 @@ Settings:
 
 ## Notes
 
-- All passwords are set to `demo123` for easy testing
-- Phone numbers use test ranges (+9199XXXXXXXX) and won't trigger actual SMS
-- OTP verification can use any 6-digit code in test mode
-- Device registration requires Guard role and valid hostel assignment
-- S3 uploads are mocked; presigned URLs will use local storage in dev
+- **Authentication:** All staff use phone + OTP (no password needed for login)
+- **Development OTP:** Use `123456` as OTP for any user in local environment
+- **Phone numbers:** Test ranges (+9199XXXXXXXX) won't trigger actual SMS in dev
+- **OTP expiry:** 5 minutes (300 seconds)
+- **Web panels:** Campus Manager, Rector use OTP login at web panel
+- **Mobile apps:** All staff roles use OTP login in mobile app
+- **Device registration:** Required for Guard role with valid hostel assignment
+- **S3 uploads:** Mocked in development; presigned URLs use local storage
 

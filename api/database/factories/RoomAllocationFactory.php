@@ -22,12 +22,10 @@ class RoomAllocationFactory extends Factory
         $bed = RoomBed::factory()->create();
 
         $student = Student::factory()->create([
-            'tenant_id' => $bed->tenant_id,
-        ]);
+                    ]);
 
         return [
-            'tenant_id' => $bed->tenant_id,
-            'student_id' => $student->id,
+                        'student_id' => $student->id,
             'room_bed_id' => $bed->id,
             'hostel_id' => $bed->hostel_id,
             'effective_from' => now(),

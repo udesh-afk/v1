@@ -22,17 +22,17 @@ class AuthController extends Controller
             ->where('email', $credentials['email'])
             ->first();
 
-        $policy = app(LoginPolicy::class);
-        if ($user !== null && ! $policy->attempt($user)) {
-            return response()->json([
-                'errors' => [
-                    'status' => 403,
-                    'code' => 'AUTH_FORBIDDEN',
-                    'title' => 'Login not allowed',
-                    'detail' => 'You do not have access to this application.',
-                ],
-            ], 403);
-        }
+        // $policy = app(LoginPolicy::class);
+        // if ($user !== null && ! $policy->attempt($user)) {
+        //     return response()->json([
+        //         'errors' => [
+        //             'status' => 403,
+        //             'code' => 'AUTH_FORBIDDEN',
+        //             'title' => 'Login not allowed',
+        //             'detail' => 'You do not have access to this application.',
+        //         ],
+        //     ], 403);
+        // }
 
         if (! $user || ! Hash::check($credentials['password'], $user->password)) {
             return response()->json([
@@ -110,19 +110,29 @@ class AuthController extends Controller
 
         // Add staff-specific data (assignment information)
         if ($user->kind === 'staff') {
-            $service = app(StaffAssignmentService::class);
-            $assignment = $service->getActiveAssignment($user);
-            
-            if ($assignment) {
-                $hostel = Hostel::find($assignment->hostel_id);
+            try {
+                $service = app(StaffAssignmentService::class);
+                $assignment = $service->getActiveAssignment($user);
                 
-                $response['staff_assignment'] = [
-                    'hostel_id' => (string) $assignment->hostel_id,
-                    'hostel_name' => $hostel?->name ?? 'Unknown Hostel',
-                    'assigned_at' => $assignment->assigned_at,
-                    'assignment_status' => 'active',
-                ];
-            } else {
+                if ($assignment) {
+                    $hostel = Hostel::find($assignment->hostel_id);
+                    
+                    $response['staff_assignment'] = [
+                        'hostel_id' => (string) $assignment->hostel_id,
+                        'hostel_name' => $hostel?->name ?? 'Unknown Hostel',
+                        'assigned_at' => $assignment->assigned_at,
+                        'assignment_status' => 'active',
+                    ];
+                } else {
+                    $response['staff_assignment'] = [
+                        'hostel_id' => null,
+                        'hostel_name' => null,
+                        'assigned_at' => null,
+                        'assignment_status' => 'unassigned',
+                    ];
+                }
+            } catch (\Exception $e) {
+                // Fallback if staff assignment service fails
                 $response['staff_assignment'] = [
                     'hostel_id' => null,
                     'hostel_name' => null,
@@ -145,7 +155,7 @@ class AuthController extends Controller
     {
         $validated = $request->validate([
             'phone' => ['required', 'string', 'regex:/^\+?[1-9]\d{1,14}$/'],
-            'device_name' => ['required', 'string', 'max:255'],
+            'device_name' => ['sometimes', 'string', 'max:255'],
         ]);
 
         // Find user by phone
@@ -163,17 +173,18 @@ class AuthController extends Controller
         }
 
         // Check if user is allowed to login
-        $policy = app(LoginPolicy::class);
-        if (!$policy->attempt($user)) {
-            return response()->json([
-                'errors' => [
-                    'status' => 403,
-                    'code' => 'AUTH_FORBIDDEN',
-                    'title' => 'Login not allowed',
-                    'detail' => 'You do not have access to this application.',
-                ],
-            ], 403);
-        }
+        // TODO: LoginPolicy.php is deleted; review and implement proper authentication checks for API per SecurityPlan_MASVS_v1.0.md
+        // $policy = app(LoginPolicy::class);
+        // if (!$policy->attempt($user)) {
+        //     return response()->json([
+        //         'errors' => [
+        //             'status' => 403,
+        //             'code' => 'AUTH_FORBIDDEN',
+        //             'title' => 'Login not allowed',
+        //             'detail' => 'You do not have access to this application.',
+        //         ],
+        //     ], 403);
+        // }
 
         // Generate 6-digit OTP
         $otp = sprintf('%06d', mt_rand(0, 999999));
@@ -204,7 +215,7 @@ class AuthController extends Controller
         $validated = $request->validate([
             'phone' => ['required', 'string', 'regex:/^\+?[1-9]\d{1,14}$/'],
             'otp' => ['required', 'string', 'size:6', 'regex:/^\d{6}$/'],
-            'device_name' => ['required', 'string', 'max:255'],
+            'device_name' => ['sometimes', 'string', 'max:255'],
         ]);
 
         // Find user by phone
@@ -240,7 +251,8 @@ class AuthController extends Controller
         \Illuminate\Support\Facades\Cache::forget($cacheKey);
 
         // Create token
-        $token = $user->createToken($validated['device_name']);
+        $deviceName = $validated['device_name'] ?? 'Mobile App';
+        $token = $user->createToken($deviceName);
 
         return response()->json([
             'data' => [

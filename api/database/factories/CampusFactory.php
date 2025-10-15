@@ -15,8 +15,8 @@ class CampusFactory extends Factory
 
     public function definition(): array
     {
+        // Campus exists in tenant database - no tenant_id needed
         return [
-            'tenant_id' => Tenant::factory(),
             'code' => strtoupper($this->faker->unique()->lexify('CMP???')),
             'name' => $this->faker->company.' Campus',
             'address' => [

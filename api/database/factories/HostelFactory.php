@@ -16,8 +16,8 @@ class HostelFactory extends Factory
 
     public function definition(): array
     {
+        // Hostel exists in tenant database - no tenant_id needed
         return [
-            'tenant_id' => Tenant::factory(),
             'campus_id' => Campus::factory(),
             'code' => strtoupper($this->faker->unique()->lexify('HST???')),
             'name' => $this->faker->company.' Hostel',

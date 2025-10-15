@@ -16,8 +16,7 @@ class OnboardingWizardFactory extends Factory
     public function definition(): array
     {
         return [
-            'tenant_id' => null,
-            'status' => 'draft',
+                        'status' => 'draft',
             'payload' => [],
             'ready_checks' => [
                 'rector_present' => false,
@@ -38,6 +37,5 @@ class OnboardingWizardFactory extends Factory
 
     public function withTenant(): self
     {
-        return $this->state(fn () => ['tenant_id' => Tenant::factory()]);
-    }
+        return $this->state(fn () => [    }
 }

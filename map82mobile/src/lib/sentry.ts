@@ -7,17 +7,15 @@
  */
 
 import * as Sentry from '@sentry/react-native';
-import Config from 'react-native-config';
 
 /**
  * Initialize Sentry error tracking
  * Should be called as early as possible in the app lifecycle
  */
 export function initSentry() {
-  if (!Config.SENTRY_DSN) {
-    console.warn('[Sentry] DSN not configured, skipping initialization');
-    return;
-  }
+  // For development, skip Sentry initialization
+  console.warn('[Sentry] DSN not configured, skipping initialization');
+  return;
 
   Sentry.init({
     dsn: Config.SENTRY_DSN,

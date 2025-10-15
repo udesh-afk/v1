@@ -93,10 +93,13 @@ class StudentResource extends Resource
                             ->maxValue((int) date('Y')),
                         Forms\Components\Select::make('hostel_id')
                             ->label('Hostel')
-                            ->relationship('hostel', 'name')
+                            ->options(function () {
+                                return \App\Models\Hostel::pluck('name', 'id')->toArray();
+                            })
                             ->searchable()
                             ->preload()
-                            ->required(),
+                            ->required()
+                            ->placeholder('Select a hostel'),
                     ]),
 
                 Forms\Components\Section::make('Guardian Information')
@@ -197,18 +200,27 @@ class StudentResource extends Resource
                     ->label('Student UID')
                     ->searchable()
                     ->sortable(),
-                Tables\Columns\TextColumn::make('user.name')
+                Tables\Columns\TextColumn::make('user_id')
                     ->label('Name')
-                    ->searchable()
-                    ->sortable(),
+                    ->formatStateUsing(function ($state) {
+                        $user = \App\Models\User::on('pgsql')->find($state);
+                        return $user ? $user->name : 'Unknown';
+                    })
+                    ->searchable(false) // Can't search across databases easily
+                    ->sortable(false),
                 Tables\Columns\TextColumn::make('roll_no')
                     ->label('Roll No.')
                     ->searchable()
                     ->sortable(),
-                Tables\Columns\TextColumn::make('user.phone')
+                Tables\Columns\TextColumn::make('user_id')
                     ->label('Phone')
-                    ->searchable()
-                    ->toggleable(),
+                    ->formatStateUsing(function ($state) {
+                        $user = \App\Models\User::on('pgsql')->find($state);
+                        return $user ? $user->phone : 'Unknown';
+                    })
+                    ->toggleable()
+                    ->searchable(false)
+                    ->sortable(false),
                 Tables\Columns\TextColumn::make('program')
                     ->label('Program')
                     ->searchable()
@@ -232,11 +244,23 @@ class StudentResource extends Resource
                     ->money('INR')
                     ->sortable()
                     ->toggleable(isToggledHiddenByDefault: true),
-                Tables\Columns\TextColumn::make('user.is_active')
+                Tables\Columns\TextColumn::make('user_id')
                     ->label('Status')
                     ->badge()
-                    ->formatStateUsing(fn (bool $state): string => $state ? 'Active' : 'Inactive')
-                    ->color(fn (bool $state): string => $state ? 'success' : 'gray'),
+                    ->formatStateUsing(function ($state) {
+                        $user = \App\Models\User::on('pgsql')->find($state);
+                        return $user ? ucfirst($user->status) : 'Unknown';
+                    })
+                    ->color(function ($state) {
+                        $user = \App\Models\User::on('pgsql')->find($state);
+                        if (!$user) return 'gray';
+                        
+                        return match($user->status) {
+                            'Active' => 'success',
+                            'Inactive' => 'gray',
+                            default => 'warning',
+                        };
+                    }),
                 Tables\Columns\TextColumn::make('created_at')
                     ->label('Created')
                     ->dateTime('d M Y')
@@ -246,7 +270,9 @@ class StudentResource extends Resource
             ->filters([
                 Tables\Filters\SelectFilter::make('hostel_id')
                     ->label('Hostel')
-                    ->relationship('hostel', 'name')
+                    ->options(function () {
+                        return \App\Models\Hostel::pluck('name', 'id')->toArray();
+                    })
                     ->searchable()
                     ->preload(),
                 Tables\Filters\SelectFilter::make('year_of_study')
@@ -258,19 +284,42 @@ class StudentResource extends Resource
                         4 => 'Fourth Year',
                         5 => 'Fifth Year',
                     ]),
-                Tables\Filters\SelectFilter::make('user.gender')
+                Tables\Filters\SelectFilter::make('user_gender')
                     ->label('Gender')
-                    ->relationship('user', 'gender')
                     ->options([
                         'male' => 'Male',
                         'female' => 'Female',
                         'other' => 'Other',
-                    ]),
-                Tables\Filters\TernaryFilter::make('user.is_active')
-                    ->label('Active Status')
+                    ])
+                    ->query(function ($query, $state) {
+                        if (!$state) return;
+                        
+                        // Get user IDs from central database with matching gender
+                        $userIds = \App\Models\User::on('pgsql')
+                            ->where('gender', $state)
+                            ->where('tenant_id', tenancy()->tenant->id)
+                            ->pluck('id');
+                        
+                        $query->whereIn('user_id', $userIds);
+                    }),
+                Tables\Filters\SelectFilter::make('user_status')
+                    ->label('Status')
+                    ->options([
+                        'Active' => 'Active',
+                        'Inactive' => 'Inactive',
+                    ])
                     ->placeholder('All')
-                    ->trueLabel('Active Only')
-                    ->falseLabel('Inactive Only'),
+                    ->query(function ($query, $state) {
+                        if (!$state) return;
+                        
+                        // Get user IDs from central database with matching status
+                        $userIds = \App\Models\User::on('pgsql')
+                            ->where('status', $state)
+                            ->where('tenant_id', tenancy()->tenant->id)
+                            ->pluck('id');
+                        
+                        $query->whereIn('user_id', $userIds);
+                    }),
                 Tables\Filters\TernaryFilter::make('hostel_fee_paid')
                     ->label('Fee Payment Status')
                     ->placeholder('All')
@@ -285,15 +334,31 @@ class StudentResource extends Resource
                     ->icon('heroicon-o-check-circle')
                     ->color('success')
                     ->requiresConfirmation()
-                    ->action(fn (Student $record) => $record->user->update(['is_active' => true]))
-                    ->visible(fn (Student $record) => !$record->user->is_active),
+                    ->action(function (Student $record) {
+                        $user = \App\Models\User::on('pgsql')->find($record->user_id);
+                        if ($user) {
+                            $user->update(['status' => 'Active']);
+                        }
+                    })
+                    ->visible(function (Student $record) {
+                        $user = \App\Models\User::on('pgsql')->find($record->user_id);
+                        return $user && $user->status !== 'Active';
+                    }),
                 Tables\Actions\Action::make('deactivate')
                     ->label('Deactivate')
                     ->icon('heroicon-o-x-circle')
                     ->color('danger')
                     ->requiresConfirmation()
-                    ->action(fn (Student $record) => $record->user->update(['is_active' => false]))
-                    ->visible(fn (Student $record) => $record->user->is_active),
+                    ->action(function (Student $record) {
+                        $user = \App\Models\User::on('pgsql')->find($record->user_id);
+                        if ($user) {
+                            $user->update(['status' => 'Inactive']);
+                        }
+                    })
+                    ->visible(function (Student $record) {
+                        $user = \App\Models\User::on('pgsql')->find($record->user_id);
+                        return $user && $user->status === 'Active';
+                    }),
             ])
             ->bulkActions([
                 Tables\Actions\BulkActionGroup::make([
@@ -323,14 +388,14 @@ class StudentResource extends Resource
     public static function getEloquentQuery(): Builder
     {
         return parent::getEloquentQuery()
-            ->with(['user', 'hostel']);
+            ->with(['hostel']); // Only eager load hostel, user is cross-database
     }
 
     public static function canAccess(): bool
     {
         /** @var \App\Models\User|null $user */
         $user = Auth::user();
-        return Auth::check() && $user && $user->hasAnyRole(['Campus Manager', 'Super Admin']);
+        return Auth::check() && $user && $user->hasAnyRole(['Campus Manager', 'Super Admin', 'Rector']);
     }
 }
 

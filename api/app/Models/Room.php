@@ -13,7 +13,6 @@ class Room extends Model
     use HasFactory;
 
     protected $fillable = [
-        'tenant_id',
         'campus_id',
         'hostel_id',
         'block_code',

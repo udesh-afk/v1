@@ -2,33 +2,50 @@ import { test, expect } from '@playwright/test';
 
 test.describe('Rector Web App - UAT Readiness Test', () => {
     let authCookie: any;
-    const baseURL = process.env.BASE_URL ?? 'http://localhost:8000';
+    // @ts-ignore
+    const baseURL = process.env.BASE_URL ?? 'http://ashoka.localhost:8000';
     const screenshotDir = 'test-results/rector-uat-working';
 
     test.beforeAll(async ({ browser }) => {
-        // Login as Rector
         const context = await browser.newContext();
         const page = await context.newPage();
         
-        console.log('🔐 Attempting Rector login...');
+        console.log('🔐 Attempting Rector OTP login...');
         await page.goto(`${baseURL}/campus-manager/login`);
         await page.waitForLoadState('load');
         
-        // Try to login as Rector - using common test credentials
-        await page.locator('input[type="email"], input[name="email"]').first().fill('rector@ashoka.edu');
-        await page.locator('input[type="password"]').first().fill('password');
-        await page.locator('button[type="submit"]').first().click();
+        // Before fill
+        await page.waitForSelector('#data.phone', {timeout: 10000});
+        // Fill phone
+        await page.locator('#data.phone').fill('+919876543210');
+
+        // Click Send OTP to make the OTP field appear
+        await page.locator('button[wire\\:click="sendOtp"]').click();
+
+        // Wait for OTP field
+        await page.locator('#data.otp').waitFor({ state: 'visible', timeout: 5000 });
+
+        // Send OTP API to get code (local returns it)
+        const otpResponse = await page.request.post(`${baseURL}/v1/mobile/auth/send-otp`, {
+            data: {
+                phone: '+919876543210',
+                device_name: 'UAT Test'
+            }
+        });
+        const otpJson = await otpResponse.json();
+        const otp = otpJson.data.otp;
+        console.log('OTP received: ' + otp);
+
+        // Fill OTP
+        await page.locator('#data.otp').fill(otp);
+
+        // Submit
+        await page.locator('button[type="submit"]').click();
         
-        // Wait for redirect to dashboard
-        try {
-            await page.waitForURL('**/campus-manager**', { timeout: 15000 });
-            console.log('✓ Login successful');
-        } catch (error) {
-            console.log('⚠️ Login might have failed, checking page state...');
-            await page.screenshot({ path: `${screenshotDir}/00-login-failed.png`, fullPage: true });
-        }
+        // Wait for redirect
+        await page.waitForURL('**/campus-manager**', { timeout: 15000 });
+        console.log('✓ Login successful');
         
-        // Save cookies for reuse
         authCookie = await context.cookies();
         await page.screenshot({ path: `${screenshotDir}/00-login-success.png`, fullPage: true });
         await context.close();
@@ -197,6 +214,7 @@ test.describe('Rector Web App - UAT Readiness Test', () => {
     test('05. Rector API endpoints - verify availability', async ({ browser }) => {
         const context = await browser.newContext();
         await context.addCookies(authCookie);
+        await context.setExtraHTTPHeaders({'Host': 'ashoka.localhost'});
         const page = await context.newPage();
 
         console.log('🔌 Testing Rector API endpoints...');

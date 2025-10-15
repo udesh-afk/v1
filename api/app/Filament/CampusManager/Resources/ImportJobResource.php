@@ -151,10 +151,8 @@ class ImportJobResource extends Resource
 
     public static function getEloquentQuery(): Builder
     {
-        $tenantId = Auth::user()?->tenant_id;
-
-        return parent::getEloquentQuery()
-            ->when($tenantId, fn (Builder $query) => $query->where('tenant_id', $tenantId));
+        // In tenant database context, we don't need tenant_id filtering
+        return parent::getEloquentQuery();
     }
 
     public static function getGloballySearchableAttributes(): array

@@ -20,8 +20,7 @@ class RoomFactory extends Factory
     public function definition(): array
     {
         return [
-            'tenant_id' => Tenant::factory(),
-            'campus_id' => Campus::factory(),
+                        'campus_id' => Campus::factory(),
             'hostel_id' => Hostel::factory(),
             'block_code' => $this->faker->optional()->lexify('BL?'),
             'floor_code' => $this->faker->optional()->numerify('F#'),

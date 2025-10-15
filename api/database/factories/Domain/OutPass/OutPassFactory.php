@@ -22,8 +22,7 @@ class OutPassFactory extends Factory
         $requestedAt = $this->faker->dateTimeBetween('-1 day', 'now');
 
         return [
-            'tenant_id' => Tenant::factory(),
-            'student_id' => Student::factory(),
+                        'student_id' => Student::factory(),
             'hostel_id' => Hostel::factory(),
             'reason' => OutPassType::NORMAL,
             'overnight' => $this->faker->boolean,

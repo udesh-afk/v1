@@ -1,7 +1,7 @@
 # Dockerfile for MAP-HMS Laravel API + Filament
 # Optimized for Railway deployment
 
-FROM php:8.2-fpm-alpine AS base
+FROM php:8.3-fpm-alpine AS base
 
 # Install system dependencies
 RUN apk add --no-cache \
@@ -18,6 +18,10 @@ RUN apk add --no-cache \
     supervisor \
     git \
     curl \
+    autoconf \
+    g++ \
+    make \
+    linux-headers \
     && docker-php-ext-configure gd --with-freetype --with-jpeg \
     && docker-php-ext-install -j$(nproc) \
         pdo_pgsql \
@@ -29,7 +33,8 @@ RUN apk add --no-cache \
         pcntl \
         bcmath \
     && pecl install redis \
-    && docker-php-ext-enable redis
+    && docker-php-ext-enable redis \
+    && apk del autoconf g++ make linux-headers
 
 # Install Composer
 COPY --from=composer:2 /usr/bin/composer /usr/bin/composer
@@ -49,12 +54,8 @@ COPY . .
 # Generate optimized autoload files
 RUN composer dump-autoload --optimize
 
-# Copy package files and install Node dependencies
-COPY package*.json ./
-RUN npm ci --only=production
-
-# Build frontend assets
-RUN npm run build
+# Install Node dependencies and build assets
+RUN npm ci && npm run build
 
 # Set permissions
 RUN chown -R www-data:www-data /var/www/html/storage /var/www/html/bootstrap/cache
@@ -66,19 +67,15 @@ COPY docker/nginx/default.conf /etc/nginx/http.d/default.conf
 # Copy Supervisor configuration
 COPY docker/supervisor/supervisord.conf /etc/supervisor/conf.d/supervisord.conf
 
+# Create supervisor log directory
+RUN mkdir -p /var/log/supervisor
+
 # Create startup script
 RUN echo '#!/bin/sh' > /start.sh && \
     echo 'set -e' >> /start.sh && \
     echo '' >> /start.sh && \
-    echo '# Run migrations' >> /start.sh && \
-    echo 'php artisan migrate --force' >> /start.sh && \
-    echo '' >> /start.sh && \
-    echo '# Cache configuration' >> /start.sh && \
-    echo 'php artisan config:cache' >> /start.sh && \
-    echo 'php artisan route:cache' >> /start.sh && \
-    echo 'php artisan view:cache' >> /start.sh && \
-    echo '' >> /start.sh && \
-    echo '# Start Supervisor (Nginx + PHP-FPM + Horizon)' >> /start.sh && \
+    echo '# Skip migrations and config cache - let app start first' >> /start.sh && \
+    echo 'echo "Starting Supervisor..."' >> /start.sh && \
     echo 'exec /usr/bin/supervisord -c /etc/supervisor/conf.d/supervisord.conf' >> /start.sh && \
     chmod +x /start.sh
 

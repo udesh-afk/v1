@@ -1,0 +1,7 @@
+appId: com.map82mobile
+---
+# Test with actual text from OTP login screen
+
+- launchApp
+- takeScreenshot: "login-screen"
+- assertVisible: "MAP HMS|Secure OTP Login|Phone Number|Send OTP|Enter OTP|Verify & Continue"

@@ -17,10 +17,10 @@ class UserFactory extends Factory
     public function definition(): array
     {
         return [
-            'tenant_id' => Tenant::factory(),
+            'tenant_id' => Tenant::factory(), // Users are in central database - need tenant_id
             'phone' => $this->faker->unique()->e164PhoneNumber(),
             'name' => $this->faker->name(),
-            'email' => $this->faker->unique()->safeEmail(),
+            'email' => null, // Email is optional - phone/OTP authentication is primary
             'kind' => 'student',
             'archived' => false,
             'archived_at' => null,
@@ -32,8 +32,7 @@ class UserFactory extends Factory
         return $this->state(fn (): array => ['kind' => 'student'])
             ->afterCreating(function (User $user): void {
                 Student::factory()->create([
-                    'tenant_id' => $user->tenant_id,
-                    'user_id' => $user->id,
+                                        'user_id' => $user->id,
                 ]);
             });
     }

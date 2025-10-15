@@ -18,7 +18,7 @@ class StudentFactory extends Factory
     public function definition(): array
     {
         return [
-            'tenant_id' => Tenant::factory(),
+            //  // REMOVED - automatic isolation by database
             'user_id' => User::factory(),
             'map_student_id' => 'STD-'.Str::upper($this->faker->unique()->lexify('??????')),
             'student_uid' => $this->faker->unique()->uuid(),
@@ -38,24 +38,20 @@ class StudentFactory extends Factory
         ];
     }
 
-    public function forTenant(int $tenantId): self
-    {
-        return $this->state(fn (): array => ['tenant_id' => $tenantId]);
-    }
+    // forTenant method removed - automatic isolation by database
 
     public function makeUser(string $name, ?string $phone = null): User
     {
-        // Get tenant_id from the current factory state
-        $tenantId = $this->definition()['tenant_id'] ?? null;
+        // Get current tenant from tenancy context
+        $tenant = tenancy()->tenant;
         
-        // If no tenant_id in state, create a new tenant
-        if (!$tenantId) {
-            $tenantId = Tenant::factory()->create()->id;
+        // If no tenant context, create a new tenant
+        if (!$tenant) {
+            $tenant = Tenant::factory()->create();
         }
         
         return User::factory()->create([
-            'tenant_id' => $tenantId,
-            'name' => $name,
+                        'name' => $name,
             'phone' => $phone ?? '+91987654' . rand(1000, 9999), // Generate valid phone number
             'kind' => 'student',
         ]);

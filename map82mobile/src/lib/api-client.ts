@@ -96,6 +96,9 @@ apiClient.interceptors.request.use(
     // Add user agent
     config.headers['User-Agent'] = `MAP-HMS-Mobile/${appConfig.version || '1.0.0'}`;
 
+    // Add Host header for tenant resolution
+    config.headers['Host'] = 'tensjp.localhost';
+
     return config;
   },
   (error) => Promise.reject(error)

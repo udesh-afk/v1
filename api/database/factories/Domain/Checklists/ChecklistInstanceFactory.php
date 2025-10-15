@@ -15,12 +15,9 @@ class ChecklistInstanceFactory extends Factory
     public function definition(): array
     {
         $tenant = Tenant::factory()->create();
-        $template = ChecklistTemplate::factory()->create(['tenant_id' => $tenant->id]);
-        $assignee = User::factory()->create(['tenant_id' => $tenant->id]);
-
+        $template = ChecklistTemplate::factory()->create([        $assignee = User::factory()->create([
         return [
-            'tenant_id' => $tenant->id,
-            'template_id' => $template->id,
+                        'template_id' => $template->id,
             'date' => now()->toDateString(),
             'shift' => 'Daily',
             'role' => 'Warden',

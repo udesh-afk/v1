@@ -11,9 +11,16 @@ class ImportJob extends Model
 {
     use HasFactory;
 
+    /**
+     * The database connection that should be used by the model.
+     * 
+     * ImportJobs are ALWAYS in the central database (has tenant_id foreign key).
+     */
+    protected $connection = 'pgsql';
+
     protected $fillable = [
-        // 'tenant_id', // REMOVED - automatic isolation
-'kind',
+        'tenant_id', // In central DB - references tenants table
+        'kind',
         'status',
         'filename',
         'total_rows',

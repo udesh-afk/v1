@@ -22,8 +22,7 @@ import UnsupportedRoleScreen from '../screens/Auth/UnsupportedRoleScreen';
 import { registerPush } from '../utils/push';
 
 // Configure navigation for New Architecture (without react-native-screens)
-import { enableScreens } from '@react-navigation/native';
-enableScreens(false);
+// Note: enableScreens is handled automatically by React Navigation when using native stack navigators
 
 const Stack = createNativeStackNavigator();
 

@@ -87,6 +87,14 @@ class StaffAssignmentTestSeeder extends Seeder
                 ],
             ]);
 
+            // Create domain for tenant
+            $subdomain = \Illuminate\Support\Str::slug(strtolower($tenant->code));
+            $domain = env('APP_ENV') === 'local' 
+                ? $subdomain . '.localhost'
+                : $subdomain . '.' . config('app.domain', 'yourapp.com');
+            
+            $tenant->domains()->create(['domain' => $domain]);
+
             $this->tenants[] = $tenant;
         }
 

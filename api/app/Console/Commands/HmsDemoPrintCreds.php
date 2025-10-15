@@ -24,8 +24,8 @@ class HmsDemoPrintCreds extends Command
             return 1;
         }
 
-        $this->info('📧 Staff Login Credentials');
-        $this->info('All staff accounts use password: demo123');
+        $this->info('📱 Staff Login Credentials - Phone/OTP Based');
+        $this->info('All staff login using phone + OTP (dev OTP: 123456)');
         $this->newLine();
 
         $staffData = [];
@@ -35,14 +35,14 @@ class HmsDemoPrintCreds extends Command
             
             $staffData[] = [
                 $role,
-                $user->email,
+                $user->name,
                 $user->phone,
                 $panel,
             ];
         }
 
         $this->table(
-            ['Role', 'Email', 'Phone', 'Panel'],
+            ['Role', 'Name', 'Phone', 'Panel URL'],
             $staffData
         );
 
@@ -72,8 +72,9 @@ class HmsDemoPrintCreds extends Command
 
         $this->newLine();
         $this->info('🌐 Access URLs');
-        $this->line('• Admin Panel: http://localhost:8000/admin');
-        $this->line('• Campus Manager Panel: http://localhost:8000/campus-manager');
+        $this->line('• Admin Panel: http://localhost:8000/admin (Super Admin, no tenant context)');
+        $this->line('• Campus Manager Panel: http://demo-college.localhost:8000/campus-manager (DEMO-COLLEGE tenant)');
+        $this->line('• Alternative: http://map-root.localhost:8000/campus-manager (MAP-ROOT tenant)');
         $this->line('• API Base URL: http://localhost:8000/api/v1');
 
         $this->newLine();
@@ -87,9 +88,9 @@ class HmsDemoPrintCreds extends Command
     private function getPanelUrl(string $role): string
     {
         return match ($role) {
-            'Super Admin', 'Rector' => '/admin',
-            'Campus Manager' => '/campus-manager',
-            default => '/mobile',
+            'Super Admin' => 'http://localhost:8000/admin',
+            'Campus Manager', 'Rector', 'Warden' => 'http://demo-college.localhost:8000/campus-manager',
+            default => 'Mobile App',
         };
     }
 }

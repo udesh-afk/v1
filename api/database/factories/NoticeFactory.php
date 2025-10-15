@@ -16,8 +16,7 @@ class NoticeFactory extends Factory
     public function definition(): array
     {
         return [
-            'tenant_id' => Tenant::factory(),
-            'title' => $this->faker->sentence(),
+                        'title' => $this->faker->sentence(),
             'body' => $this->faker->paragraph(),
             'status' => 'draft',
             'audience' => 'all_students',

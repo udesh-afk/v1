@@ -59,7 +59,7 @@ class GateEntryResource extends Resource
     public static function table(Table $table): Table
     {
         return $table
-            ->query(fn (Builder $query) => $query->where('tenant_id', Auth::user()->tenant_id ?? 0))
+            // In tenant database context, we don't need tenant_id filtering
             ->defaultSort('occurred_at', 'desc')
             ->columns([
                 BadgeColumn::make('event')
@@ -70,10 +70,8 @@ class GateEntryResource extends Resource
                     ]),
                 TextColumn::make('student.name')->label('Student')->default('-'),
                 TextColumn::make('guardUser.name')->label('Guard')->default('-'),
-                TextColumn::make('hostel.name')->label('Hostel')->default('-'),
                 TextColumn::make('occurred_at')->dateTime('d M Y H:i'),
                 TextColumn::make('source')->badge(),
-                TextColumn::make('was_offline')->label('Offline')->boolean(),
             ])
             ->filters([
                 SelectFilter::make('event')->options([
@@ -82,7 +80,6 @@ class GateEntryResource extends Resource
                     'emergency_exit' => 'Emergency Exit',
                     'manual_override' => 'Manual Override',
                 ]),
-                SelectFilter::make('hostel_id')->label('Hostel')->relationship('hostel', 'name'),
             ])
             ->headerActions([
                 Tables\Actions\CreateAction::make()

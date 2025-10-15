@@ -28,6 +28,13 @@ class User extends Authenticatable
     use Notifiable;
     // NOTE: NO TenantScoped trait needed - isolation is automatic by database
 
+    /**
+     * The database connection that should be used by the model.
+     * 
+     * Users are ALWAYS in the central database, even when tenancy is active.
+     */
+    protected $connection = 'pgsql';
+
     protected $fillable = [
         'tenant_id',
         'phone',
@@ -90,7 +97,9 @@ class User extends Authenticatable
 
         return match ($panel->getId()) {
             'admin' => $isSuper, // only Super Admin
-            'campus-manager' => $isSuper || $kind === 'campus_manager' || $this->hasRole('Campus Manager') || $this->hasRole('Rector'),
+            'campus-manager' => $isSuper || $kind === 'campus_manager' || $this->hasRole('Campus Manager'),
+            'rector' => $isSuper || $this->hasRole('Rector'),
+            'college-mgmt' => $isSuper || $this->hasRole('College Management') || $this->hasRole('College Mgmt'),
             default => false,
         };
     }

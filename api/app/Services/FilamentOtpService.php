@@ -1,0 +1,120 @@
+<?php
+
+namespace App\Services;
+
+use App\Models\User;
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\Log;
+
+class FilamentOtpService
+{
+    /**
+     * Send OTP to user's phone for web panel login
+     */
+    public function sendOtp(string $phone): array
+    {
+        // Find user by phone
+        $user = User::where('phone', $phone)->first();
+
+        if (!$user) {
+            throw new \Exception('No account exists with this phone number');
+        }
+
+        // Check if user has web access (Campus Manager, Rector, College Mgmt)
+        if (!$this->canAccessWeb($user)) {
+            throw new \Exception('You do not have access to the web panel. Please use the mobile app.');
+        }
+
+        // Check if user is archived
+        if ($user->archived) {
+            throw new \Exception('This account has been deactivated');
+        }
+
+        // Generate 6-digit OTP
+        $otp = sprintf('%06d', mt_rand(0, 999999));
+        
+        // Store OTP in cache for 5 minutes
+        $cacheKey = "otp:web:login:{$user->id}";
+        Cache::put($cacheKey, password_hash($otp, PASSWORD_DEFAULT), now()->addMinutes(5));
+
+        // Send OTP via SMS (in production, use MSG91)
+        // For now, log it for development
+        Log::info("Web Panel OTP for {$user->phone} ({$user->name}): {$otp}");
+
+        return [
+            'user_id' => $user->id,
+            'user_name' => $user->name,
+            'otp' => app()->environment('local') ? $otp : null, // Only in dev
+            'expires_in' => 300,
+        ];
+    }
+
+    /**
+     * Verify OTP and return authenticated user
+     */
+    public function verifyOtp(string $phone, string $otp): User
+    {
+        $user = User::where('phone', $phone)->first();
+
+        if (!$user) {
+            throw new \Exception('User not found');
+        }
+
+        // DEVELOPMENT BYPASS: Accept '123456' as universal OTP
+        // This allows testing without MSG91 integration
+        if (app()->environment('local') && $otp === '123456') {
+            Log::info("Development bypass OTP used for {$user->phone} ({$user->name})");
+            
+            // Clear any cached OTP
+            $cacheKey = "otp:web:login:{$user->id}";
+            Cache::forget($cacheKey);
+            
+            // Final checks
+            if ($user->archived) {
+                throw new \Exception('This account has been deactivated');
+            }
+
+            if (!$this->canAccessWeb($user)) {
+                throw new \Exception('You do not have access to the web panel');
+            }
+
+            return $user;
+        }
+
+        // Verify OTP from cache (production flow)
+        $cacheKey = "otp:web:login:{$user->id}";
+        $storedHash = Cache::get($cacheKey);
+
+        if (!$storedHash) {
+            throw new \Exception('OTP has expired. Please request a new one.');
+        }
+
+        if (!password_verify($otp, $storedHash)) {
+            throw new \Exception('Invalid OTP. Please try again.');
+        }
+
+        // Clear OTP from cache (single use)
+        Cache::forget($cacheKey);
+
+        // Final checks
+        if ($user->archived) {
+            throw new \Exception('This account has been deactivated');
+        }
+
+        if (!$this->canAccessWeb($user)) {
+            throw new \Exception('You do not have access to the web panel');
+        }
+
+        return $user;
+    }
+
+    /**
+     * Check if user can access web panels
+     */
+    private function canAccessWeb(User $user): bool
+    {
+        // Check if user has roles that can access web
+        return $user->hasAnyRole(['Campus Manager', 'Rector', 'College Mgmt']);
+    }
+}
+

@@ -18,8 +18,7 @@ class SportsEnrollmentFactory extends Factory
     public function definition(): array
     {
         return [
-            'tenant_id' => Tenant::factory(),
-            'sports_event_id' => SportsEvent::factory(),
+                        'sports_event_id' => SportsEvent::factory(),
             'student_id' => Student::factory(),
             'status' => 'registered',
             'enrolled_at' => now(),

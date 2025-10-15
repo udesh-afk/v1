@@ -17,12 +17,11 @@ class GateEntryFactory extends Factory
     public function definition(): array
     {
         return [
-            'tenant_id' => Tenant::factory(),
             'event' => $this->faker->randomElement(['entry', 'exit']),
             'occurred_at' => now(),
             'source' => 'mobile',
             'notes' => $this->faker->optional()->sentence(),
-            'metadata' => ['device_id' => Str::uuid()->toString()],
+            // metadata column removed from tenant gate_entries table
         ];
     }
 }

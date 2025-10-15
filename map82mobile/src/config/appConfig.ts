@@ -20,6 +20,6 @@ export const getVariant = (): AppVariant => {
 
 export const getApiBaseUrl = (): string => {
   return (
-    getEnv('API_BASE_URL') || getEnv('MAP_API_BASE_URL') || 'http://localhost:8000/api/v1'
+    getEnv('API_BASE_URL') || getEnv('MAP_API_BASE_URL') || 'http://192.168.0.198:8000/v1'
   );
 };

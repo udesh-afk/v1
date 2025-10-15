@@ -40,13 +40,15 @@ class HmsDemoReset extends Command
         $this->info('📖 Demo guide: docs/demo/DemoGuide_v1.2.md');
         
         $this->newLine();
-        $this->info('🔑 Quick Access:');
+        $this->info('🔑 Quick Access (Phone/OTP Login):');
+        $this->info('Development OTP: 123456 (works for all users)');
+        $this->newLine();
         $this->table(
-            ['Role', 'Email', 'Password', 'Panel'],
+            ['Role', 'Phone', 'Panel URL'],
             [
-                ['Super Admin', 'super@demo.map.ac.in', 'demo123', '/admin'],
-                ['Campus Manager', 'campus@demo.map.ac.in', 'demo123', '/campus-manager'],
-                ['Rector', 'rector@demo.map.ac.in', 'demo123', '/admin'],
+                ['Super Admin', '+919900000001', 'http://localhost:8000/admin'],
+                ['Campus Manager', '+919900000002', 'http://demo-college.localhost:8000/campus-manager'],
+                ['Rector', '+919900000003', 'http://demo-college.localhost:8000/campus-manager'],
             ]
         );
 

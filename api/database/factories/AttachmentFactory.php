@@ -17,8 +17,7 @@ class AttachmentFactory extends Factory
     public function definition(): array
     {
         return [
-            'tenant_id' => \App\Models\Tenant::factory(),
-            'user_id' => \App\Models\User::factory(),
+                        'user_id' => \App\Models\User::factory(),
             'filename' => $this->faker->fileExtension(),
             'mime_type' => $this->faker->mimeType(),
             'size' => $this->faker->numberBetween(1000, 1000000),

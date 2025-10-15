@@ -16,8 +16,7 @@ class LaundryCycleFactory extends Factory
     public function definition(): array
     {
         return [
-            'tenant_id' => Tenant::factory(),
-            'machine_label' => 'Machine-'.$this->faker->randomNumber(2),
+                        'machine_label' => 'Machine-'.$this->faker->randomNumber(2),
             'status' => 'scheduled',
         ];
     }

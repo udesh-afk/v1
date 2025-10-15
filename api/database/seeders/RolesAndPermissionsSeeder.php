@@ -110,6 +110,7 @@ class RolesAndPermissionsSeeder extends Seeder
         $this->createSuperAdminRole();
         $this->createCampusManagerRole();
         $this->createRectorRole();
+        $this->createCollegeMgmtRole();
         $this->createWardenRole();
         $this->createHKSupervisorRole();
         $this->createRMSupervisorRole();
@@ -180,6 +181,34 @@ class RolesAndPermissionsSeeder extends Seeder
             'attendance.view',
             'ticket.view',
             'notice.view',
+            'dashboard.view',
+            'dashboard.analytics',
+            'export.view',
+            'audit.view',
+        ]);
+    }
+
+    private function createCollegeMgmtRole(): void
+    {
+        $role = Role::firstOrCreate(['name' => 'College Management']);
+        // View-only permissions - no create, edit, delete, or approve
+        $role->givePermissionTo([
+            'campus.view',
+            'hostel.view',
+            'room.view',
+            'room.allocation.view',
+            'student.view',
+            'student.export',
+            'attendance.view',
+            'outpass.view',
+            'outpass.export',
+            'ticket.view',
+            'checklist.view',
+            'notice.view',
+            'gate.view',
+            'gate.visitor.manage', // Can view visitor logs
+            'laundry.view',
+            'sports.view',
             'dashboard.view',
             'dashboard.analytics',
             'export.view',

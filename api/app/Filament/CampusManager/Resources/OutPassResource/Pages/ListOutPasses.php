@@ -21,7 +21,7 @@ class ListOutPasses extends ListRecords
                 ->requiresConfirmation()
                 ->action(function (): void {
                     OutPassExport::create([
-                        'tenant_id' => Auth::user()->tenant_id,
+                        // tenant_id is handled automatically in tenant database context
                         'requested_by' => Auth::id(),
                         'status' => OutPassExport::STATUS_PENDING,
                     ]);

@@ -1,0 +1,17 @@
+appId: com.map82mobile
+---
+# Test login functionality
+
+- launchApp
+- takeScreenshot: "app-launched"
+
+# Wait for app to load
+- runScript: |
+    sleep(3)
+
+- takeScreenshot: "after-load"
+
+# Check for login screen elements
+- assertVisible: "Phone|Login|OTP|Enter|Mobile"
+
+- takeScreenshot: "login-screen"

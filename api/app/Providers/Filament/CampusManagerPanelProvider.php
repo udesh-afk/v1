@@ -2,6 +2,7 @@
 
 namespace App\Providers\Filament;
 
+use App\Filament\CampusManager\Pages\Auth\OtpLogin;
 use App\Filament\CampusManager\Pages\Dashboard;
 use App\Filament\CampusManager\Widgets\CampusManager\StatsOverview;
 use Filament\Http\Middleware\Authenticate;
@@ -29,26 +30,16 @@ class CampusManagerPanelProvider extends PanelProvider
         return $panel
             ->id('campus-manager')
             ->path('campus-manager')
+            ->authGuard('web') // Use web guard that queries central database
+            ->login(OtpLogin::class) // Use custom OTP-based login
             // No domain restriction - accessible on any tenant subdomain
-            ->brandName(fn () => tenant() ? tenant()->name . ' - MAP HMS' : 'MAP - HMS')
+            ->brandName(fn () => tenant() ? tenant()->name . ' - MAP HMS (Campus Manager)' : 'MAP - HMS (Campus Manager)')
             ->brandLogo(asset('images/map-logo.svg'))
             ->brandLogoHeight('3rem')
             ->favicon(asset('images/map-logo.svg'))
+            ->sidebarCollapsibleOnDesktop() // Match Super Admin panel
             ->colors([
-                'primary' => [
-                    50 => '#FFF5F2',
-                    100 => '#FFE5DC',
-                    200 => '#FFCBB8',
-                    300 => '#FFA98A',
-                    400 => '#FF8760',
-                    500 => '#FF6B35',
-                    600 => '#E55A2B',
-                    700 => '#CC4920',
-                    800 => '#B33818',
-                    900 => '#992E13',
-                    950 => '#801F0D',
-                ],
-                'gray' => Color::Slate,
+                'primary' => Color::hex('#FF6B35'),  // Match Super Admin - Dark Orange
             ])
             ->discoverResources(in: app_path('Filament/CampusManager/Resources'), for: 'App\\Filament\\CampusManager\\Resources')
             ->discoverPages(in: app_path('Filament/CampusManager/Pages'), for: 'App\\Filament\\CampusManager\\Pages')
@@ -64,8 +55,7 @@ class CampusManagerPanelProvider extends PanelProvider
                 EncryptCookies::class,
                 AddQueuedCookiesToResponse::class,
                 StartSession::class,
-                InitializeTenancyByDomain::class, // Initialize tenant context from subdomain
-                // PreventAccessFromCentralDomains::class, // Temporarily disabled for localhost testing
+                InitializeTenancyByDomain::class, // Re-enabled for proper tenant isolation
                 AuthenticateSession::class,
                 ShareErrorsFromSession::class,
                 VerifyCsrfToken::class,
@@ -75,7 +65,7 @@ class CampusManagerPanelProvider extends PanelProvider
             ])
             ->authMiddleware([
                 Authenticate::class,
-            ])
-            ->login();
+            ]);
+            // ->login() removed - already configured on line 34 with OtpLogin::class
     }
 }

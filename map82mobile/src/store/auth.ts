@@ -39,7 +39,7 @@ export type AuthState = {
   bootstrap: () => Promise<void>;
   clearError: () => void;
   setLoading: (loading: boolean) => void;
-};
+}
 
 const getInitialUser = () => null;
 
@@ -253,7 +253,7 @@ export const createAuthStore = (
         try {
           // Try secure storage first
           let token = await getSecureToken();
-          
+
           // Migrate from old storage if needed
           if (!token) {
             const oldToken = await api.getAuthToken();
@@ -263,30 +263,30 @@ export const createAuthStore = (
               token = oldToken;
             }
           }
-          
+
           if (token) {
             try {
               // Verify token and get user info
               await api.setAuthToken(token);
               const response = await api.get('/auth/me');
               const user = response.data.data || response.data;
-              
+
               const userRole = user.role || user.kind || 'Student';
-              
+
               // Check if role is allowed in this app variant
               if (allowedRoles) {
                 const normalizedUserRole = userRole.toLowerCase().replace(/\s+/g, '');
                 const isRoleAllowed = allowedRoles.some(
                   (allowedRole) => allowedRole.toLowerCase().replace(/\s+/g, '') === normalizedUserRole
                 );
-                
+
                 if (!isRoleAllowed) {
                   // Role not allowed - clear auth state
                   await clearSecureToken();
                   await api.clearAuthToken();
-                  set({ 
-                    user: null, 
-                    token: null, 
+                  set({
+                    user: null,
+                    token: null,
                     role: null,
                     isInitialized: true,
                     error: `Role ${userRole} is not permitted in this app`,
@@ -294,18 +294,18 @@ export const createAuthStore = (
                   return;
                 }
               }
-              
+
               // For staff users in staff app, check if they have active hostel assignment
               if (user.kind === 'staff' && deviceName === 'staff-app') {
                 const assignment = user.staff_assignment;
-                
+
                 if (!assignment || assignment.assignment_status !== 'active') {
                   // Staff user without active assignment - clear auth state
                   await clearSecureToken();
                   await api.clearAuthToken();
-                  set({ 
-                    user: null, 
-                    token: null, 
+                  set({
+                    user: null,
+                    token: null,
                     role: null,
                     isInitialized: true,
                     error: 'You are not assigned to any hostel. Please contact MAP HMS administrator.',
@@ -313,9 +313,9 @@ export const createAuthStore = (
                   return;
                 }
               }
-              
-              set({ 
-                user: user, 
+
+              set({
+                user: user,
                 token: token,
                 role: userRole,
                 isInitialized: true,
@@ -324,9 +324,9 @@ export const createAuthStore = (
               // Token invalid, clear it
               await clearSecureToken();
               await api.clearAuthToken();
-              set({ 
-                user: null, 
-                token: null, 
+              set({
+                user: null,
+                token: null,
                 role: null,
                 isInitialized: true,
               });
@@ -341,61 +341,51 @@ export const createAuthStore = (
             user: null,
             token: null,
             role: null,
-          set({
-            user: null,
-            token: null,
-            role: null,
             isInitialized: true,
           });
         }
       },
       clearError: () => set({ error: undefined }),
       setLoading: (loading: boolean) => set({ loading }),
-        }),
-        {
-          name: storeName,
-          storage: {
-            getItem: async (name: string) => {
-              // Token is stored securely, other data in AsyncStorage
-              const token = await getSecureToken();
-              const value = await AsyncStorage.getItem(name);
-              const data = value ? JSON.parse(value) : {};
-              
-              // Merge token from SecureStorage
-              if (token) {
-                data.token = token;
-              }
-              
-              return data;
-            },
-            setItem: async (name: string, value: any) => {
-              // Store token separately in SecureStorage
-              if (value.token) {
-                await storeSecureToken(value.token);
-                // Don't store token in AsyncStorage
-                const { token, ...rest } = value;
-                await AsyncStorage.setItem(name, JSON.stringify(rest));
-              } else {
-                await AsyncStorage.setItem(name, JSON.stringify(value));
-              }
-            },
-            removeItem: async (name: string) => {
-              await clearSecureToken();
-              await AsyncStorage.removeItem(name);
-            },
-          },
-          partialize: (state) => ({
-            user: state.user,
-            token: state.token, // This will be stored in SecureStorage via custom storage above
-            role: state.role,
-          }),
-        }
-      ),
-      {
-        name: `${storeName}-devtools`,
-      }
-    )
-  );
+    }),
+    {
+      name: storeName,
+      storage: {
+        getItem: async (name: string) => {
+          // Token is stored securely, other data in AsyncStorage
+          const token = await getSecureToken();
+          const value = await AsyncStorage.getItem(name);
+          const data = value ? JSON.parse(value) : {}
+          
+          // Merge token from SecureStorage
+          if (token) {
+            data.token = token;
+          }
+          
+          return data;
+        },
+        setItem: async (name: string, value: any) => {
+          const data = JSON.parse(value);
+          
+          // Store token in SecureStorage, rest in AsyncStorage
+          if (data.token) {
+            await storeSecureToken(data.token);
+            delete data.token;
+          }
+          
+          await AsyncStorage.setItem(name, JSON.stringify(data));
+        },
+        removeItem: async (name: string) => {
+          await AsyncStorage.removeItem(name);
+          await clearSecureToken();
+        },
+      },
+    },
+    {
+      name: `${storeName}-devtools`,
+    }
+  )
+);
 };
 
 // Default auth store (backwards compatible)

@@ -3,8 +3,7 @@
  * Centralized configuration management with environment support
  */
 
-import Config from 'react-native-config';
-
+// App configuration without react-native-config for development
 export interface AppConfig {
   apiBaseUrl: string;
   environment: 'development' | 'staging' | 'production';
@@ -34,30 +33,30 @@ export interface AppConfig {
 }
 
 export const appConfig: AppConfig = {
-  apiBaseUrl: Config.API_BASE_URL || 'http://localhost:8000/api/v1',
-  environment: (Config.ENVIRONMENT as any) || 'development',
+  apiBaseUrl: 'http://192.168.0.124:8000/api/v1', // Use the IP from app.config.json
+  environment: 'development',
   firebase: {
-    apiKey: Config.FIREBASE_API_KEY || '',
-    projectId: Config.FIREBASE_PROJECT_ID || '',
-    messagingSenderId: Config.FIREBASE_MESSAGING_SENDER_ID || '',
-    appId: Config.FIREBASE_APP_ID || '',
+    apiKey: '',
+    projectId: '',
+    messagingSenderId: '',
+    appId: '',
   },
   aws: {
-    region: Config.AWS_REGION || 'ap-south-1',
-    s3Bucket: Config.AWS_S3_BUCKET || '',
+    region: 'ap-south-1',
+    s3Bucket: '',
   },
   sentry: {
-    dsn: Config.SENTRY_DSN || '',
-    enabled: Config.ENVIRONMENT === 'production',
+    dsn: '',
+    enabled: false,
   },
   features: {
-    offline: Config.ENABLE_OFFLINE === 'true',
-    pushNotifications: Config.ENABLE_PUSH_NOTIFICATIONS === 'true',
-    analytics: Config.ENABLE_ANALYTICS === 'true',
+    offline: true,
+    pushNotifications: false,
+    analytics: false,
   },
   app: {
-    version: Config.APP_VERSION || '1.0.0',
-    buildNumber: Config.BUILD_NUMBER || '1',
+    version: '1.0.0',
+    buildNumber: '1',
   },
 };
 

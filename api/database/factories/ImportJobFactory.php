@@ -16,8 +16,7 @@ class ImportJobFactory extends Factory
     public function definition(): array
     {
         return [
-            'tenant_id' => Tenant::factory(),
-            'kind' => $this->faker->randomElement(['students', 'room_allotments']),
+                        'kind' => $this->faker->randomElement(['students', 'room_allotments']),
             'status' => 'DryRun',
             'filename' => $this->faker->lexify('import-??????.csv'),
             'total_rows' => 0,

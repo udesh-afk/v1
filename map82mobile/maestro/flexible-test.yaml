@@ -1,0 +1,9 @@
+appId: com.map82mobile
+---
+# Flexible test to see what's actually on screen
+
+- launchApp
+- takeScreenshot: "current-screen"
+- assertVisible: "MAP"
+- assertVisible: "Login"
+- assertVisible: "Phone"

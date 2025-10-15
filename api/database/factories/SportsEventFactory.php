@@ -16,8 +16,7 @@ class SportsEventFactory extends Factory
     public function definition(): array
     {
         return [
-            'tenant_id' => Tenant::factory(),
-            'sport' => $this->faker->randomElement(['Football', 'Basketball', 'Badminton']),
+                        'sport' => $this->faker->randomElement(['Football', 'Basketball', 'Badminton']),
             'name' => $this->faker->sentence(3),
             'scheduled_at' => now()->addDays(3),
             'status' => 'scheduled',

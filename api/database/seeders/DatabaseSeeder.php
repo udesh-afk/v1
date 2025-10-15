@@ -22,12 +22,19 @@ class DatabaseSeeder extends Seeder
             'settings' => [],
         ]);
 
+        // Ensure domain exists for MAP-ROOT tenant
+        if (!$tenant->domains()->exists()) {
+            $tenant->domains()->create([
+                'domain' => 'map-root.localhost',
+            ]);
+        }
+
         $admin = User::firstOrCreate([
             'phone' => '+910000000000',
         ], [
             'tenant_id' => $tenant->id,
             'name' => 'MAP Super Admin',
-            'email' => 'admin@map.dev',
+            'email' => null, // Email not needed - phone/OTP authentication
             'kind' => 'SuperAdmin',
         ]);
 
@@ -38,7 +45,7 @@ class DatabaseSeeder extends Seeder
         ], [
             'tenant_id' => $tenant->id,
             'name' => 'MAP Campus Manager',
-            'email' => 'campus.manager@map.dev',
+            'email' => null, // Email not needed - phone/OTP authentication
             'kind' => 'CampusManager',
         ]);
 

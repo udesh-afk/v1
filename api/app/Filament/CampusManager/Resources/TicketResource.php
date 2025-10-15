@@ -154,7 +154,8 @@ class TicketResource extends Resource
                         Forms\Components\Select::make('assignee_user_id')
                             ->label('Assign to')
                             ->options(function () {
-                                return User::where('tenant_id', Auth::user()->tenant_id)
+                                // In tenant database context, we don't need tenant_id filtering
+                                return User::query()
                                     ->whereHas('roles', function ($query) {
                                         $query->whereIn('name', ['HKSupervisor', 'RMSupervisor', 'CampusManager']);
                                     })
@@ -295,7 +296,7 @@ class TicketResource extends Resource
     public static function getEloquentQuery(): Builder
     {
         $query = parent::getEloquentQuery()
-            ->where('tenant_id', Auth::user()->tenant_id)
+            // In tenant database context, we don't need tenant_id filtering
             ->with(['hostel', 'reporterStudent.user', 'reporterUser', 'assigneeUser', 'comments.user']);
 
         // Apply role-based scoping

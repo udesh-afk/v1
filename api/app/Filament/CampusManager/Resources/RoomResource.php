@@ -69,11 +69,9 @@ class RoomResource extends Resource
                             ->required()
                             ->maxLength(16)
                             ->rule(function (callable $get, ?Room $record) {
-                                $tenantId = Auth::user()?->tenant_id;
-
+                                // In tenant database context, we don't need tenant_id filtering for uniqueness
                                 return Rule::unique('rooms', 'number')
                                     ->ignore($record?->id)
-                                    ->where('tenant_id', $tenantId)
                                     ->where('hostel_id', $get('hostel_id'));
                             }),
                         TextInput::make('capacity')
@@ -199,10 +197,8 @@ class RoomResource extends Resource
 
     public static function getEloquentQuery(): Builder
     {
-        $tenantId = Auth::user()?->tenant_id;
-
+        // In tenant database context, we don't need tenant_id filtering
         return parent::getEloquentQuery()
-            ->when($tenantId, fn (Builder $query) => $query->where('tenant_id', $tenantId))
             ->withCount('beds');
     }
 
@@ -213,10 +209,8 @@ class RoomResource extends Resource
 
     protected static function campusOptions(): array
     {
-        $tenantId = Auth::user()?->tenant_id;
-
+        // In tenant database context, we don't need tenant_id filtering
         return Campus::query()
-            ->when($tenantId, fn (Builder $query) => $query->where('tenant_id', $tenantId))
             ->orderBy('name')
             ->pluck('name', 'id')
             ->toArray();
@@ -224,10 +218,8 @@ class RoomResource extends Resource
 
     protected static function hostelOptions(?int $campusId = null): array
     {
-        $tenantId = Auth::user()?->tenant_id;
-
+        // In tenant database context, we don't need tenant_id filtering
         return Hostel::query()
-            ->when($tenantId, fn (Builder $query) => $query->where('tenant_id', $tenantId))
             ->when($campusId, fn (Builder $query) => $query->where('campus_id', $campusId))
             ->orderBy('name')
             ->pluck('name', 'id')

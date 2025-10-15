@@ -20,8 +20,7 @@ class RoomBedFactory extends Factory
         $room = Room::factory()->create();
 
         return [
-            'tenant_id' => $room->tenant_id,
-            'room_id' => $room->id,
+                        'room_id' => $room->id,
             'hostel_id' => $room->hostel_id,
             'code' => strtoupper($this->faker->lexify('B??')),
             'status' => 'available',

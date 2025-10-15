@@ -69,10 +69,8 @@ class HostelResource extends Resource
 
     public static function table(Table $table): Table
     {
-        $tenantId = Auth::user()?->tenant_id;
-
         return $table
-            ->modifyQueryUsing(fn (Builder $query) => $query->where('tenant_id', $tenantId))
+            // In tenant database context, we don't need tenant_id filtering
             ->columns([
                 TextColumn::make('code')->label('Code')->searchable()->sortable(),
                 TextColumn::make('name')->label('Name')->searchable()->sortable(),

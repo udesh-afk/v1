@@ -20,8 +20,7 @@ class TicketFactory extends Factory
         $statuses = ['open', 'in_progress', 'on_hold', 'resolved', 'closed'];
 
         return [
-            'tenant_id' => Tenant::factory(),
-            'hostel_id' => Hostel::factory(),
+                        'hostel_id' => Hostel::factory(),
             'category' => $this->faker->randomElement($categories),
             'priority' => $this->faker->randomElement($priorities),
             'status' => $this->faker->randomElement($statuses),

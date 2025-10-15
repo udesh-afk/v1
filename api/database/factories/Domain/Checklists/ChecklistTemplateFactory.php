@@ -14,11 +14,9 @@ class ChecklistTemplateFactory extends Factory
     public function definition(): array
     {
         $tenant = Tenant::factory()->create();
-        $creator = User::factory()->create(['tenant_id' => $tenant->id]);
-
+        $creator = User::factory()->create([
         return [
-            'tenant_id' => $tenant->id,
-            'role' => 'Warden',
+                        'role' => 'Warden',
             'title' => 'Daily Checklist',
             'tasks' => [
                 ['code' => 'a', 'label' => 'Task A'],

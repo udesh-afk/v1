@@ -11,26 +11,16 @@ class GateEntry extends Model
     use HasFactory;
 
     protected $fillable = [
-        // 'tenant_id', // REMOVED - automatic isolation
-'campus_id',
-        'hostel_id',
-        'guard_id',
         'student_id',
+        'guard_id',
         'event',
         'occurred_at',
         'source',
-        'was_offline',
-        'synced_at',
         'notes',
-        'metadata',
-        'client_reference',
     ];
 
     protected $casts = [
         'occurred_at' => 'datetime',
-        'synced_at' => 'datetime',
-        'was_offline' => 'boolean',
-        'metadata' => 'array',
     ];
 
     /**
@@ -42,15 +32,6 @@ class GateEntry extends Model
         return tenancy()->tenant;
     }
 
-    public function campus(): BelongsTo
-    {
-        return $this->belongsTo(Campus::class);
-    }
-
-    public function hostel(): BelongsTo
-    {
-        return $this->belongsTo(Hostel::class);
-    }
 
     public function guardUser(): BelongsTo
     {

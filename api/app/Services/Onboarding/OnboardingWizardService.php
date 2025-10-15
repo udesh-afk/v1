@@ -301,13 +301,19 @@ class OnboardingWizardService
         if (! User::whereHas('roles', fn ($q) => $q->where('name', 'Campus Manager'))->exists()) {
             $this->createUser($tenant, 'Campus Manager', null);
         }
+
+        // Create default College Management if none exists
+        if (! User::whereHas('roles', fn ($q) => $q->where('name', 'College Management'))->exists()) {
+            $this->createUser($tenant, 'College Management', null);
+        }
     }
 
     private function createUser(Tenant $tenant, string $role, ?string $phone): User
     {
         $roleName = match ($role) {
             'Rector' => 'Rector',
-            'CampusManager' => 'Campus Manager',
+            'CampusManager', 'Campus Manager' => 'Campus Manager',
+            'CollegeMgmt', 'College Management' => 'College Management',
             default => Str::headline($role),
         };
 

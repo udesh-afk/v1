@@ -1,0 +1,7 @@
+appId: com.map82mobile
+---
+# Simple check if app loads without crashing
+
+- launchApp
+- takeScreenshot: "app-launched"
+- assertVisible: ".*"

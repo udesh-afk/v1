@@ -20,8 +20,7 @@ class GateDutyHandoverFactory extends Factory
         $shiftEnd = $shiftStart->copy()->addHours(8);
 
         return [
-            'tenant_id' => \App\Models\Tenant::factory(),
-            'hostel_id' => \App\Models\Hostel::factory(),
+                        'hostel_id' => \App\Models\Hostel::factory(),
             'guard_id' => \App\Models\User::factory(),
             'shift_start' => $shiftStart,
             'shift_end' => $shiftEnd,

@@ -1,0 +1,12 @@
+appId: com.map82mobile
+---
+# Debug UI elements
+
+- launchApp
+- takeScreenshot: "app-launched"
+
+# Print all visible elements
+- runScript: |
+    echo("=== UI Hierarchy ===")
+    echo("All visible elements:")
+    echo("===================")
