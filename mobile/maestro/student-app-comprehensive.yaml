@@ -1,0 +1,186 @@
+appId: com.mapmars.hmsstudent
+---
+# MAP HMS Student App - Comprehensive Maestro Tests
+# Tests all 9 features including the 4 new ones
+
+- launchApp
+- assertVisible: "Login"
+- assertVisible: "Phone Number"
+
+# Test Login Flow
+- inputText: "9876543210"
+- tapOn: "Send OTP"
+- assertVisible: "OTP"
+- inputText: "123456"
+- tapOn: "Login"
+
+# Wait for dashboard to load
+- assertVisible: "Hello,"
+- assertVisible: "Quick Actions"
+
+# Test Dashboard - Verify all 9 action cards
+- assertVisible: "Gate Pass"
+- assertVisible: "Attendance"
+- assertVisible: "Complaints"
+- assertVisible: "Tickets"
+- assertVisible: "Notices"
+- assertVisible: "Payment"
+- assertVisible: "Sports"
+- assertVisible: "Laundry"
+- assertVisible: "Profile"
+
+# Test Gate Pass Feature
+- tapOn: "Gate Pass"
+- assertVisible: "Gate Pass Management"
+- assertVisible: "Apply for New Gate Pass"
+- tapOn: "Apply for New Gate Pass"
+- assertVisible: "Apply for Gate Pass"
+- inputText: "Doctor appointment"
+- inputText: "2024-10-16"
+- inputText: "2024-10-17"
+- tapOn: "Submit Request"
+- assertVisible: "Success"
+- tapOn: "OK"
+
+# Test Attendance Feature
+- tapOn: "Attendance"
+- assertVisible: "Attendance Tracking"
+- assertVisible: "October 2024"
+- assertVisible: "Attendance Statistics"
+- assertVisible: "Recent Records"
+
+# Test Complaints Feature
+- tapOn: "Complaints"
+- assertVisible: "Complaints"
+- assertVisible: "Submit New Complaint"
+- tapOn: "Submit New Complaint"
+- assertVisible: "Submit Complaint"
+- tapOn: "Maintenance"
+- inputText: "Broken light in room 101"
+- tapOn: "Submit Complaint"
+- assertVisible: "Success"
+- tapOn: "OK"
+
+# Test Tickets Feature
+- tapOn: "Tickets"
+- assertVisible: "Support Tickets"
+- assertVisible: "Create New Ticket"
+- tapOn: "Create New Ticket"
+- assertVisible: "Create Ticket"
+- inputText: "WiFi not working"
+- inputText: "Internet connection issues in hostel"
+- tapOn: "Technical"
+- tapOn: "Submit Ticket"
+- assertVisible: "Success"
+- tapOn: "OK"
+
+# Test NEW Notices Feature
+- tapOn: "Notices"
+- assertVisible: "Notices"
+- assertVisible: "All"
+- assertVisible: "Urgent"
+- assertVisible: "Events"
+- assertVisible: "General"
+- tapOn: "Urgent"
+- assertVisible: "Urgent Notices"
+- tapOn: "Events"
+- assertVisible: "Event Notices"
+
+# Test NEW Payment Status Feature
+- tapOn: "Payment"
+- assertVisible: "Payment Status"
+- assertVisible: "Paid"
+- assertVisible: "₹5,000"
+- assertVisible: "UPI"
+- assertVisible: "Contact Office"
+
+# Test NEW Sports Booking Feature
+- tapOn: "Sports"
+- assertVisible: "Sports Booking"
+- assertVisible: "Booking Rules"
+- assertVisible: "+ New"
+- tapOn: "+ New"
+- assertVisible: "New Booking"
+- assertVisible: "Basketball Court"
+- tapOn: "Basketball Court"
+- assertVisible: "Select Date"
+- tapOn: "Select Date"
+- assertVisible: "Select Time"
+- tapOn: "06:00 - 07:00"
+- tapOn: "Confirm Booking"
+- assertVisible: "Booking Confirmed"
+
+# Test NEW Laundry Request Feature
+- tapOn: "Laundry"
+- assertVisible: "Laundry Requests"
+- assertVisible: "Laundry Process"
+- assertVisible: "+ New"
+- tapOn: "+ New"
+- assertVisible: "New Laundry Request"
+- assertVisible: "Shirts"
+- assertVisible: "Pants"
+- assertVisible: "Weight"
+- tapOn: "Shirts"
+- tapOn: "Pants"
+- tapOn: "Submit Request"
+- assertVisible: "Request Submitted"
+
+# Test Profile Feature
+- tapOn: "Profile"
+- assertVisible: "Personal Details"
+- assertVisible: "Account Actions"
+- assertVisible: "Edit Profile"
+- assertVisible: "Support"
+- assertVisible: "Logout"
+- tapOn: "Logout"
+- assertVisible: "Are you sure you want to logout?"
+- tapOn: "Logout"
+
+# Verify we're back at login
+- assertVisible: "Login"
+- assertVisible: "Phone Number"
+
+# Test navigation and back buttons
+- inputText: "9876543210"
+- tapOn: "Send OTP"
+- inputText: "123456"
+- tapOn: "Login"
+- assertVisible: "Quick Actions"
+
+# Test back navigation from each screen
+- tapOn: "Notices"
+- assertVisible: "Notices"
+- tapOn: "←"  # Back button
+- assertVisible: "Quick Actions"
+
+- tapOn: "Payment"
+- assertVisible: "Payment Status"
+- tapOn: "←"  # Back button
+- assertVisible: "Quick Actions"
+
+- tapOn: "Sports"
+- assertVisible: "Sports Booking"
+- tapOn: "←"  # Back button
+- assertVisible: "Quick Actions"
+
+- tapOn: "Laundry"
+- assertVisible: "Laundry Requests"
+- tapOn: "←"  # Back button
+- assertVisible: "Quick Actions"
+
+# Final verification - all features accessible
+- assertVisible: "Gate Pass"
+- assertVisible: "Attendance"
+- assertVisible: "Complaints"
+- assertVisible: "Tickets"
+- assertVisible: "Notices"
+- assertVisible: "Payment"
+- assertVisible: "Sports"
+- assertVisible: "Laundry"
+- assertVisible: "Profile"
+
+# Test logout
+- tapOn: "Profile"
+- tapOn: "Logout"
+- tapOn: "Logout"
+- assertVisible: "Login"

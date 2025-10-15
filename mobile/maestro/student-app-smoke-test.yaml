@@ -1,0 +1,48 @@
+appId: com.mapmars.hmsstudent
+---
+# MAP HMS Student App - Smoke Test
+# Quick test to verify basic functionality
+
+- launchApp
+- assertVisible: "Login"
+
+# Quick login
+- inputText: "9876543210"
+- tapOn: "Send OTP"
+- inputText: "123456"
+- tapOn: "Login"
+
+# Verify dashboard loads
+- assertVisible: "Hello,"
+- assertVisible: "Quick Actions"
+
+# Verify all 9 action cards are visible
+- assertVisible: "Gate Pass"
+- assertVisible: "Attendance"
+- assertVisible: "Complaints"
+- assertVisible: "Tickets"
+- assertVisible: "Notices"
+- assertVisible: "Payment"
+- assertVisible: "Sports"
+- assertVisible: "Laundry"
+- assertVisible: "Profile"
+
+# Test one new feature quickly
+- tapOn: "Notices"
+- assertVisible: "Notices"
+- tapOn: "←"  # Back
+
+- tapOn: "Payment"
+- assertVisible: "Payment Status"
+- tapOn: "←"  # Back
+
+- tapOn: "Sports"
+- assertVisible: "Sports Booking"
+- tapOn: "←"  # Back
+
+- tapOn: "Laundry"
+- assertVisible: "Laundry Requests"
+- tapOn: "←"  # Back
+
+# Verify we're back at dashboard
+- assertVisible: "Quick Actions"

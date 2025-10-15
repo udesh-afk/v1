@@ -1,0 +1,137 @@
+appId: com.mapmars.hmsstudent
+---
+# MAP HMS Student App - New Features Test
+# Focused test on the 4 new features: Notices, Payment, Sports, Laundry
+
+- launchApp
+- assertVisible: "Login"
+
+# Login
+- inputText: "9876543210"
+- tapOn: "Send OTP"
+- inputText: "123456"
+- tapOn: "Login"
+
+# Wait for dashboard
+- assertVisible: "Quick Actions"
+
+# Test NEW Notices Feature
+- tapOn: "Notices"
+- assertVisible: "Notices"
+- assertVisible: "All"
+- assertVisible: "Urgent"
+- assertVisible: "Events"
+- assertVisible: "General"
+
+# Test filter functionality
+- tapOn: "Urgent"
+- assertVisible: "Urgent Notices"
+- tapOn: "Events"
+- assertVisible: "Event Notices"
+- tapOn: "General"
+- assertVisible: "General Notices"
+- tapOn: "All"
+- assertVisible: "All Notices"
+
+# Test notice details (if any notices exist)
+- tapOn: "Sample Notice"
+- assertVisible: "Notice Details"
+- tapOn: "←"  # Back
+
+- tapOn: "←"  # Back to dashboard
+- assertVisible: "Quick Actions"
+
+# Test NEW Payment Status Feature
+- tapOn: "Payment"
+- assertVisible: "Payment Status"
+- assertVisible: "Paid"
+- assertVisible: "₹5,000"
+- assertVisible: "UPI"
+
+# Test payment details
+- assertVisible: "Payment Mode"
+- assertVisible: "Payment Date"
+- assertVisible: "Reference Number"
+- assertVisible: "Contact Office"
+
+- tapOn: "←"  # Back to dashboard
+- assertVisible: "Quick Actions"
+
+# Test NEW Sports Booking Feature
+- tapOn: "Sports"
+- assertVisible: "Sports Booking"
+- assertVisible: "Booking Rules"
+- assertVisible: "+ New"
+
+# Test booking creation
+- tapOn: "+ New"
+- assertVisible: "New Booking"
+- assertVisible: "Basketball Court"
+- assertVisible: "Tennis Court"
+- assertVisible: "Football Field"
+
+# Select facility
+- tapOn: "Basketball Court"
+- assertVisible: "Select Date"
+- tapOn: "Select Date"
+
+# Select time slot
+- assertVisible: "Select Time"
+- assertVisible: "06:00 - 07:00"
+- assertVisible: "07:00 - 08:00"
+- tapOn: "06:00 - 07:00"
+
+# Confirm booking
+- tapOn: "Confirm Booking"
+- assertVisible: "Booking Confirmed"
+- assertVisible: "Basketball Court"
+- assertVisible: "06:00 - 07:00"
+
+- tapOn: "←"  # Back to sports screen
+- assertVisible: "Sports Booking"
+
+- tapOn: "←"  # Back to dashboard
+- assertVisible: "Quick Actions"
+
+# Test NEW Laundry Request Feature
+- tapOn: "Laundry"
+- assertVisible: "Laundry Requests"
+- assertVisible: "Laundry Process"
+- assertVisible: "+ New"
+
+# Test laundry request creation
+- tapOn: "+ New"
+- assertVisible: "New Laundry Request"
+- assertVisible: "Shirts"
+- assertVisible: "Pants"
+- assertVisible: "Towels"
+- assertVisible: "Bedsheets"
+- assertVisible: "Others"
+
+# Add items
+- tapOn: "Shirts"
+- tapOn: "Pants"
+- tapOn: "Towels"
+
+# Set weight
+- assertVisible: "Weight"
+- assertVisible: "Total Weight"
+
+# Submit request
+- tapOn: "Submit Request"
+- assertVisible: "Request Submitted"
+- assertVisible: "Shirts: 1"
+- assertVisible: "Pants: 1"
+- assertVisible: "Towels: 1"
+
+- tapOn: "←"  # Back to laundry screen
+- assertVisible: "Laundry Requests"
+
+- tapOn: "←"  # Back to dashboard
+- assertVisible: "Quick Actions"
+
+# Verify all new features are accessible from dashboard
+- assertVisible: "Notices"
+- assertVisible: "Payment"
+- assertVisible: "Sports"
+- assertVisible: "Laundry"
