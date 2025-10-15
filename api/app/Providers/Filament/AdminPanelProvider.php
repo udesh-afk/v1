@@ -17,7 +17,6 @@ use Illuminate\Foundation\Http\Middleware\VerifyCsrfToken;
 use Illuminate\Routing\Middleware\SubstituteBindings;
 use Illuminate\Session\Middleware\StartSession;
 use Illuminate\View\Middleware\ShareErrorsFromSession;
-// use Stancl\Tenancy\Middleware\PreventAccessFromCentralDomains; // Not needed for admin panel
 
 class AdminPanelProvider extends PanelProvider
 {
@@ -26,26 +25,18 @@ class AdminPanelProvider extends PanelProvider
         return $panel
             ->id('admin')
             ->path('admin')
-            // ->domain('admin.localhost') // Commented for localhost testing
-            ->authGuard('web')
-            ->login()
-            ->brandName('MAP - HMS (Super Admin)')
-            ->brandLogo(asset('images/map-logo.svg'))
-            ->brandLogoHeight('3rem')
-            ->favicon(asset('images/map-logo.svg'))
-            ->sidebarCollapsibleOnDesktop()
             ->colors([
-                'primary' => Color::hex('#FF6B35'),  // Dark Orange
+                'primary' => Color::Amber,
             ])
-            ->discoverResources(in: app_path('Filament/Resources/Admin'), for: 'App\\Filament\\Resources\\Admin')
-            ->discoverPages(in: app_path('Filament/Pages/Admin'), for: 'App\\Filament\\Pages\\Admin')
+            ->discoverResources(in: app_path('Filament/Admin/Resources'), for: 'App\\Filament\\Admin\\Resources')
+            ->discoverPages(in: app_path('Filament/Admin/Pages'), for: 'App\\Filament\\Admin\\Pages')
             ->pages([
                 Pages\Dashboard::class,
             ])
+            ->discoverWidgets(in: app_path('Filament/Admin/Widgets'), for: 'App\\Filament\\Admin\\Widgets')
             ->widgets([
                 Widgets\AccountWidget::class,
-                // Super Admin Stats Widget - Shows aggregated metrics across all tenants
-                \App\Filament\Widgets\SuperAdmin\SuperAdminStatsWidget::class,
+                Widgets\FilamentInfoWidget::class,
             ])
             ->middleware([
                 EncryptCookies::class,
@@ -57,7 +48,6 @@ class AdminPanelProvider extends PanelProvider
                 SubstituteBindings::class,
                 DisableBladeIconComponents::class,
                 DispatchServingFilamentEvent::class,
-                // PreventAccessFromTenantDomains not needed when domain is commented out
             ])
             ->authMiddleware([
                 Authenticate::class,
