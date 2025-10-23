@@ -41,7 +41,7 @@ return [
     |
     */
 
-    'default_filesystem_disk' => env('FILAMENT_FILESYSTEM_DISK', 's3'),
+    'default_filesystem_disk' => env('FILAMENT_FILESYSTEM_DISK', 'public'),
 
     /*
     |--------------------------------------------------------------------------
@@ -97,13 +97,5 @@ return [
     */
 
     'system_route_prefix' => 'filament',
-
-    'testing' => [
-        'panels' => [
-            'campus-manager' => \App\Providers\Filament\CampusManagerPanelProvider::class,
-            'rector' => \App\Providers\Filament\RectorPanelProvider::class,
-            'college-mgmt' => \App\Providers\Filament\CollegeMgmtPanelProvider::class,
-        ],
-    ],
 
 ];

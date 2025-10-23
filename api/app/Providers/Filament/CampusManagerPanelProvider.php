@@ -51,6 +51,7 @@ class CampusManagerPanelProvider extends PanelProvider
                 Widgets\AccountWidget::class,
                 StatsOverview::class,
             ])
+            ->tenant(true)
             ->middleware([
                 EncryptCookies::class,
                 AddQueuedCookiesToResponse::class,

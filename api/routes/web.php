@@ -3,9 +3,28 @@
 use Illuminate\Support\Facades\Route;
 use Laravel\Horizon\Horizon;
 use App\Http\Controllers\TestController;
+use Stancl\Tenancy\Middleware\InitializeTenancyByDomain;
+use Stancl\Tenancy\Middleware\PreventAccessFromCentralDomains;
 
 Route::get('/', function () {
     return view('welcome');
+});
+
+Route::middleware([
+    InitializeTenancyByDomain::class,
+    PreventAccessFromCentralDomains::class,
+])->group(function () {
+    Route::prefix('campus-manager')->group(function () {
+        Route::get('/', fn () => redirect()->route('filament.campus-manager.pages.dashboard'))->name('campus-manager.home');
+    });
+
+    Route::prefix('rector')->group(function () {
+        Route::get('/', fn () => redirect()->route('filament.rector.pages.dashboard'))->name('rector.home');
+    });
+
+    Route::prefix('college-mgmt')->group(function () {
+        Route::get('/', fn () => redirect()->route('filament.college-mgmt.pages.dashboard'))->name('college-mgmt.home');
+    });
 });
 
 Route::get('/test', [TestController::class, 'index']);
