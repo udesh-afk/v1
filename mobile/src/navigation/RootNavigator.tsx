@@ -4,16 +4,12 @@ import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { useAuthStore } from '../store/auth.store';
 import { StorageService } from '../services/storage.service';
 import { LoginScreen } from '../screens/auth/LoginScreen';
-import { StudentDashboardScreen } from '../screens/student/DashboardScreen';
-import { GatePassScreen } from '../screens/student/GatePassScreen';
-import { AttendanceScreen } from '../screens/student/AttendanceScreen';
+import { StudentTabsNavigator } from './student.tabs';
 import { ComplaintsScreen } from '../screens/student/ComplaintsScreen';
 import { TicketsScreen } from '../screens/student/TicketsScreen';
-import { NoticesScreen } from '../screens/student/NoticesScreen';
 import { PaymentStatusScreen } from '../screens/student/PaymentStatusScreen';
 import { SportsBookingScreen } from '../screens/student/SportsBookingScreen';
 import { LaundryRequestScreen } from '../screens/student/LaundryRequestScreen';
-import { ProfileScreen } from '../screens/student/ProfileScreen';
 import { CampusManagerDashboard } from '../screens/staff/CampusManagerDashboard';
 import { RectorDashboard } from '../screens/staff/RectorDashboard';
 import { WardenTabsNavigator } from './warden.tabs';
@@ -98,55 +94,67 @@ export const RootNavigator = () => {
           <>
             {isStudentApp() ? (
               <>
+                {/* Bottom Tab Navigator for main screens */}
                 <Stack.Screen
-                  name="StudentDashboard"
-                  component={StudentDashboardScreen}
-                  options={{ title: 'Dashboard' }}
+                  name="StudentTabs"
+                  component={StudentTabsNavigator}
+                  options={{ headerShown: false }}
                 />
-                <Stack.Screen
-                  name="GatePass"
-                  component={GatePassScreen}
-                  options={{ title: 'Gate Pass' }}
-                />
-                <Stack.Screen
-                  name="Attendance"
-                  component={AttendanceScreen}
-                  options={{ title: 'Attendance' }}
-                />
+                {/* Modal/Detail screens */}
                 <Stack.Screen
                   name="Complaints"
                   component={ComplaintsScreen}
-                  options={{ title: 'Complaints' }}
+                  options={{ 
+                    title: 'Complaints',
+                    presentation: 'card',
+                    headerStyle: { backgroundColor: '#FF6B35' },
+                    headerTintColor: '#fff',
+                    headerTitleStyle: { fontWeight: 'bold' },
+                  }}
                 />
                 <Stack.Screen
                   name="Tickets"
                   component={TicketsScreen}
-                  options={{ title: 'Support Tickets' }}
-                />
-                <Stack.Screen
-                  name="Notices"
-                  component={NoticesScreen}
-                  options={{ title: 'Notices' }}
+                  options={{ 
+                    title: 'Support Tickets',
+                    presentation: 'card',
+                    headerStyle: { backgroundColor: '#FF6B35' },
+                    headerTintColor: '#fff',
+                    headerTitleStyle: { fontWeight: 'bold' },
+                  }}
                 />
                 <Stack.Screen
                   name="PaymentStatus"
                   component={PaymentStatusScreen}
-                  options={{ title: 'Payment Status' }}
+                  options={{ 
+                    title: 'Payment Status',
+                    presentation: 'card',
+                    headerStyle: { backgroundColor: '#FF6B35' },
+                    headerTintColor: '#fff',
+                    headerTitleStyle: { fontWeight: 'bold' },
+                  }}
                 />
                 <Stack.Screen
                   name="SportsBooking"
                   component={SportsBookingScreen}
-                  options={{ title: 'Sports Booking' }}
+                  options={{ 
+                    title: 'Sports Booking',
+                    presentation: 'card',
+                    headerStyle: { backgroundColor: '#FF6B35' },
+                    headerTintColor: '#fff',
+                    headerTitleStyle: { fontWeight: 'bold' },
+                  }}
                 />
                 <Stack.Screen
                   name="LaundryRequest"
                   component={LaundryRequestScreen}
-                  options={{ title: 'Laundry Service' }}
-                />
-                <Stack.Screen
-                  name="Profile"
-                  component={ProfileScreen}
-                  options={{ title: 'Profile' }}
+                  options={{ 
+                    title: 'Laundry Service',
+                    presentation: 'card',
+                    headerStyle: { backgroundColor: '#FF6B35' },
+                    headerTintColor: '#fff',
+                    headerTitleStyle: { fontWeight: 'bold' },
+                  }}
                 />
               </>
             ) : (

@@ -15,6 +15,8 @@ import { apiService } from '../../services/api.service';
 import { Ticket } from '../../types';
 import { APP_CONFIG } from '../../config/app.config';
 import { format } from 'date-fns';
+import Ionicons from 'react-native-vector-icons/Ionicons';
+import { theme } from '../../theme/theme';
 
 export const TicketsScreen = ({ navigation }: any) => {
   const { user } = useAuthStore();
@@ -158,30 +160,30 @@ export const TicketsScreen = ({ navigation }: any) => {
   const getStatusIcon = (status: string) => {
     switch (status) {
       case 'open':
-        return '🔵';
+        return 'radio-button-on-outline';
       case 'in_progress':
-        return '🟡';
+        return 'sync-outline';
       case 'resolved':
-        return '🟢';
+        return 'checkmark-circle';
       case 'closed':
-        return '⚫';
+        return 'close-circle';
       default:
-        return '❓';
+        return 'help-circle-outline';
     }
   };
 
   const getPriorityIcon = (priority: string) => {
     switch (priority) {
       case 'urgent':
-        return '🚨';
+        return 'alert';
       case 'high':
-        return '🔴';
+        return 'alert-circle';
       case 'medium':
-        return '🟡';
+        return 'alert-circle-outline';
       case 'low':
-        return '🟢';
+        return 'checkmark-circle-outline';
       default:
-        return '⚪';
+        return 'ellipse-outline';
     }
   };
 
@@ -192,13 +194,15 @@ export const TicketsScreen = ({ navigation }: any) => {
         <TouchableOpacity
           style={styles.backButton}
           onPress={() => navigation.goBack()}>
-          <Text style={styles.backButtonText}>← Back</Text>
+          <Ionicons name="arrow-back" size={20} color={theme.colors.white} />
+          <Text style={styles.backButtonText}>Back</Text>
         </TouchableOpacity>
         <Text style={styles.headerTitle}>Support Tickets</Text>
         <TouchableOpacity
           style={styles.createButton}
           onPress={() => setShowCreateModal(true)}>
-          <Text style={styles.createButtonText}>+ New</Text>
+          <Ionicons name="add" size={18} color={theme.colors.primary} />
+          <Text style={styles.createButtonText}>New</Text>
         </TouchableOpacity>
       </View>
 
@@ -210,7 +214,12 @@ export const TicketsScreen = ({ navigation }: any) => {
         }>
         {tickets.length === 0 ? (
           <View style={styles.emptyState}>
-            <Text style={styles.emptyIcon}>🎫</Text>
+            <Ionicons
+              name="ticket-outline"
+              size={64}
+              color={theme.colors.textSecondary}
+              style={styles.emptyIcon}
+            />
             <Text style={styles.emptyTitle}>No Support Tickets</Text>
             <Text style={styles.emptySubtitle}>
               You haven't created any support tickets yet
@@ -232,9 +241,12 @@ export const TicketsScreen = ({ navigation }: any) => {
                       styles.priorityBadge,
                       { backgroundColor: getPriorityColor(ticket.priority) },
                     ]}>
-                    <Text style={styles.priorityIcon}>
-                      {getPriorityIcon(ticket.priority)}
-                    </Text>
+                    <Ionicons
+                      name={getPriorityIcon(ticket.priority)}
+                      size={14}
+                      color={theme.colors.white}
+                      style={styles.priorityIcon}
+                    />
                     <Text style={styles.priorityText}>
                       {ticket.priority.toUpperCase()}
                     </Text>
@@ -244,9 +256,12 @@ export const TicketsScreen = ({ navigation }: any) => {
                       styles.statusBadge,
                       { backgroundColor: getStatusColor(ticket.status) },
                     ]}>
-                    <Text style={styles.statusIcon}>
-                      {getStatusIcon(ticket.status)}
-                    </Text>
+                    <Ionicons
+                      name={getStatusIcon(ticket.status)}
+                      size={14}
+                      color={theme.colors.white}
+                      style={styles.statusIcon}
+                    />
                     <Text style={styles.statusText}>
                       {ticket.status.replace('_', ' ').toUpperCase()}
                     </Text>
@@ -300,7 +315,7 @@ export const TicketsScreen = ({ navigation }: any) => {
           <View style={styles.modalHeader}>
             <Text style={styles.modalTitle}>Create Support Ticket</Text>
             <TouchableOpacity onPress={() => setShowCreateModal(false)}>
-              <Text style={styles.modalClose}>✕</Text>
+              <Ionicons name="close" size={24} color={theme.colors.textSecondary} />
             </TouchableOpacity>
           </View>
 
@@ -400,282 +415,281 @@ export const TicketsScreen = ({ navigation }: any) => {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#f5f5f5',
+    backgroundColor: theme.colors.background,
   },
   header: {
-    backgroundColor: '#4CAF50',
-    padding: 20,
-    paddingTop: 60,
+    backgroundColor: theme.colors.primary,
+    padding: theme.spacing.lg,
+    paddingTop: theme.spacing.xl * 2,
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
   },
   backButton: {
-    padding: 8,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: theme.spacing.xs,
+    padding: theme.spacing.sm,
   },
   backButtonText: {
-    color: '#fff',
-    fontSize: 16,
-    fontWeight: '600',
+    color: theme.colors.white,
+    fontSize: theme.fontSize.md,
+    fontWeight: theme.fontWeight.semibold,
   },
   headerTitle: {
-    color: '#fff',
-    fontSize: 20,
-    fontWeight: 'bold',
+    color: theme.colors.white,
+    fontSize: theme.fontSize.xl,
+    fontWeight: theme.fontWeight.bold,
   },
   createButton: {
-    backgroundColor: 'rgba(255,255,255,0.2)',
-    paddingHorizontal: 16,
-    paddingVertical: 8,
-    borderRadius: 8,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: theme.spacing.xs,
+    backgroundColor: theme.colors.white,
+    paddingHorizontal: theme.spacing.lg,
+    paddingVertical: theme.spacing.sm,
+    borderRadius: theme.borderRadius.md,
   },
   createButtonText: {
-    color: '#fff',
-    fontSize: 16,
-    fontWeight: '600',
+    color: theme.colors.primary,
+    fontSize: theme.fontSize.md,
+    fontWeight: theme.fontWeight.semibold,
   },
   content: {
     flex: 1,
-    padding: 16,
+    padding: theme.spacing.md,
   },
   emptyState: {
     flex: 1,
     justifyContent: 'center',
     alignItems: 'center',
-    paddingVertical: 60,
+    paddingVertical: theme.spacing.xxl,
   },
   emptyIcon: {
-    fontSize: 64,
-    marginBottom: 16,
+    marginBottom: theme.spacing.md,
   },
   emptyTitle: {
-    fontSize: 24,
-    fontWeight: 'bold',
-    color: '#333',
-    marginBottom: 8,
+    fontSize: theme.fontSize.xl,
+    fontWeight: theme.fontWeight.bold,
+    color: theme.colors.text,
+    marginBottom: theme.spacing.sm,
   },
   emptySubtitle: {
-    fontSize: 16,
-    color: '#666',
+    fontSize: theme.fontSize.md,
+    color: theme.colors.textSecondary,
     textAlign: 'center',
-    marginBottom: 24,
+    marginBottom: theme.spacing.lg,
   },
   emptyButton: {
-    backgroundColor: '#4CAF50',
-    paddingHorizontal: 24,
-    paddingVertical: 12,
-    borderRadius: 8,
+    backgroundColor: theme.colors.primary,
+    paddingHorizontal: theme.spacing.xl,
+    paddingVertical: theme.spacing.md,
+    borderRadius: theme.borderRadius.md,
   },
   emptyButtonText: {
-    color: '#fff',
-    fontSize: 16,
-    fontWeight: '600',
+    color: theme.colors.white,
+    fontSize: theme.fontSize.md,
+    fontWeight: theme.fontWeight.semibold,
   },
   ticketCard: {
-    backgroundColor: '#fff',
-    borderRadius: 12,
-    padding: 16,
-    marginBottom: 16,
-    elevation: 2,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.1,
-    shadowRadius: 4,
+    backgroundColor: theme.colors.card,
+    borderRadius: theme.borderRadius.lg,
+    padding: theme.spacing.md,
+    marginBottom: theme.spacing.md,
+    borderWidth: 1,
+    borderColor: theme.colors.border,
+    ...theme.shadows.small,
   },
   ticketHeader: {
     flexDirection: 'row',
     justifyContent: 'space-between',
-    alignItems: 'flex-start',
-    marginBottom: 12,
+    alignItems: 'center',
+    marginBottom: theme.spacing.sm,
   },
   ticketTitle: {
-    fontSize: 16,
-    fontWeight: '600',
-    color: '#333',
+    fontSize: theme.fontSize.lg,
+    fontWeight: theme.fontWeight.semibold,
+    color: theme.colors.text,
     flex: 1,
-    marginRight: 12,
+    marginRight: theme.spacing.sm,
   },
   ticketBadges: {
     flexDirection: 'row',
-    gap: 8,
+    gap: theme.spacing.xs,
   },
   priorityBadge: {
     flexDirection: 'row',
     alignItems: 'center',
-    paddingHorizontal: 8,
-    paddingVertical: 4,
-    borderRadius: 12,
+    paddingHorizontal: theme.spacing.sm,
+    paddingVertical: theme.spacing.xs,
+    borderRadius: theme.borderRadius.xl,
   },
   priorityIcon: {
-    marginRight: 4,
+    marginRight: theme.spacing.xs,
   },
   priorityText: {
-    color: '#fff',
-    fontSize: 10,
-    fontWeight: '600',
+    color: theme.colors.white,
+    fontSize: theme.fontSize.xs,
+    fontWeight: theme.fontWeight.semibold,
   },
   statusBadge: {
     flexDirection: 'row',
     alignItems: 'center',
-    paddingHorizontal: 8,
-    paddingVertical: 4,
-    borderRadius: 12,
+    paddingHorizontal: theme.spacing.sm,
+    paddingVertical: theme.spacing.xs,
+    borderRadius: theme.borderRadius.xl,
   },
   statusIcon: {
-    marginRight: 4,
+    marginRight: theme.spacing.xs,
   },
   statusText: {
-    color: '#fff',
-    fontSize: 10,
-    fontWeight: '600',
+    color: theme.colors.white,
+    fontSize: theme.fontSize.xs,
+    fontWeight: theme.fontWeight.semibold,
   },
   ticketDescription: {
-    fontSize: 14,
-    color: '#666',
+    fontSize: theme.fontSize.md,
+    color: theme.colors.textSecondary,
     lineHeight: 20,
-    marginBottom: 12,
+    marginBottom: theme.spacing.sm,
   },
   ticketDetails: {
-    gap: 4,
+    gap: theme.spacing.xs,
   },
   ticketDetailRow: {
     flexDirection: 'row',
     justifyContent: 'space-between',
   },
   ticketDetailLabel: {
-    fontSize: 12,
-    color: '#999',
-    fontWeight: '500',
+    fontSize: theme.fontSize.sm,
+    color: theme.colors.textMuted,
+    fontWeight: theme.fontWeight.medium,
   },
   ticketDetailValue: {
-    fontSize: 12,
-    color: '#666',
+    fontSize: theme.fontSize.sm,
+    color: theme.colors.textSecondary,
     flex: 1,
     textAlign: 'right',
-    marginLeft: 16,
+    marginLeft: theme.spacing.md,
   },
   assignedContainer: {
-    marginTop: 12,
-    paddingTop: 12,
+    marginTop: theme.spacing.sm,
+    paddingTop: theme.spacing.sm,
     borderTopWidth: 1,
-    borderTopColor: '#f0f0f0',
+    borderTopColor: theme.colors.divider,
   },
   assignedText: {
-    fontSize: 12,
-    color: '#4CAF50',
-    fontWeight: '600',
+    fontSize: theme.fontSize.sm,
+    color: theme.colors.primary,
+    fontWeight: theme.fontWeight.semibold,
   },
   modalContainer: {
     flex: 1,
-    backgroundColor: '#fff',
+    backgroundColor: theme.colors.card,
   },
   modalHeader: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    padding: 20,
-    paddingTop: 60,
+    padding: theme.spacing.lg,
+    paddingTop: theme.spacing.xl * 2,
     borderBottomWidth: 1,
-    borderBottomColor: '#eee',
+    borderBottomColor: theme.colors.divider,
   },
   modalTitle: {
-    fontSize: 20,
-    fontWeight: 'bold',
-    color: '#333',
-  },
-  modalClose: {
-    fontSize: 24,
-    color: '#666',
+    fontSize: theme.fontSize.xl,
+    fontWeight: theme.fontWeight.bold,
+    color: theme.colors.text,
   },
   modalContent: {
     flex: 1,
-    padding: 20,
+    padding: theme.spacing.lg,
   },
   inputGroup: {
-    marginBottom: 24,
+    marginBottom: theme.spacing.lg,
   },
   inputLabel: {
-    fontSize: 16,
-    fontWeight: '600',
-    color: '#333',
-    marginBottom: 12,
+    fontSize: theme.fontSize.md,
+    fontWeight: theme.fontWeight.semibold,
+    color: theme.colors.text,
+    marginBottom: theme.spacing.sm,
   },
   textInput: {
     borderWidth: 1,
-    borderColor: '#ddd',
-    borderRadius: 8,
-    padding: 12,
-    fontSize: 16,
-    color: '#333',
-    backgroundColor: '#fff',
+    borderColor: theme.colors.border,
+    borderRadius: theme.borderRadius.md,
+    padding: theme.spacing.md,
+    fontSize: theme.fontSize.md,
+    color: theme.colors.text,
+    backgroundColor: theme.colors.white,
   },
   categoryGrid: {
     flexDirection: 'row',
     flexWrap: 'wrap',
-    gap: 8,
+    gap: theme.spacing.sm,
   },
   categoryOption: {
-    paddingHorizontal: 16,
-    paddingVertical: 8,
-    borderRadius: 20,
+    paddingHorizontal: theme.spacing.md,
+    paddingVertical: theme.spacing.sm,
+    borderRadius: theme.borderRadius.xl,
     borderWidth: 1,
-    borderColor: '#ddd',
-    backgroundColor: '#f9f9f9',
+    borderColor: theme.colors.border,
+    backgroundColor: theme.colors.surface,
   },
   categorySelected: {
-    backgroundColor: '#4CAF50',
-    borderColor: '#4CAF50',
+    backgroundColor: theme.colors.primary,
+    borderColor: theme.colors.primary,
   },
   categoryOptionText: {
-    fontSize: 14,
-    color: '#666',
-    fontWeight: '500',
+    fontSize: theme.fontSize.sm,
+    color: theme.colors.textSecondary,
+    fontWeight: theme.fontWeight.medium,
   },
   categorySelectedText: {
-    color: '#fff',
-    fontWeight: '600',
+    color: theme.colors.white,
+    fontWeight: theme.fontWeight.semibold,
   },
   priorityGrid: {
     flexDirection: 'row',
     flexWrap: 'wrap',
-    gap: 8,
+    gap: theme.spacing.sm,
   },
   priorityOption: {
-    paddingHorizontal: 16,
-    paddingVertical: 8,
-    borderRadius: 8,
+    paddingHorizontal: theme.spacing.md,
+    paddingVertical: theme.spacing.sm,
+    borderRadius: theme.borderRadius.md,
     borderWidth: 2,
-    backgroundColor: '#fff',
+    backgroundColor: theme.colors.white,
   },
   priorityOptionText: {
-    fontSize: 14,
-    color: '#666',
-    fontWeight: '500',
+    fontSize: theme.fontSize.sm,
+    color: theme.colors.textSecondary,
+    fontWeight: theme.fontWeight.medium,
   },
   priorityOptionSelectedText: {
-    color: '#fff',
-    fontWeight: '600',
+    color: theme.colors.white,
+    fontWeight: theme.fontWeight.semibold,
   },
   textArea: {
     borderWidth: 1,
-    borderColor: '#ddd',
-    borderRadius: 8,
-    padding: 12,
-    fontSize: 16,
-    color: '#333',
-    backgroundColor: '#fff',
+    borderColor: theme.colors.border,
+    borderRadius: theme.borderRadius.md,
+    padding: theme.spacing.md,
+    fontSize: theme.fontSize.md,
+    color: theme.colors.text,
+    backgroundColor: theme.colors.white,
     minHeight: 120,
   },
   submitButton: {
-    backgroundColor: '#4CAF50',
-    padding: 16,
-    borderRadius: 8,
+    backgroundColor: theme.colors.primary,
+    padding: theme.spacing.md,
+    borderRadius: theme.borderRadius.md,
     alignItems: 'center',
-    marginTop: 20,
+    marginTop: theme.spacing.lg,
   },
   submitButtonText: {
-    color: '#fff',
-    fontSize: 16,
-    fontWeight: '600',
+    color: theme.colors.white,
+    fontSize: theme.fontSize.md,
+    fontWeight: theme.fontWeight.semibold,
   },
 });

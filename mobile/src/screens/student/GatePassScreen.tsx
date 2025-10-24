@@ -5,7 +5,6 @@ import {
   ScrollView,
   TouchableOpacity,
   StyleSheet,
-  TextInput,
   Alert,
   RefreshControl,
   Modal,
@@ -15,7 +14,10 @@ import { apiService } from '../../services/api.service';
 import { GatePass } from '../../types';
 import { APP_CONFIG } from '../../config/app.config';
 import { format } from 'date-fns';
-import { StudentQRCode } from '../../components/StudentQRCode';
+import { StudentQRCode, StatusBadge, FormInput, CustomDatePicker, Card, CardContent, GatePassSkeleton, EmptyState } from '../../components';
+import Ionicons from 'react-native-vector-icons/Ionicons';
+import { theme } from '../../theme/theme';
+import { hapticService } from '../../services/haptic.service';
 
 export const GatePassScreen = ({ navigation }: any) => {
   const { user } = useAuthStore();
@@ -26,10 +28,10 @@ export const GatePassScreen = ({ navigation }: any) => {
   const [showQRModal, setShowQRModal] = useState(false);
   const [newPass, setNewPass] = useState({
     purpose: '',
-    outDate: '',
-    outTime: '',
-    expectedInDate: '',
-    expectedInTime: '',
+    outDate: new Date(),
+    outTime: new Date(),
+    expectedInDate: new Date(),
+    expectedInTime: new Date(),
   });
 
   const fetchGatePasses = async () => {
@@ -65,60 +67,37 @@ export const GatePassScreen = ({ navigation }: any) => {
     try {
       await apiService.post(APP_CONFIG.ENDPOINTS.GATE_PASSES, {
         purpose: newPass.purpose,
-        out_date: newPass.outDate,
-        out_time: newPass.outTime,
-        expected_in_date: newPass.expectedInDate,
-        expected_in_time: newPass.expectedInTime,
+        out_date: newPass.outDate.toISOString().split('T')[0],
+        out_time: newPass.outTime.toLocaleTimeString('en-US', {
+          hour: '2-digit',
+          minute: '2-digit',
+          hour12: false,
+        }),
+        expected_in_date: newPass.expectedInDate.toISOString().split('T')[0],
+        expected_in_time: newPass.expectedInTime.toLocaleTimeString('en-US', {
+          hour: '2-digit',
+          minute: '2-digit',
+          hour12: false,
+        }),
       });
 
+      hapticService.onSuccess();
       Alert.alert('Success', 'Gate pass request submitted successfully');
       setShowCreateModal(false);
       setNewPass({
         purpose: '',
-        outDate: '',
-        outTime: '',
-        expectedInDate: '',
-        expectedInTime: '',
+        outDate: new Date(),
+        outTime: new Date(),
+        expectedInDate: new Date(),
+        expectedInTime: new Date(),
       });
       fetchGatePasses();
     } catch (error) {
+      hapticService.onError();
       Alert.alert('Error', 'Failed to create gate pass request');
     }
   };
 
-  const getStatusColor = (status: string) => {
-    switch (status) {
-      case 'approved':
-        return '#4CAF50';
-      case 'pending':
-        return '#FF9800';
-      case 'rejected':
-        return '#f44336';
-      case 'active':
-        return '#2196F3';
-      case 'completed':
-        return '#9E9E9E';
-      default:
-        return '#999';
-    }
-  };
-
-  const getStatusIcon = (status: string) => {
-    switch (status) {
-      case 'approved':
-        return '✅';
-      case 'pending':
-        return '⏳';
-      case 'rejected':
-        return '❌';
-      case 'active':
-        return '🚶';
-      case 'completed':
-        return '🏁';
-      default:
-        return '📝';
-    }
-  };
 
   return (
     <View style={styles.container}>
@@ -126,21 +105,33 @@ export const GatePassScreen = ({ navigation }: any) => {
       <View style={styles.header}>
         <TouchableOpacity
           style={styles.backButton}
-          onPress={() => navigation.goBack()}>
-          <Text style={styles.backButtonText}>← Back</Text>
+          onPress={() => {
+            hapticService.onButtonPress();
+            navigation.goBack();
+          }}>
+          <Ionicons name="arrow-back" size={20} color={theme.colors.white} />
+          <Text style={styles.backButtonText}>Back</Text>
         </TouchableOpacity>
         <Text style={styles.headerTitle}>Gate Pass</Text>
         <View style={styles.headerActions}>
           <TouchableOpacity
-            style={styles.qrButton}
-            onPress={() => setShowQRModal(true)}>
-            <Text style={styles.qrButtonText}>📱 QR</Text>
+            style={styles.iconButton}
+            onPress={() => {
+              hapticService.onButtonPress();
+              setShowQRModal(true);
+            }}>
+            <Ionicons name="qr-code-outline" size={18} color={theme.colors.white} />
+            <Text style={styles.iconButtonText}>QR</Text>
           </TouchableOpacity>
           <TouchableOpacity
             style={styles.createButton}
-            onPress={() => setShowCreateModal(true)}>
-            <Text style={styles.createButtonText}>+ New</Text>
-          </TouchableOpacity>
+            onPress={() => {
+              hapticService.onButtonPress();
+              setShowCreateModal(true);
+            }}>
+              <Ionicons name="add" size={18} color={theme.colors.primary} />
+              <Text style={styles.createButtonText}>New</Text>
+            </TouchableOpacity>
         </View>
       </View>
 
@@ -150,77 +141,77 @@ export const GatePassScreen = ({ navigation }: any) => {
         refreshControl={
           <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
         }>
-        {gatePasses.length === 0 ? (
-          <View style={styles.emptyState}>
-            <Text style={styles.emptyIcon}>📝</Text>
-            <Text style={styles.emptyTitle}>No Gate Passes</Text>
-            <Text style={styles.emptySubtitle}>
-              You haven't requested any gate passes yet
-            </Text>
-            <TouchableOpacity
-              style={styles.emptyButton}
-              onPress={() => setShowCreateModal(true)}>
-              <Text style={styles.emptyButtonText}>Create First Gate Pass</Text>
-            </TouchableOpacity>
-          </View>
+        {loading ? (
+          <GatePassSkeleton count={3} />
+        ) : gatePasses.length === 0 ? (
+          <EmptyState
+            variant="no-data"
+            title="No Gate Passes"
+            subtitle="You haven't requested any gate passes yet"
+            actionLabel="Create First Gate Pass"
+            actionIcon="add"
+            onActionPress={() => setShowCreateModal(true)}
+          />
         ) : (
           gatePasses.map((pass) => (
-            <View key={pass.id} style={styles.passCard}>
-              <View style={styles.passHeader}>
-                <Text style={styles.passPurpose}>{pass.purpose}</Text>
-                <View
-                  style={[
-                    styles.statusBadge,
-                    { backgroundColor: getStatusColor(pass.status) },
-                  ]}>
-                  <Text style={styles.statusIcon}>
-                    {getStatusIcon(pass.status)}
-                  </Text>
-                  <Text style={styles.statusText}>
-                    {pass.status.toUpperCase()}
-                  </Text>
-                </View>
-              </View>
-
-              <View style={styles.passDetails}>
-                <View style={styles.detailRow}>
-                  <Text style={styles.detailLabel}>Out:</Text>
-                  <Text style={styles.detailValue}>
-                    {format(new Date(pass.out_date), 'MMM dd, yyyy')} at{' '}
-                    {pass.out_time}
-                  </Text>
+            <Card key={pass.id} style={styles.passCard} variant="default">
+              <CardContent>
+                <View style={styles.passHeader}>
+                  <Text style={styles.passPurpose}>{pass.purpose}</Text>
+                  <StatusBadge
+                    status={pass.status}
+                    size="small"
+                    variant="filled"
+                  />
                 </View>
 
-                <View style={styles.detailRow}>
-                  <Text style={styles.detailLabel}>Expected In:</Text>
-                  <Text style={styles.detailValue}>
-                    {format(new Date(pass.expected_in_date), 'MMM dd, yyyy')} at{' '}
-                    {pass.expected_in_time}
-                  </Text>
-                </View>
-
-                {pass.actual_in_date && pass.actual_in_time && (
+                <View style={styles.passDetails}>
                   <View style={styles.detailRow}>
-                    <Text style={styles.detailLabel}>Actual In:</Text>
+                    <Ionicons name="log-out-outline" size={16} color={theme.colors.textSecondary} />
+                    <Text style={styles.detailLabel}>Out:</Text>
                     <Text style={styles.detailValue}>
-                      {format(new Date(pass.actual_in_date), 'MMM dd, yyyy')} at{' '}
-                      {pass.actual_in_time}
+                      {format(new Date(pass.out_date), 'MMM dd, yyyy')} at{' '}
+                      {pass.out_time}
                     </Text>
                   </View>
-                )}
 
-                {pass.approved_by && (
                   <View style={styles.detailRow}>
-                    <Text style={styles.detailLabel}>Approved by:</Text>
-                    <Text style={styles.detailValue}>{pass.approved_by}</Text>
+                    <Ionicons name="log-in-outline" size={16} color={theme.colors.textSecondary} />
+                    <Text style={styles.detailLabel}>Expected In:</Text>
+                    <Text style={styles.detailValue}>
+                      {format(new Date(pass.expected_in_date), 'MMM dd, yyyy')} at{' '}
+                      {pass.expected_in_time}
+                    </Text>
                   </View>
-                )}
 
-                <Text style={styles.createdAt}>
-                  Requested: {format(new Date(pass.created_at), 'MMM dd, yyyy HH:mm')}
-                </Text>
-              </View>
-            </View>
+                  {pass.actual_in_date && pass.actual_in_time && (
+                    <View style={styles.detailRow}>
+                      <Ionicons name="checkmark-circle-outline" size={16} color={theme.colors.success} />
+                      <Text style={styles.detailLabel}>Actual In:</Text>
+                      <Text style={styles.detailValue}>
+                        {format(new Date(pass.actual_in_date), 'MMM dd, yyyy')} at{' '}
+                        {pass.actual_in_time}
+                      </Text>
+                    </View>
+                  )}
+
+                  {pass.approved_by && (
+                    <View style={styles.detailRow}>
+                      <Ionicons name="person-outline" size={16} color={theme.colors.textSecondary} />
+                      <Text style={styles.detailLabel}>Approved by:</Text>
+                      <Text style={styles.detailValue}>{pass.approved_by}</Text>
+                    </View>
+                  )}
+
+                  <View style={styles.detailRow}>
+                    <Ionicons name="time-outline" size={16} color={theme.colors.textMuted} />
+                    <Text style={styles.createdAt}>
+                      Requested: {format(new Date(pass.created_at), 'MMM dd, yyyy HH:mm')}
+                    </Text>
+                  </View>
+                </View>
+              </CardContent>
+            </Card>
           ))
         )}
       </ScrollView>
@@ -233,8 +224,11 @@ export const GatePassScreen = ({ navigation }: any) => {
         <ScrollView style={styles.modalContainer}>
           <View style={styles.modalHeader}>
             <Text style={styles.modalTitle}>Your Gate Pass QR</Text>
-            <TouchableOpacity onPress={() => setShowQRModal(false)}>
-              <Text style={styles.modalClose}>✕</Text>
+            <TouchableOpacity onPress={() => {
+              hapticService.onButtonPress();
+              setShowQRModal(false);
+            }}>
+              <Ionicons name="close" size={24} color={theme.colors.textSecondary} />
             </TouchableOpacity>
           </View>
           <StudentQRCode onClose={() => setShowQRModal(false)} />
@@ -249,76 +243,70 @@ export const GatePassScreen = ({ navigation }: any) => {
         <View style={styles.modalContainer}>
           <View style={styles.modalHeader}>
             <Text style={styles.modalTitle}>Create Gate Pass</Text>
-            <TouchableOpacity onPress={() => setShowCreateModal(false)}>
-              <Text style={styles.modalClose}>✕</Text>
+            <TouchableOpacity onPress={() => {
+              hapticService.onButtonPress();
+              setShowCreateModal(false);
+            }}>
+              <Ionicons name="close" size={24} color={theme.colors.textSecondary} />
             </TouchableOpacity>
           </View>
 
           <ScrollView style={styles.modalContent}>
-            <View style={styles.inputGroup}>
-              <Text style={styles.inputLabel}>Purpose *</Text>
-              <TextInput
-                style={styles.textInput}
-                placeholder="e.g., Medical emergency, Family visit"
-                value={newPass.purpose}
-                onChangeText={(text) =>
-                  setNewPass({ ...newPass, purpose: text })
-                }
-                multiline
-              />
-            </View>
+            <FormInput
+              label="Purpose"
+              value={newPass.purpose}
+              onChangeText={(text) =>
+                setNewPass({ ...newPass, purpose: text })
+              }
+              placeholder="e.g., Medical emergency, Family visit"
+              multiline
+              numberOfLines={3}
+              required
+              variant="outlined"
+            />
 
-            <View style={styles.inputGroup}>
-              <Text style={styles.inputLabel}>Going Out Date *</Text>
-              <TextInput
-                style={styles.textInput}
-                placeholder="YYYY-MM-DD"
-                value={newPass.outDate}
-                onChangeText={(text) =>
-                  setNewPass({ ...newPass, outDate: text })
-                }
-              />
-            </View>
+            <CustomDatePicker
+              label="Going Out Date"
+              value={newPass.outDate}
+              onChange={(date) => setNewPass({ ...newPass, outDate: date })}
+              placeholder="Select date"
+              mode="date"
+              required
+            />
 
-            <View style={styles.inputGroup}>
-              <Text style={styles.inputLabel}>Going Out Time *</Text>
-              <TextInput
-                style={styles.textInput}
-                placeholder="HH:MM (24-hour format)"
-                value={newPass.outTime}
-                onChangeText={(text) =>
-                  setNewPass({ ...newPass, outTime: text })
-                }
-              />
-            </View>
+            <CustomDatePicker
+              label="Going Out Time"
+              value={newPass.outTime}
+              onChange={(date) => setNewPass({ ...newPass, outTime: date })}
+              placeholder="Select time"
+              mode="time"
+              required
+            />
 
-            <View style={styles.inputGroup}>
-              <Text style={styles.inputLabel}>Expected Return Date *</Text>
-              <TextInput
-                style={styles.textInput}
-                placeholder="YYYY-MM-DD"
-                value={newPass.expectedInDate}
-                onChangeText={(text) =>
-                  setNewPass({ ...newPass, expectedInDate: text })
-                }
-              />
-            </View>
+            <CustomDatePicker
+              label="Expected Return Date"
+              value={newPass.expectedInDate}
+              onChange={(date) => setNewPass({ ...newPass, expectedInDate: date })}
+              placeholder="Select date"
+              mode="date"
+              required
+            />
 
-            <View style={styles.inputGroup}>
-              <Text style={styles.inputLabel}>Expected Return Time *</Text>
-              <TextInput
-                style={styles.textInput}
-                placeholder="HH:MM (24-hour format)"
-                value={newPass.expectedInTime}
-                onChangeText={(text) =>
-                  setNewPass({ ...newPass, expectedInTime: text })
-                }
-              />
-            </View>
+            <CustomDatePicker
+              label="Expected Return Time"
+              value={newPass.expectedInTime}
+              onChange={(date) => setNewPass({ ...newPass, expectedInTime: date })}
+              placeholder="Select time"
+              mode="time"
+              required
+            />
 
             <TouchableOpacity
               style={styles.submitButton}
-              onPress={handleCreatePass}>
+              onPress={() => {
+                hapticService.onButtonPress();
+                handleCreatePass();
+              }}>
               <Text style={styles.submitButtonText}>Submit Request</Text>
             </TouchableOpacity>
           </ScrollView>
@@ -331,209 +319,168 @@ export const GatePassScreen = ({ navigation }: any) => {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#f5f5f5',
+    backgroundColor: theme.colors.background,
   },
   header: {
-    backgroundColor: '#4CAF50',
-    padding: 20,
-    paddingTop: 60,
+    backgroundColor: theme.colors.primary,
+    padding: theme.spacing.lg,
+    paddingTop: theme.spacing.xl * 2,
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
   },
   backButton: {
-    padding: 8,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: theme.spacing.xs,
+    padding: theme.spacing.sm,
   },
   backButtonText: {
-    color: '#fff',
-    fontSize: 16,
-    fontWeight: '600',
+    color: theme.colors.white,
+    fontSize: theme.fontSize.md,
+    fontWeight: theme.fontWeight.semibold,
   },
   headerTitle: {
-    color: '#fff',
-    fontSize: 20,
-    fontWeight: 'bold',
+    color: theme.colors.white,
+    fontSize: theme.fontSize.xl,
+    fontWeight: theme.fontWeight.bold,
   },
   headerActions: {
     flexDirection: 'row',
-    gap: 8,
+    gap: theme.spacing.sm,
   },
-  qrButton: {
+  iconButton: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: theme.spacing.xs,
     backgroundColor: 'rgba(255,255,255,0.2)',
-    paddingHorizontal: 12,
-    paddingVertical: 8,
-    borderRadius: 8,
+    paddingHorizontal: theme.spacing.md,
+    paddingVertical: theme.spacing.sm,
+    borderRadius: theme.borderRadius.md,
   },
-  qrButtonText: {
-    color: '#fff',
-    fontSize: 16,
-    fontWeight: '600',
+  iconButtonText: {
+    color: theme.colors.white,
+    fontSize: theme.fontSize.sm,
+    fontWeight: theme.fontWeight.semibold,
   },
   createButton: {
-    backgroundColor: 'rgba(255,255,255,0.2)',
-    paddingHorizontal: 16,
-    paddingVertical: 8,
-    borderRadius: 8,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: theme.spacing.xs,
+    backgroundColor: theme.colors.white,
+    paddingHorizontal: theme.spacing.lg,
+    paddingVertical: theme.spacing.sm,
+    borderRadius: theme.borderRadius.md,
   },
   createButtonText: {
-    color: '#fff',
-    fontSize: 16,
-    fontWeight: '600',
+    color: theme.colors.primary,
+    fontSize: theme.fontSize.md,
+    fontWeight: theme.fontWeight.semibold,
   },
   content: {
     flex: 1,
-    padding: 16,
-  },
-  emptyState: {
-    flex: 1,
-    justifyContent: 'center',
-    alignItems: 'center',
-    paddingVertical: 60,
-  },
-  emptyIcon: {
-    fontSize: 64,
-    marginBottom: 16,
-  },
-  emptyTitle: {
-    fontSize: 24,
-    fontWeight: 'bold',
-    color: '#333',
-    marginBottom: 8,
-  },
-  emptySubtitle: {
-    fontSize: 16,
-    color: '#666',
-    textAlign: 'center',
-    marginBottom: 24,
-  },
-  emptyButton: {
-    backgroundColor: '#4CAF50',
-    paddingHorizontal: 24,
-    paddingVertical: 12,
-    borderRadius: 8,
-  },
-  emptyButtonText: {
-    color: '#fff',
-    fontSize: 16,
-    fontWeight: '600',
+    padding: theme.spacing.md,
   },
   passCard: {
-    backgroundColor: '#fff',
-    borderRadius: 12,
-    padding: 16,
-    marginBottom: 16,
-    elevation: 2,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.1,
-    shadowRadius: 4,
+    backgroundColor: theme.colors.card,
+    borderRadius: theme.borderRadius.lg,
+    padding: theme.spacing.md,
+    marginBottom: theme.spacing.md,
+    borderWidth: 1,
+    borderColor: theme.colors.border,
+    ...theme.shadows.small,
   },
   passHeader: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    marginBottom: 12,
+    marginBottom: theme.spacing.sm,
   },
   passPurpose: {
-    fontSize: 16,
-    fontWeight: '600',
-    color: '#333',
+    fontSize: theme.fontSize.lg,
+    fontWeight: theme.fontWeight.semibold,
+    color: theme.colors.text,
     flex: 1,
-  },
-  statusBadge: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    paddingHorizontal: 12,
-    paddingVertical: 6,
-    borderRadius: 16,
-  },
-  statusIcon: {
-    marginRight: 4,
-  },
-  statusText: {
-    color: '#fff',
-    fontSize: 12,
-    fontWeight: '600',
+    marginRight: theme.spacing.sm,
   },
   passDetails: {
-    gap: 8,
+    gap: theme.spacing.xs,
   },
   detailRow: {
     flexDirection: 'row',
-    justifyContent: 'space-between',
+    alignItems: 'center',
+    marginBottom: theme.spacing.xs,
   },
   detailLabel: {
-    fontSize: 14,
-    color: '#666',
-    fontWeight: '500',
+    fontSize: theme.fontSize.sm,
+    color: theme.colors.textSecondary,
+    fontWeight: theme.fontWeight.medium,
+    marginLeft: theme.spacing.xs,
+    minWidth: 80,
   },
   detailValue: {
-    fontSize: 14,
-    color: '#333',
+    fontSize: theme.fontSize.sm,
+    color: theme.colors.text,
     flex: 1,
-    textAlign: 'right',
+    marginLeft: theme.spacing.xs,
   },
   createdAt: {
-    fontSize: 12,
-    color: '#999',
-    marginTop: 8,
+    fontSize: theme.fontSize.xs,
+    color: theme.colors.textMuted,
+    marginTop: theme.spacing.xs,
     fontStyle: 'italic',
   },
   modalContainer: {
     flex: 1,
-    backgroundColor: '#fff',
+    backgroundColor: theme.colors.card,
   },
   modalHeader: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    padding: 20,
-    paddingTop: 60,
+    padding: theme.spacing.lg,
+    paddingTop: theme.spacing.xl * 2,
     borderBottomWidth: 1,
-    borderBottomColor: '#eee',
+    borderBottomColor: theme.colors.divider,
   },
   modalTitle: {
-    fontSize: 20,
-    fontWeight: 'bold',
-    color: '#333',
-  },
-  modalClose: {
-    fontSize: 24,
-    color: '#666',
+    fontSize: theme.fontSize.xl,
+    fontWeight: theme.fontWeight.bold,
+    color: theme.colors.text,
   },
   modalContent: {
     flex: 1,
-    padding: 20,
+    padding: theme.spacing.lg,
   },
   inputGroup: {
-    marginBottom: 20,
+    marginBottom: theme.spacing.lg,
   },
   inputLabel: {
-    fontSize: 16,
-    fontWeight: '600',
-    color: '#333',
-    marginBottom: 8,
+    fontSize: theme.fontSize.md,
+    fontWeight: theme.fontWeight.semibold,
+    color: theme.colors.text,
+    marginBottom: theme.spacing.sm,
   },
   textInput: {
     borderWidth: 1,
-    borderColor: '#ddd',
-    borderRadius: 8,
-    padding: 12,
-    fontSize: 16,
-    color: '#333',
-    backgroundColor: '#fff',
+    borderColor: theme.colors.border,
+    borderRadius: theme.borderRadius.md,
+    padding: theme.spacing.md,
+    fontSize: theme.fontSize.md,
+    color: theme.colors.text,
+    backgroundColor: theme.colors.white,
   },
   submitButton: {
-    backgroundColor: '#4CAF50',
-    padding: 16,
-    borderRadius: 8,
+    backgroundColor: theme.colors.primary,
+    padding: theme.spacing.md,
+    borderRadius: theme.borderRadius.md,
     alignItems: 'center',
-    marginTop: 20,
+    marginTop: theme.spacing.lg,
   },
   submitButtonText: {
-    color: '#fff',
-    fontSize: 16,
-    fontWeight: '600',
+    color: theme.colors.white,
+    fontSize: theme.fontSize.md,
+    fontWeight: theme.fontWeight.semibold,
   },
 });
 

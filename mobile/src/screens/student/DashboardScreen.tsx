@@ -6,27 +6,27 @@ import {
   TouchableOpacity,
   StyleSheet,
   RefreshControl,
-  Alert,
 } from 'react-native';
+import Ionicons from 'react-native-vector-icons/Ionicons';
 import { useAuthStore } from '../../store/auth.store';
 import { apiService } from '../../services/api.service';
 import { DashboardStats, GatePass, Notice } from '../../types';
 import { APP_CONFIG } from '../../config/app.config';
+import { theme } from '../../theme/theme';
 
 export const StudentDashboardScreen = ({ navigation }: any) => {
-  const { user, logout } = useAuthStore();
-  const [stats, setStats] = useState<DashboardStats | null>(null);
+  const { user } = useAuthStore();
+  const [_stats, setStats] = useState<DashboardStats | null>(null);
   const [recentGatePass, setRecentGatePass] = useState<GatePass | null>(null);
   const [notices, setNotices] = useState<Notice[]>([]);
   const [refreshing, setRefreshing] = useState(false);
-  const [loading, setLoading] = useState(true);
 
   const fetchDashboardData = async () => {
     try {
       const [dashboardData, gatePasses, noticesData] = await Promise.all([
         apiService.get<{ data: DashboardStats }>(APP_CONFIG.ENDPOINTS.DASHBOARD),
-        apiService.get<{ data: GatePass[] }>(APP_CONFIG.ENDPOINTS.GATE_PASSES + '?limit=1'),
-        apiService.get<{ data: Notice[] }>(APP_CONFIG.ENDPOINTS.NOTICES + '?limit=3'),
+        apiService.get<{ data: GatePass[] }>(`${APP_CONFIG.ENDPOINTS.GATE_PASSES}?limit=1`),
+        apiService.get<{ data: Notice[] }>(`${APP_CONFIG.ENDPOINTS.NOTICES}?limit=3`),
       ]);
 
       setStats(dashboardData.data);
@@ -35,7 +35,6 @@ export const StudentDashboardScreen = ({ navigation }: any) => {
     } catch (error) {
       console.error('Dashboard fetch error:', error);
     } finally {
-      setLoading(false);
       setRefreshing(false);
     }
   };
@@ -49,34 +48,17 @@ export const StudentDashboardScreen = ({ navigation }: any) => {
     fetchDashboardData();
   };
 
-  const handleLogout = () => {
-    Alert.alert(
-      'Logout',
-      'Are you sure you want to logout?',
-      [
-        { text: 'Cancel', style: 'cancel' },
-        {
-          text: 'Logout',
-          style: 'destructive',
-          onPress: async () => {
-            await logout();
-          },
-        },
-      ]
-    );
-  };
-
   const getStatusColor = (status: string) => {
     switch (status) {
       case 'approved':
       case 'active':
-        return '#4CAF50';
+        return theme.colors.success;
       case 'pending':
-        return '#FF9800';
+        return theme.colors.warning;
       case 'rejected':
-        return '#f44336';
+        return theme.colors.error;
       default:
-        return '#999';
+        return theme.colors.textMuted;
     }
   };
 
@@ -89,79 +71,73 @@ export const StudentDashboardScreen = ({ navigation }: any) => {
       {/* Header */}
       <View style={styles.header}>
         <View>
-          <Text style={styles.greeting}>Hello,</Text>
-          <Text style={styles.userName}>{user?.name}</Text>
+          <Text style={styles.greeting}>Welcome back,</Text>
+          <Text style={styles.userName}>{user?.name || 'Student'}</Text>
         </View>
-        <TouchableOpacity onPress={handleLogout} style={styles.logoutButton}>
-          <Text style={styles.logoutText}>Logout</Text>
-        </TouchableOpacity>
       </View>
 
-      {/* Quick Actions */}
+      {/* Additional Services */}
       <View style={styles.section}>
-        <Text style={styles.sectionTitle}>Quick Actions</Text>
-        <View style={styles.actionsGrid}>
+        <Text style={styles.sectionTitle}>Additional Services</Text>
+        <View style={styles.servicesGrid}>
           <TouchableOpacity
-            style={styles.actionCard}
-            onPress={() => navigation.navigate('GatePass')}>
-            <Text style={styles.actionIcon}>🚪</Text>
-            <Text style={styles.actionText}>Gate Pass</Text>
-          </TouchableOpacity>
-
-          <TouchableOpacity
-            style={styles.actionCard}
-            onPress={() => navigation.navigate('Attendance')}>
-            <Text style={styles.actionIcon}>📅</Text>
-            <Text style={styles.actionText}>Attendance</Text>
-          </TouchableOpacity>
-
-          <TouchableOpacity
-            style={styles.actionCard}
+            style={styles.serviceCard}
             onPress={() => navigation.navigate('Complaints')}>
-            <Text style={styles.actionIcon}>📝</Text>
-            <Text style={styles.actionText}>Complaints</Text>
+            <Ionicons
+              name="chatbox-ellipses-outline"
+              size={28}
+              color={theme.colors.primary}
+              style={styles.serviceIcon}
+            />
+            <Text style={styles.serviceLabel}>Complaints</Text>
           </TouchableOpacity>
 
           <TouchableOpacity
-            style={styles.actionCard}
+            style={styles.serviceCard}
             onPress={() => navigation.navigate('Tickets')}>
-            <Text style={styles.actionIcon}>🎫</Text>
-            <Text style={styles.actionText}>Tickets</Text>
+            <Ionicons
+              name="help-buoy-outline"
+              size={28}
+              color={theme.colors.primary}
+              style={styles.serviceIcon}
+            />
+            <Text style={styles.serviceLabel}>Tickets</Text>
           </TouchableOpacity>
 
           <TouchableOpacity
-            style={styles.actionCard}
-            onPress={() => navigation.navigate('Notices')}>
-            <Text style={styles.actionIcon}>📢</Text>
-            <Text style={styles.actionText}>Notices</Text>
-          </TouchableOpacity>
-
-          <TouchableOpacity
-            style={styles.actionCard}
+            style={styles.serviceCard}
             onPress={() => navigation.navigate('PaymentStatus')}>
-            <Text style={styles.actionIcon}>💰</Text>
-            <Text style={styles.actionText}>Payment</Text>
+            <Ionicons
+              name="card-outline"
+              size={28}
+              color={theme.colors.primary}
+              style={styles.serviceIcon}
+            />
+            <Text style={styles.serviceLabel}>Payment</Text>
           </TouchableOpacity>
 
           <TouchableOpacity
-            style={styles.actionCard}
+            style={styles.serviceCard}
             onPress={() => navigation.navigate('SportsBooking')}>
-            <Text style={styles.actionIcon}>⚽</Text>
-            <Text style={styles.actionText}>Sports</Text>
+            <Ionicons
+              name="barbell-outline"
+              size={28}
+              color={theme.colors.primary}
+              style={styles.serviceIcon}
+            />
+            <Text style={styles.serviceLabel}>Sports</Text>
           </TouchableOpacity>
 
           <TouchableOpacity
-            style={styles.actionCard}
+            style={styles.serviceCard}
             onPress={() => navigation.navigate('LaundryRequest')}>
-            <Text style={styles.actionIcon}>🧺</Text>
-            <Text style={styles.actionText}>Laundry</Text>
-          </TouchableOpacity>
-
-          <TouchableOpacity
-            style={styles.actionCard}
-            onPress={() => navigation.navigate('Profile')}>
-            <Text style={styles.actionIcon}>👤</Text>
-            <Text style={styles.actionText}>Profile</Text>
+            <Ionicons
+              name="shirt-outline"
+              size={28}
+              color={theme.colors.primary}
+              style={styles.serviceIcon}
+            />
+            <Text style={styles.serviceLabel}>Laundry</Text>
           </TouchableOpacity>
         </View>
       </View>
@@ -218,133 +194,117 @@ export const StudentDashboardScreen = ({ navigation }: any) => {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#f5f5f5',
+    backgroundColor: theme.colors.background,
   },
   header: {
-    backgroundColor: '#4CAF50',
-    padding: 20,
-    paddingTop: 60,
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
+    backgroundColor: theme.colors.surface,
+    padding: theme.spacing.lg,
+    borderBottomWidth: 1,
+    borderBottomColor: theme.colors.border,
   },
   greeting: {
-    color: '#fff',
-    fontSize: 16,
+    color: theme.colors.textSecondary,
+    fontSize: theme.fontSize.md,
+    marginBottom: theme.spacing.xs,
   },
   userName: {
-    color: '#fff',
-    fontSize: 24,
-    fontWeight: 'bold',
-  },
-  logoutButton: {
-    backgroundColor: 'rgba(255,255,255,0.2)',
-    paddingHorizontal: 16,
-    paddingVertical: 8,
-    borderRadius: 8,
-  },
-  logoutText: {
-    color: '#fff',
-    fontWeight: '600',
+    color: theme.colors.text,
+    fontSize: theme.fontSize.xxl,
+    fontWeight: theme.fontWeight.bold,
   },
   section: {
-    padding: 20,
+    padding: theme.spacing.lg,
   },
   sectionTitle: {
-    fontSize: 20,
-    fontWeight: 'bold',
-    color: '#333',
-    marginBottom: 16,
+    fontSize: theme.fontSize.xl,
+    fontWeight: theme.fontWeight.bold,
+    color: theme.colors.text,
+    marginBottom: theme.spacing.md,
   },
-  actionsGrid: {
+  servicesGrid: {
     flexDirection: 'row',
     flexWrap: 'wrap',
     justifyContent: 'space-between',
   },
-  actionCard: {
-    backgroundColor: '#fff',
+  serviceCard: {
+    backgroundColor: theme.colors.card,
     width: '48%',
-    padding: 20,
-    borderRadius: 12,
+    padding: theme.spacing.lg,
+    borderRadius: theme.borderRadius.lg,
     alignItems: 'center',
-    marginBottom: 16,
-    elevation: 2,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.1,
-    shadowRadius: 4,
+    marginBottom: theme.spacing.md,
+    borderWidth: 1,
+    borderColor: theme.colors.border,
+    ...theme.shadows.small,
   },
-  actionIcon: {
-    fontSize: 32,
-    marginBottom: 8,
+  serviceIcon: {
+    fontSize: 36,
+    marginBottom: theme.spacing.sm,
   },
-  actionText: {
-    fontSize: 14,
-    fontWeight: '600',
-    color: '#333',
+  serviceLabel: {
+    fontSize: theme.fontSize.sm,
+    fontWeight: theme.fontWeight.semibold,
+    color: theme.colors.text,
+    textAlign: 'center',
   },
   card: {
-    backgroundColor: '#fff',
-    padding: 16,
-    borderRadius: 12,
-    elevation: 2,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.1,
-    shadowRadius: 4,
+    backgroundColor: theme.colors.card,
+    padding: theme.spacing.md,
+    borderRadius: theme.borderRadius.lg,
+    borderWidth: 1,
+    borderColor: theme.colors.border,
+    ...theme.shadows.small,
   },
   cardHeader: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    marginBottom: 12,
+    marginBottom: theme.spacing.sm,
   },
   cardTitle: {
-    fontSize: 16,
-    fontWeight: '600',
-    color: '#333',
+    fontSize: theme.fontSize.lg,
+    fontWeight: theme.fontWeight.semibold,
+    color: theme.colors.text,
     flex: 1,
   },
   statusBadge: {
-    paddingHorizontal: 12,
-    paddingVertical: 4,
-    borderRadius: 12,
+    paddingHorizontal: theme.spacing.sm,
+    paddingVertical: theme.spacing.xs,
+    borderRadius: theme.borderRadius.xl,
   },
   statusText: {
-    color: '#fff',
-    fontSize: 12,
-    fontWeight: '600',
+    color: theme.colors.white,
+    fontSize: theme.fontSize.xs,
+    fontWeight: theme.fontWeight.semibold,
   },
   cardDetail: {
-    fontSize: 14,
-    color: '#666',
-    marginBottom: 4,
+    fontSize: theme.fontSize.sm,
+    color: theme.colors.textSecondary,
+    marginBottom: theme.spacing.xs,
   },
   noticeCard: {
-    backgroundColor: '#fff',
-    padding: 16,
-    borderRadius: 12,
-    marginBottom: 12,
-    elevation: 2,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.1,
-    shadowRadius: 4,
+    backgroundColor: theme.colors.card,
+    padding: theme.spacing.md,
+    borderRadius: theme.borderRadius.lg,
+    marginBottom: theme.spacing.sm,
+    borderWidth: 1,
+    borderColor: theme.colors.border,
+    ...theme.shadows.small,
   },
   noticeTitle: {
-    fontSize: 16,
-    fontWeight: '600',
-    color: '#333',
-    marginBottom: 8,
+    fontSize: theme.fontSize.lg,
+    fontWeight: theme.fontWeight.semibold,
+    color: theme.colors.text,
+    marginBottom: theme.spacing.xs,
   },
   noticeDescription: {
-    fontSize: 14,
-    color: '#666',
-    marginBottom: 8,
+    fontSize: theme.fontSize.sm,
+    color: theme.colors.textSecondary,
+    marginBottom: theme.spacing.xs,
   },
   noticeDate: {
-    fontSize: 12,
-    color: '#999',
+    fontSize: theme.fontSize.xs,
+    color: theme.colors.textMuted,
   },
 });
 

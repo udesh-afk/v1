@@ -23,6 +23,10 @@ target 'rn082template' do
     :app_path => "#{Pod::Config.instance.installation_root}/.."
   )
 
+  pod 'RNReanimated', :path => '../node_modules/react-native-reanimated'
+  pod 'RNWorklets', :path => '../node_modules/react-native-worklets'
+  pod 'react-native-skia', :path => '../node_modules/@shopify/react-native-skia'
+
   post_install do |installer|
     react_native_post_install(
       installer,

@@ -9,11 +9,13 @@ import {
   Alert,
   Modal,
 } from 'react-native';
+import Ionicons from 'react-native-vector-icons/Ionicons';
 import { useAuthStore } from '../../store/auth.store';
 import { apiService } from '../../services/api.service';
 import { Notice } from '../../types';
 import { APP_CONFIG } from '../../config/app.config';
 import { format } from 'date-fns';
+import { theme } from '../../theme/theme';
 
 export const NoticesScreen = ({ navigation }: any) => {
   const { user } = useAuthStore();
@@ -96,26 +98,26 @@ export const NoticesScreen = ({ navigation }: any) => {
   const getNoticeTypeColor = (type: string) => {
     switch (type) {
       case 'urgent':
-        return '#f44336';
+        return theme.colors.danger;
       case 'event':
-        return '#2196F3';
+        return theme.colors.info;
       case 'general':
-        return '#4CAF50';
+        return theme.colors.success;
       default:
-        return '#999';
+        return theme.colors.textMuted;
     }
   };
 
   const getNoticeTypeIcon = (type: string) => {
     switch (type) {
       case 'urgent':
-        return '🚨';
+        return 'alert-circle';
       case 'event':
-        return '📅';
+        return 'calendar';
       case 'general':
-        return '📢';
+        return 'megaphone';
       default:
-        return '📋';
+        return 'document-text-outline';
     }
   };
 
@@ -139,7 +141,12 @@ export const NoticesScreen = ({ navigation }: any) => {
       onPress={() => handleNoticePress(notice)}>
       <View style={styles.noticeHeader}>
         <View style={styles.noticeTypeContainer}>
-          <Text style={styles.noticeIcon}>{getNoticeTypeIcon(notice.type)}</Text>
+          <Ionicons
+            name={getNoticeTypeIcon(notice.type)}
+            size={24}
+            color={theme.colors.white}
+            style={styles.noticeIcon}
+          />
           <View
             style={[
               styles.noticeTypeBadge,
@@ -176,7 +183,8 @@ export const NoticesScreen = ({ navigation }: any) => {
         <TouchableOpacity
           style={styles.backButton}
           onPress={() => navigation.goBack()}>
-          <Text style={styles.backButtonText}>← Back</Text>
+          <Ionicons name="arrow-back" size={20} color={theme.colors.white} />
+          <Text style={styles.backButtonText}>Back</Text>
         </TouchableOpacity>
         <Text style={styles.headerTitle}>Notices</Text>
         <View style={styles.placeholder} />
@@ -188,6 +196,12 @@ export const NoticesScreen = ({ navigation }: any) => {
           <TouchableOpacity
             style={[styles.filterTab, filter === 'all' && styles.filterTabActive]}
             onPress={() => setFilter('all')}>
+            <Ionicons
+              name="apps-outline"
+              size={16}
+              color={filter === 'all' ? theme.colors.white : theme.colors.textSecondary}
+              style={styles.filterIcon}
+            />
             <Text
               style={[
                 styles.filterTabText,
@@ -199,34 +213,52 @@ export const NoticesScreen = ({ navigation }: any) => {
           <TouchableOpacity
             style={[styles.filterTab, filter === 'urgent' && styles.filterTabActive]}
             onPress={() => setFilter('urgent')}>
+            <Ionicons
+              name="alert-circle-outline"
+              size={16}
+              color={filter === 'urgent' ? theme.colors.white : theme.colors.textSecondary}
+              style={styles.filterIcon}
+            />
             <Text
               style={[
                 styles.filterTabText,
                 filter === 'urgent' && styles.filterTabTextActive,
               ]}>
-              🚨 Urgent
+              Urgent
             </Text>
           </TouchableOpacity>
           <TouchableOpacity
             style={[styles.filterTab, filter === 'event' && styles.filterTabActive]}
             onPress={() => setFilter('event')}>
+            <Ionicons
+              name="calendar-outline"
+              size={16}
+              color={filter === 'event' ? theme.colors.white : theme.colors.textSecondary}
+              style={styles.filterIcon}
+            />
             <Text
               style={[
                 styles.filterTabText,
                 filter === 'event' && styles.filterTabTextActive,
               ]}>
-              📅 Events
+              Events
             </Text>
           </TouchableOpacity>
           <TouchableOpacity
             style={[styles.filterTab, filter === 'general' && styles.filterTabActive]}
             onPress={() => setFilter('general')}>
+            <Ionicons
+              name="megaphone-outline"
+              size={16}
+              color={filter === 'general' ? theme.colors.white : theme.colors.textSecondary}
+              style={styles.filterIcon}
+            />
             <Text
               style={[
                 styles.filterTabText,
                 filter === 'general' && styles.filterTabTextActive,
               ]}>
-              📢 General
+              General
             </Text>
           </TouchableOpacity>
         </ScrollView>
@@ -240,7 +272,12 @@ export const NoticesScreen = ({ navigation }: any) => {
         }>
         {filteredNotices.length === 0 ? (
           <View style={styles.emptyState}>
-            <Text style={styles.emptyIcon}>📭</Text>
+            <Ionicons
+              name="mail-open-outline"
+              size={64}
+              color={theme.colors.textSecondary}
+              style={styles.emptyIcon}
+            />
             <Text style={styles.emptyTitle}>No Notices</Text>
             <Text style={styles.emptySubtitle}>
               {filter === 'all'
@@ -263,9 +300,12 @@ export const NoticesScreen = ({ navigation }: any) => {
           <View style={styles.modalContainer}>
             <View style={styles.modalHeader}>
               <View style={styles.modalTypeContainer}>
-                <Text style={styles.modalIcon}>
-                  {getNoticeTypeIcon(selectedNotice.type)}
-                </Text>
+                <Ionicons
+                  name={getNoticeTypeIcon(selectedNotice.type)}
+                  size={32}
+                  color={theme.colors.white}
+                  style={styles.modalIcon}
+                />
                 <View
                   style={[
                     styles.modalTypeBadge,
@@ -277,7 +317,7 @@ export const NoticesScreen = ({ navigation }: any) => {
                 </View>
               </View>
               <TouchableOpacity onPress={() => setShowDetailModal(false)}>
-                <Text style={styles.modalClose}>✕</Text>
+                <Ionicons name="close" size={28} color={theme.colors.textSecondary} />
               </TouchableOpacity>
             </View>
 
@@ -334,235 +374,242 @@ export const NoticesScreen = ({ navigation }: any) => {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#f5f5f5',
+    backgroundColor: theme.colors.background,
   },
   header: {
-    backgroundColor: '#4CAF50',
-    padding: 20,
-    paddingTop: 60,
+    backgroundColor: theme.colors.primary,
+    padding: theme.spacing.lg,
+    paddingTop: theme.spacing.xl * 2,
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
   },
   backButton: {
-    padding: 8,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: theme.spacing.xs,
+    padding: theme.spacing.sm,
   },
   backButtonText: {
-    color: '#fff',
-    fontSize: 16,
-    fontWeight: '600',
+    color: theme.colors.white,
+    fontSize: theme.fontSize.md,
+    fontWeight: theme.fontWeight.semibold,
   },
   headerTitle: {
-    color: '#fff',
-    fontSize: 20,
-    fontWeight: 'bold',
+    color: theme.colors.white,
+    fontSize: theme.fontSize.xl,
+    fontWeight: theme.fontWeight.bold,
   },
   placeholder: {
     width: 60,
   },
   filterContainer: {
-    backgroundColor: '#fff',
-    paddingVertical: 12,
-    paddingHorizontal: 16,
+    backgroundColor: theme.colors.card,
+    paddingVertical: theme.spacing.sm,
+    paddingHorizontal: theme.spacing.md,
     borderBottomWidth: 1,
-    borderBottomColor: '#eee',
+    borderBottomColor: theme.colors.divider,
   },
   filterTab: {
-    paddingHorizontal: 16,
-    paddingVertical: 8,
-    marginRight: 8,
-    borderRadius: 20,
-    backgroundColor: '#f5f5f5',
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: theme.spacing.xs,
+    paddingHorizontal: theme.spacing.md,
+    paddingVertical: theme.spacing.sm,
+    marginRight: theme.spacing.sm,
+    borderRadius: theme.borderRadius.xl,
+    backgroundColor: theme.colors.surface,
+  },
+  filterIcon: {
+    marginTop: 1,
   },
   filterTabActive: {
-    backgroundColor: '#4CAF50',
+    backgroundColor: theme.colors.primary,
   },
   filterTabText: {
-    fontSize: 14,
-    color: '#666',
-    fontWeight: '500',
+    fontSize: theme.fontSize.sm,
+    color: theme.colors.textSecondary,
+    fontWeight: theme.fontWeight.medium,
   },
   filterTabTextActive: {
-    color: '#fff',
-    fontWeight: '600',
+    color: theme.colors.white,
+    fontWeight: theme.fontWeight.semibold,
   },
   content: {
     flex: 1,
-    padding: 16,
+    padding: theme.spacing.md,
   },
   emptyState: {
     flex: 1,
     justifyContent: 'center',
     alignItems: 'center',
-    paddingVertical: 60,
+    paddingVertical: theme.spacing.xxl,
   },
   emptyIcon: {
-    fontSize: 64,
-    marginBottom: 16,
+    marginBottom: theme.spacing.md,
   },
   emptyTitle: {
-    fontSize: 24,
-    fontWeight: 'bold',
-    color: '#333',
-    marginBottom: 8,
+    fontSize: theme.fontSize.xl,
+    fontWeight: theme.fontWeight.bold,
+    color: theme.colors.text,
+    marginBottom: theme.spacing.sm,
   },
   emptySubtitle: {
-    fontSize: 16,
-    color: '#666',
+    fontSize: theme.fontSize.md,
+    color: theme.colors.textSecondary,
     textAlign: 'center',
   },
   noticeCard: {
-    backgroundColor: '#fff',
-    borderRadius: 12,
-    padding: 16,
-    marginBottom: 16,
-    elevation: 2,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.1,
-    shadowRadius: 4,
+    backgroundColor: theme.colors.card,
+    borderRadius: theme.borderRadius.lg,
+    padding: theme.spacing.md,
+    marginBottom: theme.spacing.md,
+    borderLeftWidth: 4,
+    borderLeftColor: theme.colors.primary,
+    borderWidth: 1,
+    borderColor: theme.colors.border,
+    ...theme.shadows.small,
   },
   noticeHeader: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    marginBottom: 12,
+    marginBottom: theme.spacing.sm,
   },
   noticeTypeContainer: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 8,
+    gap: theme.spacing.xs,
   },
   noticeIcon: {
-    fontSize: 24,
+    marginTop: 1,
   },
   noticeTypeBadge: {
-    paddingHorizontal: 12,
-    paddingVertical: 4,
-    borderRadius: 12,
+    paddingHorizontal: theme.spacing.sm,
+    paddingVertical: theme.spacing.xs,
+    borderRadius: theme.borderRadius.xl,
   },
   noticeTypeText: {
-    color: '#fff',
-    fontSize: 10,
-    fontWeight: '600',
+    color: theme.colors.white,
+    fontSize: theme.fontSize.xs,
+    fontWeight: theme.fontWeight.semibold,
   },
   noticeDate: {
-    fontSize: 12,
-    color: '#999',
+    fontSize: theme.fontSize.xs,
+    color: theme.colors.textMuted,
   },
   noticeTitle: {
-    fontSize: 18,
-    fontWeight: 'bold',
-    color: '#333',
-    marginBottom: 8,
+    fontSize: theme.fontSize.xl,
+    fontWeight: theme.fontWeight.bold,
+    color: theme.colors.text,
+    marginBottom: theme.spacing.sm,
   },
   noticeDescription: {
-    fontSize: 14,
-    color: '#666',
+    fontSize: theme.fontSize.md,
+    color: theme.colors.textSecondary,
     lineHeight: 20,
-    marginBottom: 12,
+    marginBottom: theme.spacing.sm,
   },
   noticeFooter: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    paddingTop: 12,
+    paddingTop: theme.spacing.sm,
     borderTopWidth: 1,
-    borderTopColor: '#f0f0f0',
+    borderTopColor: theme.colors.divider,
   },
   noticeAuthor: {
-    fontSize: 12,
-    color: '#666',
-    fontWeight: '500',
+    fontSize: theme.fontSize.xs,
+    color: theme.colors.textSecondary,
+    fontWeight: theme.fontWeight.medium,
   },
   noticeExpiry: {
-    fontSize: 12,
-    color: '#FF9800',
-    fontWeight: '500',
+    fontSize: theme.fontSize.xs,
+    color: theme.colors.warning,
+    fontWeight: theme.fontWeight.medium,
   },
   modalContainer: {
     flex: 1,
-    backgroundColor: '#fff',
+    backgroundColor: theme.colors.card,
   },
   modalHeader: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    padding: 20,
-    paddingTop: 60,
+    padding: theme.spacing.lg,
+    paddingTop: theme.spacing.xl * 2,
     borderBottomWidth: 1,
-    borderBottomColor: '#eee',
+    borderBottomColor: theme.colors.divider,
   },
   modalTypeContainer: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 12,
+    gap: theme.spacing.sm,
   },
   modalIcon: {
     fontSize: 32,
   },
   modalTypeBadge: {
-    paddingHorizontal: 16,
-    paddingVertical: 6,
-    borderRadius: 16,
+    paddingHorizontal: theme.spacing.md,
+    paddingVertical: theme.spacing.xs,
+    borderRadius: theme.borderRadius.xl,
   },
   modalTypeText: {
-    color: '#fff',
-    fontSize: 12,
-    fontWeight: '600',
+    color: theme.colors.white,
+    fontSize: theme.fontSize.xs,
+    fontWeight: theme.fontWeight.semibold,
   },
   modalClose: {
     fontSize: 28,
     color: '#666',
-    fontWeight: '300',
   },
   modalContent: {
     flex: 1,
-    padding: 20,
+    padding: theme.spacing.lg,
   },
   modalTitle: {
-    fontSize: 24,
-    fontWeight: 'bold',
-    color: '#333',
-    marginBottom: 20,
+    fontSize: theme.fontSize.xl,
+    fontWeight: theme.fontWeight.bold,
+    color: theme.colors.text,
+    marginBottom: theme.spacing.lg,
     lineHeight: 32,
   },
   modalMeta: {
-    backgroundColor: '#f9f9f9',
-    padding: 16,
-    borderRadius: 12,
-    marginBottom: 20,
+    backgroundColor: theme.colors.surface,
+    padding: theme.spacing.md,
+    borderRadius: theme.borderRadius.lg,
+    marginBottom: theme.spacing.lg,
   },
   modalMetaRow: {
     flexDirection: 'row',
     justifyContent: 'space-between',
-    marginBottom: 8,
+    marginBottom: theme.spacing.xs,
   },
   modalMetaLabel: {
-    fontSize: 14,
-    color: '#666',
-    fontWeight: '500',
+    fontSize: theme.fontSize.sm,
+    color: theme.colors.textSecondary,
+    fontWeight: theme.fontWeight.medium,
   },
   modalMetaValue: {
-    fontSize: 14,
-    color: '#333',
-    fontWeight: '600',
+    fontSize: theme.fontSize.sm,
+    color: theme.colors.text,
+    fontWeight: theme.fontWeight.semibold,
     flex: 1,
     textAlign: 'right',
-    marginLeft: 16,
+    marginLeft: theme.spacing.md,
   },
   modalDescriptionContainer: {
-    marginBottom: 20,
+    marginBottom: theme.spacing.lg,
   },
   modalDescriptionLabel: {
-    fontSize: 16,
-    fontWeight: '600',
-    color: '#333',
-    marginBottom: 12,
+    fontSize: theme.fontSize.md,
+    fontWeight: theme.fontWeight.semibold,
+    color: theme.colors.text,
+    marginBottom: theme.spacing.sm,
   },
   modalDescription: {
-    fontSize: 16,
-    color: '#555',
+    fontSize: theme.fontSize.md,
+    color: theme.colors.textSecondary,
     lineHeight: 24,
   },
 });

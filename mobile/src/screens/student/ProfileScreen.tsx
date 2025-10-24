@@ -13,6 +13,8 @@ import { useAuthStore } from '../../store/auth.store';
 import { apiService } from '../../services/api.service';
 import { User } from '../../types';
 import { APP_CONFIG } from '../../config/app.config';
+import Ionicons from 'react-native-vector-icons/Ionicons';
+import { theme } from '../../theme/theme';
 
 export const ProfileScreen = ({ navigation }: any) => {
   const { user, logout } = useAuthStore();
@@ -104,10 +106,12 @@ export const ProfileScreen = ({ navigation }: any) => {
         <TouchableOpacity
           style={styles.backButton}
           onPress={() => navigation.goBack()}>
-          <Text style={styles.backButtonText}>← Back</Text>
+          <Ionicons name="arrow-back" size={20} color={theme.colors.white} />
+          <Text style={styles.backButtonText}>Back</Text>
         </TouchableOpacity>
         <Text style={styles.headerTitle}>Profile</Text>
         <TouchableOpacity style={styles.editButton} onPress={handleEditProfile}>
+          <Ionicons name="create-outline" size={18} color={theme.colors.white} />
           <Text style={styles.editButtonText}>Edit</Text>
         </TouchableOpacity>
       </View>
@@ -171,37 +175,37 @@ export const ProfileScreen = ({ navigation }: any) => {
               style={styles.actionItem}
               onPress={handleEditProfile}>
               <View style={styles.actionIcon}>
-                <Text style={styles.actionIconText}>✏️</Text>
+                <Ionicons name="create-outline" size={18} color={theme.colors.primary} />
               </View>
               <View style={styles.actionContent}>
                 <Text style={styles.actionTitle}>Edit Profile</Text>
                 <Text style={styles.actionSubtitle}>Update your information</Text>
               </View>
-              <Text style={styles.actionArrow}>›</Text>
+              <Ionicons name="chevron-forward" size={18} color={theme.colors.textSecondary} />
             </TouchableOpacity>
 
             <TouchableOpacity
               style={styles.actionItem}
               onPress={handleChangePassword}>
               <View style={styles.actionIcon}>
-                <Text style={styles.actionIconText}>🔒</Text>
+                <Ionicons name="lock-closed-outline" size={18} color={theme.colors.primary} />
               </View>
               <View style={styles.actionContent}>
                 <Text style={styles.actionTitle}>Change Password</Text>
                 <Text style={styles.actionSubtitle}>Update your password</Text>
               </View>
-              <Text style={styles.actionArrow}>›</Text>
+              <Ionicons name="chevron-forward" size={18} color={theme.colors.textSecondary} />
             </TouchableOpacity>
 
             <TouchableOpacity style={styles.actionItem} onPress={handleSupport}>
               <View style={styles.actionIcon}>
-                <Text style={styles.actionIconText}>🆘</Text>
+                <Ionicons name="help-circle-outline" size={18} color={theme.colors.primary} />
               </View>
               <View style={styles.actionContent}>
                 <Text style={styles.actionTitle}>Support</Text>
                 <Text style={styles.actionSubtitle}>Get help and support</Text>
               </View>
-              <Text style={styles.actionArrow}>›</Text>
+              <Ionicons name="chevron-forward" size={18} color={theme.colors.textSecondary} />
             </TouchableOpacity>
           </View>
         </View>
@@ -225,6 +229,7 @@ export const ProfileScreen = ({ navigation }: any) => {
 
         {/* Logout Button */}
         <TouchableOpacity style={styles.logoutButton} onPress={handleLogout}>
+          <Ionicons name="log-out-outline" size={18} color={theme.colors.white} />
           <Text style={styles.logoutButtonText}>Logout</Text>
         </TouchableOpacity>
 
@@ -245,7 +250,7 @@ const styles = StyleSheet.create({
     backgroundColor: '#f5f5f5',
   },
   header: {
-    backgroundColor: '#4CAF50',
+    backgroundColor: theme.colors.primary,
     padding: 20,
     paddingTop: 60,
     flexDirection: 'row',
@@ -253,6 +258,9 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   backButton: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
     padding: 8,
   },
   backButtonText: {
@@ -266,6 +274,9 @@ const styles = StyleSheet.create({
     fontWeight: 'bold',
   },
   editButton: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
     backgroundColor: 'rgba(255,255,255,0.2)',
     paddingHorizontal: 16,
     paddingVertical: 8,
@@ -379,13 +390,10 @@ const styles = StyleSheet.create({
     width: 40,
     height: 40,
     borderRadius: 20,
-    backgroundColor: '#f5f5f5',
+    backgroundColor: theme.colors.surface,
     justifyContent: 'center',
     alignItems: 'center',
     marginRight: 16,
-  },
-  actionIconText: {
-    fontSize: 20,
   },
   actionContent: {
     flex: 1,
@@ -405,11 +413,14 @@ const styles = StyleSheet.create({
     color: '#ccc',
   },
   logoutButton: {
-    backgroundColor: '#f44336',
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 8,
+    backgroundColor: theme.colors.error,
     margin: 16,
     padding: 16,
     borderRadius: 8,
-    alignItems: 'center',
   },
   logoutButtonText: {
     color: '#fff',

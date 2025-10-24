@@ -13,6 +13,8 @@ import { apiService } from '../../services/api.service';
 import { DashboardStats, GatePass, Complaint, Notice } from '../../types';
 import { APP_CONFIG } from '../../config/app.config';
 import { format } from 'date-fns';
+import Ionicons from 'react-native-vector-icons/Ionicons';
+import { theme } from '../../theme/theme';
 
 export const RectorDashboard = ({ navigation }: any) => {
   const { user, logout } = useAuthStore();
@@ -117,6 +119,13 @@ export const RectorDashboard = ({ navigation }: any) => {
       default:
         return '📝';
     }
+  };
+
+  const statusConfig: Record<string, { icon: string; color: string; background: string }> = {
+    high: { icon: 'alert-circle', color: theme.colors.error, background: 'rgba(244, 67, 54, 0.1)' },
+    medium: { icon: 'alert-circle-outline', color: theme.colors.warning, background: 'rgba(255, 152, 0, 0.1)' },
+    low: { icon: 'checkmark-circle-outline', color: theme.colors.success, background: 'rgba(76, 175, 80, 0.1)' },
+    default: { icon: 'information-circle-outline', color: theme.colors.info, background: 'rgba(33, 150, 243, 0.1)' },
   };
 
   return (
@@ -303,18 +312,15 @@ export const RectorDashboard = ({ navigation }: any) => {
                 <View
                   style={[
                     styles.priorityBadge,
-                    {
-                      backgroundColor:
-                        complaint.priority === 'high'
-                          ? '#f44336'
-                          : complaint.priority === 'medium'
-                          ? '#FF9800'
-                          : '#4CAF50',
-                    },
+                    { backgroundColor: (statusConfig[complaint.priority]?.background) || statusConfig.default.background }
                   ]}>
-                  <Text style={styles.priorityText}>
-                    {complaint.priority.toUpperCase()}
-                  </Text>
+                  <Ionicons
+                    name={(statusConfig[complaint.priority]?.icon) || statusConfig.default.icon}
+                    size={16}
+                    color={(statusConfig[complaint.priority]?.color) || statusConfig.default.color}
+                    style={styles.priorityIcon}
+                  />
+                  <Text style={styles.priorityText}>{complaint.priority.toUpperCase()}</Text>
                 </View>
               </View>
               <Text style={styles.complaintDescription} numberOfLines={2}>
@@ -576,9 +582,14 @@ const styles = StyleSheet.create({
     color: '#333',
   },
   priorityBadge: {
-    paddingHorizontal: 8,
-    paddingVertical: 4,
-    borderRadius: 8,
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingHorizontal: theme.spacing.sm,
+    paddingVertical: theme.spacing.xs,
+    borderRadius: theme.borderRadius.md,
+  },
+  priorityIcon: {
+    marginRight: theme.spacing.xs,
   },
   priorityText: {
     color: '#fff',

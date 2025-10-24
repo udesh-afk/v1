@@ -1,7 +1,9 @@
 import React from 'react';
+import { View } from 'react-native';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
-import { View, Text, StyleSheet } from 'react-native';
-import { colors } from '../theme/colors';
+import Ionicons from 'react-native-vector-icons/Ionicons';
+import { theme } from '../theme/theme';
+import { AnimatedTabIcon } from '../components/AnimatedTabIcon';
 import { WardenDashboard } from '../screens/staff/WardenDashboard';
 import { WardenAttendanceRoomsScreen } from '../screens/staff/WardenAttendanceRoomsScreen';
 import { WardenChecklistScreen } from '../screens/staff/WardenChecklistScreen';
@@ -15,43 +17,45 @@ export const WardenTabsNavigator = () => {
     <Tab.Navigator
       screenOptions={({ route }) => ({
         headerShown: false,
-        tabBarActiveTintColor: colors.primary,
-        tabBarInactiveTintColor: colors.textMuted,
+        tabBarActiveTintColor: theme.colors.primary,
+        tabBarInactiveTintColor: theme.colors.textSecondary,
+        tabBarActiveBackgroundColor: 'rgba(255, 107, 53, 0.08)',
         tabBarStyle: {
-          backgroundColor: colors.surface,
-          borderTopColor: colors.border,
-          paddingBottom: 5,
-          paddingTop: 5,
-          height: 60,
+          backgroundColor: theme.colors.white,
+          borderTopWidth: 0, // Remove border for cleaner look
+          paddingBottom: theme.spacing.sm,
+          paddingTop: theme.spacing.sm,
+          height: 70, // Slightly taller for better touch targets
+          elevation: 12, // Enhanced elevation for depth
+          shadowColor: theme.colors.black,
+          shadowOffset: { width: 0, height: -4 },
+          shadowOpacity: 0.12,
+          shadowRadius: 8,
+          borderTopLeftRadius: theme.borderRadius.lg,
+          borderTopRightRadius: theme.borderRadius.lg,
         },
         tabBarLabelStyle: {
-          fontSize: 12,
-          fontWeight: '600',
+          ...theme.tabBar.label,
         },
-        tabBarIcon: ({ color, size, focused }) => {
-          let iconText: string;
+        tabBarIcon: ({ color, focused }) => {
+          const icons: Record<string, string> = {
+            WardenDashboard: 'home',
+            WardenAttendance: 'calendar',
+            WardenChecklist: 'clipboard',
+            WardenRequests: 'notifications',
+            WardenStudents: 'people',
+          };
 
-          switch (route.name) {
-            case 'WardenDashboard':
-              iconText = focused ? '🏠' : '🏡';
-              break;
-            case 'WardenAttendance':
-              iconText = focused ? '📅' : '📆';
-              break;
-            case 'WardenChecklist':
-              iconText = focused ? '✅' : '📋';
-              break;
-            case 'WardenRequests':
-              iconText = focused ? '🔔' : '📬';
-              break;
-            case 'WardenStudents':
-              iconText = focused ? '👥' : '👤';
-              break;
-            default:
-              iconText = '❓';
-          }
+          const iconName = icons[route.name] ?? 'ellipse';
 
-          return <Text style={{ fontSize: size, color }}>{iconText}</Text>;
+          return (
+            <AnimatedTabIcon
+              name={iconName}
+              focused={focused}
+              color={color}
+              size={focused ? 28 : 24}
+            />
+          );
         },
       })}>
       <Tab.Screen

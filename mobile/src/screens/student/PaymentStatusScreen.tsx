@@ -8,10 +8,13 @@ import {
   RefreshControl,
   Alert,
 } from 'react-native';
+import Ionicons from 'react-native-vector-icons/Ionicons';
 import { useAuthStore } from '../../store/auth.store';
 import { apiService } from '../../services/api.service';
+import { Payment } from '../../types';
 import { APP_CONFIG } from '../../config/app.config';
 import { format } from 'date-fns';
+import { theme } from '../../theme/theme';
 
 interface PaymentStatus {
   hostel_fee_paid: boolean;
@@ -98,6 +101,49 @@ export const PaymentStatusScreen = ({ navigation }: any) => {
     }
   };
 
+  const getStatusIcon = (status: string) => {
+    switch (status) {
+      case 'paid':
+        return 'checkmark-circle';
+      case 'pending':
+        return 'time-outline';
+      case 'failed':
+        return 'close-circle';
+      case 'refunded':
+        return 'refresh-circle';
+      default:
+        return 'help-circle-outline';
+    }
+  };
+
+  const getPaymentMethodIcon = (method: string) => {
+    switch (method) {
+      case 'upi':
+        return 'wallet-outline';
+      case 'card':
+        return 'card-outline';
+      case 'cash':
+        return 'cash-outline';
+      default:
+        return 'cash-outline';
+    }
+  };
+
+  const getStatusColor = (status: string) => {
+    switch (status) {
+      case 'paid':
+        return theme.colors.success;
+      case 'pending':
+        return theme.colors.warning;
+      case 'failed':
+        return theme.colors.error;
+      case 'refunded':
+        return theme.colors.info;
+      default:
+        return theme.colors.textMuted;
+    }
+  };
+
   return (
     <View style={styles.container}>
       {/* Header */}
@@ -105,7 +151,8 @@ export const PaymentStatusScreen = ({ navigation }: any) => {
         <TouchableOpacity
           style={styles.backButton}
           onPress={() => navigation.goBack()}>
-          <Text style={styles.backButtonText}>← Back</Text>
+          <Ionicons name="arrow-back" size={20} color={theme.colors.white} />
+          <Text style={styles.backButtonText}>Back</Text>
         </TouchableOpacity>
         <Text style={styles.headerTitle}>Payment Status</Text>
         <View style={styles.placeholder} />
@@ -214,7 +261,7 @@ export const PaymentStatusScreen = ({ navigation }: any) => {
 
                 {/* Important Notice */}
                 <View style={styles.noticeCard}>
-                  <Text style={styles.noticeIcon}>ℹ️</Text>
+                  <Ionicons name="information-circle-outline" size={24} color={theme.colors.info} />
                   <View style={styles.noticeContent}>
                     <Text style={styles.noticeTitle}>Important Information</Text>
                     <Text style={styles.noticeText}>
@@ -244,7 +291,7 @@ export const PaymentStatusScreen = ({ navigation }: any) => {
 
                 <View style={styles.paymentMethodsContainer}>
                   <View style={styles.paymentMethod}>
-                    <Text style={styles.methodIcon}>🏦</Text>
+                    <Ionicons name="card-outline" size={32} color={theme.colors.primary} />
                     <Text style={styles.methodTitle}>Bank Transfer</Text>
                     <Text style={styles.methodDescription}>
                       Transfer to college account
@@ -252,7 +299,7 @@ export const PaymentStatusScreen = ({ navigation }: any) => {
                   </View>
 
                   <View style={styles.paymentMethod}>
-                    <Text style={styles.methodIcon}>💳</Text>
+                    <Ionicons name="card-outline" size={32} color={theme.colors.primary} />
                     <Text style={styles.methodTitle}>Card Payment</Text>
                     <Text style={styles.methodDescription}>
                       Pay at campus office
@@ -260,7 +307,7 @@ export const PaymentStatusScreen = ({ navigation }: any) => {
                   </View>
 
                   <View style={styles.paymentMethod}>
-                    <Text style={styles.methodIcon}>💵</Text>
+                    <Ionicons name="cash-outline" size={32} color={theme.colors.success} />
                     <Text style={styles.methodTitle}>Cash</Text>
                     <Text style={styles.methodDescription}>
                       Pay at accounts section
@@ -268,7 +315,7 @@ export const PaymentStatusScreen = ({ navigation }: any) => {
                   </View>
 
                   <View style={styles.paymentMethod}>
-                    <Text style={styles.methodIcon}>📝</Text>
+                    <Ionicons name="document-text-outline" size={32} color={theme.colors.warning} />
                     <Text style={styles.methodTitle}>Cheque</Text>
                     <Text style={styles.methodDescription}>
                       Submit at campus office
@@ -308,35 +355,38 @@ export const PaymentStatusScreen = ({ navigation }: any) => {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#f5f5f5',
+    backgroundColor: theme.colors.background,
   },
   header: {
-    backgroundColor: '#4CAF50',
-    padding: 20,
-    paddingTop: 60,
+    backgroundColor: theme.colors.primary,
+    padding: theme.spacing.lg,
+    paddingTop: theme.spacing.xl * 2,
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
   },
   backButton: {
-    padding: 8,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: theme.spacing.xs,
+    padding: theme.spacing.sm,
   },
   backButtonText: {
-    color: '#fff',
-    fontSize: 16,
-    fontWeight: '600',
+    color: theme.colors.white,
+    fontSize: theme.fontSize.md,
+    fontWeight: theme.fontWeight.semibold,
   },
   headerTitle: {
-    color: '#fff',
-    fontSize: 20,
-    fontWeight: 'bold',
+    color: theme.colors.white,
+    fontSize: theme.fontSize.xl,
+    fontWeight: theme.fontWeight.bold,
   },
   placeholder: {
     width: 60,
   },
   content: {
     flex: 1,
-    padding: 16,
+    padding: theme.spacing.md,
   },
   statusCard: {
     borderRadius: 16,
@@ -551,6 +601,94 @@ const styles = StyleSheet.create({
   loadingText: {
     fontSize: 16,
     color: '#666',
+  },
+  emptyState: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+    paddingVertical: theme.spacing.xxl,
+  },
+  emptyIcon: {
+    marginBottom: theme.spacing.md,
+  },
+  emptyTitle: {
+    fontSize: theme.fontSize.xl,
+    fontWeight: theme.fontWeight.bold,
+    color: theme.colors.text,
+    marginBottom: theme.spacing.sm,
+  },
+  emptySubtitle: {
+    fontSize: theme.fontSize.md,
+    color: theme.colors.textSecondary,
+    textAlign: 'center',
+  },
+  paymentCard: {
+    backgroundColor: theme.colors.card,
+    borderRadius: theme.borderRadius.lg,
+    padding: theme.spacing.md,
+    marginBottom: theme.spacing.md,
+    borderWidth: 1,
+    borderColor: theme.colors.border,
+    ...theme.shadows.small,
+  },
+  paymentHeader: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    marginBottom: theme.spacing.sm,
+  },
+  paymentAmountContainer: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: theme.spacing.sm,
+  },
+  paymentAmount: {
+    fontSize: theme.fontSize.xxl,
+    fontWeight: theme.fontWeight.bold,
+    color: theme.colors.text,
+  },
+  paymentIcon: {
+    marginRight: theme.spacing.xs,
+  },
+  statusBadge: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingHorizontal: theme.spacing.sm,
+    paddingVertical: theme.spacing.xs,
+    borderRadius: theme.borderRadius.xl,
+  },
+  statusIcon: {
+    marginRight: theme.spacing.xs,
+  },
+  statusText: {
+    color: theme.colors.white,
+    fontSize: theme.fontSize.xs,
+    fontWeight: theme.fontWeight.semibold,
+  },
+  paymentMetaRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginTop: theme.spacing.xs,
+  },
+  metaIconContainer: {
+    width: 24,
+    alignItems: 'center',
+  },
+  paymentLabel: {
+    fontSize: theme.fontSize.sm,
+    color: theme.colors.textSecondary,
+    marginRight: theme.spacing.xs,
+  },
+  paymentValue: {
+    fontSize: theme.fontSize.sm,
+    color: theme.colors.text,
+    flex: 1,
+    textAlign: 'right',
+  },
+  paymentNotes: {
+    marginTop: theme.spacing.sm,
+    fontSize: theme.fontSize.sm,
+    color: theme.colors.textSecondary,
   },
 });
 

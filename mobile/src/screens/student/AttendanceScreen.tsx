@@ -12,6 +12,8 @@ import { apiService } from '../../services/api.service';
 import { Attendance } from '../../types';
 import { APP_CONFIG } from '../../config/app.config';
 import { format, startOfMonth, endOfMonth, eachDayOfInterval, isSameDay } from 'date-fns';
+import Ionicons from 'react-native-vector-icons/Ionicons';
+import { theme } from '../../theme/theme';
 
 export const AttendanceScreen = ({ navigation }: any) => {
   const { user } = useAuthStore();
@@ -86,13 +88,13 @@ export const AttendanceScreen = ({ navigation }: any) => {
   const getStatusIcon = (status: string) => {
     switch (status) {
       case 'present':
-        return '✅';
+        return 'checkmark-circle';
       case 'absent':
-        return '❌';
+        return 'close-circle';
       case 'on_leave':
-        return '🏠';
+        return 'home';
       default:
-        return '❓';
+        return 'help-circle-outline';
     }
   };
 
@@ -201,7 +203,8 @@ export const AttendanceScreen = ({ navigation }: any) => {
         <TouchableOpacity
           style={styles.backButton}
           onPress={() => navigation.goBack()}>
-          <Text style={styles.backButtonText}>← Back</Text>
+          <Ionicons name="arrow-back" size={20} color={theme.colors.white} />
+          <Text style={styles.backButtonText}>Back</Text>
         </TouchableOpacity>
         <Text style={styles.headerTitle}>Attendance</Text>
         <View style={styles.headerSpacer} />
@@ -245,7 +248,12 @@ export const AttendanceScreen = ({ navigation }: any) => {
           <Text style={styles.sectionTitle}>Recent Records</Text>
           {attendance.length === 0 ? (
             <View style={styles.emptyState}>
-              <Text style={styles.emptyIcon}>📅</Text>
+              <Ionicons
+                name="calendar-outline"
+                size={48}
+                color={theme.colors.textSecondary}
+                style={styles.emptyIcon}
+              />
               <Text style={styles.emptyTitle}>No Attendance Records</Text>
               <Text style={styles.emptySubtitle}>
                 Your attendance records will appear here
@@ -263,9 +271,12 @@ export const AttendanceScreen = ({ navigation }: any) => {
                       styles.statusBadge,
                       { backgroundColor: getStatusColor(record.status) },
                     ]}>
-                    <Text style={styles.statusIcon}>
-                      {getStatusIcon(record.status)}
-                    </Text>
+                    <Ionicons
+                      name={getStatusIcon(record.status)}
+                      size={14}
+                      color={theme.colors.white}
+                      style={styles.statusIcon}
+                    />
                     <Text style={styles.statusText}>
                       {getStatusText(record.status)}
                     </Text>
@@ -293,28 +304,31 @@ export const AttendanceScreen = ({ navigation }: any) => {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#f5f5f5',
+    backgroundColor: theme.colors.background,
   },
   header: {
-    backgroundColor: '#4CAF50',
-    padding: 20,
-    paddingTop: 60,
+    backgroundColor: theme.colors.primary,
+    padding: theme.spacing.lg,
+    paddingTop: theme.spacing.xl * 2,
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
   },
   backButton: {
-    padding: 8,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: theme.spacing.xs,
+    padding: theme.spacing.sm,
   },
   backButtonText: {
-    color: '#fff',
-    fontSize: 16,
-    fontWeight: '600',
+    color: theme.colors.white,
+    fontSize: theme.fontSize.md,
+    fontWeight: theme.fontWeight.semibold,
   },
   headerTitle: {
-    color: '#fff',
-    fontSize: 20,
-    fontWeight: 'bold',
+    color: theme.colors.white,
+    fontSize: theme.fontSize.xl,
+    fontWeight: theme.fontWeight.bold,
   },
   headerSpacer: {
     width: 60,
@@ -323,78 +337,74 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   section: {
-    marginBottom: 16,
+    marginBottom: theme.spacing.md,
   },
   sectionTitle: {
-    fontSize: 18,
-    fontWeight: 'bold',
-    color: '#333',
-    paddingHorizontal: 20,
-    marginBottom: 12,
+    fontSize: theme.fontSize.xl,
+    fontWeight: theme.fontWeight.bold,
+    color: theme.colors.text,
+    paddingHorizontal: theme.spacing.lg,
+    marginBottom: theme.spacing.sm,
   },
   statsCard: {
-    backgroundColor: '#fff',
-    marginHorizontal: 16,
-    padding: 20,
-    borderRadius: 12,
-    elevation: 2,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.1,
-    shadowRadius: 4,
+    backgroundColor: theme.colors.card,
+    marginHorizontal: theme.spacing.md,
+    padding: theme.spacing.lg,
+    borderRadius: theme.borderRadius.lg,
+    borderWidth: 1,
+    borderColor: theme.colors.border,
+    ...theme.shadows.small,
   },
   statRow: {
     flexDirection: 'row',
     justifyContent: 'space-around',
-    marginBottom: 20,
+    marginBottom: theme.spacing.lg,
   },
   statItem: {
     alignItems: 'center',
   },
   statNumber: {
-    fontSize: 24,
-    fontWeight: 'bold',
-    color: '#333',
+    fontSize: theme.fontSize.xxl,
+    fontWeight: theme.fontWeight.bold,
+    color: theme.colors.text,
   },
   statLabel: {
-    fontSize: 14,
-    color: '#666',
-    marginTop: 4,
+    fontSize: theme.fontSize.sm,
+    color: theme.colors.textSecondary,
+    marginTop: theme.spacing.xs,
   },
   percentageContainer: {
     alignItems: 'center',
-    paddingTop: 16,
+    paddingTop: theme.spacing.md,
     borderTopWidth: 1,
-    borderTopColor: '#f0f0f0',
+    borderTopColor: theme.colors.divider,
   },
   percentageLabel: {
-    fontSize: 14,
-    color: '#666',
-    marginBottom: 4,
+    fontSize: theme.fontSize.sm,
+    color: theme.colors.textSecondary,
+    marginBottom: theme.spacing.xs,
   },
   percentageValue: {
-    fontSize: 32,
-    fontWeight: 'bold',
-    color: '#4CAF50',
+    fontSize: theme.fontSize.xxxl,
+    fontWeight: theme.fontWeight.bold,
+    color: theme.colors.success,
   },
   calendar: {
-    backgroundColor: '#fff',
-    marginHorizontal: 16,
-    padding: 20,
-    borderRadius: 12,
-    elevation: 2,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.1,
-    shadowRadius: 4,
-    marginBottom: 16,
+    backgroundColor: theme.colors.card,
+    marginHorizontal: theme.spacing.md,
+    padding: theme.spacing.lg,
+    borderRadius: theme.borderRadius.lg,
+    borderWidth: 1,
+    borderColor: theme.colors.border,
+    ...theme.shadows.small,
+    marginBottom: theme.spacing.md,
   },
   calendarTitle: {
-    fontSize: 18,
-    fontWeight: 'bold',
-    color: '#333',
+    fontSize: theme.fontSize.xl,
+    fontWeight: theme.fontWeight.bold,
+    color: theme.colors.text,
     textAlign: 'center',
-    marginBottom: 16,
+    marginBottom: theme.spacing.md,
   },
   calendarGrid: {
     flexDirection: 'row',
@@ -406,19 +416,19 @@ const styles = StyleSheet.create({
     aspectRatio: 1,
     justifyContent: 'center',
     alignItems: 'center',
-    marginBottom: 8,
+    marginBottom: theme.spacing.xs,
     position: 'relative',
   },
   dayNumber: {
-    fontSize: 14,
-    color: '#333',
+    fontSize: theme.fontSize.sm,
+    color: theme.colors.text,
   },
   todayDay: {
-    fontWeight: 'bold',
-    color: '#4CAF50',
+    fontWeight: theme.fontWeight.bold,
+    color: theme.colors.primary,
   },
   futureDay: {
-    color: '#ccc',
+    color: theme.colors.textMuted,
   },
   statusDot: {
     position: 'absolute',
@@ -431,80 +441,75 @@ const styles = StyleSheet.create({
   },
   statusDotIcon: {
     fontSize: 8,
-    color: '#fff',
+    color: theme.colors.white,
   },
   emptyState: {
-    backgroundColor: '#fff',
-    marginHorizontal: 16,
-    padding: 40,
-    borderRadius: 12,
+    backgroundColor: theme.colors.card,
+    marginHorizontal: theme.spacing.md,
+    padding: theme.spacing.xl,
+    borderRadius: theme.borderRadius.lg,
     alignItems: 'center',
-    elevation: 2,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.1,
-    shadowRadius: 4,
+    borderWidth: 1,
+    borderColor: theme.colors.border,
+    ...theme.shadows.small,
   },
   emptyIcon: {
-    fontSize: 48,
-    marginBottom: 16,
+    marginBottom: theme.spacing.md,
   },
   emptyTitle: {
-    fontSize: 18,
-    fontWeight: 'bold',
-    color: '#333',
-    marginBottom: 8,
+    fontSize: theme.fontSize.xl,
+    fontWeight: theme.fontWeight.bold,
+    color: theme.colors.text,
+    marginBottom: theme.spacing.sm,
   },
   emptySubtitle: {
-    fontSize: 14,
-    color: '#666',
+    fontSize: theme.fontSize.sm,
+    color: theme.colors.textSecondary,
     textAlign: 'center',
   },
   recordCard: {
-    backgroundColor: '#fff',
-    marginHorizontal: 16,
-    marginBottom: 8,
-    padding: 16,
-    borderRadius: 8,
-    elevation: 1,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 1 },
-    shadowOpacity: 0.1,
-    shadowRadius: 2,
+    backgroundColor: theme.colors.card,
+    marginHorizontal: theme.spacing.md,
+    marginBottom: theme.spacing.sm,
+    padding: theme.spacing.md,
+    borderRadius: theme.borderRadius.md,
+    borderWidth: 1,
+    borderColor: theme.colors.border,
+    ...theme.shadows.small,
   },
   recordHeader: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    marginBottom: 8,
+    marginBottom: theme.spacing.xs,
   },
   recordDate: {
-    fontSize: 16,
-    fontWeight: '600',
-    color: '#333',
+    fontSize: theme.fontSize.md,
+    fontWeight: theme.fontWeight.semibold,
+    color: theme.colors.text,
   },
   statusBadge: {
     flexDirection: 'row',
     alignItems: 'center',
-    paddingHorizontal: 8,
-    paddingVertical: 4,
-    borderRadius: 12,
+    paddingHorizontal: theme.spacing.sm,
+    paddingVertical: theme.spacing.xs,
+    borderRadius: theme.borderRadius.xl,
   },
   statusIcon: {
-    marginRight: 4,
+    marginRight: theme.spacing.xs,
   },
   statusText: {
-    color: '#fff',
-    fontSize: 12,
-    fontWeight: '600',
+    color: theme.colors.white,
+    fontSize: theme.fontSize.xs,
+    fontWeight: theme.fontWeight.semibold,
   },
   markedBy: {
-    fontSize: 14,
-    color: '#666',
-    marginBottom: 4,
+    fontSize: theme.fontSize.sm,
+    color: theme.colors.textSecondary,
+    marginBottom: theme.spacing.xs,
   },
   markedAt: {
-    fontSize: 12,
-    color: '#999',
+    fontSize: theme.fontSize.xs,
+    color: theme.colors.textMuted,
   },
 });

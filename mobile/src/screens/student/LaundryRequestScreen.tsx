@@ -6,14 +6,16 @@ import {
   TouchableOpacity,
   StyleSheet,
   RefreshControl,
+  Alert,
   Modal,
   TextInput,
-  Alert,
 } from 'react-native';
 import { useAuthStore } from '../../store/auth.store';
 import { apiService } from '../../services/api.service';
 import { APP_CONFIG } from '../../config/app.config';
 import { format } from 'date-fns';
+import Ionicons from 'react-native-vector-icons/Ionicons';
+import { theme } from '../../theme/theme';
 
 interface LaundryRequest {
   id: number;
@@ -152,30 +154,30 @@ export const LaundryRequestScreen = ({ navigation }: any) => {
   const getStatusColor = (status: string) => {
     switch (status) {
       case 'requested':
-        return '#FF9800';
+        return theme.colors.warning;
       case 'processing':
-        return '#2196F3';
+        return theme.colors.info;
       case 'ready':
-        return '#4CAF50';
+        return theme.colors.success;
       case 'completed':
-        return '#9E9E9E';
+        return theme.colors.textSecondary;
       default:
-        return '#999';
+        return theme.colors.textSecondary;
     }
   };
 
   const getStatusIcon = (status: string) => {
     switch (status) {
       case 'requested':
-        return '🟡';
+        return 'time-outline';
       case 'processing':
-        return '🔵';
+        return 'cart-outline';
       case 'ready':
-        return '🟢';
+        return 'refresh-outline';
       case 'completed':
-        return '✅';
+        return 'checkmark-circle';
       default:
-        return '⚪';
+        return 'help-circle-outline';
     }
   };
 
@@ -205,13 +207,15 @@ export const LaundryRequestScreen = ({ navigation }: any) => {
         <TouchableOpacity
           style={styles.backButton}
           onPress={() => navigation.goBack()}>
-          <Text style={styles.backButtonText}>← Back</Text>
+          <Ionicons name="arrow-back" size={20} color={theme.colors.white} />
+          <Text style={styles.backButtonText}>Back</Text>
         </TouchableOpacity>
         <Text style={styles.headerTitle}>Laundry Service</Text>
         <TouchableOpacity
-          style={styles.newRequestButton}
+          style={styles.createButton}
           onPress={() => setShowCreateModal(true)}>
-          <Text style={styles.newRequestButtonText}>+ New</Text>
+          <Ionicons name="add" size={18} color={theme.colors.primary} />
+          <Text style={styles.createButtonText}>New</Text>
         </TouchableOpacity>
       </View>
 
@@ -257,7 +261,12 @@ export const LaundryRequestScreen = ({ navigation }: any) => {
                       styles.statusBadge,
                       { backgroundColor: getStatusColor(request.status) },
                     ]}>
-                    <Text style={styles.statusIcon}>{getStatusIcon(request.status)}</Text>
+                    <Ionicons
+                      name={getStatusIcon(request.status)}
+                      size={16}
+                      color={theme.colors.white}
+                      style={styles.statusIcon}
+                    />
                     <Text style={styles.statusText}>
                       {request.status.toUpperCase()}
                     </Text>
@@ -268,22 +277,62 @@ export const LaundryRequestScreen = ({ navigation }: any) => {
                   <Text style={styles.itemsTitle}>Items:</Text>
                   <View style={styles.itemsGrid}>
                     {request.item_counts.shirts > 0 && (
-                      <Text style={styles.itemText}>👕 {request.item_counts.shirts} Shirts</Text>
+                      <Text style={styles.itemText}>
+                        <Ionicons
+                          name="shirt-outline"
+                          size={16}
+                          color={theme.colors.textSecondary}
+                          style={styles.itemIcon}
+                        />
+                        {request.item_counts.shirts} Shirts
+                      </Text>
                     )}
                     {request.item_counts.pants > 0 && (
-                      <Text style={styles.itemText}>👖 {request.item_counts.pants} Pants</Text>
+                      <Text style={styles.itemText}>
+                        <Ionicons
+                          name="trail-sign-outline"
+                          size={16}
+                          color={theme.colors.textSecondary}
+                          style={styles.itemIcon}
+                        />
+                        {request.item_counts.pants} Pants
+                      </Text>
                     )}
                     {request.item_counts.towels > 0 && (
-                      <Text style={styles.itemText}>🧺 {request.item_counts.towels} Towels</Text>
+                      <Text style={styles.itemText}>
+                        <Ionicons
+                          name="shirt-outline"
+                          size={16}
+                          color={theme.colors.textSecondary}
+                          style={styles.itemIcon}
+                        />
+                        {request.item_counts.towels} Towels
+                      </Text>
                     )}
                     {request.item_counts.bedsheets > 0 && (
-                      <Text style={styles.itemText}>🛏️ {request.item_counts.bedsheets} Bedsheets</Text>
+                      <Text style={styles.itemText}>
+                        <Ionicons
+                          name="bed-outline"
+                          size={16}
+                          color={theme.colors.textSecondary}
+                          style={styles.itemIcon}
+                        />
+                        {request.item_counts.bedsheets} Bedsheets
+                      </Text>
                     )}
                     {request.item_counts.others > 0 && (
-                      <Text style={styles.itemText}>📦 {request.item_counts.others} Others</Text>
+                      <Text style={styles.itemText}>
+                        <Ionicons
+                          name="cube-outline"
+                          size={16}
+                          color={theme.colors.textSecondary}
+                          style={styles.itemIcon}
+                        />
+                        {request.item_counts.others} Others
+                      </Text>
                     )}
                   </View>
-                  <Text style={styles.weightText}>
+                  <Text style={styles.totalWeight}>
                     Total Weight: {request.total_weight} kg
                   </Text>
                 </View>
@@ -319,7 +368,12 @@ export const LaundryRequestScreen = ({ navigation }: any) => {
                       styles.statusBadge,
                       { backgroundColor: getStatusColor(request.status) },
                     ]}>
-                    <Text style={styles.statusIcon}>{getStatusIcon(request.status)}</Text>
+                    <Ionicons
+                      name={getStatusIcon(request.status)}
+                      size={16}
+                      color={theme.colors.white}
+                      style={styles.statusIcon}
+                    />
                     <Text style={styles.statusText}>COMPLETED</Text>
                   </View>
                 </View>
@@ -328,44 +382,188 @@ export const LaundryRequestScreen = ({ navigation }: any) => {
                   <Text style={styles.itemsTitle}>Items:</Text>
                   <View style={styles.itemsGrid}>
                     {request.item_counts.shirts > 0 && (
-                      <Text style={styles.itemText}>👕 {request.item_counts.shirts}</Text>
+                      <Text style={styles.itemText}>
+                        <Ionicons
+                          name="shirt-outline"
+                          size={16}
+                          color={theme.colors.textSecondary}
+                          style={styles.itemIcon}
+                        />
+                        {request.item_counts.shirts}
+                      </Text>
                     )}
                     {request.item_counts.pants > 0 && (
-                      <Text style={styles.itemText}>👖 {request.item_counts.pants}</Text>
+                      <Text style={styles.itemText}>
+                        <Ionicons
+                          name="trail-sign-outline"
+                          size={16}
+                          color={theme.colors.textSecondary}
+                          style={styles.itemIcon}
+                        />
+                        {request.item_counts.pants}
+                      </Text>
                     )}
                     {request.item_counts.towels > 0 && (
-                      <Text style={styles.itemText}>🧺 {request.item_counts.towels}</Text>
+                      <Text style={styles.itemText}>
+                        <Ionicons
+                          name="shirt-outline"
+                          size={16}
+                          color={theme.colors.textSecondary}
+                          style={styles.itemIcon}
+                        />
+                        {request.item_counts.towels}
+                      </Text>
                     )}
                     {request.item_counts.bedsheets > 0 && (
-                      <Text style={styles.itemText}>🛏️ {request.item_counts.bedsheets}</Text>
+                      <Text style={styles.itemText}>
+                        <Ionicons
+                          name="bed-outline"
+                          size={16}
+                          color={theme.colors.textSecondary}
+                          style={styles.itemIcon}
+                        />
+                        {request.item_counts.bedsheets}
+                      </Text>
                     )}
                     {request.item_counts.others > 0 && (
-                      <Text style={styles.itemText}>📦 {request.item_counts.others}</Text>
+                      <Text style={styles.itemText}>
+                        <Ionicons
+                          name="cube-outline"
+                          size={16}
+                          color={theme.colors.textSecondary}
+                          style={styles.itemIcon}
+                        />
+                        {request.item_counts.others}
+                      </Text>
                     )}
                   </View>
                 </View>
 
                 {request.handover_note && (
-                  <Text style={styles.noteText}>Note: {request.handover_note}</Text>
+                  <Text style={styles.handoverNote}>Note: {request.handover_note}</Text>
                 )}
               </View>
             ))}
           </View>
         )}
 
-        {requests.length === 0 && (
+        {requests.length === 0 ? (
           <View style={styles.emptyState}>
-            <Text style={styles.emptyIcon}>🧺</Text>
+            <Ionicons
+              name="shirt-outline"
+              size={64}
+              color={theme.colors.textSecondary}
+              style={styles.emptyIcon}
+            />
             <Text style={styles.emptyTitle}>No Laundry Requests</Text>
             <Text style={styles.emptySubtitle}>
-              You haven't submitted any laundry requests yet
+              Your laundry service requests will appear here
             </Text>
             <TouchableOpacity
               style={styles.emptyButton}
               onPress={() => setShowCreateModal(true)}>
-              <Text style={styles.emptyButtonText}>Create First Request</Text>
+              <Text style={styles.emptyButtonText}>Request Pickup</Text>
             </TouchableOpacity>
           </View>
+        ) : (
+          requests.map((request) => (
+            <View key={request.id} style={styles.requestCard}>
+              <View style={styles.requestHeader}>
+                <View style={styles.requestInfo}>
+                  <Ionicons
+                    name="basket-outline"
+                    size={20}
+                    color={theme.colors.primary}
+                    style={styles.requestIcon}
+                  />
+                  <View>
+                    <Text style={styles.requestTitle}>{request.type}</Text>
+                    <Text style={styles.requestSubtitle}>{request.service_name}</Text>
+                  </View>
+                </View>
+                <View
+                  style={[
+                    styles.statusBadge,
+                    { backgroundColor: getStatusColor(request.status) },
+                  ]}>
+                  <Ionicons
+                    name={getStatusIcon(request.status)}
+                    size={16}
+                    color={theme.colors.white}
+                    style={styles.statusIcon}
+                  />
+                  <Text style={styles.statusText}>
+                    {request.status.toUpperCase()}
+                  </Text>
+                </View>
+              </View>
+
+              <View style={styles.itemsContainer}>
+                <Text style={styles.itemsTitle}>Items:</Text>
+                <View style={styles.itemsGrid}>
+                  {request.item_counts.shirts > 0 && (
+                    <Text style={styles.itemText}>
+                      <Ionicons
+                        name="shirt-outline"
+                        size={16}
+                        color={theme.colors.textSecondary}
+                        style={styles.itemIcon}
+                      />
+                      {request.item_counts.shirts}
+                    </Text>
+                  )}
+                  {request.item_counts.pants > 0 && (
+                    <Text style={styles.itemText}>
+                      <Ionicons
+                        name="trail-sign-outline"
+                        size={16}
+                        color={theme.colors.textSecondary}
+                        style={styles.itemIcon}
+                      />
+                      {request.item_counts.pants}
+                    </Text>
+                  )}
+                  {request.item_counts.towels > 0 && (
+                    <Text style={styles.itemText}>
+                      <Ionicons
+                        name="shirt-outline"
+                        size={16}
+                        color={theme.colors.textSecondary}
+                        style={styles.itemIcon}
+                      />
+                      {request.item_counts.towels}
+                    </Text>
+                  )}
+                  {request.item_counts.bedsheets > 0 && (
+                    <Text style={styles.itemText}>
+                      <Ionicons
+                        name="bed-outline"
+                        size={16}
+                        color={theme.colors.textSecondary}
+                        style={styles.itemIcon}
+                      />
+                      {request.item_counts.bedsheets}
+                    </Text>
+                  )}
+                  {request.item_counts.others > 0 && (
+                    <Text style={styles.itemText}>
+                      <Ionicons
+                        name="cube-outline"
+                        size={16}
+                        color={theme.colors.textSecondary}
+                        style={styles.itemIcon}
+                      />
+                      {request.item_counts.others}
+                    </Text>
+                  )}
+                </View>
+              </View>
+
+              {request.handover_note && (
+                <Text style={styles.handoverNote}>Note: {request.handover_note}</Text>
+              )}
+            </View>
+          ))
         )}
       </ScrollView>
 
@@ -379,7 +577,7 @@ export const LaundryRequestScreen = ({ navigation }: any) => {
           <View style={styles.modalHeader}>
             <Text style={styles.modalTitle}>New Laundry Request</Text>
             <TouchableOpacity onPress={() => setShowCreateModal(false)}>
-              <Text style={styles.modalClose}>✕</Text>
+              <Ionicons name="close" size={24} color={theme.colors.textSecondary} />
             </TouchableOpacity>
           </View>
 
@@ -389,101 +587,121 @@ export const LaundryRequestScreen = ({ navigation }: any) => {
             </Text>
 
             {/* Item Counters */}
-            <View style={styles.counterContainer}>
-              <View style={styles.counterRow}>
-                <Text style={styles.counterLabel}>👕 Shirts</Text>
+            <View style={styles.formSection}>
+              <Text style={styles.sectionLabel}>Item Counts</Text>
+              <View style={styles.countRow}>
+                <Text style={styles.counterLabel}>
+                  <Ionicons name="shirt-outline" size={16} color={theme.colors.textSecondary} style={styles.itemIcon} />
+                  {' '}Shirts
+                </Text>
                 <View style={styles.counterControls}>
                   <TouchableOpacity
                     style={styles.counterButton}
                     onPress={() => decrementItem('shirts')}>
-                    <Text style={styles.counterButtonText}>−</Text>
+                    <Ionicons name="remove-outline" size={18} color={theme.colors.text} />
                   </TouchableOpacity>
                   <Text style={styles.counterValue}>{newRequest.shirts}</Text>
                   <TouchableOpacity
                     style={styles.counterButton}
                     onPress={() => incrementItem('shirts')}>
-                    <Text style={styles.counterButtonText}>+</Text>
+                    <Ionicons name="add-outline" size={18} color={theme.colors.text} />
                   </TouchableOpacity>
                 </View>
               </View>
-
-              <View style={styles.counterRow}>
-                <Text style={styles.counterLabel}>👖 Pants</Text>
+              <View style={styles.countRow}>
+                <Text style={styles.counterLabel}>
+                  <Ionicons name="trail-sign-outline" size={16} color={theme.colors.textSecondary} style={styles.itemIcon} />
+                  {' '}Pants
+                </Text>
                 <View style={styles.counterControls}>
                   <TouchableOpacity
                     style={styles.counterButton}
                     onPress={() => decrementItem('pants')}>
-                    <Text style={styles.counterButtonText}>−</Text>
+                    <Ionicons name="remove-outline" size={18} color={theme.colors.text} />
                   </TouchableOpacity>
                   <Text style={styles.counterValue}>{newRequest.pants}</Text>
                   <TouchableOpacity
                     style={styles.counterButton}
                     onPress={() => incrementItem('pants')}>
-                    <Text style={styles.counterButtonText}>+</Text>
+                    <Ionicons name="add-outline" size={18} color={theme.colors.text} />
                   </TouchableOpacity>
                 </View>
               </View>
-
-              <View style={styles.counterRow}>
-                <Text style={styles.counterLabel}>🧺 Towels</Text>
+              <View style={styles.countRow}>
+                <Text style={styles.counterLabel}>
+                  <Ionicons name="shirt-outline" size={16} color={theme.colors.textSecondary} style={styles.itemIcon} />
+                  {' '}Towels
+                </Text>
                 <View style={styles.counterControls}>
                   <TouchableOpacity
                     style={styles.counterButton}
                     onPress={() => decrementItem('towels')}>
-                    <Text style={styles.counterButtonText}>−</Text>
+                    <Ionicons name="remove-outline" size={18} color={theme.colors.text} />
                   </TouchableOpacity>
                   <Text style={styles.counterValue}>{newRequest.towels}</Text>
                   <TouchableOpacity
                     style={styles.counterButton}
                     onPress={() => incrementItem('towels')}>
-                    <Text style={styles.counterButtonText}>+</Text>
+                    <Ionicons name="add-outline" size={18} color={theme.colors.text} />
                   </TouchableOpacity>
                 </View>
               </View>
-
-              <View style={styles.counterRow}>
-                <Text style={styles.counterLabel}>🛏️ Bedsheets</Text>
+              <View style={styles.countRow}>
+                <Text style={styles.counterLabel}>
+                  <Ionicons name="bed-outline" size={16} color={theme.colors.textSecondary} style={styles.itemIcon} />
+                  {' '}Bedsheets
+                </Text>
                 <View style={styles.counterControls}>
                   <TouchableOpacity
                     style={styles.counterButton}
                     onPress={() => decrementItem('bedsheets')}>
-                    <Text style={styles.counterButtonText}>−</Text>
+                    <Ionicons name="remove-outline" size={18} color={theme.colors.text} />
                   </TouchableOpacity>
                   <Text style={styles.counterValue}>{newRequest.bedsheets}</Text>
                   <TouchableOpacity
                     style={styles.counterButton}
                     onPress={() => incrementItem('bedsheets')}>
-                    <Text style={styles.counterButtonText}>+</Text>
+                    <Ionicons name="add-outline" size={18} color={theme.colors.text} />
                   </TouchableOpacity>
                 </View>
               </View>
-
-              <View style={styles.counterRow}>
-                <Text style={styles.counterLabel}>📦 Others</Text>
+              <View style={styles.countRow}>
+                <Text style={styles.counterLabel}>
+                  <Ionicons name="cube-outline" size={16} color={theme.colors.textSecondary} style={styles.itemIcon} />
+                  {' '}Others
+                </Text>
                 <View style={styles.counterControls}>
                   <TouchableOpacity
                     style={styles.counterButton}
                     onPress={() => decrementItem('others')}>
-                    <Text style={styles.counterButtonText}>−</Text>
+                    <Ionicons name="remove-outline" size={18} color={theme.colors.text} />
                   </TouchableOpacity>
                   <Text style={styles.counterValue}>{newRequest.others}</Text>
                   <TouchableOpacity
                     style={styles.counterButton}
                     onPress={() => incrementItem('others')}>
-                    <Text style={styles.counterButtonText}>+</Text>
+                    <Ionicons name="add-outline" size={18} color={theme.colors.text} />
                   </TouchableOpacity>
                 </View>
               </View>
+            </View>
 
-              <View style={styles.counterRow}>
-                <Text style={styles.counterLabel}>⚖️ Total Weight (kg)</Text>
+            {/* Total Weight */}
+            <View style={styles.formSection}>
+              <Text style={styles.sectionLabel}>Total Weight (kg)</Text>
+              <View style={styles.countRow}>
                 <View style={styles.counterControls}>
                   <TouchableOpacity
                     style={styles.counterButton}
                     onPress={() => decrementItem('total_weight')}>
                     <Text style={styles.counterButtonText}>−</Text>
                   </TouchableOpacity>
-                  <Text style={styles.counterValue}>{newRequest.total_weight.toFixed(1)}</Text>
+                  <TextInput
+                    style={styles.counterValue}
+                    keyboardType="numeric"
+                    value={newRequest.total_weight.toFixed(1)}
+                    editable={false}
+                  />
                   <TouchableOpacity
                     style={styles.counterButton}
                     onPress={() => incrementItem('total_weight')}>
@@ -508,82 +726,90 @@ export const LaundryRequestScreen = ({ navigation }: any) => {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#f5f5f5',
+    backgroundColor: theme.colors.background,
   },
   header: {
-    backgroundColor: '#4CAF50',
-    padding: 20,
-    paddingTop: 60,
+    backgroundColor: theme.colors.primary,
+    padding: theme.spacing.lg,
+    paddingTop: theme.spacing.xl * 2,
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
   },
   backButton: {
-    padding: 8,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: theme.spacing.xs,
+    padding: theme.spacing.sm,
   },
   backButtonText: {
-    color: '#fff',
-    fontSize: 16,
-    fontWeight: '600',
+    color: theme.colors.white,
+    fontSize: theme.fontSize.md,
+    fontWeight: theme.fontWeight.semibold,
   },
   headerTitle: {
-    color: '#fff',
-    fontSize: 20,
-    fontWeight: 'bold',
+    color: theme.colors.white,
+    fontSize: theme.fontSize.xl,
+    fontWeight: theme.fontWeight.bold,
   },
-  newRequestButton: {
-    backgroundColor: 'rgba(255,255,255,0.2)',
-    paddingHorizontal: 16,
-    paddingVertical: 8,
-    borderRadius: 8,
+  createButton: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: theme.spacing.xs,
+    backgroundColor: theme.colors.white,
+    paddingHorizontal: theme.spacing.lg,
+    paddingVertical: theme.spacing.sm,
+    borderRadius: theme.borderRadius.md,
   },
-  newRequestButtonText: {
-    color: '#fff',
-    fontSize: 16,
-    fontWeight: '600',
+  createButtonText: {
+    color: theme.colors.primary,
+    fontSize: theme.fontSize.md,
+    fontWeight: theme.fontWeight.semibold,
   },
   content: {
     flex: 1,
-    padding: 16,
+    padding: theme.spacing.md,
   },
   infoBanner: {
-    backgroundColor: '#E3F2FD',
-    borderRadius: 12,
-    padding: 16,
     flexDirection: 'row',
-    marginBottom: 20,
+    alignItems: 'center',
+    backgroundColor: theme.colors.surface,
+    padding: theme.spacing.md,
+    borderRadius: theme.borderRadius.lg,
+    marginBottom: theme.spacing.lg,
+    borderWidth: 1,
+    borderColor: theme.colors.border,
+    ...theme.shadows.small,
   },
   infoIcon: {
-    fontSize: 24,
-    marginRight: 12,
+    fontSize: theme.fontSize.xl,
+    marginRight: theme.spacing.md,
   },
   infoContent: {
     flex: 1,
+    gap: theme.spacing.xs,
   },
   infoText: {
-    fontSize: 13,
-    color: '#1976D2',
-    marginBottom: 4,
+    fontSize: theme.fontSize.sm,
+    color: theme.colors.textSecondary,
   },
   section: {
-    marginBottom: 20,
+    marginBottom: theme.spacing.lg,
   },
   sectionTitle: {
-    fontSize: 18,
-    fontWeight: 'bold',
-    color: '#333',
-    marginBottom: 12,
+    fontSize: theme.fontSize.xl,
+    fontWeight: theme.fontWeight.bold,
+    color: theme.colors.text,
+    marginBottom: theme.spacing.sm,
   },
   requestCard: {
-    backgroundColor: '#fff',
-    borderRadius: 12,
-    padding: 16,
-    marginBottom: 12,
-    elevation: 2,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.1,
-    shadowRadius: 4,
+    backgroundColor: theme.colors.card,
+    borderRadius: theme.borderRadius.lg,
+    padding: theme.spacing.md,
+    marginBottom: theme.spacing.md,
+    borderWidth: 1,
+    borderColor: theme.colors.border,
+    ...theme.shadows.small,
   },
   completedCard: {
     opacity: 0.7,
@@ -592,207 +818,239 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    marginBottom: 12,
-    paddingBottom: 12,
-    borderBottomWidth: 1,
-    borderBottomColor: '#f0f0f0',
+    marginBottom: theme.spacing.sm,
+  },
+  requestInfo: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: theme.spacing.xs,
+  },
+  requestIcon: {
+    marginRight: theme.spacing.xs,
   },
   requestNumber: {
-    fontSize: 18,
-    fontWeight: 'bold',
-    color: '#333',
+    fontSize: theme.fontSize.lg,
+    fontWeight: theme.fontWeight.semibold,
+    color: theme.colors.text,
   },
   requestDate: {
-    fontSize: 12,
-    color: '#666',
-    marginTop: 4,
+    fontSize: theme.fontSize.sm,
+    color: theme.colors.textSecondary,
+  },
+  requestTitle: {
+    fontSize: theme.fontSize.md,
+    fontWeight: theme.fontWeight.bold,
+    color: theme.colors.text,
+  },
+  requestSubtitle: {
+    fontSize: theme.fontSize.sm,
+    color: theme.colors.textSecondary,
+    marginTop: theme.spacing.xs,
   },
   statusBadge: {
     flexDirection: 'row',
     alignItems: 'center',
-    paddingHorizontal: 12,
-    paddingVertical: 6,
-    borderRadius: 12,
-    gap: 4,
+    paddingHorizontal: theme.spacing.sm,
+    paddingVertical: theme.spacing.xs,
+    borderRadius: theme.borderRadius.xl,
   },
   statusIcon: {
-    fontSize: 12,
+    marginRight: theme.spacing.xs,
   },
   statusText: {
-    color: '#fff',
-    fontSize: 10,
-    fontWeight: '600',
+    color: theme.colors.white,
+    fontSize: theme.fontSize.xs,
+    fontWeight: theme.fontWeight.semibold,
   },
   itemsContainer: {
-    marginBottom: 12,
+    marginTop: theme.spacing.sm,
   },
   itemsTitle: {
-    fontSize: 14,
-    fontWeight: '600',
-    color: '#666',
-    marginBottom: 8,
+    fontSize: theme.fontSize.md,
+    fontWeight: theme.fontWeight.semibold,
+    color: theme.colors.text,
+    marginBottom: theme.spacing.xs,
   },
   itemsGrid: {
     flexDirection: 'row',
     flexWrap: 'wrap',
-    gap: 8,
-    marginBottom: 8,
+    gap: theme.spacing.sm,
   },
   itemText: {
-    fontSize: 14,
-    color: '#333',
-    backgroundColor: '#f9f9f9',
-    paddingHorizontal: 12,
-    paddingVertical: 6,
-    borderRadius: 8,
+    fontSize: theme.fontSize.sm,
+    color: theme.colors.textSecondary,
   },
-  weightText: {
-    fontSize: 14,
-    fontWeight: '600',
-    color: '#4CAF50',
+  itemIcon: {
+    marginRight: theme.spacing.xs,
+  },
+  totalWeight: {
+    fontSize: theme.fontSize.sm,
+    color: theme.colors.text,
+    marginTop: theme.spacing.sm,
+  },
+  handoverNote: {
+    marginTop: theme.spacing.sm,
+    paddingTop: theme.spacing.sm,
+    borderTopWidth: 1,
+    borderTopColor: theme.colors.divider,
+    fontSize: theme.fontSize.sm,
+    color: theme.colors.textSecondary,
   },
   readyBanner: {
-    backgroundColor: '#E8F5E9',
-    borderRadius: 8,
-    padding: 12,
+    backgroundColor: theme.colors.successLight,
+    borderRadius: theme.borderRadius.md,
+    padding: theme.spacing.sm,
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 12,
+    gap: theme.spacing.xs,
+    marginTop: theme.spacing.sm,
   },
   readyIcon: {
-    fontSize: 24,
+    fontSize: theme.fontSize.lg,
   },
   readyText: {
-    fontSize: 14,
-    fontWeight: '600',
-    color: '#4CAF50',
+    fontSize: theme.fontSize.sm,
+    fontWeight: theme.fontWeight.semibold,
+    color: theme.colors.success,
     flex: 1,
   },
   noteText: {
-    fontSize: 13,
-    color: '#666',
+    fontSize: theme.fontSize.sm,
+    color: theme.colors.textSecondary,
     fontStyle: 'italic',
-    marginTop: 8,
-    paddingTop: 8,
+    marginTop: theme.spacing.sm,
+    paddingTop: theme.spacing.sm,
     borderTopWidth: 1,
-    borderTopColor: '#f0f0f0',
+    borderTopColor: theme.colors.divider,
   },
   emptyState: {
-    backgroundColor: '#fff',
-    borderRadius: 12,
-    padding: 40,
+    backgroundColor: theme.colors.white,
+    borderRadius: theme.borderRadius.lg,
+    padding: theme.spacing.xl,
     alignItems: 'center',
+    ...theme.shadows.small,
   },
   emptyIcon: {
-    fontSize: 64,
-    marginBottom: 16,
+    marginBottom: theme.spacing.md,
   },
   emptyTitle: {
-    fontSize: 20,
-    fontWeight: 'bold',
-    color: '#333',
-    marginBottom: 8,
+    fontSize: theme.fontSize.xl,
+    fontWeight: theme.fontWeight.bold,
+    color: theme.colors.text,
+    marginBottom: theme.spacing.xs,
   },
   emptySubtitle: {
-    fontSize: 14,
-    color: '#666',
+    fontSize: theme.fontSize.md,
+    color: theme.colors.textSecondary,
     textAlign: 'center',
-    marginBottom: 24,
+    marginBottom: theme.spacing.lg,
   },
   emptyButton: {
-    backgroundColor: '#4CAF50',
-    paddingHorizontal: 24,
-    paddingVertical: 12,
-    borderRadius: 8,
+    backgroundColor: theme.colors.primary,
+    paddingHorizontal: theme.spacing.lg,
+    paddingVertical: theme.spacing.md,
+    borderRadius: theme.borderRadius.md,
   },
   emptyButtonText: {
-    color: '#fff',
-    fontSize: 16,
-    fontWeight: '600',
+    color: theme.colors.white,
+    fontSize: theme.fontSize.md,
+    fontWeight: theme.fontWeight.semibold,
   },
   modalContainer: {
     flex: 1,
-    backgroundColor: '#fff',
+    backgroundColor: theme.colors.card,
   },
   modalHeader: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    padding: 20,
-    paddingTop: 60,
+    padding: theme.spacing.lg,
+    paddingTop: theme.spacing.xl * 2,
     borderBottomWidth: 1,
-    borderBottomColor: '#eee',
+    borderBottomColor: theme.colors.divider,
   },
   modalTitle: {
-    fontSize: 20,
-    fontWeight: 'bold',
-    color: '#333',
+    fontSize: theme.fontSize.xl,
+    fontWeight: theme.fontWeight.bold,
+    color: theme.colors.text,
   },
   modalClose: {
     fontSize: 28,
-    color: '#666',
+    color: theme.colors.textSecondary,
   },
   modalContent: {
     flex: 1,
-    padding: 20,
+    padding: theme.spacing.lg,
   },
   modalSubtitle: {
-    fontSize: 14,
-    color: '#666',
-    marginBottom: 20,
+    fontSize: theme.fontSize.md,
+    color: theme.colors.textSecondary,
+    marginBottom: theme.spacing.lg,
   },
-  counterContainer: {
-    gap: 16,
-    marginBottom: 24,
+  formSection: {
+    marginBottom: theme.spacing.lg,
   },
-  counterRow: {
+  sectionLabel: {
+    fontSize: theme.fontSize.md,
+    fontWeight: theme.fontWeight.semibold,
+    color: theme.colors.text,
+    marginBottom: theme.spacing.sm,
+  },
+  countRow: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    backgroundColor: '#f9f9f9',
-    padding: 16,
-    borderRadius: 12,
+    marginBottom: theme.spacing.sm,
   },
   counterLabel: {
-    fontSize: 16,
-    fontWeight: '500',
-    color: '#333',
+    fontSize: theme.fontSize.sm,
+    color: theme.colors.textSecondary,
+    flexDirection: 'row',
+    alignItems: 'center',
   },
   counterControls: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 16,
+    gap: theme.spacing.xs,
   },
   counterButton: {
-    backgroundColor: '#4CAF50',
-    width: 36,
-    height: 36,
-    borderRadius: 18,
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
-  counterButtonText: {
-    color: '#fff',
-    fontSize: 20,
-    fontWeight: 'bold',
+    backgroundColor: theme.colors.surface,
+    borderRadius: theme.borderRadius.md,
+    padding: theme.spacing.xs,
+    borderWidth: 1,
+    borderColor: theme.colors.border,
   },
   counterValue: {
-    fontSize: 18,
-    fontWeight: 'bold',
-    color: '#333',
-    minWidth: 40,
+    fontSize: theme.fontSize.md,
+    color: theme.colors.text,
+    width: 32,
     textAlign: 'center',
   },
+  weightInput: {
+    borderWidth: 1,
+    borderColor: theme.colors.border,
+    borderRadius: theme.borderRadius.md,
+    padding: theme.spacing.sm,
+    fontSize: theme.fontSize.md,
+    color: theme.colors.text,
+    backgroundColor: theme.colors.white,
+    marginTop: theme.spacing.sm,
+  },
   submitButton: {
-    backgroundColor: '#4CAF50',
-    padding: 16,
-    borderRadius: 8,
+    backgroundColor: theme.colors.primary,
+    padding: theme.spacing.md,
+    borderRadius: theme.borderRadius.md,
     alignItems: 'center',
-    marginBottom: 20,
+    marginTop: theme.spacing.lg,
   },
   submitButtonText: {
-    color: '#fff',
-    fontSize: 16,
-    fontWeight: '600',
+    color: theme.colors.white,
+    fontSize: theme.fontSize.md,
+    fontWeight: theme.fontWeight.semibold,
+  },
+  counterButtonText: {
+    color: theme.colors.white,
+    fontSize: 20,
+    fontWeight: 'bold',
   },
 });

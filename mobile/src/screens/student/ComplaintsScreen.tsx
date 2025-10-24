@@ -7,7 +7,6 @@ import {
   StyleSheet,
   RefreshControl,
   Modal,
-  TextInput,
   Alert,
 } from 'react-native';
 import { useAuthStore } from '../../store/auth.store';
@@ -15,6 +14,10 @@ import { apiService } from '../../services/api.service';
 import { Complaint } from '../../types';
 import { APP_CONFIG } from '../../config/app.config';
 import { format } from 'date-fns';
+import { StatusBadge, FormInput, Card, CardContent, ComplaintSkeleton, EmptyState } from '../../components';
+import Ionicons from 'react-native-vector-icons/Ionicons';
+import { theme } from '../../theme/theme';
+import { hapticService } from '../../services/haptic.service';
 
 export const ComplaintsScreen = ({ navigation }: any) => {
   const { user } = useAuthStore();
@@ -100,6 +103,7 @@ export const ComplaintsScreen = ({ navigation }: any) => {
         description: newComplaint.description.trim(),
       });
 
+      hapticService.onSuccess();
       Alert.alert('Success', 'Complaint submitted successfully');
       setShowCreateModal(false);
       setNewComplaint({
@@ -108,52 +112,11 @@ export const ComplaintsScreen = ({ navigation }: any) => {
       });
       fetchComplaints();
     } catch (error) {
+      hapticService.onError();
       Alert.alert('Error', 'Failed to submit complaint');
     }
   };
 
-  const getStatusColor = (status: string) => {
-    switch (status) {
-      case 'pending':
-        return '#FF9800';
-      case 'in_progress':
-        return '#2196F3';
-      case 'resolved':
-        return '#4CAF50';
-      case 'closed':
-        return '#9E9E9E';
-      default:
-        return '#999';
-    }
-  };
-
-  const getPriorityColor = (priority: string) => {
-    switch (priority) {
-      case 'high':
-        return '#f44336';
-      case 'medium':
-        return '#FF9800';
-      case 'low':
-        return '#4CAF50';
-      default:
-        return '#999';
-    }
-  };
-
-  const getStatusIcon = (status: string) => {
-    switch (status) {
-      case 'pending':
-        return '⏳';
-      case 'in_progress':
-        return '🔧';
-      case 'resolved':
-        return '✅';
-      case 'closed':
-        return '🏁';
-      default:
-        return '📝';
-    }
-  };
 
   return (
     <View style={styles.container}>
@@ -161,14 +124,22 @@ export const ComplaintsScreen = ({ navigation }: any) => {
       <View style={styles.header}>
         <TouchableOpacity
           style={styles.backButton}
-          onPress={() => navigation.goBack()}>
-          <Text style={styles.backButtonText}>← Back</Text>
+          onPress={() => {
+            hapticService.onButtonPress();
+            navigation.goBack();
+          }}>
+          <Ionicons name="arrow-back" size={20} color={theme.colors.white} />
+          <Text style={styles.backButtonText}>Back</Text>
         </TouchableOpacity>
         <Text style={styles.headerTitle}>Complaints</Text>
         <TouchableOpacity
           style={styles.createButton}
-          onPress={() => setShowCreateModal(true)}>
-          <Text style={styles.createButtonText}>+ New</Text>
+          onPress={() => {
+            hapticService.onButtonPress();
+            setShowCreateModal(true);
+          }}>
+          <Ionicons name="add" size={18} color={theme.colors.primary} />
+          <Text style={styles.createButtonText}>New</Text>
         </TouchableOpacity>
       </View>
 
@@ -178,68 +149,67 @@ export const ComplaintsScreen = ({ navigation }: any) => {
         refreshControl={
           <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
         }>
-        {complaints.length === 0 ? (
-          <View style={styles.emptyState}>
-            <Text style={styles.emptyIcon}>📝</Text>
-            <Text style={styles.emptyTitle}>No Complaints</Text>
-            <Text style={styles.emptySubtitle}>
-              You haven't submitted any complaints yet
-            </Text>
-            <TouchableOpacity
-              style={styles.emptyButton}
-              onPress={() => setShowCreateModal(true)}>
-              <Text style={styles.emptyButtonText}>Submit First Complaint</Text>
-            </TouchableOpacity>
-          </View>
+        {loading ? (
+          <ComplaintSkeleton count={3} />
+        ) : complaints.length === 0 ? (
+          <EmptyState
+            variant="no-data"
+            title="No Complaints"
+            subtitle="You haven't submitted any complaints yet"
+            actionLabel="Submit First Complaint"
+            actionIcon="add"
+            onActionPress={() => setShowCreateModal(true)}
+          />
         ) : (
           complaints.map((complaint) => (
-            <View key={complaint.id} style={styles.complaintCard}>
-              <View style={styles.complaintHeader}>
-                <View style={styles.categoryContainer}>
-                  <Text style={styles.categoryText}>{complaint.category}</Text>
-                  <View
-                    style={[
-                      styles.priorityBadge,
-                      { backgroundColor: getPriorityColor(complaint.priority) },
-                    ]}>
-                    <Text style={styles.priorityText}>
-                      {complaint.priority.toUpperCase()}
+            <Card key={complaint.id} style={styles.complaintCard} variant="default">
+              <CardContent>
+                <View style={styles.complaintHeader}>
+                  <View style={styles.categoryContainer}>
+                    <View style={styles.categoryRow}>
+                      <Ionicons name="folder-outline" size={16} color={theme.colors.textSecondary} />
+                      <Text style={styles.categoryText}>{complaint.category}</Text>
+                    </View>
+                    <StatusBadge
+                      status={complaint.priority}
+                      size="small"
+                      variant="filled"
+                    />
+                  </View>
+                  <StatusBadge
+                    status={complaint.status}
+                    size="small"
+                    variant="filled"
+                  />
+                </View>
+
+                <Text style={styles.description}>{complaint.description}</Text>
+
+                <View style={styles.complaintFooter}>
+                  <View style={styles.footerRow}>
+                    <Ionicons name="business-outline" size={14} color={theme.colors.textMuted} />
+                    <Text style={styles.hostelText}>
+                      {complaint.hostel_name}
+                    </Text>
+                  </View>
+                  <View style={styles.footerRow}>
+                    <Ionicons name="time-outline" size={14} color={theme.colors.textMuted} />
+                    <Text style={styles.dateText}>
+                      {format(new Date(complaint.created_at), 'MMM dd, yyyy HH:mm')}
                     </Text>
                   </View>
                 </View>
-                <View
-                  style={[
-                    styles.statusBadge,
-                    { backgroundColor: getStatusColor(complaint.status) },
-                  ]}>
-                  <Text style={styles.statusIcon}>
-                    {getStatusIcon(complaint.status)}
-                  </Text>
-                  <Text style={styles.statusText}>
-                    {complaint.status.replace('_', ' ').toUpperCase()}
-                  </Text>
-                </View>
-              </View>
 
-              <Text style={styles.description}>{complaint.description}</Text>
-
-              <View style={styles.complaintFooter}>
-                <Text style={styles.hostelText}>
-                  Hostel: {complaint.hostel_name}
-                </Text>
-                <Text style={styles.dateText}>
-                  {format(new Date(complaint.created_at), 'MMM dd, yyyy HH:mm')}
-                </Text>
-              </View>
-
-              {complaint.resolved_at && (
-                <View style={styles.resolvedContainer}>
-                  <Text style={styles.resolvedText}>
-                    Resolved: {format(new Date(complaint.resolved_at), 'MMM dd, yyyy')}
-                  </Text>
-                </View>
-              )}
-            </View>
+                {complaint.resolved_at && (
+                  <View style={styles.resolvedContainer}>
+                    <Ionicons name="checkmark-circle-outline" size={16} color={theme.colors.success} />
+                    <Text style={styles.resolvedText}>
+                      Resolved: {format(new Date(complaint.resolved_at), 'MMM dd, yyyy')}
+                    </Text>
+                  </View>
+                )}
+              </CardContent>
+            </Card>
           ))
         )}
       </ScrollView>
@@ -252,8 +222,11 @@ export const ComplaintsScreen = ({ navigation }: any) => {
         <View style={styles.modalContainer}>
           <View style={styles.modalHeader}>
             <Text style={styles.modalTitle}>Submit Complaint</Text>
-            <TouchableOpacity onPress={() => setShowCreateModal(false)}>
-              <Text style={styles.modalClose}>✕</Text>
+            <TouchableOpacity onPress={() => {
+              hapticService.onButtonPress();
+              setShowCreateModal(false);
+            }}>
+              <Ionicons name="close" size={24} color={theme.colors.textSecondary} />
             </TouchableOpacity>
           </View>
 
@@ -283,24 +256,25 @@ export const ComplaintsScreen = ({ navigation }: any) => {
               </View>
             </View>
 
-            <View style={styles.inputGroup}>
-              <Text style={styles.inputLabel}>Description *</Text>
-              <TextInput
-                style={styles.textArea}
-                placeholder="Describe your complaint in detail..."
-                value={newComplaint.description}
-                onChangeText={(text) =>
-                  setNewComplaint({ ...newComplaint, description: text })
-                }
-                multiline
-                numberOfLines={6}
-                textAlignVertical="top"
-              />
-            </View>
+            <FormInput
+              label="Description"
+              value={newComplaint.description}
+              onChangeText={(text) =>
+                setNewComplaint({ ...newComplaint, description: text })
+              }
+              placeholder="Describe your complaint in detail..."
+              multiline
+              numberOfLines={6}
+              required
+              variant="outlined"
+            />
 
             <TouchableOpacity
               style={styles.submitButton}
-              onPress={handleCreateComplaint}>
+              onPress={() => {
+                hapticService.onButtonPress();
+                handleCreateComplaint();
+              }}>
               <Text style={styles.submitButtonText}>Submit Complaint</Text>
             </TouchableOpacity>
           </ScrollView>
@@ -313,148 +287,101 @@ export const ComplaintsScreen = ({ navigation }: any) => {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#f5f5f5',
+    backgroundColor: theme.colors.background,
   },
   header: {
-    backgroundColor: '#4CAF50',
-    padding: 20,
-    paddingTop: 60,
+    backgroundColor: theme.colors.primary,
+    padding: theme.spacing.lg,
+    paddingTop: theme.spacing.xl * 2,
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
   },
   backButton: {
-    padding: 8,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: theme.spacing.xs,
+    padding: theme.spacing.sm,
   },
   backButtonText: {
-    color: '#fff',
-    fontSize: 16,
-    fontWeight: '600',
+    color: theme.colors.white,
+    fontSize: theme.fontSize.md,
+    fontWeight: theme.fontWeight.semibold,
   },
   headerTitle: {
-    color: '#fff',
-    fontSize: 20,
-    fontWeight: 'bold',
+    color: theme.colors.white,
+    fontSize: theme.fontSize.xl,
+    fontWeight: theme.fontWeight.bold,
   },
   createButton: {
-    backgroundColor: 'rgba(255,255,255,0.2)',
-    paddingHorizontal: 16,
-    paddingVertical: 8,
-    borderRadius: 8,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: theme.spacing.xs,
+    backgroundColor: theme.colors.white,
+    paddingHorizontal: theme.spacing.lg,
+    paddingVertical: theme.spacing.sm,
+    borderRadius: theme.borderRadius.md,
   },
   createButtonText: {
-    color: '#fff',
-    fontSize: 16,
-    fontWeight: '600',
+    color: theme.colors.primary,
+    fontSize: theme.fontSize.md,
+    fontWeight: theme.fontWeight.semibold,
   },
   content: {
     flex: 1,
-    padding: 16,
-  },
-  emptyState: {
-    flex: 1,
-    justifyContent: 'center',
-    alignItems: 'center',
-    paddingVertical: 60,
-  },
-  emptyIcon: {
-    fontSize: 64,
-    marginBottom: 16,
-  },
-  emptyTitle: {
-    fontSize: 24,
-    fontWeight: 'bold',
-    color: '#333',
-    marginBottom: 8,
-  },
-  emptySubtitle: {
-    fontSize: 16,
-    color: '#666',
-    textAlign: 'center',
-    marginBottom: 24,
-  },
-  emptyButton: {
-    backgroundColor: '#4CAF50',
-    paddingHorizontal: 24,
-    paddingVertical: 12,
-    borderRadius: 8,
-  },
-  emptyButtonText: {
-    color: '#fff',
-    fontSize: 16,
-    fontWeight: '600',
+    padding: theme.spacing.md,
   },
   complaintCard: {
-    backgroundColor: '#fff',
-    borderRadius: 12,
-    padding: 16,
-    marginBottom: 16,
-    elevation: 2,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.1,
-    shadowRadius: 4,
+    backgroundColor: theme.colors.card,
+    borderRadius: theme.borderRadius.lg,
+    padding: theme.spacing.md,
+    marginBottom: theme.spacing.md,
+    borderWidth: 1,
+    borderColor: theme.colors.border,
+    ...theme.shadows.small,
   },
   complaintHeader: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'flex-start',
-    marginBottom: 12,
+    marginBottom: theme.spacing.sm,
   },
   categoryContainer: {
     flex: 1,
   },
-  categoryText: {
-    fontSize: 16,
-    fontWeight: '600',
-    color: '#333',
-    marginBottom: 8,
-  },
-  priorityBadge: {
-    alignSelf: 'flex-start',
-    paddingHorizontal: 8,
-    paddingVertical: 4,
-    borderRadius: 8,
-  },
-  priorityText: {
-    color: '#fff',
-    fontSize: 10,
-    fontWeight: '600',
-  },
-  statusBadge: {
+  categoryRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    paddingHorizontal: 12,
-    paddingVertical: 6,
-    borderRadius: 16,
+    marginBottom: theme.spacing.xs,
   },
-  statusIcon: {
-    marginRight: 4,
-  },
-  statusText: {
-    color: '#fff',
-    fontSize: 12,
-    fontWeight: '600',
+  categoryText: {
+    fontSize: theme.fontSize.lg,
+    fontWeight: theme.fontWeight.semibold,
+    color: theme.colors.text,
+    marginLeft: theme.spacing.xs,
   },
   description: {
-    fontSize: 14,
-    color: '#666',
+    fontSize: theme.fontSize.md,
+    color: theme.colors.textSecondary,
     lineHeight: 20,
-    marginBottom: 12,
+    marginBottom: theme.spacing.sm,
   },
   complaintFooter: {
+    marginBottom: theme.spacing.sm,
+  },
+  footerRow: {
     flexDirection: 'row',
-    justifyContent: 'space-between',
     alignItems: 'center',
+    marginBottom: theme.spacing.xs,
   },
   hostelText: {
-    fontSize: 12,
-    color: '#999',
-    fontWeight: '500',
+    fontSize: theme.fontSize.sm,
+    color: theme.colors.textMuted,
+    fontWeight: theme.fontWeight.medium,
   },
   dateText: {
-    fontSize: 12,
-    color: '#999',
+    fontSize: theme.fontSize.sm,
+    color: theme.colors.textMuted,
   },
   resolvedContainer: {
     marginTop: 12,
@@ -463,27 +390,27 @@ const styles = StyleSheet.create({
     borderTopColor: '#f0f0f0',
   },
   resolvedText: {
-    fontSize: 12,
-    color: '#4CAF50',
-    fontWeight: '600',
+    fontSize: theme.fontSize.sm,
+    color: theme.colors.success,
+    fontWeight: theme.fontWeight.semibold,
   },
   modalContainer: {
     flex: 1,
-    backgroundColor: '#fff',
+    backgroundColor: theme.colors.card,
   },
   modalHeader: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    padding: 20,
-    paddingTop: 60,
+    padding: theme.spacing.lg,
+    paddingTop: theme.spacing.xl * 2,
     borderBottomWidth: 1,
-    borderBottomColor: '#eee',
+    borderBottomColor: theme.colors.divider,
   },
   modalTitle: {
-    fontSize: 20,
-    fontWeight: 'bold',
-    color: '#333',
+    fontSize: theme.fontSize.xl,
+    fontWeight: theme.fontWeight.bold,
+    color: theme.colors.text,
   },
   modalClose: {
     fontSize: 24,
@@ -491,16 +418,16 @@ const styles = StyleSheet.create({
   },
   modalContent: {
     flex: 1,
-    padding: 20,
+    padding: theme.spacing.lg,
   },
   inputGroup: {
-    marginBottom: 24,
+    marginBottom: theme.spacing.lg,
   },
   inputLabel: {
-    fontSize: 16,
-    fontWeight: '600',
-    color: '#333',
-    marginBottom: 12,
+    fontSize: theme.fontSize.md,
+    fontWeight: theme.fontWeight.semibold,
+    color: theme.colors.text,
+    marginBottom: theme.spacing.sm,
   },
   categoryGrid: {
     flexDirection: 'row',
@@ -508,46 +435,36 @@ const styles = StyleSheet.create({
     gap: 8,
   },
   categoryOption: {
-    paddingHorizontal: 16,
-    paddingVertical: 8,
-    borderRadius: 20,
+    paddingHorizontal: theme.spacing.md,
+    paddingVertical: theme.spacing.sm,
+    borderRadius: theme.borderRadius.xl,
     borderWidth: 1,
-    borderColor: '#ddd',
-    backgroundColor: '#f9f9f9',
+    borderColor: theme.colors.border,
+    backgroundColor: theme.colors.surface,
   },
   categorySelected: {
-    backgroundColor: '#4CAF50',
-    borderColor: '#4CAF50',
+    backgroundColor: theme.colors.primary,
+    borderColor: theme.colors.primary,
   },
   categoryOptionText: {
-    fontSize: 14,
-    color: '#666',
-    fontWeight: '500',
+    fontSize: theme.fontSize.sm,
+    color: theme.colors.textSecondary,
+    fontWeight: theme.fontWeight.medium,
   },
   categorySelectedText: {
-    color: '#fff',
-    fontWeight: '600',
-  },
-  textArea: {
-    borderWidth: 1,
-    borderColor: '#ddd',
-    borderRadius: 8,
-    padding: 12,
-    fontSize: 16,
-    color: '#333',
-    backgroundColor: '#fff',
-    minHeight: 120,
+    color: theme.colors.white,
+    fontWeight: theme.fontWeight.semibold,
   },
   submitButton: {
-    backgroundColor: '#4CAF50',
-    padding: 16,
-    borderRadius: 8,
+    backgroundColor: theme.colors.primary,
+    padding: theme.spacing.md,
+    borderRadius: theme.borderRadius.md,
     alignItems: 'center',
-    marginTop: 20,
+    marginTop: theme.spacing.lg,
   },
   submitButtonText: {
-    color: '#fff',
-    fontSize: 16,
-    fontWeight: '600',
+    color: theme.colors.white,
+    fontSize: theme.fontSize.md,
+    fontWeight: theme.fontWeight.semibold,
   },
 });

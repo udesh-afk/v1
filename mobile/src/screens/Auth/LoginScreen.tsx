@@ -14,6 +14,12 @@ import {
 import { useAuthStore } from '../../store/auth.store';
 import { APP_CONFIG, isStudentApp } from '../../config/app.config';
 
+// Test credentials for development (bypass OTP)
+const TEST_CREDENTIALS = {
+  student: { phone: '9999999999', otp: '123456' },
+  staff: { phone: '8888888888', otp: '123456' },
+};
+
 export const LoginScreen = () => {
   const [phone, setPhone] = useState('');
   const [otp, setOTP] = useState('');
@@ -24,6 +30,14 @@ export const LoginScreen = () => {
   const handleSendOTP = async () => {
     if (!phone || phone.length < 10) {
       Alert.alert('Error', 'Please enter a valid 10-digit phone number');
+      return;
+    }
+
+    // Test mode - bypass for specific phone numbers
+    const testCred = isStudentApp() ? TEST_CREDENTIALS.student : TEST_CREDENTIALS.staff;
+    if (phone === testCred.phone) {
+      setOtpSent(true);
+      Alert.alert('Test Mode', `Test OTP: ${testCred.otp}`);
       return;
     }
 
@@ -65,10 +79,19 @@ export const LoginScreen = () => {
         <View style={styles.content}>
           {/* Header */}
           <View style={styles.header}>
-            <Text style={styles.title}>{APP_CONFIG.APP_NAME}</Text>
+            {/* Logo - Text Based */}
+            <View style={styles.logoContainer}>
+              <Text style={styles.logoText}>MAP</Text>
+            </View>
+            <Text style={styles.title}>Hostel Management System</Text>
             <Text style={styles.subtitle}>
               {isStudentApp() ? 'Student App' : 'Staff App'}
             </Text>
+            <View style={styles.testInfo}>
+              <Text style={styles.testInfoText}>
+                🧪 Test Login: {isStudentApp() ? '9999999999' : '8888888888'} / OTP: 123456
+              </Text>
+            </View>
           </View>
 
           {/* Form */}
@@ -161,7 +184,7 @@ export const LoginScreen = () => {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#f5f5f5',
+    backgroundColor: '#fff',
   },
   scrollContent: {
     flexGrow: 1,
@@ -175,8 +198,28 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     marginBottom: 48,
   },
+  logoContainer: {
+    width: 100,
+    height: 100,
+    borderRadius: 50,
+    backgroundColor: '#FF6B35',
+    justifyContent: 'center',
+    alignItems: 'center',
+    marginBottom: 24,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.2,
+    shadowRadius: 8,
+    elevation: 8,
+  },
+  logoText: {
+    fontSize: 42,
+    fontWeight: 'bold',
+    color: '#fff',
+    letterSpacing: 2,
+  },
   title: {
-    fontSize: 32,
+    fontSize: 28,
     fontWeight: 'bold',
     color: '#1a1a1a',
     marginBottom: 8,
@@ -184,6 +227,22 @@ const styles = StyleSheet.create({
   subtitle: {
     fontSize: 18,
     color: '#666',
+    marginBottom: 16,
+  },
+  testInfo: {
+    backgroundColor: '#FFF5F2',
+    paddingHorizontal: 16,
+    paddingVertical: 12,
+    borderRadius: 8,
+    borderWidth: 1,
+    borderColor: '#FFCBB8',
+    marginTop: 16,
+  },
+  testInfoText: {
+    fontSize: 12,
+    color: '#B33818',
+    textAlign: 'center',
+    fontWeight: '600',
   },
   form: {
     marginBottom: 32,
@@ -211,11 +270,16 @@ const styles = StyleSheet.create({
     color: '#999',
   },
   button: {
-    backgroundColor: '#4CAF50',
+    backgroundColor: '#FF6B35',
     borderRadius: 8,
     padding: 16,
     alignItems: 'center',
     marginTop: 8,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.1,
+    shadowRadius: 4,
+    elevation: 3,
   },
   buttonDisabled: {
     backgroundColor: '#ccc',
@@ -230,7 +294,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   linkText: {
-    color: '#4CAF50',
+    color: '#FF6B35',
     fontSize: 16,
     fontWeight: '600',
   },

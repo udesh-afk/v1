@@ -13,6 +13,45 @@ import { apiService } from '../../services/api.service';
 import { DashboardStats, GatePass, Complaint, Notice } from '../../types';
 import { APP_CONFIG } from '../../config/app.config';
 import { format } from 'date-fns';
+import { StatusBadge, Card, CardContent, GatePassSkeleton } from '../../components';
+import Ionicons from 'react-native-vector-icons/Ionicons';
+import { theme } from '../../theme/theme';
+import { hapticService } from '../../services/haptic.service';
+
+interface ActionCardProps {
+  title: string;
+  subtitle: string;
+  icon: string;
+  onPress: () => void;
+}
+
+const requestTypeConfig: Record<string, { icon: string; color: string; background: string }> = {
+  gate_pass: { icon: 'log-out-outline', color: theme.colors.info, background: 'rgba(33, 150, 243, 0.1)' },
+  complaint: { icon: 'chatbubble-ellipses-outline', color: theme.colors.error, background: 'rgba(244, 67, 54, 0.1)' },
+  payment: { icon: 'cash-outline', color: theme.colors.success, background: 'rgba(76, 175, 80, 0.1)' },
+  attendance: { icon: 'calendar-outline', color: theme.colors.primary, background: 'rgba(255, 107, 53, 0.1)' },
+  support: { icon: 'help-buoy-outline', color: theme.colors.warning, background: 'rgba(255, 152, 0, 0.1)' },
+  default: { icon: 'document-text-outline', color: theme.colors.textSecondary, background: 'rgba(0, 0, 0, 0.05)' },
+};
+
+const ActionCard = ({ title, subtitle, icon, onPress }: ActionCardProps) => {
+  const config = requestTypeConfig[icon] || requestTypeConfig.default;
+
+  return (
+    <TouchableOpacity
+      style={styles.actionCard}
+      onPress={() => {
+        hapticService.onButtonPress();
+        onPress();
+      }}>
+      <View style={[styles.actionIconContainer, { backgroundColor: config.background }] }>
+        <Ionicons name={config.icon} size={24} color={config.color} />
+      </View>
+      <Text style={styles.actionTitle}>{title}</Text>
+      <Text style={styles.actionSubtitle}>{subtitle}</Text>
+    </TouchableOpacity>
+  );
+};
 
 export const CampusManagerDashboard = ({ navigation }: any) => {
   const { user, logout } = useAuthStore();
@@ -104,14 +143,16 @@ export const CampusManagerDashboard = ({ navigation }: any) => {
     }
   };
 
-  const StatCard = ({ title, value, icon, color = '#4CAF50' }: any) => (
-    <View style={[styles.statCard, { borderLeftColor: color }]}>
-      <View style={styles.statHeader}>
-        <Text style={styles.statIcon}>{icon}</Text>
-        <Text style={styles.statTitle}>{title}</Text>
-      </View>
-      <Text style={styles.statValue}>{value}</Text>
-    </View>
+  const StatCard = ({ title, value, icon, color = theme.colors.primary }: any) => (
+    <Card style={styles.statCard} variant="outlined">
+      <CardContent>
+        <View style={styles.statHeader}>
+          <Ionicons name={icon} size={20} color={color} />
+          <Text style={styles.statTitle}>{title}</Text>
+        </View>
+        <Text style={styles.statValue}>{value}</Text>
+      </CardContent>
+    </Card>
   );
 
   return (
@@ -120,14 +161,26 @@ export const CampusManagerDashboard = ({ navigation }: any) => {
       refreshControl={
         <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
       }>
-      {/* Header */}
-      <View style={styles.header}>
+      {/* Loading State */}
+      {loading && <GatePassSkeleton count={6} />}
+
+      {/* Main Content */}
+      {!loading && (
+        <>
+          {/* Header */}
+          <View style={styles.header}>
         <View>
           <Text style={styles.greeting}>Hello,</Text>
           <Text style={styles.userName}>{user?.name}</Text>
           <Text style={styles.userRole}>Campus Manager</Text>
         </View>
-        <TouchableOpacity onPress={handleLogout} style={styles.logoutButton}>
+        <TouchableOpacity
+          onPress={() => {
+            hapticService.onButtonPress();
+            handleLogout();
+          }}
+          style={styles.logoutButton}>
+          <Ionicons name="log-out-outline" size={20} color={theme.colors.error} />
           <Text style={styles.logoutText}>Logout</Text>
         </TouchableOpacity>
       </View>
@@ -138,48 +191,78 @@ export const CampusManagerDashboard = ({ navigation }: any) => {
         <View style={styles.actionsGrid}>
           <TouchableOpacity
             style={styles.actionCard}
-            onPress={() => navigation.navigate('GatePassApproval')}>
-            <Text style={styles.actionIcon}>🚪</Text>
+            onPress={() => {
+              hapticService.onButtonPress();
+              navigation.navigate('GatePassApproval');
+            }}>
+            <View style={[styles.actionIconContainer, { backgroundColor: 'rgba(33, 150, 243, 0.1)' }]}>
+              <Ionicons name="log-out-outline" size={24} color={theme.colors.info} />
+            </View>
             <Text style={styles.actionText}>Gate Pass</Text>
             <Text style={styles.actionSubtext}>Approvals</Text>
           </TouchableOpacity>
 
           <TouchableOpacity
             style={styles.actionCard}
-            onPress={() => navigation.navigate('StudentManagement')}>
-            <Text style={styles.actionIcon}>👥</Text>
+            onPress={() => {
+              hapticService.onButtonPress();
+              navigation.navigate('StudentManagement');
+            }}>
+            <View style={[styles.actionIconContainer, { backgroundColor: 'rgba(76, 175, 80, 0.1)' }]}>
+              <Ionicons name="people-outline" size={24} color={theme.colors.success} />
+            </View>
             <Text style={styles.actionText}>Students</Text>
             <Text style={styles.actionSubtext}>Management</Text>
           </TouchableOpacity>
 
           <TouchableOpacity
             style={styles.actionCard}
-            onPress={() => navigation.navigate('ComplaintManagement')}>
-            <Text style={styles.actionIcon}>📝</Text>
+            onPress={() => {
+              hapticService.onButtonPress();
+              navigation.navigate('ComplaintManagement');
+            }}>
+            <View style={[styles.actionIconContainer, { backgroundColor: 'rgba(244, 67, 54, 0.1)' }]}>
+              <Ionicons name="chatbubble-ellipses-outline" size={24} color={theme.colors.error} />
+            </View>
             <Text style={styles.actionText}>Complaints</Text>
             <Text style={styles.actionSubtext}>Management</Text>
           </TouchableOpacity>
 
           <TouchableOpacity
             style={styles.actionCard}
-            onPress={() => navigation.navigate('Reports')}>
-            <Text style={styles.actionIcon}>📊</Text>
+            onPress={() => {
+              hapticService.onButtonPress();
+              navigation.navigate('Reports');
+            }}>
+            <View style={[styles.actionIconContainer, { backgroundColor: 'rgba(255, 152, 0, 0.1)' }]}>
+              <Ionicons name="analytics-outline" size={24} color={theme.colors.warning} />
+            </View>
             <Text style={styles.actionText}>Reports</Text>
             <Text style={styles.actionSubtext}>Analytics</Text>
           </TouchableOpacity>
 
           <TouchableOpacity
             style={styles.actionCard}
-            onPress={() => navigation.navigate('NoticeManagement')}>
-            <Text style={styles.actionIcon}>📢</Text>
+            onPress={() => {
+              hapticService.onButtonPress();
+              navigation.navigate('NoticeManagement');
+            }}>
+            <View style={[styles.actionIconContainer, { backgroundColor: 'rgba(156, 39, 176, 0.1)' }]}>
+              <Ionicons name="megaphone-outline" size={24} color="#9C27B0" />
+            </View>
             <Text style={styles.actionText}>Notices</Text>
             <Text style={styles.actionSubtext}>Management</Text>
           </TouchableOpacity>
 
           <TouchableOpacity
             style={styles.actionCard}
-            onPress={() => navigation.navigate('Profile')}>
-            <Text style={styles.actionIcon}>👤</Text>
+            onPress={() => {
+              hapticService.onButtonPress();
+              navigation.navigate('Profile');
+            }}>
+            <View style={[styles.actionIconContainer, { backgroundColor: 'rgba(0, 0, 0, 0.05)' }]}>
+              <Ionicons name="person-outline" size={24} color={theme.colors.textSecondary} />
+            </View>
             <Text style={styles.actionText}>Profile</Text>
             <Text style={styles.actionSubtext}>Settings</Text>
           </TouchableOpacity>
@@ -194,26 +277,26 @@ export const CampusManagerDashboard = ({ navigation }: any) => {
             <StatCard
               title="Total Students"
               value={stats.total_students || 0}
-              icon="👥"
-              color="#2196F3"
+              icon="people-outline"
+              color={theme.colors.info}
             />
             <StatCard
               title="Present Today"
               value={stats.present_today || 0}
-              icon="✅"
-              color="#4CAF50"
+              icon="checkmark-circle-outline"
+              color={theme.colors.success}
             />
             <StatCard
               title="Absent Today"
               value={stats.absent_today || 0}
-              icon="❌"
-              color="#f44336"
+              icon="close-circle-outline"
+              color={theme.colors.error}
             />
             <StatCard
               title="Active Gate Passes"
               value={stats.active_gate_passes || 0}
-              icon="🚪"
-              color="#FF9800"
+              icon="log-out-outline"
+              color={theme.colors.warning}
             />
           </View>
         </View>
@@ -224,39 +307,65 @@ export const CampusManagerDashboard = ({ navigation }: any) => {
         <View style={styles.section}>
           <Text style={styles.sectionTitle}>Pending Approvals</Text>
           {pendingApprovals.slice(0, 3).map((pass) => (
-            <View key={pass.id} style={styles.approvalCard}>
-              <View style={styles.approvalHeader}>
-                <View>
-                  <Text style={styles.approvalStudent}>{pass.student_name}</Text>
-                  <Text style={styles.approvalHostel}>{pass.hostel_name}</Text>
+            <Card key={pass.id} style={styles.approvalCard} variant="default">
+              <CardContent>
+                <View style={styles.approvalHeader}>
+                  <View style={styles.approvalStudentInfo}>
+                    <Ionicons name="person-outline" size={16} color={theme.colors.textSecondary} />
+                    <View>
+                      <Text style={styles.approvalStudent}>{pass.student_name}</Text>
+                      <View style={styles.approvalHostelRow}>
+                        <Ionicons name="business-outline" size={14} color={theme.colors.textMuted} />
+                        <Text style={styles.approvalHostel}>{pass.hostel_name}</Text>
+                      </View>
+                    </View>
+                  </View>
+                  <View style={styles.approvalTimeContainer}>
+                    <Ionicons name="time-outline" size={14} color={theme.colors.textMuted} />
+                    <Text style={styles.approvalTime}>
+                      {format(new Date(pass.created_at), 'HH:mm')}
+                    </Text>
+                  </View>
                 </View>
-                <Text style={styles.approvalTime}>
-                  {format(new Date(pass.created_at), 'HH:mm')}
-                </Text>
-              </View>
-              <Text style={styles.approvalPurpose}>{pass.purpose}</Text>
-              <Text style={styles.approvalDetails}>
-                {format(new Date(pass.out_date), 'MMM dd')} {pass.out_time} -{' '}
-                {format(new Date(pass.expected_in_date), 'MMM dd')} {pass.expected_in_time}
-              </Text>
-              <View style={styles.approvalActions}>
-                <TouchableOpacity
-                  style={[styles.approvalButton, styles.rejectButton]}
-                  onPress={() => handleApproval(pass.id, 'reject')}>
-                  <Text style={styles.rejectButtonText}>Reject</Text>
-                </TouchableOpacity>
-                <TouchableOpacity
-                  style={[styles.approvalButton, styles.approveButton]}
-                  onPress={() => handleApproval(pass.id, 'approve')}>
-                  <Text style={styles.approveButtonText}>Approve</Text>
-                </TouchableOpacity>
-              </View>
-            </View>
+                <Text style={styles.approvalPurpose}>{pass.purpose}</Text>
+                <View style={styles.approvalDetailsRow}>
+                  <Ionicons name="log-out-outline" size={14} color={theme.colors.textSecondary} />
+                  <Text style={styles.approvalDetails}>
+                    {format(new Date(pass.out_date), 'MMM dd')} {pass.out_time} -{' '}
+                    {format(new Date(pass.expected_in_date), 'MMM dd')} {pass.expected_in_time}
+                  </Text>
+                </View>
+                <View style={styles.approvalActions}>
+                  <TouchableOpacity
+                    style={[styles.approvalButton, styles.rejectButton]}
+                    onPress={() => {
+                      hapticService.onButtonPress();
+                      handleApproval(pass.id, 'reject');
+                    }}>
+                    <Ionicons name="close" size={16} color={theme.colors.white} />
+                    <Text style={styles.rejectButtonText}>Reject</Text>
+                  </TouchableOpacity>
+                  <TouchableOpacity
+                    style={[styles.approvalButton, styles.approveButton]}
+                    onPress={() => {
+                      hapticService.onButtonPress();
+                      handleApproval(pass.id, 'approve');
+                    }}>
+                    <Ionicons name="checkmark" size={16} color={theme.colors.white} />
+                    <Text style={styles.approveButtonText}>Approve</Text>
+                  </TouchableOpacity>
+                </View>
+              </CardContent>
+            </Card>
           ))}
           {pendingApprovals.length > 3 && (
             <TouchableOpacity
               style={styles.viewAllButton}
-              onPress={() => navigation.navigate('GatePassApproval')}>
+              onPress={() => {
+                hapticService.onButtonPress();
+                navigation.navigate('GatePassApproval');
+              }}>
+              <Ionicons name="arrow-forward" size={16} color={theme.colors.primary} />
               <Text style={styles.viewAllText}>View All ({pendingApprovals.length})</Text>
             </TouchableOpacity>
           )}
@@ -268,33 +377,30 @@ export const CampusManagerDashboard = ({ navigation }: any) => {
         <View style={styles.section}>
           <Text style={styles.sectionTitle}>Recent Complaints</Text>
           {recentComplaints.map((complaint) => (
-            <View key={complaint.id} style={styles.complaintCard}>
-              <View style={styles.complaintHeader}>
-                <Text style={styles.complaintCategory}>{complaint.category}</Text>
-                <View
-                  style={[
-                    styles.priorityBadge,
-                    {
-                      backgroundColor:
-                        complaint.priority === 'high'
-                          ? '#f44336'
-                          : complaint.priority === 'medium'
-                          ? '#FF9800'
-                          : '#4CAF50',
-                    },
-                  ]}>
-                  <Text style={styles.priorityText}>
-                    {complaint.priority.toUpperCase()}
+            <Card key={complaint.id} style={styles.complaintCard} variant="default">
+              <CardContent>
+                <View style={styles.complaintHeader}>
+                  <View style={styles.categoryContainer}>
+                    <Ionicons name="folder-outline" size={16} color={theme.colors.textSecondary} />
+                    <Text style={styles.complaintCategory}>{complaint.category}</Text>
+                  </View>
+                  <StatusBadge
+                    status={complaint.priority}
+                    size="small"
+                    variant="filled"
+                  />
+                </View>
+                <Text style={styles.complaintDescription} numberOfLines={2}>
+                  {complaint.description}
+                </Text>
+                <View style={styles.complaintFooter}>
+                  <Ionicons name="person-outline" size={14} color={theme.colors.textMuted} />
+                  <Text style={styles.complaintStudent}>
+                    {complaint.student_name} • {complaint.hostel_name}
                   </Text>
                 </View>
-              </View>
-              <Text style={styles.complaintDescription} numberOfLines={2}>
-                {complaint.description}
-              </Text>
-              <Text style={styles.complaintStudent}>
-                {complaint.student_name} • {complaint.hostel_name}
-              </Text>
-            </View>
+              </CardContent>
+            </Card>
           ))}
         </View>
       )}
@@ -316,6 +422,8 @@ export const CampusManagerDashboard = ({ navigation }: any) => {
           ))}
         </View>
       )}
+        </>
+      )}
     </ScrollView>
   );
 };
@@ -323,48 +431,52 @@ export const CampusManagerDashboard = ({ navigation }: any) => {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#f5f5f5',
+    backgroundColor: theme.colors.surface,
   },
   header: {
-    backgroundColor: '#4CAF50',
-    padding: 20,
-    paddingTop: 60,
+    backgroundColor: theme.colors.primary,
+    padding: theme.spacing.xl,
+    paddingTop: theme.spacing.xl * 2.5,
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
   },
   greeting: {
-    color: '#fff',
-    fontSize: 16,
+    color: theme.colors.white,
+    fontSize: theme.fontSize.md,
   },
   userName: {
-    color: '#fff',
-    fontSize: 24,
-    fontWeight: 'bold',
+    color: theme.colors.white,
+    fontSize: theme.fontSize.xxl,
+    fontWeight: theme.fontWeight.bold,
   },
   userRole: {
-    color: '#fff',
-    fontSize: 14,
+    color: theme.colors.white,
+    fontSize: theme.fontSize.md,
     opacity: 0.8,
   },
   logoutButton: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: theme.spacing.xs,
     backgroundColor: 'rgba(255,255,255,0.2)',
-    paddingHorizontal: 16,
-    paddingVertical: 8,
-    borderRadius: 8,
+    paddingHorizontal: theme.spacing.md,
+    paddingVertical: theme.spacing.sm,
+    borderRadius: theme.borderRadius.md,
   },
   logoutText: {
-    color: '#fff',
-    fontWeight: '600',
+    color: theme.colors.white,
+    fontWeight: theme.fontWeight.semibold,
+    fontSize: theme.fontSize.md,
   },
   section: {
-    padding: 20,
+    padding: theme.spacing.xl,
   },
   sectionTitle: {
-    fontSize: 20,
-    fontWeight: 'bold',
-    color: '#333',
-    marginBottom: 16,
+    fontSize: theme.fontSize.xl,
+    fontWeight: theme.fontWeight.bold,
+    color: theme.colors.text,
+    marginBottom: theme.spacing.md,
   },
   actionsGrid: {
     flexDirection: 'row',
@@ -372,31 +484,31 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
   },
   actionCard: {
-    backgroundColor: '#fff',
+    backgroundColor: theme.colors.card,
     width: '48%',
-    padding: 20,
-    borderRadius: 12,
+    padding: theme.spacing.xl,
+    borderRadius: theme.borderRadius.lg,
     alignItems: 'center',
-    marginBottom: 16,
-    elevation: 2,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.1,
-    shadowRadius: 4,
+    marginBottom: theme.spacing.md,
+    ...theme.shadows.small,
   },
-  actionIcon: {
-    fontSize: 32,
-    marginBottom: 8,
+  actionIconContainer: {
+    width: 48,
+    height: 48,
+    borderRadius: theme.borderRadius.full,
+    justifyContent: 'center',
+    alignItems: 'center',
+    marginBottom: theme.spacing.sm,
   },
   actionText: {
-    fontSize: 14,
-    fontWeight: '600',
-    color: '#333',
-    marginBottom: 2,
+    fontSize: theme.fontSize.md,
+    fontWeight: theme.fontWeight.semibold,
+    color: theme.colors.text,
+    marginBottom: theme.spacing.xs,
   },
   actionSubtext: {
-    fontSize: 12,
-    color: '#666',
+    fontSize: theme.fontSize.sm,
+    color: theme.colors.textSecondary,
   },
   statsGrid: {
     flexDirection: 'row',
@@ -404,177 +516,247 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
   },
   statCard: {
-    backgroundColor: '#fff',
     width: '48%',
-    padding: 16,
-    borderRadius: 12,
-    marginBottom: 12,
-    borderLeftWidth: 4,
-    elevation: 2,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.1,
-    shadowRadius: 4,
+    marginBottom: theme.spacing.md,
   },
   statHeader: {
     flexDirection: 'row',
     alignItems: 'center',
-    marginBottom: 8,
-  },
-  statIcon: {
-    fontSize: 20,
-    marginRight: 8,
+    marginBottom: theme.spacing.sm,
   },
   statTitle: {
-    fontSize: 14,
-    color: '#666',
-    fontWeight: '500',
+    fontSize: theme.fontSize.md,
+    color: theme.colors.textSecondary,
+    fontWeight: theme.fontWeight.medium,
+    marginLeft: theme.spacing.xs,
   },
   statValue: {
-    fontSize: 24,
-    fontWeight: 'bold',
-    color: '#333',
+    fontSize: theme.fontSize.xxl,
+    fontWeight: theme.fontWeight.bold,
+    color: theme.colors.text,
   },
   approvalCard: {
-    backgroundColor: '#fff',
-    padding: 16,
-    borderRadius: 12,
-    marginBottom: 12,
-    elevation: 2,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.1,
-    shadowRadius: 4,
+    marginBottom: theme.spacing.md,
   },
   approvalHeader: {
     flexDirection: 'row',
     justifyContent: 'space-between',
+    alignItems: 'flex-start',
+    marginBottom: theme.spacing.sm,
+  },
+  approvalStudentInfo: {
+    flexDirection: 'row',
     alignItems: 'center',
-    marginBottom: 8,
+    flex: 1,
   },
-  approvalStudent: {
-    fontSize: 16,
-    fontWeight: '600',
-    color: '#333',
+  approvalHostelRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginTop: theme.spacing.xs,
   },
-  approvalHostel: {
-    fontSize: 14,
-    color: '#666',
+  approvalTimeContainer: {
+    flexDirection: 'row',
+    alignItems: 'center',
   },
-  approvalTime: {
-    fontSize: 12,
-    color: '#999',
+  approvalDetailsRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginBottom: theme.spacing.md,
   },
   approvalPurpose: {
-    fontSize: 14,
-    color: '#333',
-    marginBottom: 4,
+    fontSize: theme.fontSize.md,
+    fontWeight: theme.fontWeight.semibold,
+    color: theme.colors.text,
+    marginBottom: theme.spacing.xs,
   },
   approvalDetails: {
-    fontSize: 12,
-    color: '#666',
-    marginBottom: 12,
+    fontSize: theme.fontSize.sm,
+    color: theme.colors.textSecondary,
+    marginLeft: theme.spacing.xs,
+  },
+  approvalStudent: {
+    fontSize: theme.fontSize.md,
+    fontWeight: theme.fontWeight.semibold,
+    color: theme.colors.text,
+  },
+  approvalHostel: {
+    fontSize: theme.fontSize.sm,
+    color: theme.colors.textMuted,
+    marginLeft: theme.spacing.xs,
+  },
+  approvalTime: {
+    fontSize: theme.fontSize.sm,
+    color: theme.colors.textMuted,
+    marginLeft: theme.spacing.xs,
   },
   approvalActions: {
     flexDirection: 'row',
     justifyContent: 'flex-end',
-    gap: 12,
+    gap: theme.spacing.md,
+  approvalStudent: {
+    fontSize: theme.fontSize.md,
+    fontWeight: theme.fontWeight.semibold,
+    color: theme.colors.text,
+  },
+  approvalHostel: {
+    fontSize: theme.fontSize.sm,
+    color: theme.colors.textMuted,
+  },
+  approvalTime: {
+    fontSize: theme.fontSize.sm,
+    color: theme.colors.textMuted,
+  },
+  approvalPurpose: {
+    fontSize: theme.fontSize.md,
+    fontWeight: theme.fontWeight.semibold,
+    color: theme.colors.text,
+    marginBottom: 4,
+  },
+  approvalDetails: {
+    fontSize: theme.fontSize.sm,
+    color: theme.colors.textSecondary,
+    marginBottom: theme.spacing.md,
+  },
+  approvalActions: {
+    flexDirection: 'row',
+    justifyContent: 'flex-end',
+    gap: theme.spacing.md,
   },
   approvalButton: {
-    paddingHorizontal: 16,
-    paddingVertical: 8,
-    borderRadius: 6,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: theme.spacing.xs,
+    paddingHorizontal: theme.spacing.md,
+    paddingVertical: theme.spacing.sm,
+    borderRadius: theme.borderRadius.md,
   },
   rejectButton: {
-    backgroundColor: '#f44336',
+    backgroundColor: theme.colors.error,
   },
   approveButton: {
-    backgroundColor: '#4CAF50',
+    backgroundColor: theme.colors.success,
   },
   rejectButtonText: {
-    color: '#fff',
-    fontSize: 14,
-    fontWeight: '600',
+    color: theme.colors.white,
+    fontSize: theme.fontSize.md,
+    fontWeight: theme.fontWeight.semibold,
   },
   approveButtonText: {
-    color: '#fff',
-    fontSize: 14,
-    fontWeight: '600',
+    color: theme.colors.white,
+    fontSize: theme.fontSize.md,
+    fontWeight: theme.fontWeight.semibold,
   },
   viewAllButton: {
+    flexDirection: 'row',
     alignItems: 'center',
-    padding: 12,
+    gap: theme.spacing.xs,
+    padding: theme.spacing.md,
+    alignSelf: 'center',
   },
   viewAllText: {
-    color: '#4CAF50',
-    fontSize: 14,
-    fontWeight: '600',
+    color: theme.colors.primary,
+    fontSize: theme.fontSize.md,
+    fontWeight: theme.fontWeight.semibold,
+  },
+  approvalCard: {
+    marginBottom: theme.spacing.md,
+  },
+  approvalHeader: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'flex-start',
+    marginBottom: theme.spacing.sm,
+  },
+  approvalStudentInfo: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    flex: 1,
+  },
+  approvalHostelRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginTop: theme.spacing.xs,
+  },
+  approvalTimeContainer: {
+    flexDirection: 'row',
+    alignItems: 'center',
+  },
+  approvalDetailsRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginBottom: theme.spacing.md,
   },
   complaintCard: {
-    backgroundColor: '#fff',
-    padding: 16,
-    borderRadius: 12,
-    marginBottom: 12,
-    elevation: 2,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.1,
-    shadowRadius: 4,
+    marginBottom: theme.spacing.md,
   },
   complaintHeader: {
     flexDirection: 'row',
     justifyContent: 'space-between',
+    alignItems: 'flex-start',
+    marginBottom: theme.spacing.sm,
+  },
+  categoryContainer: {
+    flexDirection: 'row',
     alignItems: 'center',
-    marginBottom: 8,
+    marginBottom: theme.spacing.xs,
   },
   complaintCategory: {
-    fontSize: 14,
-    fontWeight: '600',
-    color: '#333',
-  },
-  priorityBadge: {
-    paddingHorizontal: 8,
-    paddingVertical: 4,
-    borderRadius: 8,
-  },
-  priorityText: {
-    color: '#fff',
-    fontSize: 10,
-    fontWeight: '600',
+    fontSize: theme.fontSize.md,
+    fontWeight: theme.fontWeight.semibold,
+    color: theme.colors.text,
+    marginLeft: theme.spacing.xs,
   },
   complaintDescription: {
-    fontSize: 14,
-    color: '#666',
-    marginBottom: 8,
+    fontSize: theme.fontSize.md,
+    color: theme.colors.textSecondary,
+    marginBottom: theme.spacing.sm,
+    lineHeight: 20,
+  },
+  complaintFooter: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginBottom: theme.spacing.xs,
   },
   complaintStudent: {
-    fontSize: 12,
-    color: '#999',
+    fontSize: theme.fontSize.sm,
+    color: theme.colors.textMuted,
+    marginLeft: theme.spacing.xs,
   },
   noticeCard: {
-    backgroundColor: '#fff',
-    padding: 16,
-    borderRadius: 12,
-    marginBottom: 12,
-    elevation: 2,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.1,
-    shadowRadius: 4,
+    marginBottom: theme.spacing.md,
   },
   noticeTitle: {
-    fontSize: 16,
-    fontWeight: '600',
-    color: '#333',
-    marginBottom: 8,
+    fontSize: theme.fontSize.md,
+    fontWeight: theme.fontWeight.semibold,
+    color: theme.colors.text,
+    marginBottom: theme.spacing.sm,
   },
   noticeDescription: {
-    fontSize: 14,
-    color: '#666',
-    marginBottom: 8,
+    fontSize: theme.fontSize.md,
+    color: theme.colors.textSecondary,
+    marginBottom: theme.spacing.sm,
+    lineHeight: 20,
   },
   noticeDate: {
-    fontSize: 12,
-    color: '#999',
+    fontSize: theme.fontSize.sm,
+    color: theme.colors.textMuted,
+  },
+  actionIconContainer: {
+    width: 48,
+    height: 48,
+    borderRadius: theme.borderRadius.full,
+    justifyContent: 'center',
+    alignItems: 'center',
+    marginBottom: theme.spacing.sm,
+  },
+  actionTitle: {
+    fontSize: theme.fontSize.md,
+    fontWeight: theme.fontWeight.semibold,
+    color: theme.colors.text,
+    marginBottom: theme.spacing.xs,
+  },
+  actionSubtitle: {
+    fontSize: theme.fontSize.sm,
+    color: theme.colors.textSecondary,
   },
 });

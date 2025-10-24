@@ -6,13 +6,16 @@ import {
   TouchableOpacity,
   StyleSheet,
   RefreshControl,
-  Modal,
   Alert,
+  Modal,
+  TextInput,
 } from 'react-native';
 import { useAuthStore } from '../../store/auth.store';
 import { apiService } from '../../services/api.service';
 import { APP_CONFIG } from '../../config/app.config';
 import { format, addDays, addHours, isBefore, isAfter, differenceInMinutes } from 'date-fns';
+import Ionicons from 'react-native-vector-icons/Ionicons';
+import { theme } from '../../theme/theme';
 
 interface SportsBooking {
   id: number;
@@ -197,47 +200,47 @@ export const SportsBookingScreen = ({ navigation }: any) => {
   const getStatusColor = (status: string) => {
     switch (status) {
       case 'upcoming':
-        return '#4CAF50';
+        return theme.colors.success;
       case 'completed':
-        return '#2196F3';
+        return theme.colors.info;
       case 'cancelled':
-        return '#999';
+        return theme.colors.gray;
       case 'no_show':
-        return '#f44336';
+        return theme.colors.danger;
       default:
-        return '#999';
+        return theme.colors.gray;
     }
   };
 
   const getStatusIcon = (status: string) => {
     switch (status) {
       case 'upcoming':
-        return '🟢';
+        return 'checkmark-circle';
       case 'completed':
-        return '✅';
+        return 'checkmark-circle';
       case 'cancelled':
-        return '❌';
+        return 'close-circle-outline';
       case 'no_show':
-        return '⚠️';
+        return 'alert-circle-outline';
       default:
-        return '⚪';
+        return 'help-circle-outline';
     }
   };
 
   const getFacilityIcon = (type: string) => {
     switch (type.toLowerCase()) {
       case 'basketball':
-        return '🏀';
+        return 'basketball-outline';
       case 'tennis':
-        return '🎾';
+        return 'tennisball-outline';
       case 'badminton':
-        return '🏸';
+        return 'tennisball-outline'; // Badminton uses tennis icon
       case 'football':
-        return '⚽';
+        return 'football-outline';
       case 'cricket':
-        return '🏏';
+        return 'baseball-outline';
       default:
-        return '🏃';
+        return 'walk-outline';
     }
   };
 
@@ -248,14 +251,15 @@ export const SportsBookingScreen = ({ navigation }: any) => {
         <TouchableOpacity
           style={styles.backButton}
           onPress={() => navigation.goBack()}>
-          <Text style={styles.backButtonText}>← Back</Text>
+          <Ionicons name="arrow-back" size={20} color={theme.colors.white} />
+          <Text style={styles.backButtonText}>Back</Text>
         </TouchableOpacity>
         <Text style={styles.headerTitle}>Sports Booking</Text>
         <TouchableOpacity
-          style={styles.newBookingButton}
-          onPress={() => setShowBookingModal(true)}
-          disabled={hasActiveBooking()}>
-          <Text style={styles.newBookingButtonText}>+ New</Text>
+          style={styles.createButton}
+          onPress={() => setShowBookingModal(true)}>
+          <Ionicons name="add" size={18} color={theme.colors.primary} />
+          <Text style={styles.createButtonText}>New</Text>
         </TouchableOpacity>
       </View>
 
@@ -266,7 +270,7 @@ export const SportsBookingScreen = ({ navigation }: any) => {
         }>
         {/* Info Banner */}
         <View style={styles.infoBanner}>
-          <Text style={styles.infoIcon}>ℹ️</Text>
+          <Ionicons name="information-circle-outline" size={24} color={theme.colors.info} />
           <View style={styles.infoContent}>
             <Text style={styles.infoText}>
               • Booking hours: 06:00 - 22:00
@@ -288,23 +292,36 @@ export const SportsBookingScreen = ({ navigation }: any) => {
           <Text style={styles.sectionTitle}>My Bookings</Text>
           {bookings.length === 0 ? (
             <View style={styles.emptyState}>
-              <Text style={styles.emptyIcon}>🏃</Text>
+              <Ionicons
+                name="barbell-outline"
+                size={64}
+                color={theme.colors.textSecondary}
+                style={styles.emptyIcon}
+              />
               <Text style={styles.emptyTitle}>No Bookings</Text>
               <Text style={styles.emptySubtitle}>
-                You haven't made any sports bookings yet
+                Your sports bookings will appear here
               </Text>
+              <TouchableOpacity
+                style={styles.emptyButton}
+                onPress={() => setShowBookingModal(true)}>
+                <Text style={styles.emptyButtonText}>Book First Slot</Text>
+              </TouchableOpacity>
             </View>
           ) : (
             bookings.map((booking) => (
               <View key={booking.id} style={styles.bookingCard}>
                 <View style={styles.bookingHeader}>
-                  <View style={styles.facilityInfo}>
-                    <Text style={styles.facilityIcon}>
-                      {getFacilityIcon(booking.facility_type)}
-                    </Text>
+                  <View style={styles.bookingInfo}>
+                    <Ionicons
+                      name="basketball-outline"
+                      size={20}
+                      color={theme.colors.primary}
+                      style={styles.bookingIcon}
+                    />
                     <View>
-                      <Text style={styles.facilityName}>{booking.facility_name}</Text>
-                      <Text style={styles.facilityType}>{booking.facility_type}</Text>
+                      <Text style={styles.bookingTitle}>{booking.facility_name}</Text>
+                      <Text style={styles.bookingSubtitle}>{booking.facility_type}</Text>
                     </View>
                   </View>
                   <View
@@ -312,9 +329,14 @@ export const SportsBookingScreen = ({ navigation }: any) => {
                       styles.statusBadge,
                       { backgroundColor: getStatusColor(booking.status) },
                     ]}>
-                    <Text style={styles.statusIcon}>{getStatusIcon(booking.status)}</Text>
+                    <Ionicons
+                      name={getStatusIcon(booking.status)}
+                      size={16}
+                      color={theme.colors.white}
+                      style={styles.statusIcon}
+                    />
                     <Text style={styles.statusText}>
-                      {booking.status.replace('_', ' ').toUpperCase()}
+                      {booking.status.toUpperCase()}
                     </Text>
                   </View>
                 </View>
@@ -357,7 +379,7 @@ export const SportsBookingScreen = ({ navigation }: any) => {
           <View style={styles.modalHeader}>
             <Text style={styles.modalTitle}>New Booking</Text>
             <TouchableOpacity onPress={() => setShowBookingModal(false)}>
-              <Text style={styles.modalClose}>✕</Text>
+              <Ionicons name="close" size={24} color={theme.colors.textSecondary} />
             </TouchableOpacity>
           </View>
 
@@ -373,9 +395,11 @@ export const SportsBookingScreen = ({ navigation }: any) => {
                     selectedFacility?.id === facility.id && styles.facilityCardSelected,
                   ]}
                   onPress={() => setSelectedFacility(facility)}>
-                  <Text style={styles.facilityCardIcon}>
-                    {getFacilityIcon(facility.type)}
-                  </Text>
+                  <Ionicons
+                    name={getFacilityIcon(facility.type)}
+                    size={32}
+                    color={theme.colors.primary}
+                  />
                   <Text style={styles.facilityCardName}>{facility.name}</Text>
                   <Text style={styles.facilityCardType}>{facility.type}</Text>
                 </TouchableOpacity>
@@ -442,28 +466,50 @@ export const SportsBookingScreen = ({ navigation }: any) => {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#f5f5f5',
+    backgroundColor: theme.colors.background,
   },
   header: {
-    backgroundColor: '#4CAF50',
-    padding: 20,
-    paddingTop: 60,
+    backgroundColor: theme.colors.primary,
+    padding: theme.spacing.lg,
+    paddingTop: theme.spacing.xl * 2,
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
   },
   backButton: {
-    padding: 8,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: theme.spacing.xs,
+    padding: theme.spacing.sm,
   },
   backButtonText: {
-    color: '#fff',
-    fontSize: 16,
-    fontWeight: '600',
+    color: theme.colors.white,
+    fontSize: theme.fontSize.md,
+    fontWeight: theme.fontWeight.semibold,
   },
   headerTitle: {
-    color: '#fff',
-    fontSize: 20,
-    fontWeight: 'bold',
+    color: theme.colors.white,
+    fontSize: theme.fontSize.xl,
+    fontWeight: theme.fontWeight.bold,
+  },
+  createButton: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: theme.spacing.xs,
+    backgroundColor: theme.colors.white,
+    paddingHorizontal: theme.spacing.lg,
+    paddingVertical: theme.spacing.sm,
+    borderRadius: theme.borderRadius.md,
+  },
+  createButtonText: {
+    color: theme.colors.primary,
+    fontSize: theme.fontSize.md,
+    fontWeight: theme.fontWeight.semibold,
+  },
+  headerTitle: {
+    color: theme.colors.white,
+    fontSize: theme.fontSize.xl,
+    fontWeight: theme.fontWeight.bold,
   },
   newBookingButton: {
     backgroundColor: 'rgba(255,255,255,0.2)',
@@ -478,7 +524,7 @@ const styles = StyleSheet.create({
   },
   content: {
     flex: 1,
-    padding: 16,
+    padding: theme.spacing.md,
   },
   infoBanner: {
     backgroundColor: '#E3F2FD',
@@ -500,87 +546,85 @@ const styles = StyleSheet.create({
     marginBottom: 4,
   },
   section: {
-    marginBottom: 20,
+    marginBottom: theme.spacing.lg,
   },
   sectionTitle: {
-    fontSize: 18,
-    fontWeight: 'bold',
-    color: '#333',
-    marginBottom: 12,
+    fontSize: theme.fontSize.xl,
+    fontWeight: theme.fontWeight.bold,
+    color: theme.colors.text,
+    marginBottom: theme.spacing.sm,
   },
   emptyState: {
-    backgroundColor: '#fff',
-    borderRadius: 12,
-    padding: 40,
+    flex: 1,
+    justifyContent: 'center',
     alignItems: 'center',
+    paddingVertical: theme.spacing.xxl,
   },
   emptyIcon: {
-    fontSize: 64,
-    marginBottom: 16,
+    marginBottom: theme.spacing.md,
   },
   emptyTitle: {
-    fontSize: 20,
-    fontWeight: 'bold',
-    color: '#333',
-    marginBottom: 8,
+    fontSize: theme.fontSize.xl,
+    fontWeight: theme.fontWeight.bold,
+    color: theme.colors.text,
+    marginBottom: theme.spacing.sm,
   },
   emptySubtitle: {
-    fontSize: 14,
-    color: '#666',
+    fontSize: theme.fontSize.md,
+    color: theme.colors.textSecondary,
     textAlign: 'center',
+    marginBottom: theme.spacing.lg,
   },
   bookingCard: {
-    backgroundColor: '#fff',
-    borderRadius: 12,
-    padding: 16,
-    marginBottom: 12,
-    elevation: 2,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.1,
-    shadowRadius: 4,
+    backgroundColor: theme.colors.card,
+    borderRadius: theme.borderRadius.lg,
+    padding: theme.spacing.md,
+    marginBottom: theme.spacing.md,
+    borderWidth: 1,
+    borderColor: theme.colors.border,
+    ...theme.shadows.small,
   },
   bookingHeader: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    marginBottom: 12,
+    marginBottom: theme.spacing.sm,
   },
-  facilityInfo: {
+  bookingInfo: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 12,
+    gap: theme.spacing.sm,
   },
-  facilityIcon: {
-    fontSize: 32,
+  bookingIcon: {
+    marginRight: theme.spacing.xs,
   },
-  facilityName: {
-    fontSize: 16,
-    fontWeight: 'bold',
-    color: '#333',
+  bookingTitle: {
+    fontSize: theme.fontSize.lg,
+    fontWeight: theme.fontWeight.semibold,
+    color: theme.colors.text,
   },
-  facilityType: {
-    fontSize: 12,
-    color: '#666',
+  bookingSubtitle: {
+    fontSize: theme.fontSize.sm,
+    color: theme.colors.textSecondary,
   },
   statusBadge: {
     flexDirection: 'row',
     alignItems: 'center',
-    paddingHorizontal: 12,
-    paddingVertical: 6,
-    borderRadius: 12,
-    gap: 4,
+    paddingHorizontal: theme.spacing.sm,
+    paddingVertical: theme.spacing.xs,
+    borderRadius: theme.borderRadius.xl,
   },
   statusIcon: {
-    fontSize: 12,
+    marginRight: theme.spacing.xs,
   },
   statusText: {
-    color: '#fff',
-    fontSize: 10,
-    fontWeight: '600',
+    color: theme.colors.white,
+    fontSize: theme.fontSize.xs,
+    fontWeight: theme.fontWeight.semibold,
   },
   bookingDetails: {
-    gap: 8,
+    marginTop: theme.spacing.sm,
+    gap: theme.spacing.xs,
   },
   detailRow: {
     flexDirection: 'row',
@@ -609,21 +653,21 @@ const styles = StyleSheet.create({
   },
   modalContainer: {
     flex: 1,
-    backgroundColor: '#fff',
+    backgroundColor: theme.colors.card,
   },
   modalHeader: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    padding: 20,
-    paddingTop: 60,
+    padding: theme.spacing.lg,
+    paddingTop: theme.spacing.xl * 2,
     borderBottomWidth: 1,
-    borderBottomColor: '#eee',
+    borderBottomColor: theme.colors.divider,
   },
   modalTitle: {
-    fontSize: 20,
-    fontWeight: 'bold',
-    color: '#333',
+    fontSize: theme.fontSize.xl,
+    fontWeight: theme.fontWeight.bold,
+    color: theme.colors.text,
   },
   modalClose: {
     fontSize: 28,
@@ -631,20 +675,20 @@ const styles = StyleSheet.create({
   },
   modalContent: {
     flex: 1,
-    padding: 20,
+    padding: theme.spacing.lg,
   },
   inputLabel: {
-    fontSize: 16,
-    fontWeight: '600',
-    color: '#333',
-    marginBottom: 12,
-    marginTop: 16,
+    fontSize: theme.fontSize.md,
+    fontWeight: theme.fontWeight.semibold,
+    color: theme.colors.text,
+    marginBottom: theme.spacing.sm,
+    marginTop: theme.spacing.md,
   },
   facilitiesGrid: {
     flexDirection: 'row',
     flexWrap: 'wrap',
     gap: 12,
-    marginBottom: 16,
+    marginBottom: theme.spacing.md,
   },
   facilityCard: {
     width: '31%',
@@ -677,7 +721,7 @@ const styles = StyleSheet.create({
   datesContainer: {
     flexDirection: 'row',
     gap: 12,
-    marginBottom: 16,
+    marginBottom: theme.spacing.md,
   },
   dateCard: {
     backgroundColor: '#f9f9f9',
@@ -711,7 +755,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     flexWrap: 'wrap',
     gap: 8,
-    marginBottom: 24,
+    marginBottom: theme.spacing.md,
   },
   timeSlotCard: {
     width: '22%',
@@ -748,6 +792,18 @@ const styles = StyleSheet.create({
   },
   confirmButtonText: {
     color: '#fff',
+    fontSize: 16,
+    fontWeight: '600',
+  },
+  emptyButton: {
+    marginTop: 20,
+    backgroundColor: theme.colors.primary,
+    paddingVertical: 12,
+    paddingHorizontal: 25,
+    borderRadius: 8,
+  },
+  emptyButtonText: {
+    color: theme.colors.white,
     fontSize: 16,
     fontWeight: '600',
   },

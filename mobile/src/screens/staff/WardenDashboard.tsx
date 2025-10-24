@@ -13,7 +13,10 @@ import { apiService } from '../../services/api.service';
 import { DashboardStats, GatePass, Complaint, Request } from '../../types';
 import { APP_CONFIG } from '../../config/app.config';
 import { format } from 'date-fns';
-import { colors } from '../../theme/colors';
+import { StatusBadge, Card, CardContent, ComplaintSkeleton } from '../../components';
+import Ionicons from 'react-native-vector-icons/Ionicons';
+import { theme } from '../../theme/theme';
+import { hapticService } from '../../services/haptic.service';
 
 export const WardenDashboard = ({ navigation }: any) => {
   const { user, logout } = useAuthStore();
@@ -93,14 +96,16 @@ export const WardenDashboard = ({ navigation }: any) => {
     }
   };
 
-  const StatCard = ({ title, value, icon, color = '#4CAF50' }: any) => (
-    <View style={[styles.statCard, { borderLeftColor: color }]}>
-      <View style={styles.statHeader}>
-        <Text style={styles.statIcon}>{icon}</Text>
-        <Text style={styles.statTitle}>{title}</Text>
-      </View>
-      <Text style={styles.statValue}>{value}</Text>
-    </View>
+  const StatCard = ({ title, value, icon, color = theme.colors.primary }: any) => (
+    <Card style={styles.statCard} variant="outlined">
+      <CardContent>
+        <View style={styles.statHeader}>
+          <Ionicons name={icon} size={20} color={color} />
+          <Text style={styles.statTitle}>{title}</Text>
+        </View>
+        <Text style={styles.statValue}>{value}</Text>
+      </CardContent>
+    </Card>
   );
 
   return (
@@ -116,7 +121,13 @@ export const WardenDashboard = ({ navigation }: any) => {
           <Text style={styles.userName}>{user?.name}</Text>
           <Text style={styles.userRole}>Warden</Text>
         </View>
-        <TouchableOpacity onPress={handleLogout} style={styles.logoutButton}>
+        <TouchableOpacity
+          onPress={() => {
+            hapticService.onButtonPress();
+            handleLogout();
+          }}
+          style={styles.logoutButton}>
+          <Ionicons name="log-out-outline" size={20} color={theme.colors.error} />
           <Text style={styles.logoutText}>Logout</Text>
         </TouchableOpacity>
       </View>
@@ -161,12 +172,19 @@ export const WardenDashboard = ({ navigation }: any) => {
           {todayRequests.length > 4 && (
             <TouchableOpacity
               style={styles.viewAllButton}
-              onPress={() => navigation.navigate('WardenRequests')}>
+              onPress={() => {
+                hapticService.onButtonPress();
+                navigation.navigate('WardenRequests');
+              }}>
+              <Ionicons name="arrow-forward" size={16} color={theme.colors.primary} />
               <Text style={styles.viewAllText}>View All ({todayRequests.length})</Text>
             </TouchableOpacity>
           )}
         </View>
       )}
+
+      {/* Loading State */}
+      {loading && <ComplaintSkeleton count={6} />}
 
       {/* Statistics */}
       {stats && (
@@ -176,26 +194,26 @@ export const WardenDashboard = ({ navigation }: any) => {
             <StatCard
               title="Total Students"
               value={stats.total_students || 0}
-              icon="👥"
-              color="#2196F3"
+              icon="people-outline"
+              color={theme.colors.info}
             />
             <StatCard
               title="Present Today"
               value={stats.present_today || 0}
-              icon="✅"
-              color="#4CAF50"
+              icon="checkmark-circle-outline"
+              color={theme.colors.success}
             />
             <StatCard
               title="Absent Today"
               value={stats.absent_today || 0}
-              icon="❌"
-              color="#f44336"
+              icon="close-circle-outline"
+              color={theme.colors.error}
             />
             <StatCard
               title="Active Gate Passes"
               value={stats.active_gate_passes || 0}
-              icon="🚪"
-              color="#FF9800"
+              icon="log-out-outline"
+              color={theme.colors.warning}
             />
           </View>
         </View>

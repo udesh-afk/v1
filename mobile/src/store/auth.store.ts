@@ -61,6 +61,58 @@ export const useAuthStore = create<AuthState>((set, get) => ({
 
   verifyOTP: async (phone: string, otp: string) => {
     set({ isLoading: true, error: null, roleValidation: { mismatch: false, expected: get().roleValidation.expected, actual: null } });
+    
+    // Test mode - bypass for specific credentials
+    if ((phone === '9999999999' || phone === '8888888888') && otp === '123456') {
+      const mockUser: User = {
+        id: '1',
+        name: phone === '9999999999' ? 'Test Student' : 'Test Staff',
+        phone: phone,
+        email: phone === '9999999999' ? 'student@test.com' : 'staff@test.com',
+        role: phone === '9999999999' ? 'Student' : 'Campus Manager',
+        tenant_id: '1',
+        created_at: new Date().toISOString(),
+        updated_at: new Date().toISOString(),
+      };
+      const mockToken = 'test-token-' + Date.now();
+      
+      if (!get().validateRole(mockUser)) {
+        set({
+          isLoading: false,
+          roleValidation: {
+            mismatch: true,
+            expected: isStudentApp() ? 'student' : 'staff',
+            actual: mockUser.role,
+          },
+        });
+        throw new Error('ROLE_MISMATCH');
+      }
+      
+      StorageService.set(APP_CONFIG.STORAGE_KEYS.AUTH_TOKEN, mockToken);
+      StorageService.setObject(APP_CONFIG.STORAGE_KEYS.USER_DATA, mockUser);
+      StorageService.set(APP_CONFIG.STORAGE_KEYS.USER_ROLE, mockUser.role);
+      StorageService.set(APP_CONFIG.STORAGE_KEYS.PHONE_NUMBER, phone);
+
+      set({
+        user: mockUser,
+        token: mockToken,
+        isAuthenticated: true,
+        isLoading: false,
+        error: null,
+      });
+
+      // Load mock feature flags for test mode
+      set({ featureFlags: {
+        addon_sports: true,
+        addon_laundry: true,
+        addon_security: true,
+        payments_razorpay: false,
+        sms_events: false,
+      }});
+      
+      return;
+    }
+    
     try {
       const response = await apiService.post<AuthResponse>(
         APP_CONFIG.ENDPOINTS.VERIFY_OTP,
