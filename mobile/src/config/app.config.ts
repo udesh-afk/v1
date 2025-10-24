@@ -1,10 +1,21 @@
+import { NativeModules, Platform } from 'react-native';
+
+const BuildConfigModule = NativeModules.BuildConfig || {};
+
+const BUILD_VARIANT_FROM_NATIVE = Platform.select({
+  android: BuildConfigModule.BUILD_VARIANT,
+  ios: undefined, // iOS build variant will be handled by native configuration
+}) as string | undefined;
+
+const BUILD_VARIANT = (BUILD_VARIANT_FROM_NATIVE || 'student') as 'student' | 'staff';
+
 export const APP_CONFIG = {
   API_BASE_URL: 'http://demo-college.localhost:8000/api/v1',
   APP_NAME: 'MAP HMS',
   APP_VERSION: '1.0.0',
   
   // Build variants
-  BUILD_VARIANT: process.env.BUILD_VARIANT || 'student', // 'student' or 'staff'
+  BUILD_VARIANT,
   
   // API Endpoints
   ENDPOINTS: {
@@ -20,6 +31,10 @@ export const APP_CONFIG = {
     NOTICES: '/notices',
     SPORTS: '/sports',
     LAUNDRY: '/laundry',
+    WARDEN_ROOMS: '/warden/rooms',
+    WARDEN_STUDENTS: '/warden/students',
+    WARDEN_REQUESTS: '/warden/requests',
+    WARDEN_CHECKLIST: '/warden/checklist',
   },
   
   // Storage Keys
@@ -33,4 +48,11 @@ export const APP_CONFIG = {
 
 export const isStudentApp = () => APP_CONFIG.BUILD_VARIANT === 'student';
 export const isStaffApp = () => APP_CONFIG.BUILD_VARIANT === 'staff';
+
+if (__DEV__) {
+  // eslint-disable-next-line no-console
+  console.log('[APP] Build variant:', APP_CONFIG.BUILD_VARIANT);
+}
+
+export default APP_CONFIG;
 

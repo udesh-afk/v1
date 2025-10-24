@@ -159,6 +159,19 @@ export const RectorDashboard = ({ navigation }: any) => {
 
           <TouchableOpacity
             style={styles.actionCard}
+            onPress={() => navigation.navigate('GatePassApprovals')}>
+            <Text style={styles.actionIcon}>✅</Text>
+            <Text style={styles.actionText}>Approvals</Text>
+            <Text style={[
+              styles.actionSubtext,
+              stats?.pending_approvals && styles.pendingCount
+            ]}>
+              {stats?.pending_approvals || 0} Pending
+            </Text>
+          </TouchableOpacity>
+
+          <TouchableOpacity
+            style={styles.actionCard}
             onPress={() => navigation.navigate('GatePassReports')}>
             <Text style={styles.actionIcon}>🚪</Text>
             <Text style={styles.actionText}>Gate Pass</Text>
@@ -416,6 +429,10 @@ const styles = StyleSheet.create({
   actionSubtext: {
     fontSize: 12,
     color: '#666',
+  },
+  pendingCount: {
+    color: '#FF9800',
+    fontWeight: '600',
   },
   statsGrid: {
     flexDirection: 'row',

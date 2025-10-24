@@ -10,29 +10,33 @@ import {
 } from 'react-native';
 import { useAuthStore } from '../../store/auth.store';
 import { apiService } from '../../services/api.service';
-import { DashboardStats, GatePass, Complaint } from '../../types';
+import { DashboardStats, GatePass, Complaint, Request } from '../../types';
 import { APP_CONFIG } from '../../config/app.config';
 import { format } from 'date-fns';
+import { colors } from '../../theme/colors';
 
 export const WardenDashboard = ({ navigation }: any) => {
   const { user, logout } = useAuthStore();
   const [stats, setStats] = useState<DashboardStats | null>(null);
   const [pendingApprovals, setPendingApprovals] = useState<GatePass[]>([]);
   const [recentComplaints, setRecentComplaints] = useState<Complaint[]>([]);
+  const [todayRequests, setTodayRequests] = useState<Request[]>([]);
   const [refreshing, setRefreshing] = useState(false);
   const [loading, setLoading] = useState(true);
 
   const fetchDashboardData = async () => {
     try {
-      const [dashboardData, approvalsData, complaintsData] = await Promise.all([
+      const [dashboardData, approvalsData, complaintsData, requestsData] = await Promise.all([
         apiService.get<{ data: DashboardStats }>(APP_CONFIG.ENDPOINTS.DASHBOARD),
         apiService.get<{ data: GatePass[] }>('/gate-passes/pending?role=warden'),
         apiService.get<{ data: Complaint[] }>('/complaints?limit=5'),
+        apiService.get<{ data: Request[] }>(`${APP_CONFIG.ENDPOINTS.WARDEN_REQUESTS}/today?limit=5`),
       ]);
 
       setStats(dashboardData.data);
       setPendingApprovals(approvalsData.data);
       setRecentComplaints(complaintsData.data);
+      setTodayRequests(requestsData.data);
     } catch (error) {
       console.error('Dashboard fetch error:', error);
       // Mock data for demo
@@ -117,59 +121,52 @@ export const WardenDashboard = ({ navigation }: any) => {
         </TouchableOpacity>
       </View>
 
-      {/* Quick Actions */}
-      <View style={styles.section}>
-        <Text style={styles.sectionTitle}>Quick Actions</Text>
-        <View style={styles.actionsGrid}>
-          <TouchableOpacity
-            style={styles.actionCard}
-            onPress={() => navigation.navigate('GatePassApproval')}>
-            <Text style={styles.actionIcon}>🚪</Text>
-            <Text style={styles.actionText}>Gate Pass</Text>
-            <Text style={styles.actionSubtext}>Approvals</Text>
-          </TouchableOpacity>
-
-          <TouchableOpacity
-            style={styles.actionCard}
-            onPress={() => navigation.navigate('AttendanceMarking')}>
-            <Text style={styles.actionIcon}>📅</Text>
-            <Text style={styles.actionText}>Attendance</Text>
-            <Text style={styles.actionSubtext}>Marking</Text>
-          </TouchableOpacity>
-
-          <TouchableOpacity
-            style={styles.actionCard}
-            onPress={() => navigation.navigate('ComplaintManagement')}>
-            <Text style={styles.actionIcon}>📝</Text>
-            <Text style={styles.actionText}>Complaints</Text>
-            <Text style={styles.actionSubtext}>Management</Text>
-          </TouchableOpacity>
-
-          <TouchableOpacity
-            style={styles.actionCard}
-            onPress={() => navigation.navigate('StudentList')}>
-            <Text style={styles.actionIcon}>👥</Text>
-            <Text style={styles.actionText}>Students</Text>
-            <Text style={styles.actionSubtext}>List</Text>
-          </TouchableOpacity>
-
-          <TouchableOpacity
-            style={styles.actionCard}
-            onPress={() => navigation.navigate('Reports')}>
-            <Text style={styles.actionIcon}>📊</Text>
-            <Text style={styles.actionText}>Reports</Text>
-            <Text style={styles.actionSubtext}>Analytics</Text>
-          </TouchableOpacity>
-
-          <TouchableOpacity
-            style={styles.actionCard}
-            onPress={() => navigation.navigate('Profile')}>
-            <Text style={styles.actionIcon}>👤</Text>
-            <Text style={styles.actionText}>Profile</Text>
-            <Text style={styles.actionSubtext}>Settings</Text>
-          </TouchableOpacity>
+      {/* Requests Raised Today */}
+      {todayRequests.length > 0 && (
+        <View style={styles.section}>
+          <Text style={styles.sectionTitle}>Requests Raised Today</Text>
+          {todayRequests.slice(0, 4).map((request) => (
+            <View key={request.id} style={styles.requestCard}>
+              <View style={styles.requestHeader}>
+                <View style={styles.requestTypeContainer}>
+                  <Text style={styles.requestType}>{request.type.replace('_', ' ').toUpperCase()}</Text>
+                </View>
+                <View
+                  style={[
+                    styles.priorityBadge,
+                    {
+                      backgroundColor:
+                        request.priority === 'high'
+                          ? colors.error
+                          : request.priority === 'medium'
+                          ? colors.warning
+                          : colors.success,
+                    },
+                  ]}>
+                  <Text style={styles.priorityText}>{request.priority.toUpperCase()}</Text>
+                </View>
+              </View>
+              <Text style={styles.requestTitle}>{request.title}</Text>
+              <Text style={styles.requestDescription} numberOfLines={2}>
+                {request.description}
+              </Text>
+              <Text style={styles.requestStudent}>
+                {request.student_name} • {request.hostel_name}
+              </Text>
+              <Text style={styles.requestTime}>
+                {format(new Date(request.created_at), 'HH:mm')}
+              </Text>
+            </View>
+          ))}
+          {todayRequests.length > 4 && (
+            <TouchableOpacity
+              style={styles.viewAllButton}
+              onPress={() => navigation.navigate('WardenRequests')}>
+              <Text style={styles.viewAllText}>View All ({todayRequests.length})</Text>
+            </TouchableOpacity>
+          )}
         </View>
-      </View>
+      )}
 
       {/* Statistics */}
       {stats && (
@@ -258,17 +255,17 @@ export const WardenDashboard = ({ navigation }: any) => {
                 <Text style={styles.complaintCategory}>{complaint.category}</Text>
                 <View
                   style={[
-                    styles.priorityBadge,
+                    styles.complaintPriorityBadge,
                     {
                       backgroundColor:
                         complaint.priority === 'high'
-                          ? '#f44336'
+                          ? colors.error
                           : complaint.priority === 'medium'
-                          ? '#FF9800'
-                          : '#4CAF50',
+                          ? colors.warning
+                          : colors.success,
                     },
                   ]}>
-                  <Text style={styles.priorityText}>
+                  <Text style={styles.complaintPriorityText}>
                     {complaint.priority.toUpperCase()}
                   </Text>
                 </View>
@@ -312,10 +309,10 @@ export const WardenDashboard = ({ navigation }: any) => {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#f5f5f5',
+    backgroundColor: colors.background,
   },
   header: {
-    backgroundColor: '#4CAF50',
+    backgroundColor: colors.primary,
     padding: 20,
     paddingTop: 60,
     flexDirection: 'row',
@@ -323,16 +320,16 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   greeting: {
-    color: '#fff',
+    color: colors.surface,
     fontSize: 16,
   },
   userName: {
-    color: '#fff',
+    color: colors.surface,
     fontSize: 24,
     fontWeight: 'bold',
   },
   userRole: {
-    color: '#fff',
+    color: colors.surface,
     fontSize: 14,
     opacity: 0.8,
   },
@@ -343,7 +340,7 @@ const styles = StyleSheet.create({
     borderRadius: 8,
   },
   logoutText: {
-    color: '#fff',
+    color: colors.surface,
     fontWeight: '600',
   },
   section: {
@@ -352,40 +349,8 @@ const styles = StyleSheet.create({
   sectionTitle: {
     fontSize: 20,
     fontWeight: 'bold',
-    color: '#333',
+    color: colors.textPrimary,
     marginBottom: 16,
-  },
-  actionsGrid: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    justifyContent: 'space-between',
-  },
-  actionCard: {
-    backgroundColor: '#fff',
-    width: '48%',
-    padding: 20,
-    borderRadius: 12,
-    alignItems: 'center',
-    marginBottom: 16,
-    elevation: 2,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.1,
-    shadowRadius: 4,
-  },
-  actionIcon: {
-    fontSize: 32,
-    marginBottom: 8,
-  },
-  actionText: {
-    fontSize: 14,
-    fontWeight: '600',
-    color: '#333',
-    marginBottom: 2,
-  },
-  actionSubtext: {
-    fontSize: 12,
-    color: '#666',
   },
   statsGrid: {
     flexDirection: 'row',
@@ -393,7 +358,7 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
   },
   statCard: {
-    backgroundColor: '#fff',
+    backgroundColor: colors.surface,
     width: '48%',
     padding: 16,
     borderRadius: 12,
@@ -416,16 +381,16 @@ const styles = StyleSheet.create({
   },
   statTitle: {
     fontSize: 14,
-    color: '#666',
+    color: colors.textMuted,
     fontWeight: '500',
   },
   statValue: {
     fontSize: 24,
     fontWeight: 'bold',
-    color: '#333',
+    color: colors.textPrimary,
   },
   approvalCard: {
-    backgroundColor: '#fff',
+    backgroundColor: colors.surface,
     padding: 16,
     borderRadius: 12,
     marginBottom: 12,
@@ -444,24 +409,24 @@ const styles = StyleSheet.create({
   approvalStudent: {
     fontSize: 16,
     fontWeight: '600',
-    color: '#333',
+    color: colors.textPrimary,
   },
   approvalHostel: {
     fontSize: 14,
-    color: '#666',
+    color: colors.textMuted,
   },
   approvalTime: {
     fontSize: 12,
-    color: '#999',
+    color: colors.textMuted,
   },
   approvalPurpose: {
     fontSize: 14,
-    color: '#333',
+    color: colors.textPrimary,
     marginBottom: 4,
   },
   approvalDetails: {
     fontSize: 12,
-    color: '#666',
+    color: colors.textMuted,
     marginBottom: 12,
   },
   approvalActions: {
@@ -475,32 +440,90 @@ const styles = StyleSheet.create({
     borderRadius: 6,
   },
   rejectButton: {
-    backgroundColor: '#f44336',
+    backgroundColor: colors.error,
   },
   approveButton: {
-    backgroundColor: '#4CAF50',
+    backgroundColor: colors.success,
   },
   rejectButtonText: {
-    color: '#fff',
+    color: colors.surface,
     fontSize: 14,
     fontWeight: '600',
   },
   approveButtonText: {
-    color: '#fff',
+    color: colors.surface,
     fontSize: 14,
     fontWeight: '600',
+  },
+  requestCard: {
+    backgroundColor: colors.surface,
+    padding: 16,
+    borderRadius: 12,
+    marginBottom: 12,
+    elevation: 2,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.1,
+    shadowRadius: 4,
+  },
+  requestHeader: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    marginBottom: 8,
+  },
+  requestTypeContainer: {
+    backgroundColor: colors.primary,
+    paddingHorizontal: 8,
+    paddingVertical: 4,
+    borderRadius: 8,
+  },
+  requestType: {
+    color: colors.surface,
+    fontSize: 10,
+    fontWeight: '600',
+  },
+  priorityBadge: {
+    paddingHorizontal: 8,
+    paddingVertical: 4,
+    borderRadius: 8,
+  },
+  priorityText: {
+    color: colors.surface,
+    fontSize: 10,
+    fontWeight: '600',
+  },
+  requestTitle: {
+    fontSize: 14,
+    fontWeight: '600',
+    color: colors.textPrimary,
+    marginBottom: 4,
+  },
+  requestDescription: {
+    fontSize: 14,
+    color: colors.textMuted,
+    marginBottom: 8,
+  },
+  requestStudent: {
+    fontSize: 12,
+    color: colors.textMuted,
+    marginBottom: 4,
+  },
+  requestTime: {
+    fontSize: 12,
+    color: colors.textMuted,
   },
   viewAllButton: {
     alignItems: 'center',
     padding: 12,
   },
   viewAllText: {
-    color: '#4CAF50',
+    color: colors.primary,
     fontSize: 14,
     fontWeight: '600',
   },
   complaintCard: {
-    backgroundColor: '#fff',
+    backgroundColor: colors.surface,
     padding: 16,
     borderRadius: 12,
     marginBottom: 12,
@@ -519,34 +542,34 @@ const styles = StyleSheet.create({
   complaintCategory: {
     fontSize: 14,
     fontWeight: '600',
-    color: '#333',
+    color: colors.textPrimary,
   },
-  priorityBadge: {
+  complaintPriorityBadge: {
     paddingHorizontal: 8,
     paddingVertical: 4,
     borderRadius: 8,
   },
-  priorityText: {
-    color: '#fff',
+  complaintPriorityText: {
+    color: colors.surface,
     fontSize: 10,
     fontWeight: '600',
   },
   complaintDescription: {
     fontSize: 14,
-    color: '#666',
+    color: colors.textMuted,
     marginBottom: 8,
   },
   complaintStudent: {
     fontSize: 12,
-    color: '#999',
+    color: colors.textMuted,
     marginBottom: 4,
   },
   complaintDate: {
     fontSize: 12,
-    color: '#999',
+    color: colors.textMuted,
   },
   quickStats: {
-    backgroundColor: '#fff',
+    backgroundColor: colors.surface,
     padding: 20,
     borderRadius: 12,
     flexDirection: 'row',
@@ -563,12 +586,12 @@ const styles = StyleSheet.create({
   quickStatNumber: {
     fontSize: 24,
     fontWeight: 'bold',
-    color: '#4CAF50',
+    color: colors.success,
     marginBottom: 4,
   },
   quickStatLabel: {
     fontSize: 12,
-    color: '#666',
+    color: colors.textMuted,
     textAlign: 'center',
   },
 });

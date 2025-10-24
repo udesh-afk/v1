@@ -26,28 +26,8 @@ class TestBootstrapSeeder extends Seeder
             ]
         );
         
-        // Create a test campus
-        \App\Models\Campus::firstOrCreate(
-            ['id' => 1],
-            [
-                'tenant_id' => 1,
-                'name' => 'Test Campus',
-                'code' => 'TC',
-                'address' => 'Test Address',
-            ]
-        );
-        
-        // Create a test hostel
-        \App\Models\Hostel::firstOrCreate(
-            ['id' => 1],
-            [
-                'tenant_id' => 1,
-                'campus_id' => 1,
-                'name' => 'Test Hostel',
-                'code' => 'TH',
-                'gender_mode' => 'mixed',
-                'curfew_time' => '22:00',
-            ]
-        );
+        // Note: Campus and Hostel models are tenant-specific
+        // They should only be created in tenant databases, not central database
+        // For tests, we'll skip creating these as they require tenant context
     }
 }

@@ -2,177 +2,179 @@
 
 namespace App\Services;
 
+use App\Models\StepUpOtpSession;
 use App\Models\User;
-use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Log;
-use Illuminate\Support\Facades\RateLimiter;
 
 class StepUpOtpService
 {
     public const PURPOSE_RECTOR_APPROVAL = 'rector_approval';
     public const PURPOSE_SENSITIVE_ACTION = 'sensitive_action';
-    
-    public const OTP_LENGTH = 6;
-    public const OTP_TTL_MINUTES = 5;
-    public const RECENT_VERIFICATION_TTL_MINUTES = 10;
-    public const RATE_LIMIT_ATTEMPTS = 5;
-    public const RATE_LIMIT_DECAY_MINUTES = 15;
 
-    public function startOtp(User $user, string $purpose, string $channel = 'sms'): array
+    private const RECENT_VERIFICATION_TTL_MINUTES = 10;
+    private const MAX_ATTEMPTS_PER_HOUR = 5;
+
+    /**
+     * Start a step-up OTP process for a user.
+     */
+    public function startOtp(User $user, string $action, string $channel = 'sms'): array
     {
         // Check rate limiting
-        $key = "stepup_otp:{$user->id}:{$purpose}";
-        if (RateLimiter::tooManyAttempts($key, self::RATE_LIMIT_ATTEMPTS)) {
-            $seconds = RateLimiter::availableIn($key);
-            throw new \Exception("Too many OTP attempts. Try again in {$seconds} seconds.");
-        }
+        $this->checkRateLimit($user, $action);
 
-        // Generate OTP
-        $code = $this->generateOtp();
-        $cacheKey = $this->getOtpCacheKey($user->id, $purpose);
-        
-        // Store hashed OTP
-        Cache::put($cacheKey, password_hash($code, PASSWORD_BCRYPT), now()->addMinutes(self::OTP_TTL_MINUTES));
-        
-        // Hit rate limiter
-        RateLimiter::hit($key, self::RATE_LIMIT_DECAY_MINUTES * 60);
+        // Create new OTP session
+        $session = StepUpOtpSession::createSession(
+            $user->id,
+            $user->phone_number,
+            $action,
+            ['channel' => $channel]
+        );
 
-        // Send OTP via configured channel
-        $this->sendOtp($user, $code, $purpose, $channel);
+        // Send OTP (in production, this would send SMS)
+        $this->sendOtp($user->phone_number, $session->otp_code, $channel);
 
-        Log::info('Step-up OTP started', [
+        Log::info('Step-up OTP initiated', [
             'user_id' => $user->id,
-            'purpose' => $purpose,
-            'channel' => $channel,
-            'phone' => $user->phone,
+            'action' => $action,
+            'session_id' => $session->session_id,
         ]);
 
-        $isTesting = app()->environment(['local', 'testing']) || app()->runningUnitTests();
-        
         return [
-            'success' => true,
-            'message' => 'OTP sent successfully',
-            'expires_in_seconds' => self::OTP_TTL_MINUTES * 60,
-            // In development/testing, include the OTP for testing
-            'otp' => $isTesting ? $code : null,
+            'session_id' => $session->session_id,
+            'expires_in_minutes' => 10,
+            'channel' => $channel,
         ];
     }
 
-    public function verifyOtp(User $user, string $purpose, string $code): bool
+    /**
+     * Verify a step-up OTP code.
+     */
+    public function verifyOtp(User $user, string $action, string $code): bool
     {
-        $cacheKey = $this->getOtpCacheKey($user->id, $purpose);
-        $hashedOtp = Cache::get($cacheKey);
+        $session = StepUpOtpSession::where('user_id', $user->id)
+            ->where('action_type', $action)
+            ->where('verified', false)
+            ->where('expires_at', '>', now())
+            ->orderBy('created_at', 'desc')
+            ->first();
 
-        if (!$hashedOtp) {
-            Log::warning('Step-up OTP verification failed - no OTP found', [
+        if (!$session) {
+            return false;
+        }
+
+        if ($session->otp_code !== $code) {
+            Log::warning('Invalid step-up OTP attempt', [
                 'user_id' => $user->id,
-                'purpose' => $purpose,
+                'action' => $action,
+                'session_id' => $session->session_id,
             ]);
             return false;
         }
 
-        $isValid = password_verify($code, $hashedOtp);
+        // Mark session as verified
+        $session->markAsVerified();
 
-        if ($isValid) {
-            // Remove OTP from cache
-            Cache::forget($cacheKey);
-            
-            // Store recent verification flag
-            $recentKey = $this->getRecentVerificationCacheKey($user->id, $purpose);
-            Cache::put($recentKey, true, now()->addMinutes(self::RECENT_VERIFICATION_TTL_MINUTES));
+        Log::info('Step-up OTP verified successfully', [
+            'user_id' => $user->id,
+            'action' => $action,
+            'session_id' => $session->session_id,
+        ]);
 
-            Log::info('Step-up OTP verified successfully', [
-                'user_id' => $user->id,
-                'purpose' => $purpose,
-            ]);
-        } else {
-            Log::warning('Step-up OTP verification failed - invalid code', [
-                'user_id' => $user->id,
-                'purpose' => $purpose,
-            ]);
-        }
-
-        return $isValid;
+        return true;
     }
 
-    public function isRecentlyVerified(User $user, string $purpose): bool
+    /**
+     * Check if a user has recently verified for an action.
+     */
+    public function isRecentlyVerified(User $user, string $action): bool
     {
-        $recentKey = $this->getRecentVerificationCacheKey($user->id, $purpose);
-        return (bool) Cache::get($recentKey, false);
+        return StepUpOtpSession::where('user_id', $user->id)
+            ->where('action_type', $action)
+            ->where('verified', true)
+            ->where('verified_at', '>=', now()->subMinutes(self::RECENT_VERIFICATION_TTL_MINUTES))
+            ->exists();
     }
 
-    public function clearRecentVerification(User $user, string $purpose): void
-    {
-        $recentKey = $this->getRecentVerificationCacheKey($user->id, $purpose);
-        Cache::forget($recentKey);
-    }
-
+    /**
+     * Check if step-up is required for an action.
+     */
     public function isStepUpRequired(User $user, string $action): bool
     {
-        // Check if user has recently verified for this action
-        if ($this->isRecentlyVerified($user, $action)) {
-            return false;
+        // For sensitive actions, always require step-up
+        if ($action === self::PURPOSE_SENSITIVE_ACTION) {
+            return !$this->isRecentlyVerified($user, $action);
         }
 
-        // Define actions that require step-up OTP
-        $stepUpActions = [
-            self::PURPOSE_RECTOR_APPROVAL,
-            self::PURPOSE_SENSITIVE_ACTION,
-        ];
+        // For rector approvals, check if user is rector and has recent verification
+        if ($action === self::PURPOSE_RECTOR_APPROVAL) {
+            if ($user->role !== 'rector') {
+                return false; // Non-rectors don't need step-up
+            }
+            return !$this->isRecentlyVerified($user, $action);
+        }
 
-        return in_array($action, $stepUpActions, true);
+        return false;
     }
 
-    private function generateOtp(): string
+    /**
+     * Check rate limiting for OTP requests.
+     */
+    private function checkRateLimit(User $user, string $action): void
     {
-        return str_pad((string) random_int(0, 10 ** self::OTP_LENGTH - 1), self::OTP_LENGTH, '0', STR_PAD_LEFT);
+        $recentAttempts = StepUpOtpSession::where('user_id', $user->id)
+            ->where('action_type', $action)
+            ->where('created_at', '>=', now()->subHour())
+            ->count();
+
+        if ($recentAttempts >= self::MAX_ATTEMPTS_PER_HOUR) {
+            throw new \Exception('Too many OTP requests. Please try again later.');
+        }
     }
 
-    private function getOtpCacheKey(int $userId, string $purpose): string
+    /**
+     * Send OTP via SMS (placeholder implementation).
+     */
+    private function sendOtp(string $phoneNumber, string $code, string $channel): void
     {
-        return "stepup_otp:{$userId}:{$purpose}";
-    }
-
-    private function getRecentVerificationCacheKey(int $userId, string $purpose): string
-    {
-        return "stepup_verified:{$userId}:{$purpose}";
-    }
-
-    private function sendOtp(User $user, string $code, string $purpose, string $channel): void
-    {
-        if ($channel === 'sms' && $user->phone) {
-            $this->sendSmsOtp($user->phone, $code, $purpose);
-        } else {
-            // In development/testing, just log the OTP
-            Log::info('Step-up OTP generated', [
-                'user_id' => $user->id,
-                'phone' => $user->phone,
+        if ($channel === 'sms') {
+            // In production, integrate with SMS provider like Twilio, MSG91, etc.
+            Log::info('OTP sent via SMS', [
+                'phone' => $phoneNumber,
                 'code' => $code,
-                'purpose' => $purpose,
-                'channel' => $channel,
             ]);
         }
     }
 
-    private function sendSmsOtp(string $phone, string $code, string $purpose): void
+    /**
+     * Clean up expired sessions.
+     */
+    public function cleanupExpiredSessions(): int
     {
-        $apiKey = config('services.msg91.key');
-        
-        if (!$apiKey) {
-            Log::warning('MSG91 API key not configured, skipping SMS send', [
-                'phone' => $phone,
-                'purpose' => $purpose,
-            ]);
-            return;
-        }
+        return StepUpOtpSession::where('expires_at', '<', now())
+            ->where('verified', false)
+            ->delete();
+    }
 
-        // TODO: Implement actual MSG91 SMS sending
-        // For now, just log the action
-        Log::info('Step-up OTP SMS would be sent', [
-            'phone' => $phone,
-            'code' => $code,
-            'purpose' => $purpose,
-            'api_key_configured' => !empty($apiKey),
-        ]);
+    /**
+     * Get OTP statistics for a user.
+     */
+    public function getStats(User $user, int $days = 30): array
+    {
+        $startDate = now()->subDays($days);
+
+        return [
+            'total_requests' => StepUpOtpSession::where('user_id', $user->id)
+                ->where('created_at', '>=', $startDate)
+                ->count(),
+            'successful_verifications' => StepUpOtpSession::where('user_id', $user->id)
+                ->where('created_at', '>=', $startDate)
+                ->where('verified', true)
+                ->count(),
+            'expired_sessions' => StepUpOtpSession::where('user_id', $user->id)
+                ->where('created_at', '>=', $startDate)
+                ->where('verified', false)
+                ->where('expires_at', '<', now())
+                ->count(),
+        ];
     }
 }

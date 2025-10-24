@@ -15,6 +15,7 @@ import { apiService } from '../../services/api.service';
 import { GatePass } from '../../types';
 import { APP_CONFIG } from '../../config/app.config';
 import { format } from 'date-fns';
+import { StudentQRCode } from '../../components/StudentQRCode';
 
 export const GatePassScreen = ({ navigation }: any) => {
   const { user } = useAuthStore();
@@ -22,6 +23,7 @@ export const GatePassScreen = ({ navigation }: any) => {
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
   const [showCreateModal, setShowCreateModal] = useState(false);
+  const [showQRModal, setShowQRModal] = useState(false);
   const [newPass, setNewPass] = useState({
     purpose: '',
     outDate: '',
@@ -128,11 +130,18 @@ export const GatePassScreen = ({ navigation }: any) => {
           <Text style={styles.backButtonText}>← Back</Text>
         </TouchableOpacity>
         <Text style={styles.headerTitle}>Gate Pass</Text>
-        <TouchableOpacity
-          style={styles.createButton}
-          onPress={() => setShowCreateModal(true)}>
-          <Text style={styles.createButtonText}>+ New</Text>
-        </TouchableOpacity>
+        <View style={styles.headerActions}>
+          <TouchableOpacity
+            style={styles.qrButton}
+            onPress={() => setShowQRModal(true)}>
+            <Text style={styles.qrButtonText}>📱 QR</Text>
+          </TouchableOpacity>
+          <TouchableOpacity
+            style={styles.createButton}
+            onPress={() => setShowCreateModal(true)}>
+            <Text style={styles.createButtonText}>+ New</Text>
+          </TouchableOpacity>
+        </View>
       </View>
 
       {/* Gate Passes List */}
@@ -215,6 +224,22 @@ export const GatePassScreen = ({ navigation }: any) => {
           ))
         )}
       </ScrollView>
+
+      {/* QR Code Modal */}
+      <Modal
+        visible={showQRModal}
+        animationType="slide"
+        presentationStyle="pageSheet">
+        <ScrollView style={styles.modalContainer}>
+          <View style={styles.modalHeader}>
+            <Text style={styles.modalTitle}>Your Gate Pass QR</Text>
+            <TouchableOpacity onPress={() => setShowQRModal(false)}>
+              <Text style={styles.modalClose}>✕</Text>
+            </TouchableOpacity>
+          </View>
+          <StudentQRCode onClose={() => setShowQRModal(false)} />
+        </ScrollView>
+      </Modal>
 
       {/* Create Gate Pass Modal */}
       <Modal
@@ -328,6 +353,21 @@ const styles = StyleSheet.create({
     color: '#fff',
     fontSize: 20,
     fontWeight: 'bold',
+  },
+  headerActions: {
+    flexDirection: 'row',
+    gap: 8,
+  },
+  qrButton: {
+    backgroundColor: 'rgba(255,255,255,0.2)',
+    paddingHorizontal: 12,
+    paddingVertical: 8,
+    borderRadius: 8,
+  },
+  qrButtonText: {
+    color: '#fff',
+    fontSize: 16,
+    fontWeight: '600',
   },
   createButton: {
     backgroundColor: 'rgba(255,255,255,0.2)',

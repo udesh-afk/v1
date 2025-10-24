@@ -15,7 +15,7 @@ class StepUpOtpController extends Controller
         private readonly StepUpOtpService $stepUpOtpService
     ) {}
 
-    public function start(Request $request): JsonResponse
+    public function request(Request $request): JsonResponse
     {
         $validated = $request->validate([
             'action' => [

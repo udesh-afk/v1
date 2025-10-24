@@ -2,7 +2,8 @@ import { create } from 'zustand';
 import { User, AuthResponse, OTPResponse } from '../types';
 import { apiService } from '../services/api.service';
 import { StorageService } from '../services/storage.service';
-import { APP_CONFIG } from '../config/app.config';
+import { APP_CONFIG, isStudentApp } from '../config/app.config';
+import { featureFlagsService, TenantFeatureFlags } from '../services/feature-flags.service';
 
 interface AuthState {
   user: User | null;
@@ -10,6 +11,12 @@ interface AuthState {
   isAuthenticated: boolean;
   isLoading: boolean;
   error: string | null;
+  roleValidation: {
+    mismatch: boolean;
+    expected: 'student' | 'staff';
+    actual: string | null;
+  };
+  featureFlags: TenantFeatureFlags | null;
 
   // Actions
   sendOTP: (phone: string) => Promise<OTPResponse>;
@@ -17,6 +24,10 @@ interface AuthState {
   logout: () => Promise<void>;
   loadStoredAuth: () => void;
   clearError: () => void;
+  validateRole: (user: User) => boolean;
+  clearRoleValidation: () => void;
+  loadFeatureFlags: () => Promise<void>;
+  isFeatureEnabled: (feature: keyof TenantFeatureFlags) => boolean;
 }
 
 export const useAuthStore = create<AuthState>((set, get) => ({
@@ -25,6 +36,12 @@ export const useAuthStore = create<AuthState>((set, get) => ({
   isAuthenticated: false,
   isLoading: false,
   error: null,
+  roleValidation: {
+    mismatch: false,
+    expected: isStudentApp() ? 'student' : 'staff',
+    actual: null,
+  },
+  featureFlags: null,
 
   sendOTP: async (phone: string) => {
     set({ isLoading: true, error: null });
@@ -43,15 +60,31 @@ export const useAuthStore = create<AuthState>((set, get) => ({
   },
 
   verifyOTP: async (phone: string, otp: string) => {
-    set({ isLoading: true, error: null });
+    set({ isLoading: true, error: null, roleValidation: { mismatch: false, expected: get().roleValidation.expected, actual: null } });
     try {
       const response = await apiService.post<AuthResponse>(
         APP_CONFIG.ENDPOINTS.VERIFY_OTP,
-        { phone, otp }
+        {
+          phone,
+          otp,
+          device_name: isStudentApp() ? 'student-app' : 'staff-app',
+        }
       );
 
       if (response.success && response.data) {
         const { token, user } = response.data;
+
+        if (!get().validateRole(user)) {
+          set({
+            isLoading: false,
+            roleValidation: {
+              mismatch: true,
+              expected: isStudentApp() ? 'student' : 'staff',
+              actual: user.role,
+            },
+          });
+          throw new Error('ROLE_MISMATCH');
+        }
         
         // Save to storage
         StorageService.set(APP_CONFIG.STORAGE_KEYS.AUTH_TOKEN, token);
@@ -59,17 +92,23 @@ export const useAuthStore = create<AuthState>((set, get) => ({
         StorageService.set(APP_CONFIG.STORAGE_KEYS.USER_ROLE, user.role);
         StorageService.set(APP_CONFIG.STORAGE_KEYS.PHONE_NUMBER, phone);
 
-        set({
-          user,
-          token,
-          isAuthenticated: true,
-          isLoading: false,
-          error: null,
-        });
+            set({
+              user,
+              token,
+              isAuthenticated: true,
+              isLoading: false,
+              error: null,
+            });
+
+            // Load feature flags after successful login
+            get().loadFeatureFlags();
       } else {
         throw new Error(response.message || 'Invalid OTP');
       }
     } catch (error: any) {
+      if (error.message === 'ROLE_MISMATCH') {
+        throw error;
+      }
       const errorMessage = error.response?.data?.message || error.message || 'Failed to verify OTP';
       set({ isLoading: false, error: errorMessage });
       throw new Error(errorMessage);
@@ -101,14 +140,75 @@ export const useAuthStore = create<AuthState>((set, get) => ({
     const user = StorageService.getObject<User>(APP_CONFIG.STORAGE_KEYS.USER_DATA);
 
     if (token && user) {
-      set({
-        token,
-        user,
-        isAuthenticated: true,
-      });
+      if (!get().validateRole(user)) {
+        set({
+          roleValidation: {
+            mismatch: true,
+            expected: isStudentApp() ? 'student' : 'staff',
+            actual: user.role,
+          },
+        });
+        StorageService.clear();
+        return;
+      }
+
+          set({
+            token,
+            user,
+            isAuthenticated: true,
+            roleValidation: {
+              mismatch: false,
+              expected: isStudentApp() ? 'student' : 'staff',
+              actual: null,
+            },
+          });
+
+          // Load feature flags on app startup
+          get().loadFeatureFlags();
+        }
+      },
+
+  clearError: () => set({ error: null }),
+
+  validateRole: (user: User) => {
+    const expectedVariant = isStudentApp() ? 'student' : 'staff';
+    const userRole = user.role?.toLowerCase();
+    const isStudentRole = userRole === 'student';
+
+    if (expectedVariant === 'student') {
+      return isStudentRole;
+    }
+
+    return !isStudentRole;
+  },
+
+  clearRoleValidation: () =>
+    set({
+      roleValidation: {
+        mismatch: false,
+        expected: isStudentApp() ? 'student' : 'staff',
+        actual: null,
+      },
+    }),
+
+  loadFeatureFlags: async () => {
+    try {
+      // Load from cache first
+      const cachedFlags = featureFlagsService.loadFromCache();
+      set({ featureFlags: cachedFlags });
+
+      // Fetch fresh flags in background
+      const freshFlags = await featureFlagsService.fetchFlags();
+      set({ featureFlags: freshFlags });
+    } catch (error) {
+      console.error('Failed to load feature flags:', error);
+      // Keep cached or default flags
     }
   },
 
-  clearError: () => set({ error: null }),
+  isFeatureEnabled: (feature: keyof TenantFeatureFlags) => {
+    const flags = get().featureFlags;
+    return flags ? flags[feature] : false;
+  },
 }));
 

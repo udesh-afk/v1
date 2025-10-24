@@ -8,7 +8,9 @@ test.beforeAll(async () => {
   // ensure fresh demo data
   const { execSync } = await import('node:child_process');
   execSync('php artisan migrate:fresh --force', { stdio: 'inherit' });
-  execSync('php artisan db:seed --class=DemoIndiaSeeder --no-interaction', { stdio: 'inherit' });
+  
+  // Run seeding with simple seeder that avoids transaction issues
+  execSync('php artisan db:seed --class=PlaywrightSeeder --no-interaction', { stdio: 'inherit' });
 });
 
 test('panels load', async ({ page, baseURL }) => {

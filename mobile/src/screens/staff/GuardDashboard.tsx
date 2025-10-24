@@ -11,11 +11,13 @@ import {
 import { useAuthStore } from '../../store/auth.store';
 import { apiService } from '../../services/api.service';
 import { GatePass } from '../../types';
-import { APP_CONFIG } from '../../config/app.config';
 import { format } from 'date-fns';
+import { useOfflineStore } from '../../store/offline.store';
+import { OfflineSyncBanner } from '../../components/OfflineSyncBanner';
 
 export const GuardDashboard = ({ navigation }: any) => {
   const { user, logout } = useAuthStore();
+  const { addToQueue, isOnline, loadQueue } = useOfflineStore();
   const [activeGatePasses, setActiveGatePasses] = useState<GatePass[]>([]);
   const [recentEntries, setRecentEntries] = useState<GatePass[]>([]);
   const [refreshing, setRefreshing] = useState(false);
@@ -68,8 +70,9 @@ export const GuardDashboard = ({ navigation }: any) => {
   };
 
   useEffect(() => {
+    loadQueue();
     fetchDashboardData();
-  }, []);
+  }, [loadQueue]);
 
   const onRefresh = () => {
     setRefreshing(true);
@@ -94,15 +97,33 @@ export const GuardDashboard = ({ navigation }: any) => {
   };
 
   const handleGateEntry = async (passId: number, action: 'exit' | 'entry') => {
+    const payload = {
+      timestamp: new Date().toISOString(),
+      guard_name: user?.name,
+    };
+
     try {
-      await apiService.post(`/gate-passes/${passId}/${action}`, {
-        timestamp: new Date().toISOString(),
-        guard_name: user?.name,
-      });
-      Alert.alert('Success', `Gate ${action} recorded successfully`);
-      fetchDashboardData();
+      if (isOnline) {
+        await apiService.post(`/gate-passes/${passId}/${action}`, payload);
+        Alert.alert('Success', `Gate ${action} recorded successfully`);
+        fetchDashboardData();
+      } else {
+        addToQueue({
+          type: action === 'exit' ? 'GATE_EXIT' : 'GATE_ENTRY',
+          endpoint: `/gate-passes/${passId}/${action}`,
+          method: 'POST',
+          data: payload,
+        });
+        Alert.alert('Queued', `No network. Gate ${action} will sync when connected.`);
+      }
     } catch (error) {
-      Alert.alert('Error', `Failed to record gate ${action}`);
+      addToQueue({
+        type: action === 'exit' ? 'GATE_EXIT' : 'GATE_ENTRY',
+        endpoint: `/gate-passes/${passId}/${action}`,
+        method: 'POST',
+        data: payload,
+      });
+      Alert.alert('Queued', `Failed to record gate ${action}. Added to offline queue.`);
     }
   };
 
@@ -113,7 +134,9 @@ export const GuardDashboard = ({ navigation }: any) => {
   };
 
   return (
-    <ScrollView
+    <>
+      <OfflineSyncBanner />
+      <ScrollView
       style={styles.container}
       refreshControl={
         <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
@@ -297,6 +320,7 @@ export const GuardDashboard = ({ navigation }: any) => {
         </View>
       </View>
     </ScrollView>
+    </>
   );
 };
 

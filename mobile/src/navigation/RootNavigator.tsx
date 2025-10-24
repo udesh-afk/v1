@@ -2,6 +2,7 @@ import React, { useEffect } from 'react';
 import { NavigationContainer } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { useAuthStore } from '../store/auth.store';
+import { StorageService } from '../services/storage.service';
 import { LoginScreen } from '../screens/auth/LoginScreen';
 import { StudentDashboardScreen } from '../screens/student/DashboardScreen';
 import { GatePassScreen } from '../screens/student/GatePassScreen';
@@ -15,7 +16,8 @@ import { LaundryRequestScreen } from '../screens/student/LaundryRequestScreen';
 import { ProfileScreen } from '../screens/student/ProfileScreen';
 import { CampusManagerDashboard } from '../screens/staff/CampusManagerDashboard';
 import { RectorDashboard } from '../screens/staff/RectorDashboard';
-import { WardenDashboard } from '../screens/staff/WardenDashboard';
+import { WardenTabsNavigator } from './warden.tabs';
+import { WardenAttendanceDetailScreen } from '../screens/staff/WardenAttendanceDetailScreen';
 import { GuardDashboard } from '../screens/staff/GuardDashboard';
 import { HKSupervisorDashboard } from '../screens/staff/HKSupervisorDashboard';
 import { RMSupervisorDashboard } from '../screens/staff/RMSupervisorDashboard';
@@ -23,15 +25,31 @@ import { LaundryManagerDashboard } from '../screens/staff/LaundryManagerDashboar
 import { SportsManagerDashboard } from '../screens/staff/SportsManagerDashboard';
 import { StaffProfileScreen } from '../screens/staff/StaffProfileScreen';
 import { isStudentApp } from '../config/app.config';
+import { UnsupportedRoleScreen } from '../screens/auth/UnsupportedRoleScreen';
+import { QRScannerScreen } from '../screens/staff/QRScannerScreen';
+import { GatePassApprovalScreen } from '../screens/staff/GatePassApprovalScreen';
 
 const Stack = createNativeStackNavigator();
 
 export const RootNavigator = () => {
-  const { isAuthenticated, loadStoredAuth, user } = useAuthStore();
+  const {
+    isAuthenticated,
+    loadStoredAuth,
+    user,
+    roleValidation,
+    clearRoleValidation,
+    logout,
+  } = useAuthStore();
 
   useEffect(() => {
     loadStoredAuth();
   }, []);
+
+  useEffect(() => {
+    if (roleValidation.mismatch) {
+      StorageService.clear();
+    }
+  }, [roleValidation.mismatch]);
 
   const getStaffDashboard = () => {
     switch (user?.role) {
@@ -40,7 +58,7 @@ export const RootNavigator = () => {
       case 'rector':
         return RectorDashboard;
       case 'warden':
-        return WardenDashboard;
+        return WardenTabsNavigator;
       case 'guard':
         return GuardDashboard;
       case 'hk_supervisor':
@@ -55,6 +73,18 @@ export const RootNavigator = () => {
         return CampusManagerDashboard; // Default fallback
     }
   };
+
+  if (roleValidation.mismatch) {
+    return (
+      <UnsupportedRoleScreen
+        userRole={roleValidation.actual ?? 'unknown'}
+        onLogout={async () => {
+          clearRoleValidation();
+          await logout();
+        }}
+      />
+    );
+  }
 
   return (
     <NavigationContainer>
@@ -125,6 +155,21 @@ export const RootNavigator = () => {
                   name="StaffDashboard"
                   component={getStaffDashboard()}
                   options={{ title: 'Dashboard' }}
+                />
+                <Stack.Screen
+                  name="QRScanner"
+                  component={QRScannerScreen}
+                  options={{ title: 'QR Scanner' }}
+                />
+                <Stack.Screen
+                  name="GatePassApprovals"
+                  component={GatePassApprovalScreen}
+                  options={{ title: 'Gate Pass Approvals' }}
+                />
+                <Stack.Screen
+                  name="WardenAttendanceDetail"
+                  component={WardenAttendanceDetailScreen}
+                  options={{ title: 'Room Attendance' }}
                 />
                 <Stack.Screen
                   name="Profile"

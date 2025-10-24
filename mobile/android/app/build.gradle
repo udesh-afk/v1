@@ -91,11 +91,13 @@ android {
             dimension "default"
             applicationId "com.mapmars.hmsstudent"
             resValue "string", "app_name", "MAP HMS Student"
+            buildConfigField "String", "BUILD_VARIANT", '"student"'
         }
         staff {
             dimension "default"
             applicationId "com.mapmars.hmsstaff"
             resValue "string", "app_name", "MAP HMS Staff"
+            buildConfigField "String", "BUILD_VARIANT", '"staff"'
         }
     }
     signingConfigs {

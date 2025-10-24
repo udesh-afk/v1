@@ -28,6 +28,9 @@ abstract class TestCase extends BaseTestCase
         // ✅ FIX: Disable tenant database creation during tests
         // PostgreSQL doesn't allow CREATE DATABASE inside transactions
         $this->disableTenantDatabaseCreation();
+        
+        // ✅ FIX: Disable tenancy middleware for tests
+        $this->disableTenancyMiddleware();
 
         // Seed minimal test data (roles, permissions, tenant, campus, hostel)
         $this->seed(\Tests\Seeds\TestBootstrapSeeder::class);
@@ -47,6 +50,29 @@ abstract class TestCase extends BaseTestCase
         
         // Instead, we'll use the central database for tenant data during tests
         // All tenant models will work with the central test database
+    }
+
+    /**
+     * Disable tenancy middleware for tests
+     * This allows tests to run without tenant context
+     */
+    protected function disableTenancyMiddleware(): void
+    {
+        // Disable tenancy middleware for tests
+        config(['tenancy.enabled' => false]);
+        
+        // This is a more aggressive approach - disable tenancy entirely for tests
+        app()->instance('tenancy', null);
+        
+        // Override tenancy helper functions
+        if (!function_exists('tenancy')) {
+            function tenancy() {
+                return new class {
+                    public function tenant() { return null; }
+                    public function initialize($tenant) { return $this; }
+                };
+            }
+        }
     }
 
     protected function bootFilamentPanels(): void

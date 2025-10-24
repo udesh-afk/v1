@@ -5,15 +5,25 @@ export interface User {
   email?: string;
   role: UserRole;
   avatar?: string;
+  tenant_id?: string;
+  student_uid?: string;
+  hostel_id?: number;
+  hostel_name?: string;
+  campus_id?: number;
+  campus_name?: string;
 }
 
-export type UserRole = 
-  | 'student' 
-  | 'campus_manager' 
-  | 'rector' 
-  | 'warden' 
-  | 'guard' 
-  | 'supervisor' 
+export type UserRole =
+  | 'student'
+  | 'campus_manager'
+  | 'rector'
+  | 'warden'
+  | 'guard'
+  | 'hk_supervisor'
+  | 'rm_supervisor'
+  | 'laundry_manager'
+  | 'sports_manager'
+  | 'supervisor'
   | 'manager';
 
 export interface AuthResponse {
@@ -101,5 +111,49 @@ export interface DashboardStats {
   active_gate_passes?: number;
   pending_complaints?: number;
   pending_approvals?: number;
+}
+
+export interface HostelRoom {
+  id: number;
+  room_number: string;
+  hostel_id: number;
+  hostel_name: string;
+  capacity: number;
+  allocated_students: number;
+  tenant_id: string;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface Student {
+  id: number;
+  name: string;
+  email?: string;
+  phone: string;
+  room_id?: number;
+  room_number?: string;
+  hostel_id: number;
+  hostel_name: string;
+  tenant_id: string;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface Request {
+  id: number;
+  type: 'housekeeping' | 'repair_maintenance' | 'outpass' | 'guest_entry';
+  title: string;
+  description: string;
+  status: 'pending' | 'in_progress' | 'completed' | 'cancelled';
+  priority: 'low' | 'medium' | 'high';
+  student_id: number;
+  student_name: string;
+  hostel_name: string;
+  created_by: string;
+  assigned_to?: string;
+  tenant_id: string;
+  created_at: string;
+  updated_at: string;
+  resolved_at?: string;
 }
 

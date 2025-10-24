@@ -4,7 +4,7 @@ test.beforeAll(async () => {
   // ensure fresh demo data
   const { execSync } = await import('node:child_process');
   execSync('php artisan migrate:fresh --force', { stdio: 'inherit' });
-  execSync('php artisan db:seed --class=DemoIndiaSeeder --no-interaction', { stdio: 'inherit' });
+  execSync('php artisan db:seed --class=DemoIndiaSeederPlaywright --no-interaction', { stdio: 'inherit' });
 });
 
 test('P3: Idempotency test', async ({ request, baseURL }) => {

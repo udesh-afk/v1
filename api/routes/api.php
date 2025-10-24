@@ -102,6 +102,27 @@ Route::prefix('v1/mobile')->group(function () {
             'timestamp' => now()->toISOString(),
         ]);
     });
+    
+    // Step-up OTP routes
+    Route::post('/stepup-otp/request', [App\Http\Controllers\Api\V1\StepUpOtpController::class, 'request']);
+    Route::post('/stepup-otp/verify', [App\Http\Controllers\Api\V1\StepUpOtpController::class, 'verify']);
+    Route::get('/stepup-otp/status', [App\Http\Controllers\Api\V1\StepUpOtpController::class, 'status']);
+    
+    // Gate Pass routes
+    Route::post('/gate-pass/verify', [App\Http\Controllers\Api\V1\GatePassController::class, 'verify']);
+    Route::post('/gate-pass/scan', [App\Http\Controllers\Api\V1\GatePassController::class, 'scan']);
+    Route::get('/gate-pass/stats', [App\Http\Controllers\Api\V1\GatePassController::class, 'stats']);
+    
+    // Feature Flags routes
+    Route::get('/tenant/feature-flags', [App\Http\Controllers\Api\V1\FeatureFlagsController::class, 'index']);
+    Route::post('/tenant/feature-flags', [App\Http\Controllers\Api\V1\FeatureFlagsController::class, 'update']);
+    Route::get('/tenant/feature-flags/defaults', [App\Http\Controllers\Api\V1\FeatureFlagsController::class, 'defaults']);
+    Route::post('/tenant/feature-flags/initialize', [App\Http\Controllers\Api\V1\FeatureFlagsController::class, 'initialize']);
+    
+    // Offline Sync routes
+    Route::post('/offline/sync', [App\Http\Controllers\Api\V1\OfflineSyncController::class, 'sync']);
+    Route::get('/offline/status', [App\Http\Controllers\Api\V1\OfflineSyncController::class, 'status']);
+    Route::post('/offline/process', [App\Http\Controllers\Api\V1\OfflineSyncController::class, 'process']);
 });
 
 // NOTE: All tenant-specific API routes have moved to routes/tenant.php
