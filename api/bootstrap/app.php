@@ -24,6 +24,7 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->alias([
             'idempotency' => \App\Http\Middleware\IdempotencyMiddleware::class,
             'tenant.status' => \App\Http\Middleware\CheckTenantStatus::class,
+            'tenant.validate' => \App\Http\Middleware\ValidateTenantAccess::class,
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {

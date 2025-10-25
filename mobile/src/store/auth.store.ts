@@ -4,6 +4,7 @@ import { apiService } from '../services/api.service';
 import { StorageService } from '../services/storage.service';
 import { APP_CONFIG, isStudentApp } from '../config/app.config';
 import { featureFlagsService, TenantFeatureFlags } from '../services/feature-flags.service';
+import { tenantService, Tenant } from '../services/tenant.service';
 
 interface AuthState {
   user: User | null;
@@ -11,6 +12,7 @@ interface AuthState {
   isAuthenticated: boolean;
   isLoading: boolean;
   error: string | null;
+  selectedTenant: Tenant | null;
   roleValidation: {
     mismatch: boolean;
     expected: 'student' | 'staff';
@@ -28,6 +30,8 @@ interface AuthState {
   clearRoleValidation: () => void;
   loadFeatureFlags: () => Promise<void>;
   isFeatureEnabled: (feature: keyof TenantFeatureFlags) => boolean;
+  setSelectedTenant: (tenant: Tenant) => void;
+  clearSelectedTenant: () => void;
 }
 
 export const useAuthStore = create<AuthState>((set, get) => ({
@@ -36,6 +40,7 @@ export const useAuthStore = create<AuthState>((set, get) => ({
   isAuthenticated: false,
   isLoading: false,
   error: null,
+  selectedTenant: tenantService.getSelectedTenant(),
   roleValidation: {
     mismatch: false,
     expected: isStudentApp() ? 'student' : 'staff',
@@ -261,6 +266,17 @@ export const useAuthStore = create<AuthState>((set, get) => ({
   isFeatureEnabled: (feature: keyof TenantFeatureFlags) => {
     const flags = get().featureFlags;
     return flags ? flags[feature] : false;
+  },
+
+  setSelectedTenant: (tenant: Tenant) => {
+    tenantService.setSelectedTenant(tenant);
+    apiService.updateBaseUrl();
+    set({ selectedTenant: tenant });
+  },
+
+  clearSelectedTenant: () => {
+    tenantService.clearSelectedTenant();
+    set({ selectedTenant: null });
   },
 }));
 

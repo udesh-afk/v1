@@ -62,7 +62,7 @@ $roles = [
     'RM Supervisor' => 'Maintenance tickets + checklists',
     'Guard' => 'Gate operations + visitors',
     'Laundry Manager' => 'Laundry operations',
-    'Sports Manager' => 'Sports events + equipment',
+    'Sports Manager' => 'Daily operations + facility monitoring',
     'Student' => 'Limited self-service permissions',
 ];
 

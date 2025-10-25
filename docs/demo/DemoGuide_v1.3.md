@@ -132,15 +132,13 @@ make api
    - Manual verify handover with notes
    - Review laundry cycle reports
 
-### **Scenario 8: Sports Manager - Event Management**
+### **Scenario 8: Sports Manager - Daily Operations**
 1. Login: Phone `+919900000010` + OTP `123456`
 2. **Sports Operations:**
-   - View upcoming basketball tournament
-   - Manage 10 student enrollments
-   - Track 5 equipment loans
-   - Set facility hours (06:00-22:00)
-   - Create blockouts for maintenance
-   - Review utilization reports
+   - Complete daily facility checklist
+   - Review facility status and availability
+   - Monitor facility utilization metrics
+   - Submit daily operational reports
 
 ## 📊 **Demo Data Summary**
 

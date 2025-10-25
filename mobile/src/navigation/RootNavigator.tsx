@@ -4,6 +4,7 @@ import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { useAuthStore } from '../store/auth.store';
 import { StorageService } from '../services/storage.service';
 import { LoginScreen } from '../screens/auth/LoginScreen';
+import { TenantSelectionScreen } from '../screens/auth/TenantSelectionScreen';
 import { StudentTabsNavigator } from './student.tabs';
 import { ComplaintsScreen } from '../screens/student/ComplaintsScreen';
 import { TicketsScreen } from '../screens/student/TicketsScreen';
@@ -19,6 +20,7 @@ import { HKSupervisorDashboard } from '../screens/staff/HKSupervisorDashboard';
 import { RMSupervisorDashboard } from '../screens/staff/RMSupervisorDashboard';
 import { LaundryManagerDashboard } from '../screens/staff/LaundryManagerDashboard';
 import { SportsManagerDashboard } from '../screens/staff/SportsManagerDashboard';
+import { SportsManagerChecklistScreen } from '../screens/staff/SportsManagerChecklistScreen';
 import { StaffProfileScreen } from '../screens/staff/StaffProfileScreen';
 import { isStudentApp } from '../config/app.config';
 import { UnsupportedRoleScreen } from '../screens/auth/UnsupportedRoleScreen';
@@ -32,9 +34,11 @@ export const RootNavigator = () => {
     isAuthenticated,
     loadStoredAuth,
     user,
+    selectedTenant,
     roleValidation,
     clearRoleValidation,
     logout,
+    setSelectedTenant,
   } = useAuthStore();
 
   useEffect(() => {
@@ -79,6 +83,32 @@ export const RootNavigator = () => {
           await logout();
         }}
       />
+    );
+  }
+
+  // Show tenant selection if not authenticated or no tenant selected
+  if (!isAuthenticated || !selectedTenant) {
+    return (
+      <NavigationContainer>
+        <Stack.Navigator
+          screenOptions={{
+            headerShown: false,
+          }}>
+          {!isAuthenticated ? (
+            <Stack.Screen name="Login" component={LoginScreen} />
+          ) : (
+            <Stack.Screen name="TenantSelection">
+              {() => (
+                <TenantSelectionScreen
+                  onTenantSelected={(tenant) => {
+                    setSelectedTenant(tenant);
+                  }}
+                />
+              )}
+            </Stack.Screen>
+          )}
+        </Stack.Navigator>
+      </NavigationContainer>
     );
   }
 
@@ -183,6 +213,11 @@ export const RootNavigator = () => {
                   name="Profile"
                   component={StaffProfileScreen}
                   options={{ title: 'Profile' }}
+                />
+                <Stack.Screen
+                  name="Checklist"
+                  component={SportsManagerChecklistScreen}
+                  options={{ title: 'Daily Checklist' }}
                 />
                 {/* Add more staff screens as needed */}
               </>

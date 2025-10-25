@@ -10,7 +10,7 @@ const BUILD_VARIANT_FROM_NATIVE = Platform.select({
 const BUILD_VARIANT = (BUILD_VARIANT_FROM_NATIVE || 'student') as 'student' | 'staff';
 
 export const APP_CONFIG = {
-  API_BASE_URL: 'http://demo-college.localhost:8000/api/v1',
+  API_BASE_URL: 'http://demo-college.localhost:8000/api/v1', // Default tenant
   APP_NAME: 'MAP HMS',
   APP_VERSION: '1.0.0',
   

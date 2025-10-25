@@ -291,93 +291,75 @@
 
 ---
 
-### Scenario 7: Sports Event Enrollment
+### Scenario 7: Sports Manager Daily Operations
 
-**Actors:** Sports Manager, Student
+**Actors:** Sports Manager, Campus Manager
 
 **Prerequisites:** Sports add-on enabled
 
 **Steps:**
 
-1. **Sports Manager Creates Event**
+1. **Campus Manager Creates Facilities**
+   - Login as Campus Manager
+   - Create sports facilities:
+     - Basketball Court (06:00-22:00, capacity 20)
+     - Football Ground (06:00-20:00, capacity 22)
+     - Tennis Court (07:00-21:00, capacity 4)
+
+2. **Sports Manager Daily Checklist**
    - Login as Sports Manager
-   - Create new event:
-     - Name: "Inter-Hostel Cricket Tournament"
-     - Type: Tournament
-     - Start: 7 days from now, 10 AM
-     - End: Same day, 5 PM
-     - Max participants: 50
-     - Registration deadline: 5 days from now
-     - Status: Open
+   - View daily facility checklist
+   - Complete facility inspections
+   - Submit daily report
 
-2. **Student Enrolls**
-   - Login as student
-   - View sports events
-   - Enroll in cricket tournament
-   - Status: Confirmed
-
-3. **Sports Manager Views Enrollments**
-   - View event details
-   - See list of enrolled students
-   - Export list if needed
-
-4. **Event Day**
-   - Sports Manager marks attendance
-   - Updates event status: Open → InProgress → Completed
+3. **Monitor Facility Usage**
+   - View real-time facility status
+   - Check booking utilization metrics
+   - Monitor equipment availability
 
 **Expected Outcomes:**
-- Event created and published
-- Students can enroll until deadline
-- Max participants enforced
-- Enrollment confirmations sent
+- Facilities properly configured
+- Daily inspections completed
+- Operational reports submitted
+- Real-time facility monitoring
 
-**Demo Data:** 1 upcoming tournament, 10 enrollments
+**Demo Data:** 3 active facilities, daily checklist tasks
 
 ---
 
-### Scenario 8: Equipment Loan Workflow
+### Scenario 8: Student Facility Booking
 
-**Actors:** Sports Manager, Student
+**Actors:** Student, Sports Manager
 
 **Prerequisites:** Sports add-on enabled
 
 **Steps:**
 
-1. **Student Requests Equipment**
+1. **Student Books Facility**
    - Login as student
-   - Navigate to Sports → Equipment
-   - Request loan:
-     - Item: Cricket Bat
-     - Quantity: 1
-     - Duration: 7 days
+   - Navigate to Sports → Facility Booking
+   - Select Basketball Court
+   - Choose time slot: Tomorrow 2:00 PM - 4:00 PM
+   - Add purpose: "Team Practice"
+   - Submit booking request
 
-2. **Sports Manager Issues**
-   - Review request
-   - Verify equipment availability
-   - Issue equipment
-   - Record:
-     - Issued at: Now
-     - Due at: +7 days
-     - Status: Active
+2. **Sports Manager Monitors**
+   - Login as Sports Manager
+   - View facility utilization dashboard
+   - See real-time booking status
+   - Monitor facility availability
 
-3. **Student Returns**
-   - Student brings equipment back
-   - Sports Manager verifies condition
-   - Update status: Active → Returned
-   - Return timestamp logged
-
-4. **Overdue Scenario**
-   - If not returned by due date
-   - Status auto-marked: Overdue
-   - Reminder sent to student
-   - Late fee (if applicable, not in v1)
+3. **Facility Usage**
+   - Student uses facility during booked time
+   - Booking automatically marked as completed
+   - Utilization metrics updated
 
 **Expected Outcomes:**
-- Loan status: Active → Returned (or Overdue)
-- Due date tracked
-- Equipment availability updated
+- Booking system prevents conflicts
+- Real-time facility monitoring
+- Usage metrics tracked automatically
 
-**Demo Data:** 5 active equipment loans
+**Demo Data:** 8 active facility bookings
 
 ---
 

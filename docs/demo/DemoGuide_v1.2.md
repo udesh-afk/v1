@@ -214,25 +214,22 @@ curl -X GET http://localhost:8000/api/v1/gate/outpasses/today \
 
 ### Tour 7: Sports Manager
 
-**Objective:** Create events, manage equipment loans
+**Objective:** Daily operations and facility monitoring
 
 **Mobile App:**
 1. Login as Sports Manager
-2. View upcoming events
-3. Create new sports event:
-   - Name, type, dates
-   - Max participants
-   - Registration deadline
-4. View enrollments
-5. Manage equipment loans:
-   - Issue equipment to student
-   - Record due date
-   - Mark as returned
+2. View facility overview dashboard
+3. Complete daily checklist:
+   - Facility inspections
+   - Safety checks
+   - Operational reports
+4. Monitor facility utilization
+5. Review facility availability status
 
 **Expected Data:**
-- 1 upcoming cricket tournament (7 days from now)
-- 10 students enrolled
-- 5 active equipment loans
+- 3 active sports facilities
+- 8 current bookings
+- Daily checklist tasks
 
 ## Demo Scenarios
 

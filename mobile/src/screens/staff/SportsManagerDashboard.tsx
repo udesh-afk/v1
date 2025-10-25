@@ -30,11 +30,10 @@ export const SportsManagerDashboard = ({ navigation }: any) => {
       console.error('Dashboard fetch error:', error);
       // Mock data for demo
       setStats({
-        total_students: 150,
-        present_today: 142,
-        absent_today: 8,
-        active_gate_passes: 12,
-        pending_complaints: 5,
+        total_facilities: 12,
+        active_bookings: 8,
+        available_facilities: 4,
+        pending_checklists: 1,
       });
     } finally {
       setLoading(false);
@@ -98,54 +97,14 @@ export const SportsManagerDashboard = ({ navigation }: any) => {
 
       {/* Quick Actions */}
       <View style={styles.section}>
-        <Text style={styles.sectionTitle}>Sports Facility Management</Text>
+        <Text style={styles.sectionTitle}>Daily Operations</Text>
         <View style={styles.actionsGrid}>
           <TouchableOpacity
             style={styles.actionCard}
-            onPress={() => navigation.navigate('FacilityBooking')}>
-            <Text style={styles.actionIcon}>🏟️</Text>
-            <Text style={styles.actionText}>Facility</Text>
-            <Text style={styles.actionSubtext}>Booking</Text>
-          </TouchableOpacity>
-
-          <TouchableOpacity
-            style={styles.actionCard}
-            onPress={() => navigation.navigate('EquipmentManagement')}>
-            <Text style={styles.actionIcon}>⚽</Text>
-            <Text style={styles.actionText}>Equipment</Text>
-            <Text style={styles.actionSubtext}>Management</Text>
-          </TouchableOpacity>
-
-          <TouchableOpacity
-            style={styles.actionCard}
-            onPress={() => navigation.navigate('EventManagement')}>
-            <Text style={styles.actionIcon}>🏆</Text>
-            <Text style={styles.actionText}>Event</Text>
-            <Text style={styles.actionSubtext}>Management</Text>
-          </TouchableOpacity>
-
-          <TouchableOpacity
-            style={styles.actionCard}
-            onPress={() => navigation.navigate('TeamManagement')}>
-            <Text style={styles.actionIcon}>👥</Text>
-            <Text style={styles.actionText}>Team</Text>
-            <Text style={styles.actionSubtext}>Management</Text>
-          </TouchableOpacity>
-
-          <TouchableOpacity
-            style={styles.actionCard}
-            onPress={() => navigation.navigate('MaintenanceSchedule')}>
-            <Text style={styles.actionIcon}>🔧</Text>
-            <Text style={styles.actionText}>Maintenance</Text>
-            <Text style={styles.actionSubtext}>Schedule</Text>
-          </TouchableOpacity>
-
-          <TouchableOpacity
-            style={styles.actionCard}
-            onPress={() => navigation.navigate('Reports')}>
-            <Text style={styles.actionIcon}>📊</Text>
-            <Text style={styles.actionText}>Reports</Text>
-            <Text style={styles.actionSubtext}>Analytics</Text>
+            onPress={() => navigation.navigate('Checklist')}>
+            <Text style={styles.actionIcon}>✅</Text>
+            <Text style={styles.actionText}>Daily</Text>
+            <Text style={styles.actionSubtext}>Checklist</Text>
           </TouchableOpacity>
         </View>
       </View>
@@ -156,143 +115,56 @@ export const SportsManagerDashboard = ({ navigation }: any) => {
           <Text style={styles.sectionTitle}>Sports Facility Overview</Text>
           <View style={styles.statsGrid}>
             <StatCard
-              title="Active Bookings"
-              value="15"
-              icon="📅"
+              title="Total Facilities"
+              value={stats.total_facilities?.toString() || "0"}
+              icon="🏢"
               color="#2196F3"
             />
             <StatCard
-              title="Available Courts"
-              value="8"
-              icon="🏟️"
+              title="Available Now"
+              value={stats.available_facilities?.toString() || "0"}
+              icon="✅"
               color="#4CAF50"
             />
             <StatCard
-              title="Equipment Issues"
-              value="3"
-              icon="⚠️"
+              title="In Use"
+              value={stats.active_bookings?.toString() || "0"}
+              icon="🏃"
               color="#FF9800"
             />
             <StatCard
-              title="Upcoming Events"
-              value="5"
-              icon="🏆"
+              title="Maintenance"
+              value="0"
+              icon="🔧"
               color="#9C27B0"
             />
           </View>
         </View>
       )}
 
-      {/* Recent Bookings */}
-      <View style={styles.section}>
-        <Text style={styles.sectionTitle}>Recent Facility Bookings</Text>
-        <View style={styles.bookingCard}>
-          <View style={styles.bookingHeader}>
-            <Text style={styles.bookingFacility}>Basketball Court #1</Text>
-            <View style={styles.bookingStatusBadge}>
-              <Text style={styles.bookingStatusText}>ACTIVE</Text>
-            </View>
-          </View>
-          <Text style={styles.bookingStudent}>John Doe - Computer Science</Text>
-          <Text style={styles.bookingDetails}>
-            Time: 2:00 PM - 4:00 PM • Date: {format(new Date(), 'MMM dd')}
-          </Text>
-          <Text style={styles.bookingPurpose}>Practice Session</Text>
-        </View>
 
-        <View style={styles.bookingCard}>
-          <View style={styles.bookingHeader}>
-            <Text style={styles.bookingFacility}>Football Ground</Text>
-            <View style={[styles.bookingStatusBadge, { backgroundColor: '#FF9800' }]}>
-              <Text style={styles.bookingStatusText}>PENDING</Text>
-            </View>
-          </View>
-          <Text style={styles.bookingStudent}>Sports Club - Team Practice</Text>
-          <Text style={styles.bookingDetails}>
-            Time: 6:00 PM - 8:00 PM • Date: {format(new Date(), 'MMM dd')}
-          </Text>
-          <Text style={styles.bookingPurpose}>Team Practice Session</Text>
-        </View>
-      </View>
-
-      {/* Facility Status */}
-      <View style={styles.section}>
-        <Text style={styles.sectionTitle}>Facility Status</Text>
-        <View style={styles.facilityCard}>
-          <View style={styles.facilityHeader}>
-            <Text style={styles.facilityName}>Basketball Court #1</Text>
-            <View style={styles.facilityStatusBadge}>
-              <Text style={styles.facilityStatusText}>OCCUPIED</Text>
-            </View>
-          </View>
-          <Text style={styles.facilityDetails}>Booked by John Doe • 2:00 PM - 4:00 PM</Text>
-          <View style={styles.facilityProgress}>
-            <View style={[styles.facilityProgressFill, { width: '60%' }]} />
-          </View>
-        </View>
-
-        <View style={styles.facilityCard}>
-          <View style={styles.facilityHeader}>
-            <Text style={styles.facilityName}>Basketball Court #2</Text>
-            <View style={[styles.facilityStatusBadge, { backgroundColor: '#4CAF50' }]}>
-              <Text style={styles.facilityStatusText}>AVAILABLE</Text>
-            </View>
-          </View>
-          <Text style={styles.facilityDetails}>Ready for booking</Text>
-        </View>
-
-        <View style={styles.facilityCard}>
-          <View style={styles.facilityHeader}>
-            <Text style={styles.facilityName}>Tennis Court</Text>
-            <View style={[styles.facilityStatusBadge, { backgroundColor: '#f44336' }]}>
-              <Text style={styles.facilityStatusText}>MAINTENANCE</Text>
-            </View>
-          </View>
-          <Text style={styles.facilityDetails}>Under maintenance • Expected ready: Tomorrow</Text>
-        </View>
-      </View>
-
-      {/* Upcoming Events */}
-      <View style={styles.section}>
-        <Text style={styles.sectionTitle}>Upcoming Sports Events</Text>
-        <View style={styles.eventCard}>
-          <View style={styles.eventHeader}>
-            <Text style={styles.eventName}>Inter-College Basketball Tournament</Text>
-            <Text style={styles.eventDate}>Oct 20, 2025</Text>
-          </View>
-          <Text style={styles.eventDetails}>
-            Venue: Basketball Court #1 & #2 • Time: 9:00 AM - 6:00 PM
-          </Text>
-          <Text style={styles.eventParticipants}>Participants: 8 Teams (32 Players)</Text>
-        </View>
-
-        <View style={styles.eventCard}>
-          <View style={styles.eventHeader}>
-            <Text style={styles.eventName}>Football Championship Final</Text>
-            <Text style={styles.eventDate}>Oct 25, 2025</Text>
-          </View>
-          <Text style={styles.eventDetails}>
-            Venue: Football Ground • Time: 4:00 PM - 6:00 PM
-          </Text>
-          <Text style={styles.eventParticipants}>Participants: 2 Teams (22 Players)</Text>
-        </View>
-      </View>
 
       {/* Quick Stats */}
       <View style={styles.section}>
         <Text style={styles.sectionTitle}>Monthly Summary</Text>
         <View style={styles.quickStats}>
           <View style={styles.quickStatItem}>
-            <Text style={styles.quickStatNumber}>245</Text>
-            <Text style={styles.quickStatLabel}>Total Bookings</Text>
+            <Text style={styles.quickStatNumber}>
+              {stats ? (stats.total_facilities || 0) : 0}
+            </Text>
+            <Text style={styles.quickStatLabel}>Total Facilities</Text>
           </View>
           <View style={styles.quickStatItem}>
-            <Text style={styles.quickStatNumber}>12</Text>
-            <Text style={styles.quickStatLabel}>Events Hosted</Text>
+            <Text style={styles.quickStatNumber}>
+              {stats ? (stats.available_facilities || 0) : 0}
+            </Text>
+            <Text style={styles.quickStatLabel}>Available Now</Text>
           </View>
           <View style={styles.quickStatItem}>
-            <Text style={styles.quickStatNumber}>98%</Text>
-            <Text style={styles.quickStatLabel}>Facility Utilization</Text>
+            <Text style={styles.quickStatNumber}>
+              {stats ? (stats.active_bookings || 0) : 0}
+            </Text>
+            <Text style={styles.quickStatLabel}>Currently In Use</Text>
           </View>
         </View>
       </View>

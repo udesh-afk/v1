@@ -23,6 +23,7 @@ Route::middleware([
     'api',
     InitializeTenancyByDomain::class,
     PreventAccessFromCentralDomains::class,
+    'tenant.validate',
 ])->prefix('v1')->group(function () {
     
     // Health check
@@ -42,6 +43,9 @@ Route::middleware([
     require __DIR__.'/api/sports.php';
     require __DIR__.'/api/tickets.php';
     require __DIR__.'/api/outpass.php';
+
+    // Dashboard - role-specific metrics
+    Route::get('/dashboard', [App\Http\Controllers\Api\V1\DashboardController::class, 'index']);
     require __DIR__.'/api/stepup.php';
     require __DIR__.'/api/onboarding.php';
     require __DIR__.'/api/notices.php';

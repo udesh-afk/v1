@@ -105,12 +105,26 @@ export interface Ticket {
 }
 
 export interface DashboardStats {
+  // General metrics
   total_students?: number;
   present_today?: number;
   absent_today?: number;
   active_gate_passes?: number;
   pending_complaints?: number;
   pending_approvals?: number;
+
+  // Sports Manager specific metrics
+  total_facilities?: number;
+  active_bookings?: number;
+  upcoming_bookings?: number;
+  today_bookings?: number;
+  available_facilities?: number;
+  pending_checklists?: number;
+
+  // Student specific metrics
+  active_bookings_student?: number;
+  upcoming_bookings_student?: number;
+  pending_requests?: number;
 }
 
 export interface HostelRoom {

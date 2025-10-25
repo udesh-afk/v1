@@ -18,7 +18,7 @@
 | RM Supervisor | +919900000007 | Mobile | Repairs & Maintenance |
 | Guard | +919900000008 | Mobile (Guard App) | Gate operations |
 | Laundry Manager | +919900000009 | Mobile | Laundry cycles |
-| Sports Manager | +919900000010 | Mobile | Sports events/equipment |
+| Sports Manager | +919900000010 | Mobile | Daily operations/checklist |
 
 **Login Process:**
 1. Enter your phone number (with +91 country code)

@@ -25,6 +25,9 @@ Route::get('/v1/healthz', function () {
     ]);
 });
 
+// Tenant listing for mobile app
+Route::get('/v1/tenants', [App\Http\Controllers\Api\V1\TenantController::class, 'index']);
+
 // Upload routes (Super Admin only)
 Route::middleware(['auth:sanctum'])->group(function () {
     Route::post('/v1/uploads/presigned', [App\Http\Controllers\Api\V1\UploadController::class, 'presigned']);
@@ -65,10 +68,12 @@ Route::prefix('v1/super-admin')->middleware([
 // Mobile API routes (bypass tenancy for mobile app)
 Route::prefix('v1/mobile')->group(function () {
     Route::post('/auth/send-otp', function (\Illuminate\Http\Request $request) {
-        // Use the first available tenant for demo purposes
-        $tenant = \App\Models\Tenant::first();
+        // Get tenant from request header or use default
+        $tenantCode = $request->header('X-Tenant-Code') ?? 'SIT';
+        $tenant = \App\Models\Tenant::where('code', $tenantCode)->first();
+        
         if (!$tenant) {
-            return response()->json(['error' => 'No tenant available'], 500);
+            return response()->json(['error' => 'Invalid tenant'], 400);
         }
         
         // Initialize tenancy for this request
@@ -80,10 +85,12 @@ Route::prefix('v1/mobile')->group(function () {
     });
     
     Route::post('/auth/verify-otp', function (\Illuminate\Http\Request $request) {
-        // Use the first available tenant for demo purposes
-        $tenant = \App\Models\Tenant::first();
+        // Get tenant from request header or use default
+        $tenantCode = $request->header('X-Tenant-Code') ?? 'SIT';
+        $tenant = \App\Models\Tenant::where('code', $tenantCode)->first();
+        
         if (!$tenant) {
-            return response()->json(['error' => 'No tenant available'], 500);
+            return response()->json(['error' => 'Invalid tenant'], 400);
         }
         
         // Initialize tenancy for this request

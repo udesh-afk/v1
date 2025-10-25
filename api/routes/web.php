@@ -15,15 +15,15 @@ Route::middleware([
     PreventAccessFromCentralDomains::class,
 ])->group(function () {
     Route::prefix('campus-manager')->group(function () {
-        Route::get('/', fn () => redirect()->route('filament.campus-manager.pages.dashboard'))->name('campus-manager.home');
+        Route::get('/', fn () => redirect()->route('filament.campus-manager.pages.dashboard', ['tenant' => tenant()]))->name('campus-manager.home');
     });
 
     Route::prefix('rector')->group(function () {
-        Route::get('/', fn () => redirect()->route('filament.rector.pages.dashboard'))->name('rector.home');
+        Route::get('/', fn () => redirect()->route('filament.rector.pages.dashboard', ['tenant' => tenant()]))->name('rector.home');
     });
 
     Route::prefix('college-mgmt')->group(function () {
-        Route::get('/', fn () => redirect()->route('filament.college-mgmt.pages.dashboard'))->name('college-mgmt.home');
+        Route::get('/', fn () => redirect()->route('filament.college-mgmt.pages.dashboard', ['tenant' => tenant()]))->name('college-mgmt.home');
     });
 });
 

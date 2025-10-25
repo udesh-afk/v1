@@ -15,7 +15,7 @@
 | **HK Supervisor** | ❌ NO | 0 screens | None | **API ONLY** |
 | **RM Supervisor** | ❌ NO | 0 screens | None | **API ONLY** |
 | **Laundry Manager** | ❌ NO | 0 screens | None | **API ONLY** |
-| **Sports Manager** | ❌ NO | 0 screens | None | **API ONLY** |
+| **Sports Manager** | ⚠️ LIMITED | 2 screens | Daily Operations | **SIMPLIFIED UI** |
 
 ---
 
@@ -70,12 +70,12 @@
 
 **Coverage:** None - requires API-only testing
 
-### **Sports Manager Role - ❌ NO UI PRESENT**
-**Location:** None found
-- ❌ No sports event management screens
-- ❌ No equipment management screens
+### **Sports Manager Role - ⚠️ LIMITED UI IMPLEMENTED**
+**Location:** `src/screens/staff/`
+- ✅ `SportsManagerDashboard.tsx` - Facility overview and daily operations
+- ✅ `SportsManagerChecklistScreen.tsx` - Daily checklist management
 
-**Coverage:** None - requires API-only testing
+**Coverage:** Limited - Daily operations only (no events/equipment management)
 
 ---
 
@@ -84,15 +84,15 @@
 ### **Full UI Testing (1 role)**
 - **Guard:** Complete mobile app UAT with screenshots and manual testing
 
-### **Partial UI Testing (1 role)**
+### **Partial UI Testing (2 roles)**
 - **Student:** Test available out-pass screens, API-only for tickets/notices
+- **Sports Manager:** Test daily checklist UI, API-only for facility management
 
-### **API-Only Testing (5 roles)**
+### **API-Only Testing (4 roles)**
 - **Warden:** Backend attendance API validation
-- **HK Supervisor:** Backend ticket API validation  
+- **HK Supervisor:** Backend ticket API validation
 - **RM Supervisor:** Backend ticket API validation
 - **Laundry Manager:** Backend laundry API validation
-- **Sports Manager:** Backend sports API validation
 
 ---
 
@@ -100,7 +100,7 @@
 
 - **Total Roles:** 7
 - **Full UI Coverage:** 1 (14%)
-- **Partial UI Coverage:** 1 (14%)
-- **API-Only Coverage:** 5 (72%)
+- **Partial UI Coverage:** 2 (29%)
+- **API-Only Coverage:** 4 (57%)
 
 **Mobile App Status:** MVP focused on Guard operations with limited Student support

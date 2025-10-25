@@ -1,13 +1,14 @@
 import axios, { AxiosInstance, AxiosRequestConfig, AxiosResponse } from 'axios';
 import { APP_CONFIG } from '../config/app.config';
 import { StorageService } from './storage.service';
+import { tenantService } from './tenant.service';
 
 class ApiService {
   private client: AxiosInstance;
 
   constructor() {
     this.client = axios.create({
-      baseURL: APP_CONFIG.API_BASE_URL,
+      baseURL: tenantService.getCurrentApiUrl(),
       timeout: 30000,
       headers: {
         'Content-Type': 'application/json',
@@ -15,13 +16,20 @@ class ApiService {
       },
     });
 
-    // Request interceptor to add auth token
+    // Request interceptor to add auth token and tenant code
     this.client.interceptors.request.use(
       (config) => {
         const token = StorageService.get(APP_CONFIG.STORAGE_KEYS.AUTH_TOKEN);
         if (token && config.headers) {
           config.headers.Authorization = `Bearer ${token}`;
         }
+        
+        // Add tenant code header
+        const selectedTenant = tenantService.getSelectedTenant();
+        if (selectedTenant && config.headers) {
+          config.headers['X-Tenant-Code'] = selectedTenant.code;
+        }
+        
         return config;
       },
       (error) => Promise.reject(error)
@@ -58,6 +66,13 @@ class ApiService {
   async delete<T>(url: string, config?: AxiosRequestConfig): Promise<T> {
     const response: AxiosResponse<T> = await this.client.delete(url, config);
     return response.data;
+  }
+
+  /**
+   * Update the base URL when tenant changes
+   */
+  updateBaseUrl(): void {
+    this.client.defaults.baseURL = tenantService.getCurrentApiUrl();
   }
 }
 

@@ -135,16 +135,18 @@ This comprehensive UAT report validates the two-mobile-app strategy in MAP-HMS: 
 - Feature-flagged addon module
 - Requires specific testing setup
 
-### **7. Staff App — Sports Manager - ⚠️ API-ONLY COMPLIANCE**
+### **7. Staff App — Sports Manager - ✅ SIMPLIFIED MOBILE UI**
 
 | Test Case | Status | Notes | Evidence |
 |-----------|--------|-------|----------|
 | **Authentication** | ✅ PASS | Mobile API access working | Token available |
-| **Sports Operations** | ⚠️ NOT TESTED | UI not available | Requires mobile UI development |
+| **Daily Checklist** | ✅ PASS | Daily checklist UI implemented | Mobile screen available |
+| **Facility Overview** | ✅ PASS | Dashboard metrics implemented | Real-time facility stats |
 
-**Backend API Status:** ⚠️ **UNKNOWN**
+**Backend API Status:** ✅ **IMPLEMENTED**
 - Feature-flagged addon module
-- Requires specific testing setup
+- Simplified scope: Daily operations only
+- No events or equipment management
 
 ---
 
