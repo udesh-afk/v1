@@ -240,27 +240,74 @@ class KpisRepository
     }
 
     // Super Admin KPIs
-    public function totalHostels(int $tenantId): int
+    public function totalHostels(?int $tenantId): int
     {
+        if ($tenantId === null) {
+            // Cross-tenant aggregation
+            $total = 0;
+            \Tenancy::all()->each(function ($tenant) use (&$total) {
+                $tenant->run(function () use (&$total) {
+                    $total += \App\Models\Hostel::count();
+                });
+            });
+            return $total;
+        }
         return \App\Models\Hostel::where('tenant_id', $tenantId)->count();
     }
 
-    public function bedsUtilizationPercent(int $tenantId): float
+    public function bedsUtilizationPercent(?int $tenantId): float
     {
+        if ($tenantId === null) {
+            // Cross-tenant aggregation
+            $totalOccupied = 0;
+            $totalBeds = 0;
+            \Tenancy::all()->each(function ($tenant) use (&$totalOccupied, &$totalBeds) {
+                $tenant->run(function () use (&$totalOccupied, &$totalBeds) {
+                    $occupancy = $this->occupancy(null);
+                    $totalOccupied += $occupancy['occupied'];
+                    $totalBeds += $occupancy['total'];
+                });
+            });
+            return $totalBeds > 0 ? round(($totalOccupied / $totalBeds) * 100, 1) : 0;
+        }
         $occupancy = $this->occupancy($tenantId);
         return $occupancy['utilization'];
     }
 
-    public function availableBeds(int $tenantId): int
+    public function availableBeds(?int $tenantId): int
     {
+        if ($tenantId === null) {
+            // Cross-tenant aggregation
+            $total = 0;
+            \Tenancy::all()->each(function ($tenant) use (&$total) {
+                $tenant->run(function () use (&$total) {
+                    $occupancy = $this->occupancy(null);
+                    $total += $occupancy['available'];
+                });
+            });
+            return $total;
+        }
         $occupancy = $this->occupancy($tenantId);
         return $occupancy['available'];
     }
 
-    public function outPassesToday(int $tenantId): array
+    public function outPassesToday(?int $tenantId): array
     {
         $today = now()->startOfDay();
         $tomorrow = now()->addDay()->startOfDay();
+        
+        if ($tenantId === null) {
+            // Cross-tenant aggregation
+            $total = $approved = $pending = 0;
+            \Tenancy::all()->each(function ($tenant) use (&$total, &$approved, &$pending, $today, $tomorrow) {
+                $tenant->run(function () use (&$total, &$approved, &$pending, $today, $tomorrow) {
+                    $total += OutPass::whereBetween('created_at', [$today, $tomorrow])->count();
+                    $approved += OutPass::whereBetween('created_at', [$today, $tomorrow])->where('status', 'approved')->count();
+                    $pending += OutPass::whereBetween('created_at', [$today, $tomorrow])->where('status', 'pending')->count();
+                });
+            });
+            return ['total' => $total, 'approved' => $approved, 'pending' => $pending];
+        }
         
         $total = OutPass::where('tenant_id', $tenantId)
             ->whereBetween('created_at', [$today, $tomorrow])
@@ -283,10 +330,24 @@ class KpisRepository
         ];
     }
 
-    public function lateReturnsToday(int $tenantId): int
+    public function lateReturnsToday(?int $tenantId): int
     {
         $today = now()->startOfDay();
         $tomorrow = now()->addDay()->startOfDay();
+        
+        if ($tenantId === null) {
+            $total = 0;
+            \Tenancy::all()->each(function ($tenant) use (&$total, $today, $tomorrow) {
+                $tenant->run(function () use (&$total, $today, $tomorrow) {
+                    $total += OutPass::whereBetween('created_at', [$today, $tomorrow])
+                        ->where('status', 'approved')
+                        ->where('expected_return', '<', now())
+                        ->whereNull('returned_at')
+                        ->count();
+                });
+            });
+            return $total;
+        }
         
         return OutPass::where('tenant_id', $tenantId)
             ->whereBetween('created_at', [$today, $tomorrow])
@@ -296,8 +357,20 @@ class KpisRepository
             ->count();
     }
 
-    public function ticketsOpenByPriority(int $tenantId): array
+    public function ticketsOpenByPriority(?int $tenantId): array
     {
+        if ($tenantId === null) {
+            $p1 = $p2 = $p3 = 0;
+            \Tenancy::all()->each(function ($tenant) use (&$p1, &$p2, &$p3) {
+                $tenant->run(function () use (&$p1, &$p2, &$p3) {
+                    $p1 += Ticket::where('status', 'open')->where('priority', 'P1')->count();
+                    $p2 += Ticket::where('status', 'open')->where('priority', 'P2')->count();
+                    $p3 += Ticket::where('status', 'open')->where('priority', 'P3')->count();
+                });
+            });
+            return ['P1' => $p1, 'P2' => $p2, 'P3' => $p3, 'total' => $p1 + $p2 + $p3];
+        }
+        
         $p1 = Ticket::where('tenant_id', $tenantId)
             ->where('status', 'open')
             ->where('priority', 'P1')
@@ -321,17 +394,38 @@ class KpisRepository
         ];
     }
 
-    public function ticketsSlaBreachedOpen(int $tenantId): int
+    public function ticketsSlaBreachedOpen(?int $tenantId): int
     {
+        if ($tenantId === null) {
+            $total = 0;
+            \Tenancy::all()->each(function ($tenant) use (&$total) {
+                $tenant->run(function () use (&$total) {
+                    $total += Ticket::where('status', 'open')->where('sla_deadline', '<', now())->count();
+                });
+            });
+            return $total;
+        }
+        
         return Ticket::where('tenant_id', $tenantId)
             ->where('status', 'open')
             ->where('sla_deadline', '<', now())
             ->count();
     }
 
-    public function attendanceClosure7dPercent(int $tenantId): float
+    public function attendanceClosure7dPercent(?int $tenantId): float
     {
         $sevenDaysAgo = now()->subDays(7)->startOfDay();
+        
+        if ($tenantId === null) {
+            $totalSessions = $closedSessions = 0;
+            \Tenancy::all()->each(function ($tenant) use (&$totalSessions, &$closedSessions, $sevenDaysAgo) {
+                $tenant->run(function () use (&$totalSessions, &$closedSessions, $sevenDaysAgo) {
+                    $totalSessions += AttendanceSession::where('created_at', '>=', $sevenDaysAgo)->count();
+                    $closedSessions += AttendanceSession::where('created_at', '>=', $sevenDaysAgo)->whereNotNull('closed_at')->count();
+                });
+            });
+            return $totalSessions > 0 ? round(($closedSessions / $totalSessions) * 100, 1) : 0;
+        }
         
         $totalSessions = AttendanceSession::where('tenant_id', $tenantId)
             ->where('created_at', '>=', $sevenDaysAgo)
@@ -345,9 +439,22 @@ class KpisRepository
         return $totalSessions > 0 ? round(($closedSessions / $totalSessions) * 100, 1) : 0;
     }
 
-    public function checklistOnTime7dPercent(int $tenantId): float
+    public function checklistOnTime7dPercent(?int $tenantId): float
     {
         $sevenDaysAgo = now()->subDays(7)->startOfDay();
+        
+        if ($tenantId === null) {
+            $totalInstances = $onTimeInstances = 0;
+            \Tenancy::all()->each(function ($tenant) use (&$totalInstances, &$onTimeInstances, $sevenDaysAgo) {
+                $tenant->run(function () use (&$totalInstances, &$onTimeInstances, $sevenDaysAgo) {
+                    $totalInstances += ChecklistInstance::where('created_at', '>=', $sevenDaysAgo)->count();
+                    $onTimeInstances += ChecklistInstance::where('created_at', '>=', $sevenDaysAgo)
+                        ->where('completed_at', '<=', DB::raw('due_at'))
+                        ->count();
+                });
+            });
+            return $totalInstances > 0 ? round(($onTimeInstances / $totalInstances) * 100, 1) : 0;
+        }
         
         $totalInstances = ChecklistInstance::where('tenant_id', $tenantId)
             ->where('created_at', '>=', $sevenDaysAgo)
@@ -361,8 +468,20 @@ class KpisRepository
         return $totalInstances > 0 ? round(($onTimeInstances / $totalInstances) * 100, 1) : 0;
     }
 
-    public function deviceHealth(int $tenantId): array
+    public function deviceHealth(?int $tenantId): array
     {
+        if ($tenantId === null) {
+            $total = $active = 0;
+            \Tenancy::all()->each(function ($tenant) use (&$total, &$active) {
+                $tenant->run(function () use (&$total, &$active) {
+                    $count = GateDevice::count();
+                    $total += $count;
+                    $active += GateDevice::where('last_seen_at', '>', now()->subMinutes(10))->count();
+                });
+            });
+            return ['total' => $total, 'active' => $active, 'stale' => $total - $active];
+        }
+        
         $total = GateDevice::where('tenant_id', $tenantId)->count();
         $active = GateDevice::where('tenant_id', $tenantId)
             ->where('last_seen_at', '>', now()->subMinutes(10))

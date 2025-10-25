@@ -12,12 +12,15 @@ class SuperAdminKpisWidget extends BaseWidget
     protected function getStats(): array
     {
         $user = auth()->user();
-        $tenantId = $user->tenant_id;
+        $isSuperAdmin = $user->hasRole('Super Admin');
+        
+        // Super Admin sees cross-tenant data, others see single tenant
+        $tenantId = $isSuperAdmin ? null : $user->tenant_id;
         
         $repo = app(KpisRepository::class);
         
-        // Cache KPIs for 5 minutes
-        $cacheKey = 'dash:super:' . $tenantId;
+        // Cache KPIs for 5 minutes with tenant context
+        $cacheKey = 'dash:super:' . ($tenantId ?? 'all');
         
         return Cache::remember($cacheKey, 300, function () use ($repo, $tenantId) {
             return [

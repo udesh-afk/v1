@@ -9,7 +9,7 @@ use App\Http\Controllers\Api\V1\Imports\RoomAllotmentImportController;
 use App\Http\Controllers\Api\V1\NoticeController;
 use App\Http\Controllers\ChecklistsController;
 
-Route::prefix('admin')->group(function () {
+Route::prefix('admin')->middleware(['auth:sanctum'])->group(function () {
     Route::prefix('campuses')->group(function () {
         Route::get('/', [CampusController::class, 'index']);
         Route::post('/', [CampusController::class, 'store']);
