@@ -27,6 +27,8 @@ class StaffUserResource extends Resource
 
     protected static ?string $navigationLabel = 'Staff Users';
 
+    protected static ?string $slug = 'staff-users';
+
     public static function getEloquentQuery(): Builder
     {
         $query = parent::getEloquentQuery()->where('kind', '!=', 'student');

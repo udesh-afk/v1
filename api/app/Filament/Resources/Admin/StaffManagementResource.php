@@ -33,6 +33,8 @@ class StaffManagementResource extends Resource
 
     protected static ?string $pluralModelLabel = 'Staff Members';
 
+    protected static ?string $slug = 'staff-managements';
+
     public static function getEloquentQuery(): Builder
     {
         // Only show staff users (not students, not super admin)

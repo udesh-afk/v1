@@ -25,7 +25,7 @@ class CampusViewResource extends Resource
     
     protected static ?int $navigationSort = 10;
     
-    protected static ?string $slug = 'admin/campuses';
+    protected static ?string $slug = 'campuses';
     
     public static function canAccess(): bool
     {

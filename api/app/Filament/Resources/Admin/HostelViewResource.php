@@ -24,7 +24,7 @@ class HostelViewResource extends Resource
     
     protected static ?int $navigationSort = 11;
     
-    protected static ?string $slug = 'admin/hostels';
+    protected static ?string $slug = 'hostels';
     
     public static function canAccess(): bool
     {

@@ -24,7 +24,7 @@ class StudentViewResource extends Resource
     
     protected static ?int $navigationSort = 12;
     
-    protected static ?string $slug = 'admin/students';
+    protected static ?string $slug = 'students';
     
     public static function canAccess(): bool
     {
