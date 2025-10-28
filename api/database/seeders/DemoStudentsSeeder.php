@@ -24,27 +24,26 @@ class DemoStudentsSeeder extends Seeder
         foreach ($tenants as $tenant) {
             $this->command->info("\n👨‍🎓 Creating students for {$tenant->name}...");
             
-            // Get available hostels and rooms for this tenant
+            // Get available hostels for this tenant
             $tenant->run(function () use ($tenant, &$totalCreated) {
-                $hostels = Hostel::with('rooms')->get();
+                $hostels = Hostel::all();
                 
                 if ($hostels->isEmpty()) {
                     $this->command->warn("  ⚠️  No hostels found for {$tenant->name}, skipping students...");
                     return;
                 }
 
-                // Create 50 students
+                // Create 50 students (in batches for performance)
                 for ($i = 1; $i <= 50; $i++) {
-                    $regNumber = strtoupper($tenant->code) . '2024' . str_pad($i, 3, '0', STR_PAD_LEFT);
-                    
-                    // Check if student already exists
-                    $existingUser = User::where('tenant_id', $tenant->id)
-                        ->where('kind', 'student')
-                        ->where('email', "student{$i}@{$tenant->subdomain}.edu")
-                        ->first();
-                    
-                    if ($existingUser) {
-                        continue;
+                    // Use map_student_id and roll_no (actual schema columns)
+                    $mapStudentId = strtoupper($tenant->code) . '2024' . str_pad($i, 3, '0', STR_PAD_LEFT);
+                    $rollNo = 'ROLL' . str_pad($i, 3, '0', STR_PAD_LEFT);
+                    $email = "student{$i}@{$tenant->subdomain}.edu";
+
+                    // Check if student record already exists in tenant database
+                    $existingStudent = Student::where('map_student_id', $mapStudentId)->first();
+                    if ($existingStudent) {
+                        continue; // Skip if already exists
                     }
 
                     // Determine gender based on number (30 male, 20 female for realistic distribution)
@@ -60,41 +59,54 @@ class DemoStudentsSeeder extends Seeder
                         $hostel = $hostels->first(); // Fallback to any hostel
                     }
 
-                    // Assign room (rooms might not exist, so handle gracefully)
-                    $room = $hostel->rooms()->where('status', 'available')->first();
-                    $roomNumber = $room ? $room->room_number : (100 + $i); // Generate if no rooms
-
                     // Generate realistic Indian name
                     $name = $this->generateStudentName($gender, $i);
                     
-                    // Create user in CENTRAL database
-                    $user = User::create([
-                        'tenant_id' => $tenant->id,
-                        'name' => $name,
-                        'email' => "student{$i}@{$tenant->subdomain}.edu",
-                        'phone' => '+919' . rand(100000000, 999999999),
-                        'kind' => 'student',
-                        'password' => Hash::make('Student@123'), // Demo password
-                    ]);
+                    // STEP 1: Create user in CENTRAL database
+                    // Force User model to use 'pgsql' (central) connection explicitly
+                    $userId = \DB::connection('pgsql')->transaction(function() use ($tenant, $name, $email, $i) {
+                        // Check existing on central DB
+                        $existingUser = User::on('pgsql')->where('email', $email)->first();
+                        if ($existingUser) {
+                            return $existingUser->id;
+                        }
+                        
+                        // Create on central DB
+                        $user = User::on('pgsql')->create([
+                            'tenant_id' => $tenant->id,
+                            'name' => $name,
+                            'email' => $email,
+                            'phone' => '+919' . rand(100000000, 999999999),
+                            'kind' => 'student',
+                            'password' => Hash::make('Student@123'),
+                        ]);
+                        return $user->id;
+                    });
 
-                    // Create student record in TENANT database
+                    // STEP 2: Create student record in TENANT database (we're already in tenant context)
+                    // Using actual schema: map_student_id, student_uid, roll_no, program, etc.
                     Student::create([
-                        'user_id' => $user->id,
-                        'registration_number' => $regNumber,
+                        'user_id' => (string)$userId, // Store as string (no FK constraint)
+                        'map_student_id' => $mapStudentId, // Unique identifier
+                        'student_uid' => 'UID' . strtoupper(substr(md5($mapStudentId), 0, 8)), // Generate UID
+                        'roll_no' => $rollNo,
                         'hostel_id' => $hostel->id,
-                        'room_number' => (string)$roomNumber,
-                        'profile' => [
+                        'program' => $this->getRandomProgram(),
+                        'year_of_study' => rand(1, 4),
+                        'admission_year' => 2024,
+                        'hostel_fee_paid' => (bool)rand(0, 1),
+                        'payment_mode' => ['cash', 'upi', 'card', 'bank'][array_rand(['cash', 'upi', 'card', 'bank'])],
+                        'payment_amount' => rand(50000, 150000),
+                        'payment_date' => now()->subDays(rand(1, 30)),
+                        'guardian' => [ // Will be encrypted by model
                             'father_name' => $this->generateFatherName(),
                             'mother_name' => $this->generateMotherName(),
-                            'blood_group' => $this->getRandomBloodGroup(),
                             'emergency_contact' => '+919' . rand(100000000, 999999999),
-                            'address' => [
-                                'city' => $this->getRandomCity(),
-                                'state' => $this->getRandomState(),
-                                'pincode' => rand(100000, 999999),
-                            ],
-                            'date_of_birth' => now()->subYears(rand(18, 22))->format('Y-m-d'),
-                            'gender' => $gender,
+                        ],
+                        'correspondence_address' => [
+                            'city' => $this->getRandomCity(),
+                            'state' => $this->getRandomState(),
+                            'pincode' => (string)rand(100000, 999999),
                         ],
                     ]);
 
@@ -162,6 +174,23 @@ class DemoStudentsSeeder extends Seeder
     {
         $states = ['Maharashtra', 'Delhi', 'Karnataka', 'Telangana', 'Tamil Nadu', 'West Bengal', 'Gujarat', 'Rajasthan', 'Uttar Pradesh'];
         return $states[array_rand($states)];
+    }
+
+    private function getRandomProgram(): string
+    {
+        $programs = [
+            'B.Tech Computer Science',
+            'B.Tech Electronics',
+            'B.Tech Mechanical',
+            'B.Tech Civil',
+            'B.Sc Physics',
+            'B.Sc Chemistry',
+            'B.Com Accounting',
+            'BA English',
+            'MBA',
+            'MCA',
+        ];
+        return $programs[array_rand($programs)];
     }
 }
 

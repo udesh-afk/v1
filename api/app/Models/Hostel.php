@@ -59,6 +59,11 @@ class Hostel extends Model
         return $this->hasMany(Student::class);
     }
 
+    public function rooms(): HasMany
+    {
+        return $this->hasMany(Room::class);
+    }
+
     public function staff()
     {
         return $this->belongsToMany(\App\Models\User::class, 'staff_assignments')

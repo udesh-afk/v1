@@ -1,0 +1,27 @@
+
+   INFO  Seeding database.  
+
+
+👨‍🎓 Creating students for St. Xavier's College of Engineering...
+
+In Connection.php line 824:
+                                                                               
+  SQLSTATE[42703]: Undefined column: 7 ERROR:  column "tenant_id" of relation  
+   "users" does not exist                                                      
+  LINE 1: insert into "users" ("tenant_id", "name", "email", "phone", ...      
+                               ^ (Connection: tenant, SQL: insert into "users  
+  " ("tenant_id", "name", "email", "phone", "kind", "password", "updated_at",  
+   "created_at") values (49d4892b-99ca-415e-9dc2-926952848ecb, Arjun Patel, s  
+  tudent1@stxaviers.edu, +919701178329, student, $2y$12$9vkAdqnIwHLntcDa5s.Um  
+  .M/0C88biu.Lx9Onp9PIJgiPRLCn3jNy, 2025-10-28 07:33:19, 2025-10-28 07:33:19)  
+   returning "id")                                                             
+                                                                               
+
+In Connection.php line 411:
+                                                                               
+  SQLSTATE[42703]: Undefined column: 7 ERROR:  column "tenant_id" of relation  
+   "users" does not exist                                                      
+  LINE 1: insert into "users" ("tenant_id", "name", "email", "phone", ...      
+                               ^                                               
+                                                                               
+
