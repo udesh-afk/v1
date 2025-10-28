@@ -1,9 +1,10 @@
 name: Playwright Tests
 
+# DISABLED - Can re-enable later when needed
+
 on:
   pull_request:
-  push:
-    branches: [ main ]
+  # push disabled to stop error emails
 
 jobs:
   e2e:

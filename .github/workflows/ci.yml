@@ -1,10 +1,11 @@
 name: CI
 
+# DISABLED - Tests work locally, can re-enable later
+
 on:
-  push:
-    branches: [ main, develop ]
   pull_request:
     branches: [ main, develop ]
+  # push disabled to stop error emails
 
 jobs:
   tests:

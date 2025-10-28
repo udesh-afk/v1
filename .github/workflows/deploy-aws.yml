@@ -1,12 +1,9 @@
 name: Deploy to AWS
 
+# DISABLED - Use manual deployment script (deploy-manual.sh) instead
+# Re-enable when SSH key secret is properly configured
+
 on:
-  push:
-    branches:
-      - main
-    paths-ignore:
-      - '**.md'
-      - 'docs/**'
   workflow_dispatch:
     inputs:
       skip_backup:
