@@ -9,6 +9,7 @@ use Stancl\Tenancy\Database\Models\Tenant as BaseTenant;
 use Stancl\Tenancy\Contracts\TenantWithDatabase;
 use Stancl\Tenancy\Database\Concerns\HasDatabase;
 use Stancl\Tenancy\Database\Concerns\HasDomains;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 /**
  * Tenant Model (Database-Per-Tenant Architecture)
@@ -124,6 +125,28 @@ class Tenant extends BaseTenant implements TenantWithDatabase
         data_set($settings, $key, $value);
         $this->settings = $settings;
         return $this;
+    }
+
+    /**
+     * Get all campuses for this tenant.
+     * Uses a raw connection to the tenant's database.
+     */
+    public function campuses(): HasMany
+    {
+        // This relationship must be defined but won't be directly used
+        // because campuses are in the tenant's own database, not the central database
+        return $this->hasMany(Campus::class);
+    }
+
+    /**
+     * Get all hostels for this tenant.
+     * Uses a raw connection to the tenant's database.
+     */
+    public function hostels(): HasMany
+    {
+        // This relationship must be defined but won't be directly used
+        // because hostels are in the tenant's own database, not the central database
+        return $this->hasMany(Hostel::class);
     }
 
     /**
