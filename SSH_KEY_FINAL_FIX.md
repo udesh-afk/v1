@@ -76,7 +76,7 @@ cat /Users/paragmasteh/Downloads/MAP/map-hms-key.pem
 Select everything including:
 - `-----BEGIN RSA PRIVATE KEY-----`
 - All 24 lines of key data
-- `-----END RSA PRIVATE KEY-----`
+- do i
 
 ### Step 3: Add to GitHub Secrets
 
