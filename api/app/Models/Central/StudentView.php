@@ -8,7 +8,9 @@ use Illuminate\Database\Eloquent\Model;
  * StudentView Model
  * 
  * Read-only model for Super Admin to view all students across all tenants.
- * Queries the CENTRAL database where legacy tenant data is stored.
+ * 
+ * NOTE: In a database-per-tenant architecture, students are stored in each tenant's
+ * database, not the central database. This model provides a virtual view across all tenants.
  */
 class StudentView extends Model
 {
@@ -16,22 +18,42 @@ class StudentView extends Model
     protected $table = 'students';
     
     public $timestamps = true;
+    public $incrementing = false;
     
     protected $fillable = [
-        'tenant_id',
+        'id',
         'user_id',
         'hostel_id',
-        'registration_number',
-        'room_number',
-        'profile',
+        'map_student_id',
+        'student_uid',
+        'roll_no',
+        'program',
+        'year_of_study',
+        'admission_year',
+        'hostel_fee_paid',
+        'payment_mode',
+        'payment_amount',
+        'payment_date',
+        'guardian',
+        'correspondence_address',
     ];
     
     protected $casts = [
-        'profile' => 'array',
+        'guardian' => 'array',
+        'correspondence_address' => 'array',
+        'hostel_fee_paid' => 'boolean',
+        'payment_date' => 'datetime',
     ];
     
+    // Disable writes - this is a read-only view
+    public function save(array $options = []) {}
+    public function create(array $attributes = []) {}
+    public function update(array $attributes = [], array $options = []) {}
+    public function delete() {}
+    public function forceDelete() {}
+    
     /**
-     * Relationship to tenant (central DB - stancl/tenancy)
+     * Get the student's tenant
      */
     public function tenant()
     {
@@ -39,7 +61,7 @@ class StudentView extends Model
     }
     
     /**
-     * Relationship to hostel in central DB
+     * Get the student's hostel
      */
     public function hostel()
     {
@@ -47,11 +69,19 @@ class StudentView extends Model
     }
     
     /**
-     * Relationship to user in central DB
+     * Get the student's user
      */
     public function user()
     {
         return $this->belongsTo(\App\Models\User::class, 'user_id');
+    }
+    
+    /**
+     * Scope to get students from a specific tenant
+     */
+    public function scopeForTenant($query, $tenantId)
+    {
+        return $query->where('tenant_id', $tenantId);
     }
 }
 

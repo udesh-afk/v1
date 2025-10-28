@@ -1,0 +1,40 @@
+appId: org.reactjs.native.example.rn082template
+---
+# iOS App Screenshot Test - Captures all major screens
+
+- launchApp
+
+# Wait a bit for app to fully load
+- runFlow:
+    when:
+      visible: ".*"
+    commands:
+      - takeScreenshot: test-results/app-screenshots/01-app-launch.png
+
+# Check what's on screen and take screenshots
+- scroll
+- takeScreenshot: test-results/app-screenshots/02-initial-screen.png
+
+# Try to find and tap various elements
+- runFlow:
+    when:
+      visible: "Dashboard|Login|Welcome"
+    commands:
+      - takeScreenshot: test-results/app-screenshots/03-main-screen.png
+
+# Scroll down to see more
+- scroll
+- takeScreenshot: test-results/app-screenshots/04-scrolled-view.png
+
+# Try to navigate if there are tabs
+- runFlow:
+    when:
+      visible: "Profile|Settings"
+    commands:
+      - tapOn: "Profile"
+      - takeScreenshot: test-results/app-screenshots/05-profile-screen.png
+
+# Go back
+- back
+- takeScreenshot: test-results/app-screenshots/06-back-to-main.png
+

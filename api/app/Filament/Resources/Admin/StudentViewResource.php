@@ -40,8 +40,12 @@ class StudentViewResource extends Resource
                     ->label('Tenant')
                     ->searchable()
                     ->sortable(),
-                Tables\Columns\TextColumn::make('registration_number')
-                    ->label('Reg. Number')
+                Tables\Columns\TextColumn::make('map_student_id')
+                    ->label('Student ID')
+                    ->searchable()
+                    ->sortable(),
+                Tables\Columns\TextColumn::make('roll_no')
+                    ->label('Roll No.')
                     ->searchable()
                     ->sortable(),
                 Tables\Columns\TextColumn::make('user.name')
@@ -55,8 +59,12 @@ class StudentViewResource extends Resource
                     ->label('Hostel')
                     ->searchable()
                     ->sortable(),
-                Tables\Columns\TextColumn::make('room_number')
-                    ->label('Room')
+                Tables\Columns\TextColumn::make('program')
+                    ->label('Program')
+                    ->searchable()
+                    ->sortable(),
+                Tables\Columns\TextColumn::make('year_of_study')
+                    ->label('Year')
                     ->searchable()
                     ->sortable(),
                 Tables\Columns\TextColumn::make('created_at')
@@ -88,8 +96,10 @@ class StudentViewResource extends Resource
                     ->schema([
                         Infolists\Components\TextEntry::make('tenant.name')
                             ->label('Tenant'),
-                        Infolists\Components\TextEntry::make('registration_number')
-                            ->label('Registration Number'),
+                        Infolists\Components\TextEntry::make('map_student_id')
+                            ->label('Student ID'),
+                        Infolists\Components\TextEntry::make('roll_no')
+                            ->label('Roll Number'),
                         Infolists\Components\TextEntry::make('user.name')
                             ->label('Name'),
                         Infolists\Components\TextEntry::make('user.email')
@@ -98,13 +108,15 @@ class StudentViewResource extends Resource
                             ->label('Phone'),
                         Infolists\Components\TextEntry::make('hostel.name')
                             ->label('Hostel'),
-                        Infolists\Components\TextEntry::make('room_number')
-                            ->label('Room Number'),
-                        Infolists\Components\KeyValueEntry::make('profile')
-                            ->label('Profile Data'),
-                        Infolists\Components\TextEntry::make('created_at')
-                            ->label('Created')
-                            ->dateTime(),
+                    ]),
+                Infolists\Components\Section::make('Academic Information')
+                    ->schema([
+                        Infolists\Components\TextEntry::make('program')
+                            ->label('Program'),
+                        Infolists\Components\TextEntry::make('year_of_study')
+                            ->label('Year of Study'),
+                        Infolists\Components\TextEntry::make('admission_year')
+                            ->label('Admission Year'),
                     ]),
             ]);
     }
