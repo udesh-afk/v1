@@ -33,42 +33,23 @@ jobs:
       - name: Checkout code
         uses: actions/checkout@v4
       
-      - name: Setup SSH
+      - name: Setup SSH with official action
+        uses: webfactory/ssh-agent@v0.9.0
+        with:
+          ssh-private-key: ${{ secrets.AWS_SSH_PRIVATE_KEY }}
+      
+      - name: Add AWS host to known_hosts
         run: |
-          mkdir -p ~/.ssh
-          
-          # Store the SSH key directly (GitHub handles multiline secrets properly)
-          cat > ~/.ssh/map-hms-key.pem << 'EOF'
-          ${{ secrets.AWS_SSH_PRIVATE_KEY }}
-          EOF
-          
-          # Verify key exists and has content
-          if [ ! -s ~/.ssh/map-hms-key.pem ]; then
-            echo "❌ ERROR: SSH key is empty!"
-            echo "Please add AWS_SSH_PRIVATE_KEY secret to GitHub"
-            exit 1
-          fi
-          
-          # Verify it's a valid PEM key
-          if ! grep -q "BEGIN.*PRIVATE KEY" ~/.ssh/map-hms-key.pem; then
-            echo "❌ ERROR: Not a valid SSH key!"
-            head -n 1 ~/.ssh/map-hms-key.pem
-            exit 1
-          fi
-          
-          chmod 600 ~/.ssh/map-hms-key.pem
           ssh-keyscan -H ${{ env.EC2_HOST }} >> ~/.ssh/known_hosts
-          
-          echo "✅ SSH key configured successfully"
       
       - name: Test SSH connection
         run: |
-          ssh -i ~/.ssh/map-hms-key.pem -o StrictHostKeyChecking=no ec2-user@${{ env.EC2_HOST }} "echo '✅ SSH connection successful'"
+          ssh -o StrictHostKeyChecking=no ec2-user@${{ env.EC2_HOST }} "echo '✅ SSH connection successful'"
       
       - name: Create backup
         if: ${{ inputs.skip_backup != true }}
         run: |
-          ssh -i ~/.ssh/map-hms-key.pem ec2-user@${{ env.EC2_HOST }} << 'BACKUP'
+          ssh ec2-user@${{ env.EC2_HOST }} << 'BACKUP'
             echo "📦 Creating backup..."
             BACKUP_DIR=/var/www/backups/$(date +%Y%m%d_%H%M%S)
             sudo mkdir -p $BACKUP_DIR
@@ -84,7 +65,7 @@ jobs:
       
       - name: Pull latest code from GitHub
         run: |
-          ssh -i ~/.ssh/map-hms-key.pem ec2-user@${{ env.EC2_HOST }} << 'PULL'
+          ssh ec2-user@${{ env.EC2_HOST }} << 'PULL'
             cd ${{ env.DEPLOY_PATH }}
             
             echo "🔄 Pulling latest changes..."
@@ -96,7 +77,7 @@ jobs:
       
       - name: Install dependencies
         run: |
-          ssh -i ~/.ssh/map-hms-key.pem ec2-user@${{ env.EC2_HOST }} << 'INSTALL'
+          ssh ec2-user@${{ env.EC2_HOST }} << 'INSTALL'
             cd ${{ env.DEPLOY_PATH }}
             
             echo "📦 Installing dependencies..."
@@ -111,7 +92,7 @@ jobs:
       
       - name: Run migrations
         run: |
-          ssh -i ~/.ssh/map-hms-key.pem ec2-user@${{ env.EC2_HOST }} << 'MIGRATE'
+          ssh ec2-user@${{ env.EC2_HOST }} << 'MIGRATE'
             cd ${{ env.DEPLOY_PATH }}
             
             echo "🗃️ Running migrations..."
@@ -122,7 +103,7 @@ jobs:
       
       - name: Clear caches
         run: |
-          ssh -i ~/.ssh/map-hms-key.pem ec2-user@${{ env.EC2_HOST }} << 'CACHE'
+          ssh ec2-user@${{ env.EC2_HOST }} << 'CACHE'
             cd ${{ env.DEPLOY_PATH }}
             
             echo "🧹 Clearing caches..."
@@ -136,7 +117,7 @@ jobs:
       
       - name: Restart services
         run: |
-          ssh -i ~/.ssh/map-hms-key.pem ec2-user@${{ env.EC2_HOST }} << 'RESTART'
+          ssh ec2-user@${{ env.EC2_HOST }} << 'RESTART'
             echo "🔄 Restarting services..."
             sudo docker exec ${{ env.DOCKER_CONTAINER }} php artisan queue:restart
             sudo docker restart ${{ env.DOCKER_CONTAINER }}
