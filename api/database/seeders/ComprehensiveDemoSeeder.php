@@ -38,22 +38,18 @@ class ComprehensiveDemoSeeder extends Seeder
         $this->command->info("=" . str_repeat("=", 60));
         $this->command->info("✅ Phase 1 Complete: Core Infrastructure\n");
 
-        // Phase 2: Users & Roles (to be implemented next)
-        if (class_exists(DemoStaffUsersSeeder::class)) {
-            $this->command->info("👥 PHASE 2: Users & Roles");
-            $this->command->info("-" . str_repeat("-", 60));
-            
-            $this->call([
-                DemoStaffUsersSeeder::class,
-                DemoStudentsSeeder::class,
-            ]);
+        // Phase 2: Users & Roles
+        $this->command->info("👥 PHASE 2: Users & Roles");
+        $this->command->info("-" . str_repeat("-", 60));
+        
+        $this->call([
+            DemoStaffUsersSeeder::class,
+            DemoStudentsSeeder::class,
+        ]);
 
-            $this->command->newLine();
-            $this->command->info("=" . str_repeat("=", 60));
-            $this->command->info("✅ Phase 2 Complete: Users & Roles\n");
-        } else {
-            $this->command->warn("⚠️  Phase 2 seeders not yet implemented");
-        }
+        $this->command->newLine();
+        $this->command->info("=" . str_repeat("=", 60));
+        $this->command->info("✅ Phase 2 Complete: Users & Roles\n");
 
         // Phase 3: Operational Data (to be implemented)
         if (class_exists(DemoNoticesSeeder::class)) {
