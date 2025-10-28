@@ -11,4 +11,6 @@ return [
     App\Providers\HorizonServiceProvider::class,
     App\Providers\ReportsServiceProvider::class,
     App\Providers\TenancyServiceProvider::class,
+    // Debug provider - only loaded when DEBUG_403=true
+    ...(env('DEBUG_403') ? [App\Providers\Admin403DebugServiceProvider::class] : []),
 ];

@@ -11,6 +11,6 @@ class Role extends SpatieRole
      * 
      * Roles are ALWAYS in the central database, even when tenancy is active.
      */
-    protected $connection = 'pgsql';
+    protected $connection = 'sqlite';
 }
 

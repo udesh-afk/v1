@@ -16,7 +16,7 @@ class ImportJob extends Model
      * 
      * ImportJobs are ALWAYS in the central database (has tenant_id foreign key).
      */
-    protected $connection = 'pgsql';
+    protected $connection = 'sqlite';
 
     protected $fillable = [
         'tenant_id', // In central DB - references tenants table

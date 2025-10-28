@@ -90,3 +90,6 @@ Monitor the following:
 - Storage disk usage
 - Response times
 - Error logs in `storage/logs/laravel.log`
+
+
+

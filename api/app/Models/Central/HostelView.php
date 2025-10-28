@@ -12,7 +12,7 @@ use Illuminate\Database\Eloquent\Model;
  */
 class HostelView extends Model
 {
-    protected $connection = 'pgsql'; // Central database
+    protected $connection = 'sqlite'; // Central database
     protected $table = 'hostels';
     
     public $timestamps = true;

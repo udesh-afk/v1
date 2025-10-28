@@ -36,6 +36,8 @@ class Kernel extends HttpKernel
             \Illuminate\View\Middleware\ShareErrorsFromSession::class,
             \App\Http\Middleware\VerifyCsrfToken::class,
             \Illuminate\Routing\Middleware\SubstituteBindings::class,
+            // Add Admin403Tracer middleware when DEBUG_403 is enabled
+            ...(env('DEBUG_403') ? [\App\Http\Middleware\Admin403Tracer::class] : []),
         ],
 
         'api' => [

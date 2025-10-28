@@ -12,7 +12,7 @@ use Illuminate\Database\Eloquent\Model;
  */
 class StaffView extends Model
 {
-    protected $connection = 'pgsql'; // Central database
+    protected $connection = 'sqlite'; // Central database
     protected $table = 'users';
     
     public $timestamps = true;

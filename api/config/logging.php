@@ -141,6 +141,13 @@ return [
             ],
         ],
 
+        'admin403' => [
+            'driver' => 'single',
+            'path' => storage_path('logs/admin403.log'),
+            'level' => env('LOG_LEVEL', 'debug'),
+            'replace_placeholders' => true,
+        ],
+
     ],
 
 ];

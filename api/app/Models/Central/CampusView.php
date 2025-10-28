@@ -12,7 +12,7 @@ use Illuminate\Database\Eloquent\Model;
  */
 class CampusView extends Model
 {
-    protected $connection = 'pgsql'; // Central database
+    protected $connection = 'sqlite'; // Central database
     protected $table = 'campuses';
     
     public $timestamps = true;

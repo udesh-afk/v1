@@ -11,6 +11,15 @@ return Application::configure(basePath: dirname(__DIR__))
         api: __DIR__.'/../routes/api.php',
         commands: __DIR__.'/../routes/console.php',
         health: '/up',
+        then: function () {
+            // Load health check routes
+            require __DIR__.'/../routes/health.php';
+            
+            // Load diagnostic routes when DEBUG_403 is enabled
+            if (env('DEBUG_403', false)) {
+                require __DIR__.'/../routes/diag.php';
+            }
+        },
     )
     ->withMiddleware(function (Middleware $middleware): void {
         // Add Request ID middleware globally
