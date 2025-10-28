@@ -81,6 +81,19 @@ jobs:
 
   api-smoke:
     runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_DB: map_hms_test
+          POSTGRES_USER: map_user
+          POSTGRES_PASSWORD: map_password
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U map_user"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
     steps:
       - uses: actions/checkout@v4
       - uses: shivammathur/setup-php@v2
@@ -90,13 +103,6 @@ jobs:
         run: composer install --prefer-dist --no-interaction
       - name: Env + migrate
         working-directory: api
-        env:
-          DB_CONNECTION: pgsql
-          DB_HOST: 127.0.0.1
-          DB_PORT: 5432
-          DB_DATABASE: map_hms_test
-          DB_USERNAME: map_user
-          DB_PASSWORD: map_password
         run: |
           cat > .env << EOF
           APP_ENV=testing
