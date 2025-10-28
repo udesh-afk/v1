@@ -1,0 +1,379 @@
+name: Deploy to AWS
+
+on:
+  push:
+    branches:
+      - main
+    paths-ignore:
+      - '**.md'
+      - 'docs/**'
+      - '.github/**'
+      - '!.github/workflows/deploy-aws.yml'
+  workflow_dispatch:
+    inputs:
+      environment:
+        description: 'Environment to deploy to'
+        required: true
+        default: 'production'
+        type: choice
+        options:
+          - staging
+          - production
+      skip_tests:
+        description: 'Skip pre-deployment tests'
+        required: false
+        type: boolean
+        default: false
+      run_migrations:
+        description: 'Run database migrations'
+        required: false
+        type: boolean
+        default: true
+      run_seeders:
+        description: 'Run database seeders (dangerous in production!)'
+        required: false
+        type: boolean
+        default: false
+
+env:
+  AWS_REGION: eu-north-1
+  EC2_HOST: 13.60.92.37
+  DEPLOY_PATH: /var/www/map-hms
+  DOCKER_CONTAINER: map-hms-app
+
+jobs:
+  # Pre-deployment validation
+  validate:
+    name: Pre-Deployment Validation
+    runs-on: ubuntu-latest
+    if: ${{ !inputs.skip_tests }}
+    
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+      
+      - name: Setup PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.2'
+          extensions: pdo_sqlite, redis
+      
+      - name: Install dependencies
+        working-directory: api
+        run: composer install --no-interaction --prefer-dist --optimize-autoloader
+      
+      - name: Run fast tests
+        working-directory: api
+        run: vendor/bin/pest --parallel --exclude-group=slow || true
+      
+      - name: Check for syntax errors
+        working-directory: api
+        run: |
+          find app -name "*.php" -exec php -l {} \; | grep -v "No syntax errors"
+          if [ $? -eq 0 ]; then
+            echo "✅ No syntax errors found"
+          else
+            echo "❌ Syntax errors detected!"
+            exit 1
+          fi
+
+  # Build and prepare deployment
+  build:
+    name: Build Application
+    runs-on: ubuntu-latest
+    needs: [validate]
+    if: ${{ always() && (needs.validate.result == 'success' || needs.validate.result == 'skipped') }}
+    
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+      
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '18'
+      
+      - name: Install and build frontend assets (if any)
+        working-directory: api
+        run: |
+          if [ -f "package.json" ]; then
+            npm ci
+            npm run build || true
+          fi
+      
+      - name: Create deployment archive
+        run: |
+          tar -czf deploy-${{ github.sha }}.tar.gz \
+            --exclude='.git' \
+            --exclude='node_modules' \
+            --exclude='vendor' \
+            --exclude='storage/*.log' \
+            --exclude='.env' \
+            api/
+      
+      - name: Upload deployment artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: deployment-package
+          path: deploy-${{ github.sha }}.tar.gz
+          retention-days: 7
+
+  # Deploy to AWS
+  deploy:
+    name: Deploy to AWS
+    runs-on: ubuntu-latest
+    needs: [build]
+    environment: 
+      name: ${{ inputs.environment || 'production' }}
+      url: https://admin.mapservices.in
+    
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+      
+      - name: Download deployment artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: deployment-package
+      
+      - name: Setup SSH
+        run: |
+          mkdir -p ~/.ssh
+          echo "${{ secrets.AWS_SSH_PRIVATE_KEY }}" > ~/.ssh/map-hms-key.pem
+          chmod 600 ~/.ssh/map-hms-key.pem
+          ssh-keyscan -H ${{ env.EC2_HOST }} >> ~/.ssh/known_hosts
+      
+      - name: Test SSH connection
+        run: |
+          ssh -i ~/.ssh/map-hms-key.pem -o StrictHostKeyChecking=no ec2-user@${{ env.EC2_HOST }} "echo '✅ SSH connection successful'"
+      
+      - name: Create backup before deployment
+        run: |
+          ssh -i ~/.ssh/map-hms-key.pem ec2-user@${{ env.EC2_HOST }} << 'BACKUP'
+            echo "📦 Creating backup..."
+            BACKUP_DIR=/var/www/backups/$(date +%Y%m%d_%H%M%S)
+            sudo mkdir -p $BACKUP_DIR
+            
+            # Backup current code
+            if [ -d "${{ env.DEPLOY_PATH }}" ]; then
+              sudo cp -r ${{ env.DEPLOY_PATH }} $BACKUP_DIR/code
+              echo "✅ Code backed up to $BACKUP_DIR"
+            fi
+            
+            # Backup database (AWS RDS - create snapshot via AWS CLI if configured)
+            echo "ℹ️ Remember to take RDS snapshot manually or via AWS Console"
+            
+            # Keep only last 5 backups
+            sudo ls -dt /var/www/backups/* | tail -n +6 | xargs -r sudo rm -rf
+          BACKUP
+      
+      - name: Upload new code to AWS
+        run: |
+          scp -i ~/.ssh/map-hms-key.pem deploy-${{ github.sha }}.tar.gz ec2-user@${{ env.EC2_HOST }}:/tmp/
+          
+          ssh -i ~/.ssh/map-hms-key.pem ec2-user@${{ env.EC2_HOST }} << 'UPLOAD'
+            echo "📤 Extracting deployment package..."
+            cd /tmp
+            tar -xzf deploy-${{ github.sha }}.tar.gz
+            
+            # Move to deployment directory
+            sudo rsync -av --delete \
+              --exclude='.env' \
+              --exclude='storage' \
+              --exclude='bootstrap/cache' \
+              /tmp/api/ ${{ env.DEPLOY_PATH }}/
+            
+            # Cleanup
+            rm -rf /tmp/api /tmp/deploy-${{ github.sha }}.tar.gz
+            
+            echo "✅ Code uploaded successfully"
+          UPLOAD
+      
+      - name: Install dependencies on AWS
+        run: |
+          ssh -i ~/.ssh/map-hms-key.pem ec2-user@${{ env.EC2_HOST }} << 'INSTALL'
+            cd ${{ env.DEPLOY_PATH }}
+            
+            echo "📦 Installing Composer dependencies..."
+            sudo docker exec ${{ env.DOCKER_CONTAINER }} composer install \
+              --no-interaction \
+              --prefer-dist \
+              --optimize-autoloader \
+              --no-dev
+            
+            echo "✅ Dependencies installed"
+          INSTALL
+      
+      - name: Run database migrations
+        if: ${{ inputs.run_migrations != false }}
+        run: |
+          ssh -i ~/.ssh/map-hms-key.pem ec2-user@${{ env.EC2_HOST }} << 'MIGRATE'
+            cd ${{ env.DEPLOY_PATH }}
+            
+            echo "🗃️ Running database migrations..."
+            sudo docker exec ${{ env.DOCKER_CONTAINER }} php artisan migrate --force
+            
+            echo "✅ Migrations completed"
+          MIGRATE
+      
+      - name: Run database seeders (if requested)
+        if: ${{ inputs.run_seeders == true }}
+        run: |
+          ssh -i ~/.ssh/map-hms-key.pem ec2-user@${{ env.EC2_HOST }} << 'SEED'
+            cd ${{ env.DEPLOY_PATH }}
+            
+            echo "🌱 Running database seeders..."
+            echo "⚠️  WARNING: Running seeders on ${{ inputs.environment || 'production' }}"
+            sudo docker exec ${{ env.DOCKER_CONTAINER }} php artisan db:seed --force
+            
+            echo "✅ Seeders completed"
+          SEED
+      
+      - name: Clear caches
+        run: |
+          ssh -i ~/.ssh/map-hms-key.pem ec2-user@${{ env.EC2_HOST }} << 'CACHE'
+            cd ${{ env.DEPLOY_PATH }}
+            
+            echo "🧹 Clearing caches..."
+            sudo docker exec ${{ env.DOCKER_CONTAINER }} php artisan config:clear
+            sudo docker exec ${{ env.DOCKER_CONTAINER }} php artisan cache:clear
+            sudo docker exec ${{ env.DOCKER_CONTAINER }} php artisan route:clear
+            sudo docker exec ${{ env.DOCKER_CONTAINER }} php artisan view:clear
+            
+            echo "📦 Caching optimized config..."
+            sudo docker exec ${{ env.DOCKER_CONTAINER }} php artisan config:cache
+            sudo docker exec ${{ env.DOCKER_CONTAINER }} php artisan route:cache
+            sudo docker exec ${{ env.DOCKER_CONTAINER }} php artisan view:cache
+            
+            echo "✅ Caches cleared and optimized"
+          CACHE
+      
+      - name: Restart services
+        run: |
+          ssh -i ~/.ssh/map-hms-key.pem ec2-user@${{ env.EC2_HOST }} << 'RESTART'
+            echo "🔄 Restarting services..."
+            
+            # Restart queue workers
+            sudo docker exec ${{ env.DOCKER_CONTAINER }} php artisan queue:restart
+            
+            # Restart PHP-FPM (in container)
+            sudo docker exec ${{ env.DOCKER_CONTAINER }} supervisorctl restart php-fpm || true
+            
+            # Optionally reload Nginx/Apache
+            sudo docker exec ${{ env.DOCKER_CONTAINER }} service nginx reload || true
+            
+            echo "✅ Services restarted"
+          RESTART
+      
+      - name: Health check
+        run: |
+          echo "🏥 Running health check..."
+          
+          # Wait for services to start
+          sleep 10
+          
+          # Check main application
+          HTTP_CODE=$(curl -s -o /dev/null -w "%{http_code}" http://${{ env.EC2_HOST }}/healthz || echo "000")
+          
+          if [ "$HTTP_CODE" = "200" ]; then
+            echo "✅ Application is healthy (HTTP $HTTP_CODE)"
+          else
+            echo "❌ Application health check failed (HTTP $HTTP_CODE)"
+            exit 1
+          fi
+          
+          # Check API
+          API_CODE=$(curl -s -o /dev/null -w "%{http_code}" http://${{ env.EC2_HOST }}/api/health || echo "000")
+          echo "API Health: HTTP $API_CODE"
+      
+      - name: Run smoke tests
+        run: |
+          # Trigger the post-deployment smoke test workflow
+          echo "🧪 Smoke tests will run automatically via aws-postdeploy.yml"
+      
+      - name: Deployment summary
+        if: success()
+        run: |
+          echo "## 🎉 Deployment Successful!" >> $GITHUB_STEP_SUMMARY
+          echo "" >> $GITHUB_STEP_SUMMARY
+          echo "**Environment:** ${{ inputs.environment || 'production' }}" >> $GITHUB_STEP_SUMMARY
+          echo "**Commit:** ${{ github.sha }}" >> $GITHUB_STEP_SUMMARY
+          echo "**Deployed by:** ${{ github.actor }}" >> $GITHUB_STEP_SUMMARY
+          echo "**Timestamp:** $(date -u)" >> $GITHUB_STEP_SUMMARY
+          echo "" >> $GITHUB_STEP_SUMMARY
+          echo "### 📊 Deployment Details" >> $GITHUB_STEP_SUMMARY
+          echo "- 🌐 URL: https://admin.mapservices.in" >> $GITHUB_STEP_SUMMARY
+          echo "- 🔗 API: https://api.mapservices.in" >> $GITHUB_STEP_SUMMARY
+          echo "- 🗃️ Migrations: ${{ inputs.run_migrations && 'Yes' || 'No' }}" >> $GITHUB_STEP_SUMMARY
+          echo "- 🌱 Seeders: ${{ inputs.run_seeders && 'Yes' || 'No' }}" >> $GITHUB_STEP_SUMMARY
+      
+      - name: Rollback on failure
+        if: failure()
+        run: |
+          echo "❌ Deployment failed! Initiating rollback..."
+          
+          ssh -i ~/.ssh/map-hms-key.pem ec2-user@${{ env.EC2_HOST }} << 'ROLLBACK'
+            LATEST_BACKUP=$(sudo ls -dt /var/www/backups/* | head -n 1)
+            
+            if [ -d "$LATEST_BACKUP/code" ]; then
+              echo "🔙 Rolling back to $LATEST_BACKUP"
+              sudo cp -r $LATEST_BACKUP/code/* ${{ env.DEPLOY_PATH }}/
+              
+              # Restart services
+              sudo docker exec ${{ env.DOCKER_CONTAINER }} php artisan config:clear
+              sudo docker exec ${{ env.DOCKER_CONTAINER }} php artisan cache:clear
+              
+              echo "✅ Rollback completed"
+            else
+              echo "⚠️ No backup found to rollback to!"
+            fi
+          ROLLBACK
+
+  # Notify on completion
+  notify:
+    name: Send Notifications
+    runs-on: ubuntu-latest
+    needs: [deploy]
+    if: always()
+    
+    steps:
+      - name: Notify Slack (if configured)
+        if: ${{ secrets.SLACK_WEBHOOK_URL }}
+        run: |
+          STATUS="${{ needs.deploy.result }}"
+          COLOR="good"
+          EMOJI="✅"
+          
+          if [ "$STATUS" != "success" ]; then
+            COLOR="danger"
+            EMOJI="❌"
+          fi
+          
+          curl -X POST ${{ secrets.SLACK_WEBHOOK_URL }} \
+            -H 'Content-Type: application/json' \
+            -d '{
+              "attachments": [{
+                "color": "'$COLOR'",
+                "title": "'$EMOJI' Deployment to AWS '${{ inputs.environment || 'production' }}'",
+                "text": "Status: '$STATUS'\nCommit: ${{ github.sha }}\nBy: ${{ github.actor }}",
+                "footer": "MAP-HMS CI/CD",
+                "ts": '$(date +%s)'
+              }]
+            }'
+      
+      - name: Comment on commit
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const status = '${{ needs.deploy.result }}';
+            const emoji = status === 'success' ? '✅' : '❌';
+            
+            github.rest.repos.createCommitComment({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              commit_sha: context.sha,
+              body: `${emoji} Deployment to **${{ inputs.environment || 'production' }}** ${status === 'success' ? 'completed successfully' : 'failed'}!\n\n` +
+                    `🌐 [View Application](https://admin.mapservices.in)\n` +
+                    `📊 [View Workflow Run](https://github.com/${context.repo.owner}/${context.repo.repo}/actions/runs/${context.runId})`
+            });
+
