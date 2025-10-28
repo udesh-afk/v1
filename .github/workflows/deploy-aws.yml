@@ -350,7 +350,7 @@ jobs:
     
     steps:
       - name: Notify Slack (if configured)
-        if: ${{ secrets.SLACK_WEBHOOK_URL }}
+        if: ${{ secrets.SLACK_WEBHOOK_URL != '' }}
         run: |
           STATUS="${{ needs.deploy.result }}"
           COLOR="good"
