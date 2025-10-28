@@ -17,7 +17,7 @@ use Illuminate\Foundation\Http\Middleware\VerifyCsrfToken;
 use Illuminate\Routing\Middleware\SubstituteBindings;
 use Illuminate\Session\Middleware\StartSession;
 use Illuminate\View\Middleware\ShareErrorsFromSession;
-use App\Filament\Admin\Pages\Auth\OtpLogin;
+// Removed OtpLogin import
 use App\Http\Middleware\SuperAdminAccess;
 
 class AdminPanelProvider extends PanelProvider
@@ -27,7 +27,8 @@ class AdminPanelProvider extends PanelProvider
         return $panel
             ->id('admin')
             ->path('admin')
-            ->login(OtpLogin::class)
+            ->authGuard('web')
+            ->login(\Filament\Pages\Auth\Login::class)
             ->colors([
                 'primary' => Color::Amber,
             ])

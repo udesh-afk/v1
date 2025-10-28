@@ -11,6 +11,7 @@ use Illuminate\Notifications\Notifiable;
 use Laravel\Sanctum\HasApiTokens;
 use Spatie\Permission\Traits\HasRoles;
 use Filament\Panel;
+use Filament\Models\Contracts\FilamentUser;
 
 /**
  * User Model (Central Database)
@@ -19,7 +20,7 @@ use Filament\Panel;
  * Tenant-specific databases may also contain user-like tables for mobile apps,
  * but provisioning and admin flows rely on this central model.
  */
-class User extends Authenticatable
+class User extends Authenticatable implements FilamentUser
 {
     /** @use HasFactory<\Database\Factories\UserFactory> */
     use HasApiTokens;
@@ -32,8 +33,9 @@ class User extends Authenticatable
      * The database connection that should be used by the model.
      * 
      * Users are ALWAYS in the central database, even when tenancy is active.
+     * Use default connection (pgsql in production, sqlite in local dev)
      */
-    protected $connection = 'pgsql';
+    protected $connection = null; // Will use DB_CONNECTION from .env
 
     protected $fillable = [
         'tenant_id',

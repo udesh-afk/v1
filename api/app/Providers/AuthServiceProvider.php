@@ -80,6 +80,13 @@ class AuthServiceProvider extends ServiceProvider
         Gate::define('viewFilament', [FilamentAccessPolicy::class, 'access']);
         Gate::define('viewCampusManagerPanel', [FilamentAccessPolicy::class, 'campusManager']);
         Gate::define('auth.login', [LoginPolicy::class, 'attempt']);
+        
+        // Debug gate - only available when DEBUG_403=true
+        if (config('app.debug_403', false)) {
+            Gate::define('viewDiag', function ($user) {
+                return $user && $user->hasRole('Super Admin');
+            });
+        }
 
         Route::bind('outpass', function ($value) {
             return OutPass::query()

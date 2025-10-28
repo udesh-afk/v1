@@ -27,5 +27,10 @@ class AppServiceProvider extends ServiceProvider
         
         // Initialize Metrics service
         \App\Services\Metrics\Metrics::init();
+        
+        // Force HTTPS in production when FORCE_HTTPS is enabled
+        if (config('app.env') === 'production' && env('FORCE_HTTPS', false)) {
+            \Illuminate\Support\Facades\URL::forceScheme('https');
+        }
     }
 }
