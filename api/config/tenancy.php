@@ -21,7 +21,6 @@ return [
         'localhost',
         'admin.localhost', // Super Admin panel
         'admin.yourapp.com', // Production Super Admin
-        'app.mapservices.in', // Production central domain
         'api.mapservices.in', // Production API domain
         'admin.mapservices.in', // Production admin domain
     ],
