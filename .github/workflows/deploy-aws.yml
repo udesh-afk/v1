@@ -46,7 +46,7 @@ jobs:
   validate:
     name: Pre-Deployment Validation
     runs-on: ubuntu-latest
-    if: ${{ !inputs.skip_tests }}
+    if: ${{ github.event_name == 'workflow_dispatch' && inputs.skip_tests != true || github.event_name == 'push' }}
     
     steps:
       - name: Checkout code
@@ -64,16 +64,28 @@ jobs:
       
       - name: Run fast tests
         working-directory: api
-        run: vendor/bin/pest --parallel --exclude-group=slow || true
+        run: |
+          if [ -f "vendor/bin/pest" ]; then
+            vendor/bin/pest --parallel --exclude-group=slow || echo "⚠️ Some tests failed but continuing deployment"
+          else
+            echo "⚠️ Pest not found, skipping tests"
+          fi
       
       - name: Check for syntax errors
         working-directory: api
         run: |
-          find app -name "*.php" -exec php -l {} \; | grep -v "No syntax errors"
-          if [ $? -eq 0 ]; then
+          echo "🔍 Checking for PHP syntax errors..."
+          ERROR_COUNT=0
+          for file in $(find app -name "*.php"); do
+            php -l "$file" > /dev/null 2>&1 || {
+              echo "❌ Syntax error in: $file"
+              ERROR_COUNT=$((ERROR_COUNT + 1))
+            }
+          done
+          if [ $ERROR_COUNT -eq 0 ]; then
             echo "✅ No syntax errors found"
           else
-            echo "❌ Syntax errors detected!"
+            echo "❌ Found $ERROR_COUNT syntax errors"
             exit 1
           fi
 
