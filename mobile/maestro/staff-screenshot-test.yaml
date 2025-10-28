@@ -1,0 +1,36 @@
+appId: com.mapmars.hmsstaff
+---
+# Staff App - Screenshot Test with Visual Verification
+# This test will capture screenshots of the staff app
+
+- launchApp
+
+# Screenshot 1: Login Screen
+- takeScreenshot: screenshots/01-staff-login-screen.png
+
+# Login flow
+- inputText: "9876543210"
+- takeScreenshot: screenshots/02-staff-phone-entered.png
+
+- tapOn: "Send OTP"
+- takeScreenshot: screenshots/03-staff-otp-screen.png
+
+- inputText: "123456"
+- tapOn: "Login"
+
+# Wait for dashboard
+- extendedWaitUntil:
+    visible: "Dashboard"
+    timeout: 10000
+
+# Screenshot 2: Dashboard (role-based)
+- takeScreenshot: screenshots/04-staff-dashboard.png
+
+# Try to access profile
+- scroll
+- extendedWaitUntil:
+    visible: "Profile"
+    timeout: 5000
+- tapOn: "Profile"
+- takeScreenshot: screenshots/05-staff-profile.png
+
