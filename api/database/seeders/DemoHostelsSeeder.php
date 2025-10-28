@@ -37,19 +37,17 @@ class DemoHostelsSeeder extends Seeder
                                 'code' => $config['code'],
                                 'name' => $config['name'],
                                 'gender_mode' => $config['gender_mode'],
-                                'capacity' => $config['capacity'],
                                 'overnight_enabled' => $config['overnight_enabled'] ?? true,
                                 'curfew_time' => $config['curfew_time'] ?? '22:00:00',
-                                'address' => [
-                                    'street' => $campus->address['street'] ?? '',
-                                    'city' => $campus->address['city'] ?? '',
-                                    'state' => $campus->address['state'] ?? '',
-                                    'pincode' => $campus->address['pincode'] ?? '',
-                                    'country' => 'India',
+                                'visiting_start' => '09:00:00',
+                                'visiting_end' => '18:00:00',
+                                'settings' => [
+                                    'capacity' => $config['capacity'],
+                                    'phone' => $config['phone'] ?? '',
                                 ],
                             ]);
 
-                            $this->command->info("✅ Created hostel: {$hostel->name} ({$hostel->gender_mode}) - Capacity: {$hostel->capacity}");
+                            $this->command->info("✅ Created hostel: {$hostel->name} ({$hostel->gender_mode}) - Capacity: {$config['capacity']}");
                             $totalCreated++;
                         } else {
                             $this->command->warn("⚠️  Hostel {$config['code']} already exists, skipping...");
@@ -68,10 +66,13 @@ class DemoHostelsSeeder extends Seeder
      */
     private function getHostelConfigsForCampus(Campus $campus, Tenant $tenant): array
     {
+        // Make codes unique per campus by using campus code prefix
+        $prefix = $campus->code;
+        
         // Base configuration for most campuses
         $configs = [
             [
-                'code' => 'BH-A',
+                'code' => "{$prefix}-BHA",
                 'name' => 'Boys Hostel A',
                 'gender_mode' => 'male',
                 'capacity' => 100,
@@ -80,7 +81,7 @@ class DemoHostelsSeeder extends Seeder
                 'overnight_enabled' => true,
             ],
             [
-                'code' => 'GH-B',
+                'code' => "{$prefix}-GHB",
                 'name' => 'Girls Hostel B',
                 'gender_mode' => 'female',
                 'capacity' => 80,
@@ -93,7 +94,7 @@ class DemoHostelsSeeder extends Seeder
         // Add additional hostels for larger institutions
         if (in_array($tenant->code, ['STXAV', 'CHRUN', 'NITKT'])) {
             $configs[] = [
-                'code' => 'PG-C',
+                'code' => "{$prefix}-PGC",
                 'name' => 'PG Block',
                 'gender_mode' => 'coed',
                 'capacity' => 50,
@@ -106,7 +107,7 @@ class DemoHostelsSeeder extends Seeder
         // Add international hostel for premier institutions
         if (in_array($tenant->code, ['CHRUN', 'NITKT'])) {
             $configs[] = [
-                'code' => 'IH-D',
+                'code' => "{$prefix}-IHD",
                 'name' => 'International House',
                 'gender_mode' => 'coed',
                 'capacity' => 40,

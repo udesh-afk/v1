@@ -4,6 +4,7 @@ namespace Database\Seeders;
 
 use App\Models\Hostel;
 use App\Models\Room;
+use App\Models\Tenant;
 use Illuminate\Database\Seeder;
 
 class DemoRoomsSeeder extends Seeder
