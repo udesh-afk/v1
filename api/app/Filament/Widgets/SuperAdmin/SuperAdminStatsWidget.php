@@ -34,57 +34,28 @@ class SuperAdminStatsWidget extends BaseWidget
                 $tenants = 0;
             }
             
-            try {
-                $campuses = DB::table('campuses')->count();
-            } catch (\Exception $e) {
-                $campuses = 0;
-            }
+            // NOTE: In database-per-tenant architecture, these tables are in tenant databases
+            // We can only query central database tables here
+            $campuses = 0;  // Would need to aggregate across all tenant databases
+            $hostels = 0;   // Would need to aggregate across all tenant databases  
+            $students = 0;  // Would need to aggregate across all tenant databases
             
             try {
-                $hostels = DB::table('hostels')->count();
-            } catch (\Exception $e) {
-                $hostels = 0;
-            }
-            
-            try {
-                $students = DB::table('students')->count();
-            } catch (\Exception $e) {
-                $students = 0;
-            }
-            
-            try {
+                // Staff are in central database
                 $staff = DB::table('users')->where('kind', '!=', 'student')->count();
             } catch (\Exception $e) {
                 $staff = 0;
             }
             
-            try {
-                $totalBeds = DB::table('room_beds')->count();
-                $occupiedBeds = DB::table('room_allocations')->where('is_active', true)->count();
-                $utilization = $totalBeds > 0 ? round(($occupiedBeds / $totalBeds) * 100, 1) : 0;
-            } catch (\Exception $e) {
-                $totalBeds = 0;
-                $occupiedBeds = 0;
-                $utilization = 0;
-            }
+            // Room beds and allocations are in tenant databases
+            $totalBeds = 0;  // Would need to aggregate across all tenant databases
+            $occupiedBeds = 0;
+            $utilization = 0;
             
-            try {
-                $outpassesToday = DB::table('out_passes')
-                    ->whereDate('created_at', today())
-                    ->count();
-            } catch (\Exception $e) {
-                $outpassesToday = 0;
-            }
-            
-            try {
-                $activeDevices = DB::table('gate_devices')
-                    ->where('status', 'active')
-                    ->count();
-                $totalDevices = DB::table('gate_devices')->count();
-            } catch (\Exception $e) {
-                $activeDevices = 0;
-                $totalDevices = 0;
-            }
+            // OutPasses and devices are also in tenant databases
+            $outpassesToday = 0;  // Would need to aggregate across all tenant databases
+            $activeDevices = 0;   // Would need to aggregate across all tenant databases
+            $totalDevices = 0;    // Would need to aggregate across all tenant databases
             
             return [
                 // 1. Total Tenants

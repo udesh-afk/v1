@@ -8,21 +8,14 @@ class Feature
 {
     /**
      * Check if a feature is enabled globally or for a tenant
+     * 
+     * @deprecated Use FeatureFlagsService directly for better control
      */
     public static function isEnabled(string $key, ?int $tenantId = null): bool
     {
-        $global = config("features.$key");
-        if (!$tenantId) {
-            return (bool) $global;
-        }
-        
-        return \Illuminate\Support\Facades\Cache::remember("ff:$tenantId:$key", 300, function() use ($tenantId, $key, $global) {
-            $over = \Illuminate\Support\Facades\DB::table('tenant_settings')
-                ->where('tenant_id', $tenantId)
-                ->where('key', "feature:$key")
-                ->value('value');
-            return is_null($over) ? (bool) $global : (bool) $over;
-        });
+        // Delegate to FeatureFlagsService for consistency
+        // This ensures tenant overrides work correctly (stored as JSON under 'features' key)
+        return app(FeatureFlagsService::class)->enabled($key, $tenantId);
     }
 
     /**
@@ -30,7 +23,8 @@ class Feature
      */
     public static function isEnabledForTenant(string $key, ?int $tenantId = null): bool
     {
-        return app(FeatureFlagsService::class)->enabled($key, $tenantId);
+        // Delegate to isEnabled for consistency
+        return self::isEnabled($key, $tenantId);
     }
 
     /**

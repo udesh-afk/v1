@@ -103,7 +103,10 @@ class RolesAndPermissionsSeeder extends Seeder
 
         // Create all permissions
         foreach ($permissions as $permission) {
-            Permission::firstOrCreate(['name' => $permission]);
+            Permission::firstOrCreate([
+                'name' => $permission,
+                'guard_name' => 'web',
+            ]);
         }
 
         // Define roles with their permissions
@@ -125,13 +128,19 @@ class RolesAndPermissionsSeeder extends Seeder
 
     private function createSuperAdminRole(): void
     {
-        $role = Role::firstOrCreate(['name' => 'Super Admin']);
+        $role = Role::firstOrCreate([
+            'name' => 'Super Admin',
+            'guard_name' => 'web',
+        ]);
         $role->givePermissionTo(Permission::all());
     }
 
     private function createCampusManagerRole(): void
     {
-        $role = Role::firstOrCreate(['name' => 'Campus Manager']);
+        $role = Role::firstOrCreate([
+            'name' => 'Campus Manager',
+            'guard_name' => 'web',
+        ]);
         $role->givePermissionTo([
             'tenant.view',
             'campus.view',
@@ -171,7 +180,10 @@ class RolesAndPermissionsSeeder extends Seeder
 
     private function createRectorRole(): void
     {
-        $role = Role::firstOrCreate(['name' => 'Rector']);
+        $role = Role::firstOrCreate([
+            'name' => 'Rector',
+            'guard_name' => 'web',
+        ]);
         $role->givePermissionTo([
             'outpass.view',
             'outpass.decide',
@@ -190,7 +202,10 @@ class RolesAndPermissionsSeeder extends Seeder
 
     private function createCollegeMgmtRole(): void
     {
-        $role = Role::firstOrCreate(['name' => 'College Management']);
+        $role = Role::firstOrCreate([
+            'name' => 'College Management',
+            'guard_name' => 'web',
+        ]);
         // View-only permissions - no create, edit, delete, or approve
         $role->givePermissionTo([
             'campus.view',
@@ -218,7 +233,10 @@ class RolesAndPermissionsSeeder extends Seeder
 
     private function createWardenRole(): void
     {
-        $role = Role::firstOrCreate(['name' => 'Warden']);
+        $role = Role::firstOrCreate([
+            'name' => 'Warden',
+            'guard_name' => 'web',
+        ]);
         $role->givePermissionTo([
             'student.view',
             'attendance.view',
@@ -231,7 +249,10 @@ class RolesAndPermissionsSeeder extends Seeder
 
     private function createHKSupervisorRole(): void
     {
-        $role = Role::firstOrCreate(['name' => 'HK Supervisor']);
+        $role = Role::firstOrCreate([
+            'name' => 'HK Supervisor',
+            'guard_name' => 'web',
+        ]);
         $role->givePermissionTo([
             'ticket.view',
             'ticket.create',
@@ -246,7 +267,10 @@ class RolesAndPermissionsSeeder extends Seeder
 
     private function createRMSupervisorRole(): void
     {
-        $role = Role::firstOrCreate(['name' => 'RM Supervisor']);
+        $role = Role::firstOrCreate([
+            'name' => 'RM Supervisor',
+            'guard_name' => 'web',
+        ]);
         $role->givePermissionTo([
             'ticket.view',
             'ticket.create',
@@ -261,7 +285,10 @@ class RolesAndPermissionsSeeder extends Seeder
 
     private function createGuardRole(): void
     {
-        $role = Role::firstOrCreate(['name' => 'Guard']);
+        $role = Role::firstOrCreate([
+            'name' => 'Guard',
+            'guard_name' => 'web',
+        ]);
         $role->givePermissionTo([
             'student.view',
             'gate.view',
@@ -275,7 +302,10 @@ class RolesAndPermissionsSeeder extends Seeder
 
     private function createLaundryManagerRole(): void
     {
-        $role = Role::firstOrCreate(['name' => 'Laundry Manager']);
+        $role = Role::firstOrCreate([
+            'name' => 'Laundry Manager',
+            'guard_name' => 'web',
+        ]);
         $role->givePermissionTo([
             'student.view',
             'laundry.view',
@@ -287,7 +317,10 @@ class RolesAndPermissionsSeeder extends Seeder
 
     private function createSportsManagerRole(): void
     {
-        $role = Role::firstOrCreate(['name' => 'Sports Manager']);
+        $role = Role::firstOrCreate([
+            'name' => 'Sports Manager',
+            'guard_name' => 'web',
+        ]);
         $role->givePermissionTo([
             'student.view',
             'sports.view',
@@ -298,7 +331,10 @@ class RolesAndPermissionsSeeder extends Seeder
 
     private function createStudentRole(): void
     {
-        $role = Role::firstOrCreate(['name' => 'Student']);
+        $role = Role::firstOrCreate([
+            'name' => 'Student',
+            'guard_name' => 'web',
+        ]);
         $role->givePermissionTo([
             'outpass.create',
             'ticket.create',

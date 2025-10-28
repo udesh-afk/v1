@@ -28,8 +28,13 @@ class StudentViewResource extends Resource
     
     public static function canAccess(): bool
     {
-        // Only Super Admin can access
-        return auth()->check() && auth()->user()->hasRole('Super Admin');
+        // DISABLED: Students table doesn't exist in central database
+        // In database-per-tenant architecture, students are in each tenant's database
+        // This resource would need to iterate through all tenants to work
+        return false;
+        
+        // TODO: Reimplement this to aggregate data across all tenant databases
+        // return auth()->check() && auth()->user()->hasRole('Super Admin');
     }
     
     public static function table(Table $table): Table

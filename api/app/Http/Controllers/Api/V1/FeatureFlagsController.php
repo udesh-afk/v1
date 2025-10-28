@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Api\V1;
 
 use App\Http\Controllers\Controller;
 use App\Models\TenantFeatureFlag;
+use App\Support\Roles;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
@@ -218,7 +219,7 @@ class FeatureFlagsController extends Controller
     private function canUpdateFeatureFlags($user): bool
     {
         // Only super admins and campus managers can update feature flags
-        return in_array($user->role, ['super_admin', 'campus_manager']);
+        return $user->hasAnyRole([Roles::SUPER_ADMIN, Roles::CAMPUS_MANAGER]);
     }
 
     /**
@@ -227,6 +228,6 @@ class FeatureFlagsController extends Controller
     private function canInitializeFeatureFlags($user): bool
     {
         // Only super admins can initialize feature flags
-        return $user->role === 'super_admin';
+        return $user->hasRole(Roles::SUPER_ADMIN);
     }
 }

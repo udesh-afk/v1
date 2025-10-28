@@ -55,14 +55,17 @@ return [
          * Tenant database names are created like this:
          * prefix + tenant_id + suffix.
          * 
-         * For SQLite: database/tenants/tenant_{id}.sqlite
-         * For MySQL: tenant_{id} database
+         * In production (AWS): PostgreSQL database per tenant (tenant_{id})
+         * In local dev: Can use SQLite (database/tenants/tenant_{id}.sqlite) or PostgreSQL
          */
         'prefix' => 'tenant_',
         'suffix' => '',
 
         /**
          * TenantDatabaseManagers are classes that handle the creation & deletion of tenant databases.
+         * 
+         * NOTE: In AWS production, only 'pgsql' manager is used.
+         * The 'sqlite' manager is for local development only.
          */
         'managers' => [
             'sqlite' => \App\Support\TenantDatabaseManagers\CustomSQLiteDatabaseManager::class,

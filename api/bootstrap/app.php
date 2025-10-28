@@ -19,6 +19,11 @@ return Application::configure(basePath: dirname(__DIR__))
             if (env('DEBUG_403', false)) {
                 require __DIR__.'/../routes/diag.php';
             }
+            
+            // Load tenancy diagnostic routes when ENABLE_TENANCY_DIAG is enabled
+            if (env('ENABLE_TENANCY_DIAG', false)) {
+                require __DIR__.'/../routes/tenancy_diag.php';
+            }
         },
     )
     ->withMiddleware(function (Middleware $middleware): void {

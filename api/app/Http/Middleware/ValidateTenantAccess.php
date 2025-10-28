@@ -84,11 +84,13 @@ class ValidateTenantAccess
      */
     private function isCentralRoute(Request $request): bool
     {
+        // Note: $request->path() returns paths WITHOUT leading slashes
+        // e.g., 'admin' not '/admin', 'api/v1/tenants' not '/api/v1/tenants'
         $centralPaths = [
-            '/api/v1/tenants',
-            '/api/v1/healthz',
-            '/admin',
-            '/healthz',
+            'api/v1/tenants',
+            'api/v1/healthz',
+            'admin',
+            'healthz',
         ];
 
         $path = $request->path();

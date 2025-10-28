@@ -7,12 +7,12 @@ final class Roles
     public const SUPER_ADMIN = 'Super Admin';
     public const CAMPUS_MANAGER = 'Campus Manager';
     public const RECTOR = 'Rector';
+    public const COLLEGE_MANAGEMENT = 'College Management';
     public const WARDEN = 'Warden';
     public const GUARD = 'Guard';
     public const HK_SUPERVISOR = 'HK Supervisor';
     public const RM_SUPERVISOR = 'RM Supervisor';
     public const LAUNDRY_MANAGER = 'Laundry Manager';
-    public const LAUNDRY_STAFF = 'Laundry Staff';
     public const SPORTS_MANAGER = 'Sports Manager';
     public const STUDENT = 'Student';
     
@@ -25,12 +25,12 @@ final class Roles
             self::SUPER_ADMIN,
             self::CAMPUS_MANAGER,
             self::RECTOR,
+            self::COLLEGE_MANAGEMENT,
             self::WARDEN,
             self::GUARD,
             self::HK_SUPERVISOR,
             self::RM_SUPERVISOR,
             self::LAUNDRY_MANAGER,
-            self::LAUNDRY_STAFF,
             self::SPORTS_MANAGER,
             self::STUDENT,
         ];

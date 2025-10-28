@@ -28,8 +28,12 @@ class HostelViewResource extends Resource
     
     public static function canAccess(): bool
     {
-        // Only Super Admin can access
-        return auth()->check() && auth()->user()->hasRole('Super Admin');
+        // DISABLED: Hostels table doesn't exist in central database
+        // In database-per-tenant architecture, hostels are in each tenant's database
+        return false;
+        
+        // TODO: Reimplement this to aggregate data across all tenant databases
+        // return auth()->check() && auth()->user()->hasRole('Super Admin');
     }
     
     public static function table(Table $table): Table
