@@ -37,34 +37,29 @@ jobs:
         run: |
           mkdir -p ~/.ssh
           
-          # Check if secret exists
-          if [ -z "${{ secrets.AWS_SSH_PRIVATE_KEY_BASE64 }}" ]; then
-            echo "❌ ERROR: AWS_SSH_PRIVATE_KEY_BASE64 secret is not set!"
-            echo "Please add the secret in GitHub Settings → Secrets → Actions"
-            exit 1
-          fi
+          # Store the SSH key directly (GitHub handles multiline secrets properly)
+          cat > ~/.ssh/map-hms-key.pem << 'EOF'
+          ${{ secrets.AWS_SSH_PRIVATE_KEY }}
+          EOF
           
-          # Decode base64 key (handle line breaks from macOS base64)
-          echo "${{ secrets.AWS_SSH_PRIVATE_KEY_BASE64 }}" | tr -d '\n\r' | base64 -d > ~/.ssh/map-hms-key.pem
-          
-          # Verify key was created and has content
+          # Verify key exists and has content
           if [ ! -s ~/.ssh/map-hms-key.pem ]; then
-            echo "❌ ERROR: SSH key file is empty after decoding!"
-            echo "The base64 secret might be corrupted or incomplete."
+            echo "❌ ERROR: SSH key is empty!"
+            echo "Please add AWS_SSH_PRIVATE_KEY secret to GitHub"
             exit 1
           fi
           
           # Verify it's a valid PEM key
           if ! grep -q "BEGIN.*PRIVATE KEY" ~/.ssh/map-hms-key.pem; then
-            echo "❌ ERROR: Decoded file doesn't look like a valid SSH key!"
-            echo "First line: $(head -n 1 ~/.ssh/map-hms-key.pem)"
+            echo "❌ ERROR: Not a valid SSH key!"
+            head -n 1 ~/.ssh/map-hms-key.pem
             exit 1
           fi
           
           chmod 600 ~/.ssh/map-hms-key.pem
           ssh-keyscan -H ${{ env.EC2_HOST }} >> ~/.ssh/known_hosts
           
-          echo "✅ SSH key decoded and configured successfully"
+          echo "✅ SSH key configured successfully"
       
       - name: Test SSH connection
         run: |
