@@ -13,6 +13,20 @@ jobs:
     runs-on: ubuntu-latest
     
     services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_DB: map_hms_test
+          POSTGRES_USER: map_user
+          POSTGRES_PASSWORD: map_password
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U map_user"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+      
       redis:
         image: redis:7-alpine
         ports:
@@ -30,7 +44,7 @@ jobs:
       uses: shivammathur/setup-php@v2
       with:
         php-version: '8.3'
-        extensions: sqlite, pdo_sqlite, redis
+        extensions: pgsql, pdo_pgsql, redis
         coverage: xdebug
 
     - name: Setup Node.js
@@ -48,26 +62,27 @@ jobs:
         cd api
         npm ci
 
-    - name: Copy environment file
+    - name: Setup database environment
       run: |
         cd api
-        cp .env.example .env
+        cat > .env << EOF
+        APP_ENV=testing
+        APP_KEY=base64:$(openssl rand -base64 32)
+        DB_CONNECTION=pgsql
+        DB_HOST=127.0.0.1
+        DB_PORT=5432
+        DB_DATABASE=map_hms_test
+        DB_USERNAME=map_user
+        DB_PASSWORD=map_password
+        CACHE_DRIVER=array
+        QUEUE_CONNECTION=sync
+        SESSION_DRIVER=array
+        EOF
 
-    - name: Generate app key
-      run: |
-        cd api
-        php artisan key:generate
-
-    - name: Create database
-      run: |
-        cd api
-        touch database/database.sqlite
-
-    - name: DB schema dump
+    - name: Run migrations
       run: |
         cd api
         php artisan migrate --force
-        php artisan schema:dump
 
     - name: Tests (fast)
       run: |

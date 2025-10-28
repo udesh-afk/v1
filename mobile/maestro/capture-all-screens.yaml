@@ -1,0 +1,70 @@
+appId: org.reactjs.native.example.rn082template
+---
+# Comprehensive Screen Capture Test
+# Captures screenshots of all accessible screens
+
+- launchApp
+- waitForAnimationToEnd:
+    timeout: 5000
+
+# Screenshot 1: Initial Screen (Login or Dashboard)
+- takeScreenshot: test-results/app-screenshots/01-initial-screen
+
+# Check if we're on login or dashboard
+- runFlow:
+    when:
+      visible: "Login|Send OTP"
+    commands:
+      - takeScreenshot: test-results/app-screenshots/02-login-screen
+      
+      # Try to find phone input and enter test number
+      - runFlow:
+          when:
+            visible: ".*"
+          commands:
+            - scroll
+            - takeScreenshot: test-results/app-screenshots/03-after-scroll
+
+# Check if dashboard is visible
+- runFlow:
+    when:
+      visible: "Dashboard|Hello|Welcome"
+    commands:
+      - takeScreenshot: test-results/app-screenshots/04-dashboard-screen
+      - scroll
+      - takeScreenshot: test-results/app-screenshots/05-dashboard-scrolled
+
+# Try to find and tap on Profile
+- runFlow:
+    when:
+      visible: "Profile"
+    commands:
+      - tapOn: "Profile"
+      - waitForAnimationToEnd
+      - takeScreenshot: test-results/app-screenshots/06-profile-screen
+      - back
+      - waitForAnimationToEnd
+
+# Try to find navigation elements
+- scroll
+- takeScreenshot: test-results/app-screenshots/07-navigation-view
+
+# Try to access bottom tabs if present
+- runFlow:
+    when:
+      visible: ".*"
+    commands:
+      - scroll
+      - takeScreenshot: test-results/app-screenshots/08-bottom-area
+
+# Check for any buttons or cards
+- runFlow:
+    when:
+      visible: "Gate Pass|Attendance|Complaints|Tickets"
+    commands:
+      - takeScreenshot: test-results/app-screenshots/09-action-cards
+
+# Final screenshot
+- takeScreenshot: test-results/app-screenshots/10-final-state
+
+
