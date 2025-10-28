@@ -36,9 +36,30 @@ jobs:
       - name: Setup SSH
         run: |
           mkdir -p ~/.ssh
+          
+          # Check if secret exists
+          if [ -z "${{ secrets.AWS_SSH_PRIVATE_KEY_BASE64 }}" ]; then
+            echo "❌ ERROR: AWS_SSH_PRIVATE_KEY_BASE64 secret is not set!"
+            echo "Please add the secret in GitHub Settings → Secrets → Actions"
+            echo "Run: cat map-hms-key.pem | base64 | pbcopy"
+            echo "Then add as AWS_SSH_PRIVATE_KEY_BASE64"
+            exit 1
+          fi
+          
+          # Decode base64 key
           echo "${{ secrets.AWS_SSH_PRIVATE_KEY_BASE64 }}" | base64 -d > ~/.ssh/map-hms-key.pem
+          
+          # Verify key was created
+          if [ ! -s ~/.ssh/map-hms-key.pem ]; then
+            echo "❌ ERROR: SSH key file is empty after decoding!"
+            echo "The base64 secret might be corrupted."
+            exit 1
+          fi
+          
           chmod 600 ~/.ssh/map-hms-key.pem
           ssh-keyscan -H ${{ env.EC2_HOST }} >> ~/.ssh/known_hosts
+          
+          echo "✅ SSH key decoded and configured successfully"
       
       - name: Test SSH connection
         run: |
