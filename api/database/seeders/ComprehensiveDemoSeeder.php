@@ -51,26 +51,21 @@ class ComprehensiveDemoSeeder extends Seeder
         $this->command->info("=" . str_repeat("=", 60));
         $this->command->info("✅ Phase 2 Complete: Users & Roles\n");
 
-        // Phase 3: Operational Data (to be implemented)
-        if (class_exists(DemoNoticesSeeder::class)) {
-            $this->command->info("📝 PHASE 3: Operational Data");
-            $this->command->info("-" . str_repeat("-", 60));
-            
-            $this->call([
-                DemoNoticesSeeder::class,
-                DemoTicketsSeeder::class,
-                DemoIncidentsSeeder::class,
-                DemoGateEntriesSeeder::class,
-                DemoOutPassesSeeder::class,
-                DemoGuestVisitsSeeder::class,
-            ]);
+        // Phase 3: Operational Data
+        $this->command->info("📝 PHASE 3: Operational Data");
+        $this->command->info("-" . str_repeat("-", 60));
+        
+        $this->call([
+            DemoNoticesSeeder::class,
+            DemoTicketsSeeder::class,
+            DemoIncidentsSeeder::class,
+            DemoGateEntriesSeeder::class,
+            DemoChecklistsSeeder::class,
+        ]);
 
-            $this->command->newLine();
-            $this->command->info("=" . str_repeat("=", 60));
-            $this->command->info("✅ Phase 3 Complete: Operational Data\n");
-        } else {
-            $this->command->warn("⚠️  Phase 3 seeders not yet implemented");
-        }
+        $this->command->newLine();
+        $this->command->info("=" . str_repeat("=", 60));
+        $this->command->info("✅ Phase 3 Complete: Operational Data\n");
 
         // Phase 4: Add-on Modules (to be implemented)
         if (class_exists(DemoSportsFacilitiesSeeder::class)) {
