@@ -41,18 +41,23 @@ jobs:
           if [ -z "${{ secrets.AWS_SSH_PRIVATE_KEY_BASE64 }}" ]; then
             echo "❌ ERROR: AWS_SSH_PRIVATE_KEY_BASE64 secret is not set!"
             echo "Please add the secret in GitHub Settings → Secrets → Actions"
-            echo "Run: cat map-hms-key.pem | base64 | pbcopy"
-            echo "Then add as AWS_SSH_PRIVATE_KEY_BASE64"
             exit 1
           fi
           
-          # Decode base64 key
-          echo "${{ secrets.AWS_SSH_PRIVATE_KEY_BASE64 }}" | base64 -d > ~/.ssh/map-hms-key.pem
+          # Decode base64 key (handle line breaks from macOS base64)
+          echo "${{ secrets.AWS_SSH_PRIVATE_KEY_BASE64 }}" | tr -d '\n\r' | base64 -d > ~/.ssh/map-hms-key.pem
           
-          # Verify key was created
+          # Verify key was created and has content
           if [ ! -s ~/.ssh/map-hms-key.pem ]; then
             echo "❌ ERROR: SSH key file is empty after decoding!"
-            echo "The base64 secret might be corrupted."
+            echo "The base64 secret might be corrupted or incomplete."
+            exit 1
+          fi
+          
+          # Verify it's a valid PEM key
+          if ! grep -q "BEGIN.*PRIVATE KEY" ~/.ssh/map-hms-key.pem; then
+            echo "❌ ERROR: Decoded file doesn't look like a valid SSH key!"
+            echo "First line: $(head -n 1 ~/.ssh/map-hms-key.pem)"
             exit 1
           fi
           

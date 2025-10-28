@@ -40,7 +40,7 @@ jobs:
       - name: Setup SSH
         run: |
           mkdir -p ~/.ssh
-          echo "${{ secrets.AWS_SSH_PRIVATE_KEY_BASE64 }}" | base64 -d > ~/.ssh/map-hms-key.pem
+          echo "${{ secrets.AWS_SSH_PRIVATE_KEY_BASE64 }}" | tr -d '\n\r' | base64 -d > ~/.ssh/map-hms-key.pem
           chmod 600 ~/.ssh/map-hms-key.pem
           ssh-keyscan -H ${{ env.EC2_HOST }} >> ~/.ssh/known_hosts
       
