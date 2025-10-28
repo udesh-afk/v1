@@ -14,7 +14,7 @@ class DemoTicketsSeeder extends Seeder
 {
     public function run(): void
     {
-        $tenants = Tenant::whereIn('code', ['STXAV', 'NIT', 'CHRIST', 'ANNA', 'DCA'])->get();
+        $tenants = Tenant::whereIn('code', ['STXAV', 'NITKT', 'CHRUN', 'ANUN', 'DLART'])->get();
         $totalCreated = 0;
 
         foreach ($tenants as $tenant) {
@@ -61,30 +61,50 @@ class DemoTicketsSeeder extends Seeder
                     $status = $statuses[array_rand($statuses)];
                     $assignee = $staff->isNotEmpty() ? $staff->random() : null;
 
+                    // Map priority for actual schema (Critical -> urgent, others lowercase)
+                    $schemaPriority = match($scenario['priority']) {
+                        'Critical' => 'urgent',
+                        'High' => 'high',
+                        'Medium' => 'medium',
+                        default => 'low',
+                    };
+                    
+                    // Map status for actual schema (all lowercase with underscore)
+                    $schemaStatus = match($status) {
+                        'Open' => 'open',
+                        'InProgress' => 'in_progress',
+                        'Resolved' => 'resolved',
+                        'Closed' => 'closed',
+                        default => 'open',
+                    };
+                    
+                    // Map category to actual schema values
+                    $schemaCategory = match($scenario['category']) {
+                        'Electrical' => 'electrical',
+                        'Plumbing' => 'plumbing',
+                        'AC', 'Maintenance' => 'maintenance',
+                        'Furniture' => 'maintenance',
+                        'IT' => 'other',
+                        'Housekeeping' => 'cleaning',
+                        default => 'maintenance',
+                    };
+
                     $ticket = Ticket::create([
-                        'tenant_id' => $tenant->id,
                         'hostel_id' => $hostel->id,
-                        'category' => $scenario['category'],
-                        'priority' => $scenario['priority'],
-                        'status' => $status,
+                        'category' => $schemaCategory,
+                        'priority' => $schemaPriority,
+                        'status' => $schemaStatus,
                         'reporter_student_id' => $reporterStudent->id,
+                        'reporter_user_id' => (int)$reporterStudent->user_id,
                         'assignee_user_id' => $assignee?->id,
                         'title' => $scenario['title'],
                         'description' => $scenario['description'],
-                        'sla_due_at' => now()->addDays($scenario['priority'] === 'Critical' ? 1 : ($scenario['priority'] === 'High' ? 3 : 7)),
-                        'closed_at' => $status === 'Closed' ? now()->subDays(rand(1, 5)) : null,
-                        'created_by_user_id' => $reporterStudent->user_id,
+                        'opened_at' => now()->subDays(rand(1, 15)),
+                        'resolved_at' => in_array($schemaStatus, ['resolved', 'closed']) ? now()->subDays(rand(0, 5)) : null,
+                        'resolution_notes' => in_array($schemaStatus, ['resolved', 'closed']) ? 'Issue has been resolved.' : null,
                     ]);
 
-                    // Add comment if ticket is in progress or resolved
-                    if (in_array($status, ['InProgress', 'Resolved']) && $assignee) {
-                        TicketComment::create([
-                            'ticket_id' => $ticket->id,
-                            'user_id' => $assignee->id,
-                            'comment' => $status === 'InProgress' ? 'Working on this issue. Will update soon.' : 'Issue has been resolved. Please verify.',
-                            'visibility' => 'Public',
-                        ]);
-                    }
+                    // Skip comments for now - visibility column doesn't exist in migration
 
                     $totalCreated++;
                 }

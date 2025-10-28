@@ -13,7 +13,7 @@ class DemoNoticesSeeder extends Seeder
 {
     public function run(): void
     {
-        $tenants = Tenant::whereIn('code', ['STXAV', 'NIT', 'CHRIST', 'ANNA', 'DCA'])->get();
+        $tenants = Tenant::whereIn('code', ['STXAV', 'NITKT', 'CHRUN', 'ANUN', 'DLART'])->get();
         $totalCreated = 0;
 
         foreach ($tenants as $tenant) {
