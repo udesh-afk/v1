@@ -256,3 +256,4 @@ ssh -i map-hms-key.pem ec2-user@13.60.92.37 "sudo docker logs -f map-hms-app"
 curl -I https://admin.mapservices.in/admin
 ```
 
+

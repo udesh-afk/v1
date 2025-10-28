@@ -52,3 +52,4 @@ import { chromium } from 'playwright';
     }
 })();
 
+

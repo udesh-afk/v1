@@ -82,3 +82,4 @@ it('user database connection is environment-aware', function () {
     expect($user->getConnectionName())->toBe(config('database.default'));
 });
 
+

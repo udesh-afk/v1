@@ -105,3 +105,4 @@ echo "- If Filament guard ≠ web or canAccessPanel=false → align panel guard 
 echo "- If everything green but still 302 loop → cookie domain mismatch"
 
 
+

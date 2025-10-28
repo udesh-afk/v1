@@ -155,3 +155,4 @@ ID: 4 - Name: Dr. Rajesh Kumar - Email: rector@iitmumbai.ac.in - Kind: rector
 The admin user is now created and ready for testing. You can use Playwright or browser testing to verify the login functionality works correctly!
 
 
+

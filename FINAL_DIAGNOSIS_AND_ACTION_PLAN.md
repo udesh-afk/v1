@@ -109,3 +109,4 @@ This ensures the session domain is always set, even if the env var fails to load
 The 403 error is NOT a code authorization issue - it's a **session cookie domain configuration issue** preventing authenticated state from persisting across requests.
 
 
+

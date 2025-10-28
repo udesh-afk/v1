@@ -159,3 +159,4 @@ print_warning "If the instance is stopped, start it first:"
 echo "aws ec2 start-instances --region eu-north-1 --instance-ids i-xxxxx"
 
 
+

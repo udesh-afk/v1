@@ -144,3 +144,4 @@ echo "Saving full trace to: $LOG_FILE"
 echo -e "${GREEN}✅ Trace complete. Check $LOG_FILE for full details.${NC}"
 
 
+
