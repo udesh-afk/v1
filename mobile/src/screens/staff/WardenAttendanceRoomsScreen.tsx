@@ -13,9 +13,12 @@ import { apiService } from '../../services/api.service';
 import { HostelRoom } from '../../types';
 import { APP_CONFIG } from '../../config/app.config';
 import { colors } from '../../theme/colors';
+import { useOfflineQueue } from '../../hooks/useOfflineQueue';
+import { OfflineIndicator } from '../../components/shared/OfflineIndicator';
 
 export const WardenAttendanceRoomsScreen = ({ navigation }: any) => {
   const { user } = useAuthStore();
+  const { addAction, isOnline } = useOfflineQueue();
   const [rooms, setRooms] = useState<HostelRoom[]>([]);
   const [refreshing, setRefreshing] = useState(false);
   const [loading, setLoading] = useState(true);
@@ -141,6 +144,8 @@ export const WardenAttendanceRoomsScreen = ({ navigation }: any) => {
       refreshControl={
         <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
       }>
+      <OfflineIndicator />
+      
       {/* Header */}
       <View style={styles.header}>
         <View>

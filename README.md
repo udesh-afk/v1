@@ -94,9 +94,18 @@ MAP-HMS System
    ```bash
    cd mobile
    npm install
+   
+   # For Android
    npx react-native run-android --variant=studentDebug
    npx react-native run-android --variant=staffDebug
+   
+   # For iOS (Mac only)
+   cd ios && pod install && cd ..
+   npx react-native run-ios --scheme=StudentApp
+   npx react-native run-ios --scheme=StaffApp
    ```
+
+   **📱 For detailed mobile testing guide, see [MOBILE_APP_TESTING_GUIDE.md](MOBILE_APP_TESTING_GUIDE.md)**
 
 4. **Access Applications**
    - Super Admin: `http://localhost:8000/admin`
@@ -105,35 +114,106 @@ MAP-HMS System
 
 ## 📱 Mobile Applications
 
-### Student App Features
-- **Gate Pass Management**: Create and track leave requests
+### 🎓 Student App Features
+- **Gate Pass Management**: Create, track, and manage leave requests
 - **Attendance Tracking**: View attendance records and statistics
-- **Complaints System**: Submit and track complaints
+- **Complaints System**: Submit and track complaints with photo evidence
 - **Support Tickets**: Create and manage support requests
-- **Profile Management**: Update personal information
+- **Profile Management**: Update personal information and preferences
 - **Notices**: View campus notices and announcements
-- **Payment Status**: Track fee payments
-- **Sports Booking**: Book sports facilities
+- **Payment Status**: Track fee payments and dues
+- **Sports Booking**: Book sports facilities and equipment
 - **Laundry Requests**: Submit laundry service requests
+- **Offline Support**: Work offline with automatic sync when online
 
-### Staff App Features
-- **Role-Based Dashboards**: Customized for each staff role
-- **Gate Operations**: QR scanning and entry/exit management
+### 👥 Staff App Features
+- **Role-Based Dashboards**: Customized interfaces for each staff role
+- **Gate Operations**: QR scanning, entry/exit management, visitor handling
 - **Attendance Management**: Mark and manage student attendance
 - **Approval Workflows**: Gate pass approvals with step-up authentication
-- **Complaint Management**: Handle and resolve complaints
+- **Ticket Management**: Create, assign, and track maintenance tickets
+- **Security Incidents**: Report and manage security issues
+- **Visitor Management**: Handle visitor approvals and tracking
+- **Emergency Procedures**: Quick access to emergency exit procedures
 - **Reports & Analytics**: Comprehensive reporting dashboards
-- **Offline Support**: Work offline with automatic sync
+- **Offline Support**: Full offline functionality with automatic sync
 
-### Staff Roles
-1. **Campus Manager**: Full administrative control
-2. **Rector**: College oversight and monitoring
-3. **Warden**: Hostel management and attendance
-4. **Guard**: Gate operations and security
-5. **HK Supervisor**: Housekeeping operations
-6. **RM Supervisor**: Room management
-7. **Laundry Manager**: Laundry operations
-8. **Sports Manager**: Sports facility management
+### 👨‍💼 Staff Roles & Capabilities
+
+#### 1. **Campus Manager**
+- Full administrative control over campus operations
+- Student management and room allocation
+- Staff assignment and oversight
+- Comprehensive reporting and analytics
+
+#### 2. **Rector**
+- College oversight and monitoring
+- High-level analytics and KPIs
+- Gate pass monitoring and approvals
+- Student performance insights
+
+#### 3. **Warden**
+- Hostel management and student oversight
+- Gate pass approvals with step-up authentication
+- Attendance management and room inspections
+- Daily checklist management
+- Emergency response coordination
+
+#### 4. **Guard**
+- Gate operations and security management
+- QR code scanning for student entry/exit
+- Visitor management and approvals
+- Security incident reporting
+- Emergency exit procedures
+- Manual gate entry/exit recording
+
+#### 5. **HK Supervisor (Housekeeping)**
+- Housekeeping operations management
+- Cleaning request handling
+- Maintenance ticket management
+- Staff scheduling and oversight
+- Inventory management
+
+#### 6. **RM Supervisor (Room Management)**
+- Room allocation and management
+- Room transfer processing
+- Room inspection and maintenance
+- Ticket management for room issues
+- Vacancy management
+
+#### 7. **Laundry Manager**
+- Laundry service operations
+- Request processing and tracking
+- Service quality management
+- Equipment maintenance
+
+#### 8. **Sports Manager**
+- Sports facility management
+- Booking and scheduling
+- Equipment management
+- Activity coordination
+
+### 🔧 Mobile App Technical Features
+
+#### Offline-First Architecture
+- **Offline Queue**: Actions queued when offline, sync when online
+- **Optimistic Updates**: UI updates immediately for better UX
+- **Conflict Resolution**: Smart handling of sync conflicts
+- **Storage Management**: Intelligent local storage management
+
+#### Security Features
+- **OTP Authentication**: Phone number + OTP verification
+- **Step-Up Authentication**: Additional verification for sensitive actions
+- **PII Protection**: Tap-to-reveal for sensitive information
+- **Screenshot Blocking**: Prevents screenshots on sensitive screens
+- **Secure Storage**: Encrypted local storage for sensitive data
+
+#### Performance Optimizations
+- **React Native 0.82**: Latest RN with New Architecture
+- **TypeScript**: Full type safety across the app
+- **Zustand State Management**: Lightweight and efficient state management
+- **MMKV Storage**: Fast and secure local storage
+- **Image Optimization**: Efficient image loading and caching
 
 ## 🌐 Web Applications
 
@@ -214,6 +294,7 @@ MAP-HMS System
 - **Integration Tests**: API endpoints and database operations
 - **E2E Tests**: Complete user workflows
 - **Security Tests**: Authentication and authorization flows
+- **Mobile App Tests**: Comprehensive testing across all roles
 
 ### Test Commands
 ```bash
@@ -225,7 +306,33 @@ cd mobile && npm test
 
 # E2E tests
 cd api && npm run test:e2e
+
+# Mobile app testing
+cd mobile && npm run test:android
+cd mobile && npm run test:ios
 ```
+
+### 🚀 Quick Mobile Testing
+
+#### Test Users (All use OTP: `123456`)
+- **Student**: `+91 98765 43210`
+- **Guard**: `+91 98765 43211`
+- **Warden**: `+91 98765 43212`
+- **HK Supervisor**: `+91 98765 43213`
+- **RM Supervisor**: `+91 98765 43214`
+- **Campus Manager**: `+91 98765 43215`
+- **Rector**: `+91 98765 43216`
+
+#### Key Testing Areas
+1. **Authentication**: Login/logout with OTP
+2. **Offline Mode**: Test with airplane mode enabled
+3. **Role-Based Access**: Verify different dashboards per role
+4. **Gate Operations**: QR scanning, entry/exit, visitor management
+5. **Approval Workflows**: Gate pass approvals with step-up auth
+6. **Ticket Management**: Create, assign, and track tickets
+7. **Emergency Procedures**: Test emergency exit functionality
+
+**📱 For detailed testing instructions, see [MOBILE_APP_TESTING_GUIDE.md](MOBILE_APP_TESTING_GUIDE.md)**
 
 ## 🚀 Deployment
 

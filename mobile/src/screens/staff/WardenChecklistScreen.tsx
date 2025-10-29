@@ -12,6 +12,8 @@ import { useAuthStore } from '../../store/auth.store';
 import { apiService } from '../../services/api.service';
 import { APP_CONFIG } from '../../config/app.config';
 import { colors } from '../../theme/colors';
+import { useOfflineQueue } from '../../hooks/useOfflineQueue';
+import { OfflineIndicator } from '../../components/shared/OfflineIndicator';
 
 interface ChecklistItem {
   id: number;
@@ -30,6 +32,7 @@ interface ChecklistItem {
 
 export const WardenChecklistScreen = ({ navigation }: any) => {
   const { user } = useAuthStore();
+  const { addAction, isOnline } = useOfflineQueue();
   const [checklistItems, setChecklistItems] = useState<ChecklistItem[]>([]);
   const [refreshing, setRefreshing] = useState(false);
   const [loading, setLoading] = useState(true);
@@ -120,22 +123,44 @@ export const WardenChecklistScreen = ({ navigation }: any) => {
 
   const handleStatusChange = async (itemId: number, newStatus: 'pending' | 'completed' | 'in_progress') => {
     try {
-      await apiService.put(`${APP_CONFIG.ENDPOINTS.WARDEN_CHECKLIST}/${itemId}/status`, {
+      const payload = {
         status: newStatus,
         updated_by: user?.name,
-      });
+      };
 
+      if (isOnline) {
+        await apiService.put(`${APP_CONFIG.ENDPOINTS.WARDEN_CHECKLIST}/${itemId}/status`, payload);
+        Alert.alert('Success', 'Checklist item updated successfully');
+      } else {
+        await addAction('checklist_update', {
+          item_id: itemId,
+          ...payload
+        });
+        Alert.alert('Offline', 'Checklist update queued for sync when online');
+      }
+
+      // Update local state optimistically
       setChecklistItems(prev =>
         prev.map(item =>
           item.id === itemId
-            ? { ...item, status: newStatus, updated_at: new Date().toISOString() }
+            ? { 
+                ...item, 
+                status: newStatus, 
+                updated_at: new Date().toISOString(),
+                completed_at: newStatus === 'completed' ? new Date().toISOString() : item.completed_at
+              }
             : item
         )
       );
-
-      Alert.alert('Success', 'Checklist item updated successfully');
     } catch (error) {
-      Alert.alert('Error', 'Failed to update checklist item');
+      console.error('Checklist update error:', error);
+      // Queue for offline sync even on error
+      await addAction('checklist_update', {
+        item_id: itemId,
+        status: newStatus,
+        updated_by: user?.name,
+      });
+      Alert.alert('Queued', 'Failed to update checklist. Added to offline queue.');
     }
   };
 
@@ -208,6 +233,8 @@ export const WardenChecklistScreen = ({ navigation }: any) => {
       refreshControl={
         <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
       }>
+      <OfflineIndicator />
+      
       {/* Header */}
       <View style={styles.header}>
         <View>

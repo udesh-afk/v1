@@ -142,6 +142,22 @@ export const HKSupervisorDashboard = ({ navigation }: any) => {
 
           <TouchableOpacity
             style={styles.actionCard}
+            onPress={() => navigation.navigate('TicketList')}>
+            <Text style={styles.actionIcon}>🎫</Text>
+            <Text style={styles.actionText}>Tickets</Text>
+            <Text style={styles.actionSubtext}>Manage Issues</Text>
+          </TouchableOpacity>
+
+          <TouchableOpacity
+            style={styles.actionCard}
+            onPress={() => navigation.navigate('TicketCreate')}>
+            <Text style={styles.actionIcon}>➕</Text>
+            <Text style={styles.actionText}>New Ticket</Text>
+            <Text style={styles.actionSubtext}>Report Issue</Text>
+          </TouchableOpacity>
+
+          <TouchableOpacity
+            style={styles.actionCard}
             onPress={() => navigation.navigate('Reports')}>
             <Text style={styles.actionIcon}>📊</Text>
             <Text style={styles.actionText}>Reports</Text>

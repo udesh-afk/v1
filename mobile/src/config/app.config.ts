@@ -69,6 +69,10 @@ export const APP_CONFIG = {
     GATE_OUT: '/gate/out',
     GATE_SCAN: '/gate/scan',
     
+    // Offline queue sync
+    OFFLINE_SYNC: '/offline/sync',
+    OFFLINE_HISTORY: '/offline/history',
+    
     // Rector-specific
     RECTOR_APPROVALS: '/rector/approvals',
     RECTOR_DASHBOARD: '/rector/dashboard',

@@ -17,9 +17,12 @@ import { StatusBadge, Card, CardContent, ComplaintSkeleton } from '../../compone
 import Ionicons from 'react-native-vector-icons/Ionicons';
 import { theme } from '../../theme/theme';
 import { hapticService } from '../../services/haptic.service';
+import { useOfflineQueue } from '../../hooks/useOfflineQueue';
+import { OfflineIndicator } from '../../components/shared/OfflineIndicator';
 
 export const WardenDashboard = ({ navigation }: any) => {
   const { user, logout } = useAuthStore();
+  const { addAction, isOnline } = useOfflineQueue();
   const [stats, setStats] = useState<DashboardStats | null>(null);
   const [pendingApprovals, setPendingApprovals] = useState<GatePass[]>([]);
   const [recentComplaints, setRecentComplaints] = useState<Complaint[]>([]);
@@ -85,14 +88,35 @@ export const WardenDashboard = ({ navigation }: any) => {
 
   const handleApproval = async (passId: number, action: 'approve' | 'reject') => {
     try {
-      await apiService.put(`/gate-passes/${passId}/${action}`, {
+      const payload = {
         approved_by: user?.name,
         role: 'warden',
-      });
-      Alert.alert('Success', `Gate pass ${action}d successfully`);
-      fetchDashboardData();
+        action: action,
+      };
+
+      if (isOnline) {
+        await apiService.put(`/outpasses/${passId}/${action}`, payload);
+        Alert.alert('Success', `Gate pass ${action}d successfully`);
+        fetchDashboardData();
+      } else {
+        await addAction('gatepass_approval', {
+          pass_id: passId,
+          ...payload
+        });
+        Alert.alert('Offline', `Gate pass ${action} queued for sync when online`);
+        // Update local state optimistically
+        setPendingApprovals(prev => prev.filter(pass => pass.id !== passId));
+      }
     } catch (error) {
-      Alert.alert('Error', `Failed to ${action} gate pass`);
+      console.error('Approval error:', error);
+      // Queue for offline sync even on error
+      await addAction('gatepass_approval', {
+        pass_id: passId,
+        approved_by: user?.name,
+        role: 'warden',
+        action: action,
+      });
+      Alert.alert('Queued', `Failed to ${action} gate pass. Added to offline queue.`);
     }
   };
 
@@ -114,6 +138,8 @@ export const WardenDashboard = ({ navigation }: any) => {
       refreshControl={
         <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
       }>
+      <OfflineIndicator />
+      
       {/* Header */}
       <View style={styles.header}>
         <View>

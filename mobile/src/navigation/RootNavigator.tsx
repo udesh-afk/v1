@@ -26,6 +26,14 @@ import { isStudentApp } from '../config/app.config';
 import { UnsupportedRoleScreen } from '../screens/auth/UnsupportedRoleScreen';
 import { QRScannerScreen } from '../screens/staff/QRScannerScreen';
 import { GatePassApprovalScreen } from '../screens/staff/GatePassApprovalScreen';
+import { GuardVisitorManagementScreen } from '../screens/staff/GuardVisitorManagementScreen';
+import { SecurityIncidentScreen } from '../screens/staff/SecurityIncidentScreen';
+import { GateEntryScreen } from '../screens/staff/GateEntryScreen';
+import { GateExitScreen } from '../screens/staff/GateExitScreen';
+import { GatePassDetailScreen } from '../screens/staff/GatePassDetailScreen';
+import { TicketListScreen } from '../screens/staff/TicketListScreen';
+import { TicketDetailScreen } from '../screens/staff/TicketDetailScreen';
+import { TicketCreateScreen } from '../screens/staff/TicketCreateScreen';
 
 const Stack = createNativeStackNavigator();
 
@@ -218,6 +226,46 @@ export const RootNavigator = () => {
                   name="Checklist"
                   component={SportsManagerChecklistScreen}
                   options={{ title: 'Daily Checklist' }}
+                />
+                <Stack.Screen
+                  name="GuardVisitorManagement"
+                  component={GuardVisitorManagementScreen}
+                  options={{ title: 'Visitor Management' }}
+                />
+                <Stack.Screen
+                  name="SecurityIncident"
+                  component={SecurityIncidentScreen}
+                  options={{ title: 'Security Incident' }}
+                />
+                <Stack.Screen
+                  name="GateEntry"
+                  component={GateEntryScreen}
+                  options={{ title: 'Gate Entry' }}
+                />
+                <Stack.Screen
+                  name="GateExit"
+                  component={GateExitScreen}
+                  options={{ title: 'Gate Exit' }}
+                />
+                <Stack.Screen
+                  name="GatePassDetail"
+                  component={GatePassDetailScreen}
+                  options={{ title: 'Gate Pass Details' }}
+                />
+                <Stack.Screen
+                  name="TicketList"
+                  component={TicketListScreen}
+                  options={{ title: 'Tickets' }}
+                />
+                <Stack.Screen
+                  name="TicketDetail"
+                  component={TicketDetailScreen}
+                  options={{ title: 'Ticket Details' }}
+                />
+                <Stack.Screen
+                  name="TicketCreate"
+                  component={TicketCreateScreen}
+                  options={{ title: 'Create Ticket' }}
                 />
                 {/* Add more staff screens as needed */}
               </>

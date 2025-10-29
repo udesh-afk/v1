@@ -8,21 +8,25 @@ import {
   RefreshControl,
   Alert,
 } from 'react-native';
+import Ionicons from 'react-native-vector-icons/Ionicons';
 import { useAuthStore } from '../../store/auth.store';
 import { apiService } from '../../services/api.service';
 import { APP_CONFIG } from '../../config/app.config';
 import { GatePass } from '../../types';
 import { format } from 'date-fns';
-import { useOfflineStore } from '../../store/offline.store';
+import { useOfflineQueue } from '../../hooks/useOfflineQueue';
+import { OfflineIndicator } from '../../components/shared/OfflineIndicator';
 import { OfflineSyncBanner } from '../../components/OfflineSyncBanner';
+import { EmergencyExitModal } from '../../components/guard/EmergencyExitModal';
 
 export const GuardDashboard = ({ navigation }: any) => {
   const { user, logout } = useAuthStore();
-  const { addToQueue, isOnline, loadQueue } = useOfflineStore();
+  const { addAction, isOnline } = useOfflineQueue();
   const [activeGatePasses, setActiveGatePasses] = useState<GatePass[]>([]);
   const [recentEntries, setRecentEntries] = useState<GatePass[]>([]);
   const [refreshing, setRefreshing] = useState(false);
   const [loading, setLoading] = useState(true);
+  const [emergencyExitModalVisible, setEmergencyExitModalVisible] = useState(false);
 
   const fetchDashboardData = async () => {
     try {
@@ -71,9 +75,8 @@ export const GuardDashboard = ({ navigation }: any) => {
   };
 
   useEffect(() => {
-    loadQueue();
     fetchDashboardData();
-  }, [loadQueue]);
+  }, []);
 
   const onRefresh = () => {
     setRefreshing(true);
