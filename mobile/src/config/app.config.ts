@@ -9,8 +9,27 @@ const BUILD_VARIANT_FROM_NATIVE = Platform.select({
 
 const BUILD_VARIANT = (BUILD_VARIANT_FROM_NATIVE || 'student') as 'student' | 'staff';
 
+// Environment-specific configuration
+const ENV_CONFIG = {
+  production: {
+    API_BASE_DOMAIN: 'mapservices.in',
+    API_PROTOCOL: 'https' as const,
+  },
+  development: {
+    API_BASE_DOMAIN: 'localhost:8000',
+    API_PROTOCOL: 'http' as const,
+  },
+};
+
+const IS_PRODUCTION = !__DEV__;
+const ENV = IS_PRODUCTION ? ENV_CONFIG.production : ENV_CONFIG.development;
+
 export const APP_CONFIG = {
-  API_BASE_URL: 'http://demo-college.localhost:8000/api/v1', // Default tenant
+  // Environment configuration
+  API_BASE_DOMAIN: ENV.API_BASE_DOMAIN,
+  API_PROTOCOL: ENV.API_PROTOCOL,
+  CENTRAL_API_URL: `${ENV.API_PROTOCOL}://api.${ENV.API_BASE_DOMAIN}/v1`,
+  
   APP_NAME: 'MAP HMS',
   APP_VERSION: '1.0.0',
   

@@ -1,4 +1,5 @@
 import { StorageService } from './storage.service';
+import { APP_CONFIG } from '../config/app.config';
 
 export interface Tenant {
   id: string;
@@ -33,7 +34,7 @@ class TenantService {
       }
 
       // Fetch from API
-      const response = await fetch('http://localhost:8000/api/v1/tenants');
+      const response = await fetch(`${APP_CONFIG.CENTRAL_API_URL}/tenants`);
       if (!response.ok) {
         throw new Error('Failed to fetch tenants');
       }
@@ -41,7 +42,7 @@ class TenantService {
       const data: TenantListResponse = await response.json();
       const tenants = data.tenants.map(tenant => ({
         ...tenant,
-        apiUrl: `http://${tenant.domain}:8000/api/v1`
+        apiUrl: `${APP_CONFIG.API_PROTOCOL}://${tenant.domain}.${APP_CONFIG.API_BASE_DOMAIN}/v1`
       }));
 
       // Cache the result
@@ -82,7 +83,7 @@ class TenantService {
    * Clear selected tenant
    */
   clearSelectedTenant(): void {
-    StorageService.remove(this.STORAGE_KEY);
+    StorageService.delete(this.STORAGE_KEY);
   }
 
   /**
@@ -90,7 +91,7 @@ class TenantService {
    */
   getCurrentApiUrl(): string {
     const tenant = this.getSelectedTenant();
-    return tenant?.apiUrl || 'http://demo-college.localhost:8000/api/v1';
+    return tenant?.apiUrl || APP_CONFIG.CENTRAL_API_URL;
   }
 
   /**
