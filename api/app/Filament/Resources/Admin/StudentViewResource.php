@@ -54,9 +54,8 @@ class StudentViewResource extends Resource
                 Tables\Columns\TextColumn::make('user.email')
                     ->label('Email')
                     ->searchable(),
-                Tables\Columns\TextColumn::make('hostel.name')
-                    ->label('Hostel')
-                    ->searchable()
+                Tables\Columns\TextColumn::make('hostel_id')
+                    ->label('Hostel ID')
                     ->sortable(),
                 Tables\Columns\TextColumn::make('program')
                     ->label('Program')
@@ -73,11 +72,8 @@ class StudentViewResource extends Resource
                     ->toggleable(isToggledHiddenByDefault: true),
             ])
             ->filters([
-                // Removed tenant filter since students table doesn't have tenant_id
-                Tables\Filters\SelectFilter::make('hostel_id')
-                    ->label('Hostel')
-                    ->relationship('hostel', 'name')
-                    ->searchable(),
+                // Simplified filters - removed relationship-based filters
+                // due to cross-database complexity in database-per-tenant architecture
             ])
             ->actions([
                 Tables\Actions\ViewAction::make(),
@@ -102,8 +98,8 @@ class StudentViewResource extends Resource
                             ->label('Email'),
                         Infolists\Components\TextEntry::make('user.phone')
                             ->label('Phone'),
-                        Infolists\Components\TextEntry::make('hostel.name')
-                            ->label('Hostel'),
+                        Infolists\Components\TextEntry::make('hostel_id')
+                            ->label('Hostel ID'),
                     ]),
                 Infolists\Components\Section::make('Academic Information')
                     ->schema([
