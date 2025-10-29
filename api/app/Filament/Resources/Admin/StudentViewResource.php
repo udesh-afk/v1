@@ -28,9 +28,15 @@ class StudentViewResource extends Resource
     
     public static function canAccess(): bool
     {
-        // Re-enabled: Shows aggregated view of students across all tenant databases
-        // Uses StudentView model which queries central database view
-        return auth()->check() && auth()->user()->kind === 'SuperAdmin';
+        // DISABLED: The students aggregated view has fundamental architectural issues
+        // with the database-per-tenant model. The tenant_id column doesn't exist
+        // in the aggregated central view, causing SQL errors.
+        // 
+        // To properly implement this, we would need to:
+        // 1. Create a proper aggregated database view with tenant info
+        // 2. Or iterate through each tenant database separately
+        // 3. Or add tenant_id to the students table migration
+        return false;
     }
     
     public static function table(Table $table): Table
