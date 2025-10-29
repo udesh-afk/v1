@@ -28,13 +28,9 @@ class StudentViewResource extends Resource
     
     public static function canAccess(): bool
     {
-        // DISABLED: Students table doesn't exist in central database
-        // In database-per-tenant architecture, students are in each tenant's database
-        // This resource would need to iterate through all tenants to work
-        return false;
-        
-        // TODO: Reimplement this to aggregate data across all tenant databases
-        // return auth()->check() && auth()->user()->hasRole('Super Admin');
+        // Re-enabled: Shows aggregated view of students across all tenant databases
+        // Uses StudentView model which queries central database view
+        return auth()->check() && auth()->user()->kind === 'SuperAdmin';
     }
     
     public static function table(Table $table): Table
