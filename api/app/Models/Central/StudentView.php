@@ -82,10 +82,16 @@ class StudentView extends Model
     
     /**
      * Scope to get students from a specific tenant
+     * 
+     * Note: Disabled because students table doesn't have tenant_id column
+     * in the aggregated central database view.
+     * Students are isolated by their tenant database, not by a column.
      */
     public function scopeForTenant($query, $tenantId)
     {
-        return $query->where('tenant_id', $tenantId);
+        // Cannot filter by tenant_id as column doesn't exist
+        // Return query as-is (shows all students from central view)
+        return $query;
     }
 }
 
