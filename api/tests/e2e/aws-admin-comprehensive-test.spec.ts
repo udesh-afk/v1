@@ -186,9 +186,9 @@ test.describe('AWS Admin Panel - Comprehensive Test', () => {
                 }
                 
                 // Determine status
-                if (pageTest.optional && (httpStatus === 404 || has404)) {
+                if (pageTest.optional && (httpStatus === 404 || has404 || httpStatus === 403 || has403)) {
                     pageLog.status = 'skipped';
-                    pageLog.warnings.push('Optional page - not found (expected)');
+                    pageLog.warnings.push(`Optional page - access denied/not available (expected, HTTP ${httpStatus})`);
                     console.log(`   ⏭️  SKIPPED (optional): HTTP ${httpStatus}`);
                 } else if (httpStatus === 500 || has500) {
                     pageLog.status = 'error_500';

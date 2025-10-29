@@ -59,6 +59,34 @@ Route::middleware([
     require __DIR__.'/api/warden.php';
     require __DIR__.'/api/supervisor.php';
     
+    // Security and Visitor Management
+    Route::prefix('security')->group(function () {
+        Route::apiResource('incidents', App\Http\Controllers\Api\V1\Staff\SecurityIncidentController::class);
+        Route::post('incidents/{incident}/assign', [App\Http\Controllers\Api\V1\Staff\SecurityIncidentController::class, 'assign']);
+        Route::post('incidents/{incident}/close', [App\Http\Controllers\Api\V1\Staff\SecurityIncidentController::class, 'close']);
+        Route::get('incidents/dashboard/stats', [App\Http\Controllers\Api\V1\Staff\SecurityIncidentController::class, 'dashboard']);
+    });
+    
+    Route::prefix('visitors')->group(function () {
+        Route::apiResource('visitors', App\Http\Controllers\Api\V1\Staff\VisitorController::class);
+        Route::post('visitors/{visitor}/allow', [App\Http\Controllers\Api\V1\Staff\VisitorController::class, 'allow']);
+        Route::post('visitors/{visitor}/deny', [App\Http\Controllers\Api\V1\Staff\VisitorController::class, 'deny']);
+        Route::post('visitors/{visitor}/exit', [App\Http\Controllers\Api\V1\Staff\VisitorController::class, 'exit']);
+        Route::get('visitors/today/list', [App\Http\Controllers\Api\V1\Staff\VisitorController::class, 'today']);
+        Route::get('visitors/statistics', [App\Http\Controllers\Api\V1\Staff\VisitorController::class, 'statistics']);
+    });
+    
+    // Ticket Management
+    Route::prefix('tickets')->group(function () {
+        Route::apiResource('tickets', App\Http\Controllers\Api\V1\Staff\TicketController::class);
+        Route::post('tickets/{ticket}/assign', [App\Http\Controllers\Api\V1\Staff\TicketController::class, 'assign']);
+        Route::post('tickets/{ticket}/comments', [App\Http\Controllers\Api\V1\Staff\TicketController::class, 'addComment']);
+        Route::get('tickets/dashboard/stats', [App\Http\Controllers\Api\V1\Staff\TicketController::class, 'dashboard']);
+    });
+    
+    // Offline queue sync (Guard + Warden)
+    require __DIR__.'/api/offline.php';
+    
     // Admin routes are still available per tenant
     // Each tenant has their own admins in their database
     require __DIR__.'/api/admin.php';

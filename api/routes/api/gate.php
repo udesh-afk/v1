@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Api\V1\GateEntryController;
+use App\Http\Controllers\Api\V1\Staff\GuardController;
 use App\Http\Controllers\GateController;
 use App\Models\GateDutyHandover;
 
@@ -28,4 +29,9 @@ Route::prefix('gate')->group(function () {
 
     // QR scanning
     Route::post('/scan', [GateController::class, 'scanQR']);
+    
+    // Guard-specific operations (Phase 1.2-1.3)
+    Route::post('/emergency-exit', [GuardController::class, 'emergencyExit']);
+    Route::get('/passes/active', [GuardController::class, 'getActivePasses']);
+    Route::get('/entries/recent', [GuardController::class, 'getRecentEntries']);
 });

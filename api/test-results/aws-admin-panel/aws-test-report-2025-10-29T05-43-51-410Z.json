@@ -1,0 +1,295 @@
+{
+  "environment": "AWS",
+  "testRun": {
+    "timestamp": "2025-10-29T05-43-51-410Z",
+    "baseUrl": "https://app.mapservices.in",
+    "totalPages": 12,
+    "criticalPages": 6,
+    "optionalPages": 4,
+    "avgResponseTime": 2630,
+    "slowPages": 2
+  },
+  "summary": {
+    "success": 11,
+    "error_500": 0,
+    "error_403": 0,
+    "error_404": 0,
+    "error_gateway": 0,
+    "exceptions": 0,
+    "warnings": 0,
+    "skipped": 1
+  },
+  "criticalStatus": {
+    "total": 6,
+    "success": 6,
+    "failed": 0
+  },
+  "performance": {
+    "avgResponseTime": 2630,
+    "slowPages": [
+      {
+        "name": "Hostels View",
+        "responseTime": 4746,
+        "url": "/admin/hostels"
+      },
+      {
+        "name": "Onboarding Wizard",
+        "responseTime": 3939,
+        "url": "/admin/onboarding-wizard"
+      }
+    ]
+  },
+  "detailedResults": [
+    {
+      "name": "Dashboard",
+      "category": "Core",
+      "url": "/admin",
+      "environment": "AWS",
+      "critical": true,
+      "optional": false,
+      "timestamp": "2025-10-29T05:43:55.439Z",
+      "status": "success",
+      "httpStatus": 200,
+      "errors": [],
+      "warnings": [],
+      "consoleErrors": [],
+      "responseTime": 1977,
+      "screenshot": "test-results/aws-admin-panel/core-dashboard.png"
+    },
+    {
+      "name": "Tenants List",
+      "category": "Tenants",
+      "url": "/admin/tenants",
+      "environment": "AWS",
+      "critical": true,
+      "optional": false,
+      "timestamp": "2025-10-29T05:43:57.642Z",
+      "status": "success",
+      "httpStatus": 200,
+      "errors": [],
+      "warnings": [],
+      "consoleErrors": [],
+      "responseTime": 2309,
+      "screenshot": "test-results/aws-admin-panel/tenants-tenants-list.png"
+    },
+    {
+      "name": "Campuses View",
+      "category": "Campus",
+      "url": "/admin/campuses",
+      "environment": "AWS",
+      "critical": false,
+      "optional": false,
+      "timestamp": "2025-10-29T05:44:00.159Z",
+      "status": "success",
+      "httpStatus": 200,
+      "errors": [],
+      "warnings": [],
+      "consoleErrors": [],
+      "responseTime": 2971,
+      "screenshot": "test-results/aws-admin-panel/campus-campuses-view.png"
+    },
+    {
+      "name": "Hostels View",
+      "category": "Hostel",
+      "url": "/admin/hostels",
+      "environment": "AWS",
+      "critical": false,
+      "optional": false,
+      "timestamp": "2025-10-29T05:44:03.333Z",
+      "status": "success",
+      "httpStatus": 200,
+      "errors": [],
+      "warnings": [],
+      "consoleErrors": [],
+      "responseTime": 4746,
+      "screenshot": "test-results/aws-admin-panel/hostel-hostels-view.png"
+    },
+    {
+      "name": "Students View",
+      "category": "Students",
+      "url": "/admin/students",
+      "environment": "AWS",
+      "critical": false,
+      "optional": true,
+      "timestamp": "2025-10-29T05:44:08.277Z",
+      "status": "skipped",
+      "httpStatus": 403,
+      "errors": [],
+      "warnings": [
+        "Optional page - access denied/not available (expected, HTTP 403)"
+      ],
+      "consoleErrors": [
+        "Failed to load resource: the server responded with a status of 403 ()"
+      ],
+      "responseTime": 1323,
+      "screenshot": "test-results/aws-admin-panel/students-students-view.png"
+    },
+    {
+      "name": "Staff Users List",
+      "category": "Staff",
+      "url": "/admin/staff-users",
+      "environment": "AWS",
+      "critical": true,
+      "optional": false,
+      "timestamp": "2025-10-29T05:44:09.812Z",
+      "status": "success",
+      "httpStatus": 200,
+      "errors": [],
+      "warnings": [],
+      "consoleErrors": [],
+      "responseTime": 2080,
+      "screenshot": "test-results/aws-admin-panel/staff-staff-users-list.png"
+    },
+    {
+      "name": "Staff Users Create",
+      "category": "Staff",
+      "url": "/admin/staff-users/create",
+      "environment": "AWS",
+      "critical": true,
+      "optional": false,
+      "timestamp": "2025-10-29T05:44:12.119Z",
+      "status": "success",
+      "httpStatus": 200,
+      "errors": [],
+      "warnings": [],
+      "consoleErrors": [],
+      "responseTime": 2660,
+      "screenshot": "test-results/aws-admin-panel/staff-staff-users-create.png"
+    },
+    {
+      "name": "Staff Management List",
+      "category": "Staff",
+      "url": "/admin/staff-managements",
+      "environment": "AWS",
+      "critical": true,
+      "optional": false,
+      "timestamp": "2025-10-29T05:44:14.978Z",
+      "status": "success",
+      "httpStatus": 200,
+      "errors": [],
+      "warnings": [],
+      "consoleErrors": [],
+      "responseTime": 2907,
+      "screenshot": "test-results/aws-admin-panel/staff-staff-management-list.png"
+    },
+    {
+      "name": "Staff Management Create",
+      "category": "Staff",
+      "url": "/admin/staff-managements/create",
+      "environment": "AWS",
+      "critical": true,
+      "optional": false,
+      "timestamp": "2025-10-29T05:44:18.112Z",
+      "status": "success",
+      "httpStatus": 200,
+      "errors": [],
+      "warnings": [],
+      "consoleErrors": [],
+      "responseTime": 2738,
+      "screenshot": "test-results/aws-admin-panel/staff-staff-management-create.png"
+    },
+    {
+      "name": "Onboarding Wizard",
+      "category": "System",
+      "url": "/admin/onboarding-wizard",
+      "environment": "AWS",
+      "critical": false,
+      "optional": true,
+      "timestamp": "2025-10-29T05:44:21.038Z",
+      "status": "success",
+      "httpStatus": 200,
+      "errors": [],
+      "warnings": [],
+      "consoleErrors": [
+        "Livewire Entangle Error: Livewire property ['wizard.wizard.hostel_config.modules'] cannot be found on component: ['app.filament.pages.admin.onboarding-wizard']",
+        "Livewire Entangle Error: Livewire property ['wizard.wizard.hostel_config.amenities'] cannot be found on component: ['app.filament.pages.admin.onboarding-wizard']",
+        "Livewire Entangle Error: Livewire property ['wizard.wizard.tenant.logo'] cannot be found on component: ['app.filament.pages.admin.onboarding-wizard']"
+      ],
+      "responseTime": 3939,
+      "screenshot": "test-results/aws-admin-panel/system-onboarding-wizard.png"
+    },
+    {
+      "name": "Report Index",
+      "category": "System",
+      "url": "/admin/report-index",
+      "environment": "AWS",
+      "critical": false,
+      "optional": true,
+      "timestamp": "2025-10-29T05:44:25.253Z",
+      "status": "success",
+      "httpStatus": 200,
+      "errors": [],
+      "warnings": [],
+      "consoleErrors": [],
+      "responseTime": 2076,
+      "screenshot": "test-results/aws-admin-panel/system-report-index.png"
+    },
+    {
+      "name": "System Configuration",
+      "category": "System",
+      "url": "/admin/system-configuration",
+      "environment": "AWS",
+      "critical": false,
+      "optional": true,
+      "timestamp": "2025-10-29T05:44:27.520Z",
+      "status": "success",
+      "httpStatus": 200,
+      "errors": [],
+      "warnings": [],
+      "consoleErrors": [],
+      "responseTime": 1831,
+      "screenshot": "test-results/aws-admin-panel/system-system-configuration.png"
+    }
+  ],
+  "byCategory": {
+    "Core": {
+      "total": 1,
+      "success": 1,
+      "errors": 0,
+      "exceptions": 0,
+      "avgResponseTime": 1977
+    },
+    "Tenants": {
+      "total": 1,
+      "success": 1,
+      "errors": 0,
+      "exceptions": 0,
+      "avgResponseTime": 2309
+    },
+    "Campus": {
+      "total": 1,
+      "success": 1,
+      "errors": 0,
+      "exceptions": 0,
+      "avgResponseTime": 2971
+    },
+    "Hostel": {
+      "total": 1,
+      "success": 1,
+      "errors": 0,
+      "exceptions": 0,
+      "avgResponseTime": 4746
+    },
+    "Students": {
+      "total": 1,
+      "success": 0,
+      "errors": 0,
+      "exceptions": 0,
+      "avgResponseTime": 1323
+    },
+    "Staff": {
+      "total": 4,
+      "success": 4,
+      "errors": 0,
+      "exceptions": 0,
+      "avgResponseTime": 2596
+    },
+    "System": {
+      "total": 3,
+      "success": 3,
+      "errors": 0,
+      "exceptions": 0,
+      "avgResponseTime": 2615
+    }
+  }
+}

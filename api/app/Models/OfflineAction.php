@@ -2,46 +2,49 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
-use Illuminate\Support\Facades\Crypt;
 
 class OfflineAction extends Model
 {
-    protected $fillable = [
-        'action_id',
-        'tenant_id',
-        'user_id',
-        'action_type',
-        'action_data',
-        'device_id',
-        'status',
-        'retry_count',
-        'queued_at',
-        'processed_at',
-        'failed_at',
-        'error_message',
-        'metadata',
-    ];
-
-    protected $casts = [
-        'action_data' => 'array',
-        'metadata' => 'array',
-        'queued_at' => 'datetime',
-        'processed_at' => 'datetime',
-        'failed_at' => 'datetime',
-    ];
+    use HasFactory;
 
     /**
-     * Get the tenant that owns the offline action.
+     * The table associated with the model.
      */
-    public function tenant(): BelongsTo
-    {
-        return $this->belongsTo(Tenant::class);
-    }
+    protected $table = 'offline_actions';
 
     /**
-     * Get the user that owns the offline action.
+     * The database connection that should be used by the model.
+     * Use default connection from .env (pgsql in production)
+     */
+    protected $connection = null;
+
+    /**
+     * The attributes that are mass assignable.
+     */
+    protected $fillable = [
+        'user_id',
+        'tenant_id',
+        'action_type',
+        'payload',
+        'client_timestamp',
+        'processed_at',
+        'status',
+    ];
+
+    /**
+     * The attributes that should be cast.
+     */
+    protected $casts = [
+        'payload' => 'array',
+        'client_timestamp' => 'datetime',
+        'processed_at' => 'datetime',
+    ];
+
+    /**
+     * Get the user who performed the offline action
      */
     public function user(): BelongsTo
     {
@@ -49,152 +52,34 @@ class OfflineAction extends Model
     }
 
     /**
-     * Generate a new action ID.
+     * Get the tenant this action belongs to
      */
-    public static function generateActionId(): string
+    public function tenant(): BelongsTo
     {
-        return 'action_' . uniqid() . '_' . time();
+        return $this->belongsTo(Tenant::class);
     }
 
     /**
-     * Encrypt action data before storing.
+     * Scope to filter by status
      */
-    public function setActionDataAttribute($value): void
+    public function scopeStatus($query, string $status)
     {
-        $this->attributes['action_data'] = Crypt::encryptString(json_encode($value));
+        return $query->where('status', $status);
     }
 
     /**
-     * Decrypt action data when retrieving.
+     * Scope to filter by action type
      */
-    public function getActionDataAttribute($value): array
+    public function scopeActionType($query, string $actionType)
     {
-        return json_decode(Crypt::decryptString($value), true);
+        return $query->where('action_type', $actionType);
     }
 
     /**
-     * Create a new offline action.
+     * Scope to get recent actions
      */
-    public static function createAction(
-        string $tenantId,
-        int $userId,
-        string $actionType,
-        array $actionData,
-        string $deviceId = null,
-        array $metadata = []
-    ): self {
-        return self::create([
-            'action_id' => self::generateActionId(),
-            'tenant_id' => $tenantId,
-            'user_id' => $userId,
-            'action_type' => $actionType,
-            'action_data' => $actionData,
-            'device_id' => $deviceId,
-            'status' => 'pending',
-            'queued_at' => now(),
-            'metadata' => $metadata,
-        ]);
-    }
-
-    /**
-     * Mark the action as processing.
-     */
-    public function markAsProcessing(): void
+    public function scopeRecent($query, int $days = 7)
     {
-        $this->update(['status' => 'processing']);
-    }
-
-    /**
-     * Mark the action as completed.
-     */
-    public function markAsCompleted(): void
-    {
-        $this->update([
-            'status' => 'completed',
-            'processed_at' => now(),
-        ]);
-    }
-
-    /**
-     * Mark the action as failed.
-     */
-    public function markAsFailed(string $errorMessage): void
-    {
-        $this->update([
-            'status' => 'failed',
-            'failed_at' => now(),
-            'error_message' => $errorMessage,
-            'retry_count' => $this->retry_count + 1,
-        ]);
-    }
-
-    /**
-     * Reset the action for retry.
-     */
-    public function resetForRetry(): void
-    {
-        $this->update([
-            'status' => 'pending',
-            'error_message' => null,
-        ]);
-    }
-
-    /**
-     * Get pending actions for processing.
-     */
-    public static function getPendingActions(string $tenantId = null, int $limit = 100): \Illuminate\Database\Eloquent\Collection
-    {
-        $query = self::where('status', 'pending')
-            ->where('queued_at', '<=', now())
-            ->orderBy('queued_at', 'asc');
-
-        if ($tenantId) {
-            $query->where('tenant_id', $tenantId);
-        }
-
-        return $query->limit($limit)->get();
-    }
-
-    /**
-     * Get failed actions that can be retried.
-     */
-    public static function getRetryableActions(string $tenantId = null, int $maxRetries = 3): \Illuminate\Database\Eloquent\Collection
-    {
-        $query = self::where('status', 'failed')
-            ->where('retry_count', '<', $maxRetries)
-            ->where('failed_at', '<=', now()->subMinutes(5)) // Wait 5 minutes before retry
-            ->orderBy('failed_at', 'asc');
-
-        if ($tenantId) {
-            $query->where('tenant_id', $tenantId);
-        }
-
-        return $query->get();
-    }
-
-    /**
-     * Get action statistics for a tenant.
-     */
-    public static function getActionStats(string $tenantId, int $days = 30): array
-    {
-        $startDate = now()->subDays($days);
-        
-        return [
-            'total_actions' => self::where('tenant_id', $tenantId)
-                ->where('queued_at', '>=', $startDate)
-                ->count(),
-            'completed_actions' => self::where('tenant_id', $tenantId)
-                ->where('queued_at', '>=', $startDate)
-                ->where('status', 'completed')
-                ->count(),
-            'failed_actions' => self::where('tenant_id', $tenantId)
-                ->where('queued_at', '>=', $startDate)
-                ->where('status', 'failed')
-                ->count(),
-            'pending_actions' => self::where('tenant_id', $tenantId)
-                ->where('queued_at', '>=', $startDate)
-                ->where('status', 'pending')
-                ->count(),
-        ];
+        return $query->where('created_at', '>=', now()->subDays($days));
     }
 }
