@@ -53,16 +53,15 @@ class StudentView extends Model
     public function forceDelete() {}
     
     /**
-     * Get the student's tenant (through hostel -> campus)
-     * Since students table doesn't have tenant_id, we get it through the hostel relationship
+     * Tenant relationship removed - students table doesn't have tenant_id column
+     * 
+     * In database-per-tenant architecture, students are isolated by their
+     * tenant database, not by a column reference.
+     * 
+     * To get tenant info, you would need to join through: student->hostel->campus->tenant
+     * which is complex for aggregated views.
      */
-    public function tenant()
-    {
-        // Students don't have direct tenant_id in the aggregated view
-        // We would need to join through hostel->campus to get tenant
-        // For now, return null relation to avoid errors
-        return $this->belongsTo(\App\Models\Tenant::class, 'tenant_id')->withDefault();
-    }
+    // public function tenant() - REMOVED to avoid tenant_id column errors
     
     /**
      * Get the student's hostel
