@@ -10,6 +10,7 @@ import {
 } from 'react-native';
 import { useAuthStore } from '../../store/auth.store';
 import { apiService } from '../../services/api.service';
+import { APP_CONFIG } from '../../config/app.config';
 import { GatePass } from '../../types';
 import { format } from 'date-fns';
 import { useOfflineStore } from '../../store/offline.store';
@@ -26,8 +27,8 @@ export const GuardDashboard = ({ navigation }: any) => {
   const fetchDashboardData = async () => {
     try {
       const [activePassesData, recentEntriesData] = await Promise.all([
-        apiService.get<{ data: GatePass[] }>('/gate-passes/active'),
-        apiService.get<{ data: GatePass[] }>('/gate-passes/recent-entries?limit=10'),
+        apiService.get<{ data: GatePass[] }>(`${APP_CONFIG.ENDPOINTS.OUTPASSES}?status=active`),
+        apiService.get<{ data: GatePass[] }>(`${APP_CONFIG.ENDPOINTS.GATE_ENTRIES}?limit=10`),
       ]);
 
       setActiveGatePasses(activePassesData.data);

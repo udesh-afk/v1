@@ -28,10 +28,10 @@ export const RectorDashboard = ({ navigation }: any) => {
   const fetchDashboardData = async () => {
     try {
       const [dashboardData, gatePassesData, complaintsData, noticesData] = await Promise.all([
-        apiService.get<{ data: DashboardStats }>(APP_CONFIG.ENDPOINTS.DASHBOARD),
-        apiService.get<{ data: GatePass[] }>('/gate-passes?limit=5'),
-        apiService.get<{ data: Complaint[] }>('/complaints?limit=5'),
-        apiService.get<{ data: Notice[] }>(APP_CONFIG.ENDPOINTS.NOTICES + '?limit=3'),
+        apiService.get<{ data: DashboardStats }>(APP_CONFIG.ENDPOINTS.RECTOR_DASHBOARD),
+        apiService.get<{ data: GatePass[] }>(`${APP_CONFIG.ENDPOINTS.RECTOR_APPROVALS}?limit=5`),
+        apiService.get<{ data: Complaint[] }>(`${APP_CONFIG.ENDPOINTS.TICKETS}?limit=5`),
+        apiService.get<{ data: Notice[] }>(`${APP_CONFIG.ENDPOINTS.NOTICES}?limit=3`),
       ]);
 
       setStats(dashboardData.data);

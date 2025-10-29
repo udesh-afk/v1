@@ -66,9 +66,9 @@ export const CampusManagerDashboard = ({ navigation }: any) => {
     try {
       const [dashboardData, approvalsData, complaintsData, noticesData] = await Promise.all([
         apiService.get<{ data: DashboardStats }>(APP_CONFIG.ENDPOINTS.DASHBOARD),
-        apiService.get<{ data: GatePass[] }>('/gate-passes/pending'),
-        apiService.get<{ data: Complaint[] }>('/complaints?limit=5'),
-        apiService.get<{ data: Notice[] }>(APP_CONFIG.ENDPOINTS.NOTICES + '?limit=3'),
+        apiService.get<{ data: GatePass[] }>(`${APP_CONFIG.ENDPOINTS.OUTPASSES}?status=pending`),
+        apiService.get<{ data: Complaint[] }>(`${APP_CONFIG.ENDPOINTS.TICKETS}?limit=5`),
+        apiService.get<{ data: Notice[] }>(`${APP_CONFIG.ENDPOINTS.NOTICES}?limit=3`),
       ]);
 
       setStats(dashboardData.data);

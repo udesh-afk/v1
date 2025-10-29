@@ -159,7 +159,7 @@ export const SportsManagerChecklistScreen = ({ navigation }: any) => {
           style: 'default',
           onPress: async () => {
             try {
-              await apiService.post(`/api/v1/admin/checklists/${checklistId}/items/${itemCode}`, {
+              await apiService.post(`/admin/checklists/${checklistId}/items/${itemCode}`, {
                 state: newState,
               });
 
@@ -195,7 +195,7 @@ export const SportsManagerChecklistScreen = ({ navigation }: any) => {
           style: 'default',
           onPress: async () => {
             try {
-              await apiService.post(`/api/v1/admin/checklists/${checklistId}/submit`);
+              await apiService.post(`/admin/checklists/${checklistId}/submit`);
 
               // Update local state
               setChecklists(prev => prev.map(checklist =>

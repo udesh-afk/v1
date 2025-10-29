@@ -31,9 +31,9 @@ export const WardenDashboard = ({ navigation }: any) => {
     try {
       const [dashboardData, approvalsData, complaintsData, requestsData] = await Promise.all([
         apiService.get<{ data: DashboardStats }>(APP_CONFIG.ENDPOINTS.DASHBOARD),
-        apiService.get<{ data: GatePass[] }>('/gate-passes/pending?role=warden'),
-        apiService.get<{ data: Complaint[] }>('/complaints?limit=5'),
-        apiService.get<{ data: Request[] }>(`${APP_CONFIG.ENDPOINTS.WARDEN_REQUESTS}/today?limit=5`),
+        apiService.get<{ data: GatePass[] }>(`${APP_CONFIG.ENDPOINTS.OUTPASSES}?status=pending`),
+        apiService.get<{ data: Complaint[] }>(`${APP_CONFIG.ENDPOINTS.TICKETS}?limit=5`),
+        apiService.get<{ data: Request[] }>(`${APP_CONFIG.ENDPOINTS.WARDEN_REQUESTS}?today=true&limit=5`),
       ]);
 
       setStats(dashboardData.data);

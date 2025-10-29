@@ -38,22 +38,50 @@ export const APP_CONFIG = {
   
   // API Endpoints
   ENDPOINTS: {
+    // Authentication
     SEND_OTP: '/auth/send-otp',
     VERIFY_OTP: '/auth/verify-otp',
     LOGOUT: '/auth/logout',
     PROFILE: '/profile',
+    
+    // Common endpoints
     DASHBOARD: '/dashboard',
-    GATE_PASSES: '/gate-passes',
     ATTENDANCE: '/attendance',
-    COMPLAINTS: '/complaints',
     TICKETS: '/tickets',
     NOTICES: '/notices',
-    SPORTS: '/sports',
-    LAUNDRY: '/laundry',
+    
+    // Gate Pass / OutPass (backend uses 'outpasses')
+    GATE_PASSES: '/gate-passes',  // Student endpoint
+    OUTPASSES: '/outpasses',      // Staff endpoint (backend name)
+    
+    // Complaints (maps to tickets)
+    COMPLAINTS: '/tickets',
+    
+    // Warden-specific endpoints
     WARDEN_ROOMS: '/warden/rooms',
     WARDEN_STUDENTS: '/warden/students',
     WARDEN_REQUESTS: '/warden/requests',
     WARDEN_CHECKLIST: '/warden/checklist',
+    
+    // Gate operations (Guard role)
+    GATE_ENTRIES: '/gate/entries',
+    GATE_IN: '/gate/in',
+    GATE_OUT: '/gate/out',
+    GATE_SCAN: '/gate/scan',
+    
+    // Rector-specific
+    RECTOR_APPROVALS: '/rector/approvals',
+    RECTOR_DASHBOARD: '/rector/dashboard',
+    RECTOR_INCIDENTS: '/rector/incidents',
+    
+    // Admin/Campus Manager
+    ADMIN_CAMPUSES: '/admin/campuses',
+    ADMIN_HOSTELS: '/admin/hostels',
+    ADMIN_ROOMS: '/admin/rooms',
+    
+    // Feature-flagged modules
+    SPORTS: '/sports',
+    LAUNDRY: '/laundry',
   },
   
   // Storage Keys
