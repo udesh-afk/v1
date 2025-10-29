@@ -37,10 +37,8 @@ class StudentViewResource extends Resource
     {
         return $table
             ->columns([
-                Tables\Columns\TextColumn::make('tenant.name')
-                    ->label('Tenant')
-                    ->searchable()
-                    ->sortable(),
+                // Note: Students table doesn't have tenant_id in the aggregated view
+                // Tenant info would need to be joined through hostel->campus
                 Tables\Columns\TextColumn::make('map_student_id')
                     ->label('Student ID')
                     ->searchable()
@@ -75,9 +73,7 @@ class StudentViewResource extends Resource
                     ->toggleable(isToggledHiddenByDefault: true),
             ])
             ->filters([
-                Tables\Filters\SelectFilter::make('tenant_id')
-                    ->label('Tenant')
-                    ->relationship('tenant', 'name'),
+                // Removed tenant filter since students table doesn't have tenant_id
                 Tables\Filters\SelectFilter::make('hostel_id')
                     ->label('Hostel')
                     ->relationship('hostel', 'name')
@@ -86,7 +82,7 @@ class StudentViewResource extends Resource
             ->actions([
                 Tables\Actions\ViewAction::make(),
             ])
-            ->defaultSort('tenant.name');
+            ->defaultSort('created_at', 'desc');
     }
     
     public static function infolist(Infolist $infolist): Infolist
@@ -95,8 +91,7 @@ class StudentViewResource extends Resource
             ->schema([
                 Infolists\Components\Section::make('Student Information')
                     ->schema([
-                        Infolists\Components\TextEntry::make('tenant.name')
-                            ->label('Tenant'),
+                        // Removed tenant field - students table doesn't have tenant_id
                         Infolists\Components\TextEntry::make('map_student_id')
                             ->label('Student ID'),
                         Infolists\Components\TextEntry::make('roll_no')
