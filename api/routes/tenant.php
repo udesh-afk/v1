@@ -52,6 +52,9 @@ Route::middleware([
     require __DIR__.'/modules/attendance_v2.php';
     require __DIR__.'/api/rector.php';
     
+    // Student-facing API routes
+    require __DIR__.'/api/student.php';
+    
     // Admin routes are still available per tenant
     // Each tenant has their own admins in their database
     require __DIR__.'/api/admin.php';
