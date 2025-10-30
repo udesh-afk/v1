@@ -104,6 +104,9 @@ class OtpLogin extends BaseLogin
 
     public function authenticate(): ?LoginResponse
     {
+        if (app()->environment('local') && Auth::guard('web')->check()) {
+            return app(LoginResponse::class);
+        }
         if (!$this->otpSent) {
             $this->sendOtp();
             return null;

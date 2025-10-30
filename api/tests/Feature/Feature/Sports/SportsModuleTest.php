@@ -2,7 +2,6 @@
 
 declare(strict_types=1);
 
-use App\Models\SportsEquipmentLoan;
 use App\Models\SportsEvent;
 use App\Models\SportsEnrollment;
 use App\Models\Student;
@@ -61,30 +60,6 @@ it('enrolls student into sports event', function (): void {
     expect(SportsEnrollment::query()->where('sports_event_id', $event->id)->count())->toBe(1);
 });
 
-it('checks equipment loan lifecycle', function (): void {
-    $context = actAsSportsManager();
-
-    $student = Student::factory()->create(['tenant_id' => $context['tenant']->id]);
-
-    $loanPayload = [
-        'student_id' => $student->id,
-        'item_name' => 'Racquet',
-    ];
-
-    $loanResponse = $this->postJson('/api/v1/sports/equipment', $loanPayload);
-    $loanResponse->assertCreated();
-
-    $loanId = $loanResponse->json('data.id');
-
-    $returnPayload = [
-        'returned_at' => now()->addHour()->toIso8601String(),
-        'condition_notes' => 'Good condition',
-    ];
-
-    $this->postJson("/api/v1/sports/equipment/{$loanId}/return", $returnPayload)->assertAccepted();
-
-    expect(SportsEquipmentLoan::query()->find($loanId)->returned_at)->not()->toBeNull();
-});
 
 it('returns 404 when sports module disabled', function (): void {
     $context = actAsSportsManager();

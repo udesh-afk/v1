@@ -667,7 +667,7 @@ laundry_cycles
 
 ## Sports
 
-**Purpose**: Sports events and equipment management
+**Purpose**: Sports events management
 
 ### Main Routes
 ```php
@@ -676,19 +676,14 @@ POST /api/v1/sports/events                 // Create event
 PUT  /api/v1/sports/events/{event}         // Update event
 POST /api/v1/sports/events/{event}/enroll  // Enroll in event
 POST /api/v1/sports/events/{event}/enrollments/{enrollment}  // Update enrollment
-
-GET  /api/v1/sports/equipment              // List equipment
-POST /api/v1/sports/equipment              // Borrow equipment
-POST /api/v1/sports/equipment/{loan}/return  // Return equipment
 ```
 
 ### Policies & Guards
-- **Policy**: `SportsEventPolicy`, `SportsEquipmentLoanPolicy`
+- **Policy**: `SportsEventPolicy`
 - **Guards**: `view_sports_events`, `enroll_sports_events`
 
 ### Jobs
 - **SportsEventReminderJob**: Sends event reminders
-- **SportsEquipmentReturnReminderJob**: Reminds of equipment returns
 
 ### Data Tables
 ```sql
@@ -714,19 +709,6 @@ sports_enrollments
 ├── enrolled_at (timestamp)
 ├── created_at
 └── updated_at
-
-sports_equipment_loans
-├── id (primary)
-├── tenant_id (foreign)
-├── student_id (foreign)
-├── equipment_name (string)
-├── quantity (integer)
-├── borrowed_at (timestamp)
-├── return_due (timestamp)
-├── returned_at (timestamp, nullable)
-├── status (enum: borrowed, returned, overdue)
-├── created_at
-└── updated_at
 ```
 
 ### Feature Flags
@@ -734,7 +716,6 @@ sports_equipment_loans
 
 ### Side Effects
 - Sends event notifications
-- Tracks equipment loans
 - Generates sports reports
 
 ---

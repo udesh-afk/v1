@@ -1,7 +1,6 @@
 <?php
 
 use App\Http\Controllers\Api\V1\SportsEventController;
-use App\Http\Controllers\Api\V1\SportsEquipmentLoanController;
 use App\Http\Controllers\Api\V1\SportsFacilityController;
 use App\Http\Controllers\Api\V1\FacilityBookingController;
 
@@ -18,19 +17,6 @@ Route::prefix('sports')->middleware(['auth:sanctum'])->group(function () {
     Route::get('/events/{sportsEvent}/enrollments/{enrollment}', [SportsEventController::class, 'showEnrollment']);
     Route::put('/events/{sportsEvent}/enrollments/{enrollment}', [SportsEventController::class, 'updateEnrollment']);
     
-    // Sports Equipment Loans
-    Route::get('/equipment-loans', [SportsEquipmentLoanController::class, 'index']);
-    Route::post('/equipment-loans', [SportsEquipmentLoanController::class, 'store']);
-    Route::get('/equipment-loans/{loan}', [SportsEquipmentLoanController::class, 'show']);
-    Route::put('/equipment-loans/{loan}', [SportsEquipmentLoanController::class, 'update']);
-    Route::delete('/equipment-loans/{loan}', [SportsEquipmentLoanController::class, 'destroy']);
-    
-    // Equipment Loan Actions
-    Route::post('/equipment-loans/{loan}/return', [SportsEquipmentLoanController::class, 'return']);
-    Route::post('/equipment-loans/{loan}/mark-lost', [SportsEquipmentLoanController::class, 'markLost']);
-    Route::post('/equipment-loans/{loan}/mark-damaged', [SportsEquipmentLoanController::class, 'markDamaged']);
-    Route::post('/equipment-loans/{loan}/extend', [SportsEquipmentLoanController::class, 'extend']);
-
     // Sports Facilities
     Route::get('/facilities', [SportsFacilityController::class, 'index']);
     Route::post('/facilities', [SportsFacilityController::class, 'store']);
