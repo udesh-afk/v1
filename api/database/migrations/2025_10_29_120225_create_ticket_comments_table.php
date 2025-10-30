@@ -11,6 +11,9 @@ return new class extends Migration
      */
     public function up(): void
     {
+        if (Schema::hasTable('ticket_comments')) {
+            return;
+        }
         Schema::create('ticket_comments', function (Blueprint $table) {
             $table->id();
             $table->unsignedBigInteger('ticket_id');

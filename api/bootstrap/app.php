@@ -42,7 +42,26 @@ return Application::configure(basePath: dirname(__DIR__))
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
-        //
+        if (app()->environment('local')) {
+            $exceptions->report(function (Throwable $e) {
+                try {
+                    $trace = $e->getTrace();
+                    $top = $trace[0] ?? [];
+                    \Log::error('DEV_EXCEPTION', [
+                        'class' => get_class($e),
+                        'message' => $e->getMessage(),
+                        'file' => $e->getFile(),
+                        'line' => $e->getLine(),
+                        'top' => [
+                            'file' => $top['file'] ?? null,
+                            'line' => $top['line'] ?? null,
+                            'function' => $top['function'] ?? null,
+                            'class' => $top['class'] ?? null,
+                        ],
+                    ]);
+                } catch (Throwable $ignored) {}
+            });
+        }
     })
     ->withProviders([
         AuthServiceProvider::class,

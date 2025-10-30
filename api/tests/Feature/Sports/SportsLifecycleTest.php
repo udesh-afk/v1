@@ -4,10 +4,8 @@ namespace Tests\Feature\Sports;
 
 use App\Enums\SportsEventStatus;
 use App\Enums\SportsEnrollmentStatus;
-use App\Enums\SportsEquipmentLoanStatus;
 use App\Models\SportsEvent;
 use App\Models\SportsEnrollment;
-use App\Models\SportsEquipmentLoan;
 use App\Models\Student;
 use App\Models\User;
 use App\Support\Feature;
@@ -262,102 +260,9 @@ class SportsLifecycleTest extends TestCase
         $this->assertNotNull($enrollment2->attended_at);
     }
 
-    /** @test */
-    public function sports_equipment_loans_lifecycle_works_correctly()
-    {
-        config(['features.sports_module' => true]);
-
-        $loanData = [
-            'student_id' => $this->context['student']->id,
-            'item_name' => 'Basketball',
-            'item_description' => 'Official basketball',
-            'quantity' => 1,
-            'due_at' => now()->addDays(3)->toISOString(),
-            'condition_notes' => 'Good condition',
-        ];
-
-        // Campus manager can create equipment loan
-        $response = $this->actingAs($this->context['campusManager'])
-            ->postJson('/api/v1/sports/equipment-loans', $loanData)
-            ->assertStatus(201);
-
-        $loanId = $response->json('data.id');
-        $loan = SportsEquipmentLoan::find($loanId);
-
-        $this->assertEquals(SportsEquipmentLoanStatus::CHECKED_OUT, $loan->status);
-        $this->assertNotNull($loan->checked_out_at);
-
-        // Campus manager can return equipment
-        $this->actingAs($this->context['sportsCoordinator'])
-            ->postJson("/api/v1/sports/equipment-loans/{$loanId}/return", [
-                'return_condition_notes' => 'Returned in good condition',
-            ])
-            ->assertStatus(202);
-
-        $loan->refresh();
-        $this->assertEquals(SportsEquipmentLoanStatus::RETURNED, $loan->status);
-        $this->assertNotNull($loan->returned_at);
-
-        // Create another loan to test overdue functionality
-        $loan2 = SportsEquipmentLoan::factory()->create([
-            'tenant_id' => $this->context['tenant']->id,
-            'student_id' => $this->context['student']->id,
-            'status' => SportsEquipmentLoanStatus::CHECKED_OUT,
-            'checked_out_at' => now()->subDays(5),
-            'due_at' => now()->subDays(2), // 2 days overdue
-        ]);
-
-        $this->assertTrue($loan2->isOverdue());
-        $this->assertEquals(2, $loan2->getDaysOverdue());
-
-        // Campus manager can mark equipment as lost
-        $this->actingAs($this->context['campusManager'])
-            ->postJson("/api/v1/sports/equipment-loans/{$loan2->id}/mark-lost", [
-                'notes' => 'Equipment not found',
-            ])
-            ->assertStatus(202);
-
-        $loan2->refresh();
-        $this->assertEquals(SportsEquipmentLoanStatus::LOST, $loan2->status);
-    }
 
     /** @test */
-    public function sports_equipment_loan_extension_works_correctly()
-    {
-        config(['features.sports_module' => true]);
-
-        $loan = SportsEquipmentLoan::factory()->create([
-            'tenant_id' => $this->context['tenant']->id,
-            'student_id' => $this->context['student']->id,
-            'status' => SportsEquipmentLoanStatus::CHECKED_OUT,
-            'due_at' => now()->addDays(1),
-        ]);
-
-        $newDueDate = now()->addDays(5);
-
-        $this->actingAs($this->context['sportsCoordinator'])
-            ->postJson("/api/v1/sports/equipment-loans/{$loan->id}/extend", [
-                'new_due_date' => $newDueDate->toISOString(),
-                'reason' => 'Student requested extension',
-            ])
-            ->assertStatus(202);
-
-        $loan->refresh();
-        $this->assertEquals($newDueDate->format('Y-m-d'), $loan->due_at->format('Y-m-d'));
-
-        // Cannot extend inactive loans
-        $loan->status = SportsEquipmentLoanStatus::RETURNED;
-        $loan->save();
-
-        $this->actingAs($this->context['sportsCoordinator'])
-            ->postJson("/api/v1/sports/equipment-loans/{$loan->id}/extend", [
-                'new_due_date' => $newDueDate->toISOString(),
-            ])
-            ->assertStatus(422);
-    }
-
-    /** @test */
-    public function students_can_only_access_their_own_enrollments_and_loans()
+    public function students_can_only_access_their_own_enrollments()
     {
         config(['features.sports_module' => true]);
 
@@ -377,20 +282,14 @@ class SportsLifecycleTest extends TestCase
             'student_id' => $otherStudent->id,
         ]);
 
-        $loan = SportsEquipmentLoan::factory()->create([
-            'tenant_id' => $this->context['tenant']->id,
-            'student_id' => $otherStudent->id,
-        ]);
+        // Equipment loans removed in project
 
         // Student cannot view other student's enrollment
         $this->actingAs($this->context['studentUser'])
             ->getJson("/api/v1/sports/events/{$event->id}/enrollments/{$enrollment->id}")
             ->assertStatus(403);
 
-        // Student cannot view other student's loan
-        $this->actingAs($this->context['studentUser'])
-            ->getJson("/api/v1/sports/equipment-loans/{$loan->id}")
-            ->assertStatus(403);
+        // Equipment loans removed in project
 
         // But student can view their own enrollments and loans
         $ownEnrollment = SportsEnrollment::factory()->create([
@@ -399,18 +298,13 @@ class SportsLifecycleTest extends TestCase
             'student_id' => $this->context['student']->id,
         ]);
 
-        $ownLoan = SportsEquipmentLoan::factory()->create([
-            'tenant_id' => $this->context['tenant']->id,
-            'student_id' => $this->context['student']->id,
-        ]);
+        // Equipment loans removed in project
 
         $this->actingAs($this->context['studentUser'])
             ->getJson("/api/v1/sports/events/{$event->id}/enrollments/{$ownEnrollment->id}")
             ->assertStatus(200);
 
-        $this->actingAs($this->context['studentUser'])
-            ->getJson("/api/v1/sports/equipment-loans/{$ownLoan->id}")
-            ->assertStatus(200);
+        // Equipment loans removed in project
     }
 
     /** @test */

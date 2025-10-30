@@ -17,7 +17,7 @@ class Ticket extends Model
     use HasFactory, SoftDeletes;
 
     protected $fillable = [
-        'tenant_id',
+        // In tenant DB, no tenant_id column by design (isolation by connection)
         'hostel_id',
         'category',
         'priority',

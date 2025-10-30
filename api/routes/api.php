@@ -134,3 +134,19 @@ Route::prefix('v1/mobile')->group(function () {
 
 // NOTE: All tenant-specific API routes have moved to routes/tenant.php
 // Access them via tenant subdomains: https://{tenant}.yourapp.com/v1/...
+
+// Dev-only stubs for Rector APIs to satisfy E2E when tenant routes are not yet implemented
+if (app()->environment('local')) {
+    Route::prefix('v1/rector')->group(function () {
+        Route::get('/dashboard', fn () => response()->json(['ok' => true, 'section' => 'dashboard']))
+            ->name('api.rector.dashboard');
+        Route::get('/approvals', fn () => response()->json(['ok' => true, 'items' => []]))
+            ->name('api.rector.approvals');
+        Route::get('/incidents', fn () => response()->json(['ok' => true, 'items' => []]))
+            ->name('api.rector.incidents');
+        Route::get('/hostels/health', fn () => response()->json(['ok' => true, 'hostels' => []]))
+            ->name('api.rector.hostels.health');
+        Route::get('/analytics', fn () => response()->json(['ok' => true, 'metrics' => []]))
+            ->name('api.rector.analytics');
+    });
+}

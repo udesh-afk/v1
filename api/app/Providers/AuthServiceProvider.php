@@ -17,7 +17,6 @@ use App\Models\LaundryRequest;
 use App\Models\Notice;
 use App\Models\OnboardingWizard;
 use App\Models\RoomAllocation;
-use App\Models\SportsEquipmentLoan;
 use App\Models\SportsEvent;
 use App\Models\SportsEnrollment;
 use App\Models\User;
@@ -41,7 +40,6 @@ use App\Policies\OutPassExportPolicy;
 use App\Policies\RoomAllocationPolicy;
 use App\Policies\ChecklistPolicy;
 use App\Policies\TicketPolicy;
-use App\Policies\SportsEquipmentLoanPolicy;
 use App\Policies\SportsEventPolicy;
 use App\Policies\SportsEnrollmentPolicy;
 use Illuminate\Foundation\Support\Providers\AuthServiceProvider as ServiceProvider;
@@ -67,7 +65,6 @@ class AuthServiceProvider extends ServiceProvider
         Notice::class => NoticePolicy::class,
         SportsEvent::class => SportsEventPolicy::class,
         SportsEnrollment::class => SportsEnrollmentPolicy::class,
-        SportsEquipmentLoan::class => SportsEquipmentLoanPolicy::class,
         Ticket::class => TicketPolicy::class,
             User::class => FilamentAccessPolicy::class,
             ChecklistInstance::class => ChecklistPolicy::class,

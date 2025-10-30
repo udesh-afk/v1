@@ -14,10 +14,22 @@ class Dashboard extends BaseDashboard
 
     public function getWidgets(): array
     {
-        return [
-            AccountWidget::class,
-            CollegeMgmtStatsOverview::class,
-        ];
+        try {
+            return [
+                AccountWidget::class,
+                CollegeMgmtStatsOverview::class,
+            ];
+        } catch (\Throwable $e) {
+            if (app()->environment('local')) {
+                \Log::error('COLLEGE_DASHBOARD_ERR', [
+                    'class' => get_class($e),
+                    'message' => $e->getMessage(),
+                    'file' => $e->getFile(),
+                    'line' => $e->getLine(),
+                ]);
+            }
+            throw $e;
+        }
     }
 
     public function getColumns(): int | string | array

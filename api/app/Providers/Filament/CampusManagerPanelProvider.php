@@ -22,12 +22,15 @@ use Illuminate\Session\Middleware\StartSession;
 use Illuminate\View\Middleware\ShareErrorsFromSession;
 use Stancl\Tenancy\Middleware\InitializeTenancyByDomain;
 use Stancl\Tenancy\Middleware\PreventAccessFromCentralDomains;
+use App\Http\Middleware\DevInitializeTenancyFromSession;
+use App\Http\Middleware\DevExposeException;
 
 class CampusManagerPanelProvider extends PanelProvider
 {
     public function panel(Panel $panel): Panel
     {
-        return $panel
+        try {
+            return $panel
             ->id('campus-manager')
             ->path('campus-manager')
             ->authGuard('web') // Use web guard that queries central database
@@ -39,7 +42,7 @@ class CampusManagerPanelProvider extends PanelProvider
             ->favicon(asset('images/map-logo.svg'))
             ->sidebarCollapsibleOnDesktop() // Match Super Admin panel
             ->colors([
-                'primary' => Color::hex('#FF6B35'),  // Match Super Admin - Dark Orange
+                'primary' => Color::hex('#1E56D9'),
             ])
             ->discoverResources(in: app_path('Filament/CampusManager/Resources'), for: 'App\\Filament\\CampusManager\\Resources')
             ->discoverPages(in: app_path('Filament/CampusManager/Pages'), for: 'App\\Filament\\CampusManager\\Pages')
@@ -53,10 +56,12 @@ class CampusManagerPanelProvider extends PanelProvider
             ])
             ->tenant(true)
             ->middleware([
+                DevExposeException::class,
                 EncryptCookies::class,
                 AddQueuedCookiesToResponse::class,
                 StartSession::class,
-                InitializeTenancyByDomain::class, // Re-enabled for proper tenant isolation
+                DevInitializeTenancyFromSession::class,
+                ...(app()->environment('local') ? [] : [InitializeTenancyByDomain::class]),
                 AuthenticateSession::class,
                 ShareErrorsFromSession::class,
                 VerifyCsrfToken::class,
@@ -68,5 +73,16 @@ class CampusManagerPanelProvider extends PanelProvider
                 Authenticate::class,
             ]);
             // ->login() removed - already configured on line 34 with OtpLogin::class
+        } catch (\Throwable $e) {
+            if (app()->environment('local')) {
+                \Log::error('CM_PANEL_BOOT_ERR', [
+                    'class' => get_class($e),
+                    'message' => $e->getMessage(),
+                    'file' => $e->getFile(),
+                    'line' => $e->getLine(),
+                ]);
+            }
+            throw $e;
+        }
     }
 }
