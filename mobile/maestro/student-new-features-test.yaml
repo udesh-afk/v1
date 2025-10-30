@@ -4,13 +4,13 @@ appId: com.mapmars.hmsstudent
 # Focused test on the 4 new features: Notices, Payment, Sports, Laundry
 
 - launchApp
-- assertVisible: "Login"
+- assertVisible: "Phone Number"
 
 # Login
-- inputText: "9876543210"
+- inputText: "9999999999"
 - tapOn: "Send OTP"
 - inputText: "123456"
-- tapOn: "Login"
+- tapOn: "Verify & Login"
 
 # Wait for dashboard
 - assertVisible: "Quick Actions"

@@ -4,13 +4,13 @@ appId: com.mapmars.hmsstudent
 # Quick test to verify basic functionality
 
 - launchApp
-- assertVisible: "Login"
+- assertVisible: "Phone Number"
 
 # Quick login
-- inputText: "9876543210"
+- inputText: "9999999999"
 - tapOn: "Send OTP"
 - inputText: "123456"
-- tapOn: "Login"
+- tapOn: "Verify & Login"
 
 # Verify dashboard loads
 - assertVisible: "Hello,"
