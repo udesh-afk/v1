@@ -14,7 +14,13 @@ class AttendanceSessionPolicy
 
     public function view(User $user, AttendanceSession $session): bool
     {
-        return $user->tenant_id === $session->tenant_id && $this->viewAny($user);
+        $attrs = $session->getAttributes() ?? [];
+        if (array_key_exists('tenant_id', $attrs)) {
+            if ((string) $user->tenant_id !== (string) $session->tenant_id) {
+                return false;
+            }
+        }
+        return $this->viewAny($user);
     }
 
     public function create(User $user): bool
@@ -24,6 +30,12 @@ class AttendanceSessionPolicy
 
     public function update(User $user, AttendanceSession $session): bool
     {
-        return $user->tenant_id === $session->tenant_id && $user->hasAnyRole(['Campus Manager', 'Rector', 'Guard']);
+        $attrs = $session->getAttributes() ?? [];
+        if (array_key_exists('tenant_id', $attrs)) {
+            if ((string) $user->tenant_id !== (string) $session->tenant_id) {
+                return false;
+            }
+        }
+        return $user->hasAnyRole(['Campus Manager', 'Rector', 'Guard']);
     }
 }

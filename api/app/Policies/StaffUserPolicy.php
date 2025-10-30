@@ -21,8 +21,13 @@ class StaffUserPolicy
      */
     public function view(User $user, StaffUser $staffUser): bool
     {
+        $attrs = $staffUser->getAttributes() ?? [];
+        if (array_key_exists('tenant_id', $attrs)) {
+            if ((string) $staffUser->tenant_id !== (string) $user->tenant_id) {
+                return false;
+            }
+        }
         return $user->hasRole('Super Admin') && 
-               $staffUser->tenant_id === $user->tenant_id &&
                config('features.super_admin_staff_mgmt', false);
     }
 
@@ -40,8 +45,13 @@ class StaffUserPolicy
      */
     public function update(User $user, StaffUser $staffUser): bool
     {
+        $attrs = $staffUser->getAttributes() ?? [];
+        if (array_key_exists('tenant_id', $attrs)) {
+            if ((string) $staffUser->tenant_id !== (string) $user->tenant_id) {
+                return false;
+            }
+        }
         return $user->hasRole('Super Admin') && 
-               $staffUser->tenant_id === $user->tenant_id &&
                config('features.super_admin_staff_mgmt', false);
     }
 
@@ -50,8 +60,13 @@ class StaffUserPolicy
      */
     public function delete(User $user, StaffUser $staffUser): bool
     {
+        $attrs = $staffUser->getAttributes() ?? [];
+        if (array_key_exists('tenant_id', $attrs)) {
+            if ((string) $staffUser->tenant_id !== (string) $user->tenant_id) {
+                return false;
+            }
+        }
         return $user->hasRole('Super Admin') && 
-               $staffUser->tenant_id === $user->tenant_id &&
                config('features.super_admin_staff_mgmt', false);
     }
 

@@ -18,9 +18,13 @@ class TicketPolicy
 
     public function view(User $user, Ticket $ticket): bool
     {
-        // Must be in same tenant
-        if ($user->tenant_id !== $ticket->tenant_id) {
-            return false;
+        // In DB-per-tenant mode, isolation is by connection. Only enforce equality
+        // if the underlying table actually has a tenant_id column (e.g., central tables).
+        $attrs = $ticket->getAttributes() ?? [];
+        if (array_key_exists('tenant_id', $attrs)) {
+            if ((string) $user->tenant_id !== (string) $ticket->tenant_id) {
+                return false;
+            }
         }
 
         // Students can view their own tickets
@@ -49,8 +53,8 @@ class TicketPolicy
 
     public function update(User $user, Ticket $ticket): bool
     {
-        // Must be in same tenant
-        if ($user->tenant_id !== $ticket->tenant_id) {
+        // Delegate tenant scoping to view()
+        if (! $this->view($user, $ticket)) {
             return false;
         }
 
@@ -74,8 +78,8 @@ class TicketPolicy
 
     public function delete(User $user, Ticket $ticket): bool
     {
-        // Only Campus Manager can delete tickets
-        return $user->hasRole('CampusManager') && $user->tenant_id === $ticket->tenant_id;
+        // Only Campus Manager can delete tickets; tenant constraint handled by view()
+        return $user->hasRole('CampusManager') && $this->view($user, $ticket);
     }
 
     public function comment(User $user, Ticket $ticket): bool
@@ -96,8 +100,7 @@ class TicketPolicy
 
     public function assign(User $user, Ticket $ticket): bool
     {
-        // Must be in same tenant
-        if ($user->tenant_id !== $ticket->tenant_id) {
+        if (! $this->view($user, $ticket)) {
             return false;
         }
 
@@ -116,8 +119,7 @@ class TicketPolicy
 
     public function transition(User $user, Ticket $ticket): bool
     {
-        // Must be in same tenant
-        if ($user->tenant_id !== $ticket->tenant_id) {
+        if (! $this->view($user, $ticket)) {
             return false;
         }
 
@@ -136,8 +138,7 @@ class TicketPolicy
 
     public function close(User $user, Ticket $ticket): bool
     {
-        // Must be in same tenant
-        if ($user->tenant_id !== $ticket->tenant_id) {
+        if (! $this->view($user, $ticket)) {
             return false;
         }
 
@@ -147,9 +148,12 @@ class TicketPolicy
 
     public function reopen(User $user, Ticket $ticket): bool
     {
-        // Must be in same tenant
-        if ($user->tenant_id !== $ticket->tenant_id) {
-            return false;
+        // Enforce tenant equality only if model actually has tenant_id
+        $attrs = $ticket->getAttributes() ?? [];
+        if (array_key_exists('tenant_id', $attrs)) {
+            if ((string) $user->tenant_id !== (string) $ticket->tenant_id) {
+                return false;
+            }
         }
 
         // Campus Manager can reopen any ticket

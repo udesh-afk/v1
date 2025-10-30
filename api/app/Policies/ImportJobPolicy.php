@@ -16,8 +16,15 @@ class ImportJobPolicy
 
     public function update(User $user, ImportJob $job): bool
     {
-        return $user->tenant_id !== null
-            && $user->tenant_id === $job->tenant_id
-            && $user->hasRole('Campus Manager');
+        if ($user->tenant_id === null) {
+            return false;
+        }
+        $attrs = $job->getAttributes() ?? [];
+        if (array_key_exists('tenant_id', $attrs)) {
+            if ((string) $user->tenant_id !== (string) $job->tenant_id) {
+                return false;
+            }
+        }
+        return $user->hasRole('Campus Manager');
     }
 }

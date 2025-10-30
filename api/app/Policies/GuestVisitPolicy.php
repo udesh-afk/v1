@@ -17,8 +17,11 @@ class GuestVisitPolicy
 
     public function view(User $user, GuestVisit $guestVisit): bool
     {
-        if ($user->tenant_id !== $guestVisit->tenant_id) {
-            return false;
+        $attrs = $guestVisit->getAttributes() ?? [];
+        if (array_key_exists('tenant_id', $attrs)) {
+            if ((string) $user->tenant_id !== (string) $guestVisit->tenant_id) {
+                return false;
+            }
         }
 
         if ($user->hasAnyRole(['Campus Manager', 'Super Admin', 'Rector'])) {
