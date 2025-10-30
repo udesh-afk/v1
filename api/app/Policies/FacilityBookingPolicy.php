@@ -19,7 +19,13 @@ class FacilityBookingPolicy
 
     public function view(User $user, FacilityBooking $booking): bool
     {
-        return $user->tenant_id === $booking->tenant_id && $this->viewAny($user);
+        $attrs = $booking->getAttributes() ?? [];
+        if (array_key_exists('tenant_id', $attrs)) {
+            if ((string) $user->tenant_id !== (string) $booking->tenant_id) {
+                return false;
+            }
+        }
+        return $this->viewAny($user);
     }
 
     public function create(User $user): bool

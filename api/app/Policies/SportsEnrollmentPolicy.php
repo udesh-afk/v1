@@ -19,7 +19,13 @@ class SportsEnrollmentPolicy
 
     public function view(User $user, SportsEnrollment $enrollment): bool
     {
-        return $user->tenant_id === $enrollment->tenant_id && (
+        $attrs = $enrollment->getAttributes() ?? [];
+        if (array_key_exists('tenant_id', $attrs)) {
+            if ((string) $user->tenant_id !== (string) $enrollment->tenant_id) {
+                return false;
+            }
+        }
+        return (
             $user->hasAnyRole([Roles::CAMPUS_MANAGER, Roles::SPORTS_MANAGER]) ||
             ($user->hasRole(Roles::STUDENT) && $user->student?->id === $enrollment->student_id)
         );
@@ -32,7 +38,13 @@ class SportsEnrollmentPolicy
 
     public function update(User $user, SportsEnrollment $enrollment): bool
     {
-        return $user->tenant_id === $enrollment->tenant_id && (
+        $attrs = $enrollment->getAttributes() ?? [];
+        if (array_key_exists('tenant_id', $attrs)) {
+            if ((string) $user->tenant_id !== (string) $enrollment->tenant_id) {
+                return false;
+            }
+        }
+        return (
             $user->hasAnyRole([Roles::CAMPUS_MANAGER, Roles::SPORTS_MANAGER]) ||
             ($user->hasRole(Roles::STUDENT) && $user->student?->id === $enrollment->student_id && $enrollment->isActive())
         );
@@ -40,7 +52,13 @@ class SportsEnrollmentPolicy
 
     public function delete(User $user, SportsEnrollment $enrollment): bool
     {
-        return $user->tenant_id === $enrollment->tenant_id && (
+        $attrs = $enrollment->getAttributes() ?? [];
+        if (array_key_exists('tenant_id', $attrs)) {
+            if ((string) $user->tenant_id !== (string) $enrollment->tenant_id) {
+                return false;
+            }
+        }
+        return (
             $user->hasAnyRole([Roles::CAMPUS_MANAGER, Roles::SPORTS_MANAGER]) ||
             ($user->hasRole(Roles::STUDENT) && $user->student?->id === $enrollment->student_id && $enrollment->isActive())
         );
@@ -48,7 +66,13 @@ class SportsEnrollmentPolicy
 
     public function cancel(User $user, SportsEnrollment $enrollment): bool
     {
-        return $user->tenant_id === $enrollment->tenant_id && (
+        $attrs = $enrollment->getAttributes() ?? [];
+        if (array_key_exists('tenant_id', $attrs)) {
+            if ((string) $user->tenant_id !== (string) $enrollment->tenant_id) {
+                return false;
+            }
+        }
+        return (
             $user->hasAnyRole([Roles::CAMPUS_MANAGER, Roles::SPORTS_MANAGER]) ||
             ($user->hasRole(Roles::STUDENT) && $user->student?->id === $enrollment->student_id && $enrollment->isActive())
         );
@@ -56,7 +80,13 @@ class SportsEnrollmentPolicy
 
     public function markAttended(User $user, SportsEnrollment $enrollment): bool
     {
-        return $user->tenant_id === $enrollment->tenant_id && $user->hasAnyRole([
+        $attrs = $enrollment->getAttributes() ?? [];
+        if (array_key_exists('tenant_id', $attrs)) {
+            if ((string) $user->tenant_id !== (string) $enrollment->tenant_id) {
+                return false;
+            }
+        }
+        return $user->hasAnyRole([
             Roles::CAMPUS_MANAGER,
             Roles::SPORTS_MANAGER,
         ]);
@@ -64,7 +94,13 @@ class SportsEnrollmentPolicy
 
     public function markNoShow(User $user, SportsEnrollment $enrollment): bool
     {
-        return $user->tenant_id === $enrollment->tenant_id && $user->hasAnyRole([
+        $attrs = $enrollment->getAttributes() ?? [];
+        if (array_key_exists('tenant_id', $attrs)) {
+            if ((string) $user->tenant_id !== (string) $enrollment->tenant_id) {
+                return false;
+            }
+        }
+        return $user->hasAnyRole([
             Roles::CAMPUS_MANAGER,
             Roles::SPORTS_MANAGER,
         ]);

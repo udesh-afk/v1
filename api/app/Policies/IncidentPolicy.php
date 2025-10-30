@@ -15,9 +15,12 @@ class IncidentPolicy
 
     public function view(User $user, Incident $incident): bool
     {
-        // Must be in same tenant
-        if ($user->tenant_id !== $incident->tenant_id) {
-            return false;
+        // Must be in same tenant (only if model has tenant_id)
+        $attrs = $incident->getAttributes() ?? [];
+        if (array_key_exists('tenant_id', $attrs)) {
+            if ((string) $user->tenant_id !== (string) $incident->tenant_id) {
+                return false;
+            }
         }
 
         // Warden can view incidents in their hostels

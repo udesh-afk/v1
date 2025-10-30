@@ -19,7 +19,13 @@ class SportsEquipmentLoanPolicy
 
     public function view(User $user, SportsEquipmentLoan $loan): bool
     {
-        return $user->tenant_id === $loan->tenant_id && (
+        $attrs = $loan->getAttributes() ?? [];
+        if (array_key_exists('tenant_id', $attrs)) {
+            if ((string) $user->tenant_id !== (string) $loan->tenant_id) {
+                return false;
+            }
+        }
+        return (
             $user->hasAnyRole([Roles::CAMPUS_MANAGER, Roles::SPORTS_MANAGER]) ||
             ($user->hasRole(Roles::STUDENT) && $user->student?->id === $loan->student_id)
         );

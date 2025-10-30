@@ -19,7 +19,13 @@ class SportsFacilityPolicy
 
     public function view(User $user, SportsFacility $facility): bool
     {
-        return $user->tenant_id === $facility->tenant_id && $this->viewAny($user);
+        $attrs = $facility->getAttributes() ?? [];
+        if (array_key_exists('tenant_id', $attrs)) {
+            if ((string) $user->tenant_id !== (string) $facility->tenant_id) {
+                return false;
+            }
+        }
+        return $this->viewAny($user);
     }
 
     public function create(User $user): bool

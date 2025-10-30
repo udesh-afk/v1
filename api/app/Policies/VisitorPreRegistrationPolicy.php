@@ -14,9 +14,12 @@ class VisitorPreRegistrationPolicy
 
     public function view(User $user, VisitorPreRegistration $preRegistration): bool
     {
-        // Must be in same tenant
-        if ($user->tenant_id !== $preRegistration->tenant_id) {
-            return false;
+        // Must be in same tenant (if model has tenant_id)
+        $attrs = $preRegistration->getAttributes() ?? [];
+        if (array_key_exists('tenant_id', $attrs)) {
+            if ((string) $user->tenant_id !== (string) $preRegistration->tenant_id) {
+                return false;
+            }
         }
 
         // Students can view their own pre-registrations

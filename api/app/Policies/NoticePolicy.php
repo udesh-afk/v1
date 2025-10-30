@@ -14,7 +14,13 @@ class NoticePolicy
 
     public function view(User $user, Notice $notice): bool
     {
-        return $user->tenant_id === $notice->tenant_id && $this->viewAny($user);
+        $attrs = $notice->getAttributes() ?? [];
+        if (array_key_exists('tenant_id', $attrs)) {
+            if ((string) $user->tenant_id !== (string) $notice->tenant_id) {
+                return false;
+            }
+        }
+        return $this->viewAny($user);
     }
 
     public function create(User $user): bool
@@ -24,7 +30,13 @@ class NoticePolicy
 
     public function update(User $user, Notice $notice): bool
     {
-        return $user->tenant_id === $notice->tenant_id && $this->viewAny($user);
+        $attrs = $notice->getAttributes() ?? [];
+        if (array_key_exists('tenant_id', $attrs)) {
+            if ((string) $user->tenant_id !== (string) $notice->tenant_id) {
+                return false;
+            }
+        }
+        return $this->viewAny($user);
     }
 
     public function delete(User $user, Notice $notice): bool
