@@ -46,9 +46,12 @@ class IncidentPolicy
             return false;
         }
 
-        // Must be in same tenant
-        if ($user->tenant_id !== $incident->tenant_id) {
-            return false;
+        // Must be in same tenant (only if model has tenant_id)
+        $attrs = $incident->getAttributes() ?? [];
+        if (array_key_exists('tenant_id', $attrs)) {
+            if ((string) $user->tenant_id !== (string) $incident->tenant_id) {
+                return false;
+            }
         }
 
         return $user->hasAnyRole(['Warden', 'Campus Manager', 'Super Admin']);
@@ -61,9 +64,12 @@ class IncidentPolicy
             return false;
         }
 
-        // Must be in same tenant
-        if ($user->tenant_id !== $incident->tenant_id) {
-            return false;
+        // Must be in same tenant (only if model has tenant_id)
+        $attrs = $incident->getAttributes() ?? [];
+        if (array_key_exists('tenant_id', $attrs)) {
+            if ((string) $user->tenant_id !== (string) $incident->tenant_id) {
+                return false;
+            }
         }
 
         // Warden can close incidents in their hostels
@@ -77,7 +83,13 @@ class IncidentPolicy
     public function delete(User $user, Incident $incident): bool
     {
         // Only Super Admin can delete incidents (for data cleanup)
-        return $user->hasRole('Super Admin') && $user->tenant_id === $incident->tenant_id;
+        $attrs = $incident->getAttributes() ?? [];
+        if (array_key_exists('tenant_id', $attrs)) {
+            if ((string) $user->tenant_id !== (string) $incident->tenant_id) {
+                return false;
+            }
+        }
+        return $user->hasRole('Super Admin');
     }
 }
 

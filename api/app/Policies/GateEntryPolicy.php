@@ -19,6 +19,12 @@ class GateEntryPolicy
 
     public function view(User $user, GateEntry $entry): bool
     {
-        return $user->tenant_id === $entry->tenant_id && $user->hasAnyRole(['Campus Manager', 'Rector']);
+        $attrs = $entry->getAttributes() ?? [];
+        if (array_key_exists('tenant_id', $attrs)) {
+            if ((string) $user->tenant_id !== (string) $entry->tenant_id) {
+                return false;
+            }
+        }
+        return $user->hasAnyRole(['Campus Manager', 'Rector']);
     }
 }

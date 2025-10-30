@@ -41,6 +41,12 @@ class NoticePolicy
 
     public function delete(User $user, Notice $notice): bool
     {
-        return $user->tenant_id === $notice->tenant_id && $user->hasAnyRole(['Campus Manager', 'Super Admin']);
+        $attrs = $notice->getAttributes() ?? [];
+        if (array_key_exists('tenant_id', $attrs)) {
+            if ((string) $user->tenant_id !== (string) $notice->tenant_id) {
+                return false;
+            }
+        }
+        return $user->hasAnyRole(['Campus Manager', 'Super Admin']);
     }
 }

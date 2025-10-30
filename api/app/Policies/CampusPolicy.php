@@ -15,6 +15,10 @@ class CampusPolicy
 
     public function view(User $user, Campus $campus): bool
     {
-        return $user->tenant_id === $campus->tenant_id;
+        $attrs = $campus->getAttributes() ?? [];
+        if (array_key_exists('tenant_id', $attrs)) {
+            return (string) $user->tenant_id === (string) $campus->tenant_id;
+        }
+        return true;
     }
 }

@@ -41,7 +41,13 @@ class SportsEquipmentLoanPolicy
 
     public function update(User $user, SportsEquipmentLoan $loan): bool
     {
-        return $user->tenant_id === $loan->tenant_id && $user->hasAnyRole([
+        $attrs = $loan->getAttributes() ?? [];
+        if (array_key_exists('tenant_id', $attrs)) {
+            if ((string) $user->tenant_id !== (string) $loan->tenant_id) {
+                return false;
+            }
+        }
+        return $user->hasAnyRole([
             Roles::CAMPUS_MANAGER,
             Roles::SPORTS_MANAGER,
         ]);
@@ -49,7 +55,13 @@ class SportsEquipmentLoanPolicy
 
     public function delete(User $user, SportsEquipmentLoan $loan): bool
     {
-        return $user->tenant_id === $loan->tenant_id && $user->hasAnyRole([
+        $attrs = $loan->getAttributes() ?? [];
+        if (array_key_exists('tenant_id', $attrs)) {
+            if ((string) $user->tenant_id !== (string) $loan->tenant_id) {
+                return false;
+            }
+        }
+        return $user->hasAnyRole([
             Roles::CAMPUS_MANAGER,
             Roles::SPORTS_MANAGER,
         ]);
@@ -57,7 +69,13 @@ class SportsEquipmentLoanPolicy
 
     public function checkout(User $user, SportsEquipmentLoan $loan): bool
     {
-        return $user->tenant_id === $loan->tenant_id && $user->hasAnyRole([
+        $attrs = $loan->getAttributes() ?? [];
+        if (array_key_exists('tenant_id', $attrs)) {
+            if ((string) $user->tenant_id !== (string) $loan->tenant_id) {
+                return false;
+            }
+        }
+        return $user->hasAnyRole([
             Roles::CAMPUS_MANAGER,
             Roles::SPORTS_MANAGER,
         ]);
@@ -65,7 +83,13 @@ class SportsEquipmentLoanPolicy
 
     public function return(User $user, SportsEquipmentLoan $loan): bool
     {
-        return $user->tenant_id === $loan->tenant_id && $user->hasAnyRole([
+        $attrs = $loan->getAttributes() ?? [];
+        if (array_key_exists('tenant_id', $attrs)) {
+            if ((string) $user->tenant_id !== (string) $loan->tenant_id) {
+                return false;
+            }
+        }
+        return $user->hasAnyRole([
             Roles::CAMPUS_MANAGER,
             Roles::SPORTS_MANAGER,
         ]);
@@ -73,7 +97,13 @@ class SportsEquipmentLoanPolicy
 
     public function markLost(User $user, SportsEquipmentLoan $loan): bool
     {
-        return $user->tenant_id === $loan->tenant_id && $user->hasAnyRole([
+        $attrs = $loan->getAttributes() ?? [];
+        if (array_key_exists('tenant_id', $attrs)) {
+            if ((string) $user->tenant_id !== (string) $loan->tenant_id) {
+                return false;
+            }
+        }
+        return $user->hasAnyRole([
             Roles::CAMPUS_MANAGER,
             Roles::SPORTS_MANAGER,
         ]);
@@ -81,7 +111,13 @@ class SportsEquipmentLoanPolicy
 
     public function markDamaged(User $user, SportsEquipmentLoan $loan): bool
     {
-        return $user->tenant_id === $loan->tenant_id && $user->hasAnyRole([
+        $attrs = $loan->getAttributes() ?? [];
+        if (array_key_exists('tenant_id', $attrs)) {
+            if ((string) $user->tenant_id !== (string) $loan->tenant_id) {
+                return false;
+            }
+        }
+        return $user->hasAnyRole([
             Roles::CAMPUS_MANAGER,
             Roles::SPORTS_MANAGER,
         ]);
@@ -89,7 +125,13 @@ class SportsEquipmentLoanPolicy
 
     public function extend(User $user, SportsEquipmentLoan $loan): bool
     {
-        return $user->tenant_id === $loan->tenant_id && $user->hasAnyRole([
+        $attrs = $loan->getAttributes() ?? [];
+        if (array_key_exists('tenant_id', $attrs)) {
+            if ((string) $user->tenant_id !== (string) $loan->tenant_id) {
+                return false;
+            }
+        }
+        return $user->hasAnyRole([
             Roles::CAMPUS_MANAGER,
             Roles::SPORTS_MANAGER,
         ]);

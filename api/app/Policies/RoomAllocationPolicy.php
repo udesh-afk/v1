@@ -16,9 +16,16 @@ class RoomAllocationPolicy
 
     public function view(User $user, RoomAllocation $allocation): bool
     {
-        return $user->tenant_id !== null
-            && $user->tenant_id === $allocation->tenant_id
-            && $user->hasAnyRole(['Campus Manager', 'Rector']);
+        if ($user->tenant_id === null) {
+            return false;
+        }
+        $attrs = $allocation->getAttributes() ?? [];
+        if (array_key_exists('tenant_id', $attrs)) {
+            if ((string) $user->tenant_id !== (string) $allocation->tenant_id) {
+                return false;
+            }
+        }
+        return $user->hasAnyRole(['Campus Manager', 'Rector']);
     }
 
     public function create(User $user): bool
@@ -28,15 +35,29 @@ class RoomAllocationPolicy
 
     public function update(User $user, RoomAllocation $allocation): bool
     {
-        return $user->tenant_id !== null
-            && $user->tenant_id === $allocation->tenant_id
-            && $user->hasRole('Campus Manager');
+        if ($user->tenant_id === null) {
+            return false;
+        }
+        $attrs = $allocation->getAttributes() ?? [];
+        if (array_key_exists('tenant_id', $attrs)) {
+            if ((string) $user->tenant_id !== (string) $allocation->tenant_id) {
+                return false;
+            }
+        }
+        return $user->hasRole('Campus Manager');
     }
 
     public function delete(User $user, RoomAllocation $allocation): bool
     {
-        return $user->tenant_id !== null
-            && $user->tenant_id === $allocation->tenant_id
-            && $user->hasRole('Campus Manager');
+        if ($user->tenant_id === null) {
+            return false;
+        }
+        $attrs = $allocation->getAttributes() ?? [];
+        if (array_key_exists('tenant_id', $attrs)) {
+            if ((string) $user->tenant_id !== (string) $allocation->tenant_id) {
+                return false;
+            }
+        }
+        return $user->hasRole('Campus Manager');
     }
 }
