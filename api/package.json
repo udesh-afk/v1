@@ -6,7 +6,8 @@
         "build": "vite build",
         "dev": "vite",
         "e2e": "playwright test",
-        "e2e:ui": "playwright test --ui"
+        "e2e:ui": "playwright test --ui",
+        "e2e:all": "playwright test tests/e2e/admin-pages-smoke-test.spec.ts tests/e2e/onboarding-wizard.spec.ts tests/e2e/rector-uat-test.spec.ts tests/e2e/smoke.spec.ts"
     },
     "devDependencies": {
         "@playwright/test": "^1.55.1",
