@@ -6,6 +6,8 @@
 [![Filament](https://img.shields.io/badge/Filament-3.x-orange.svg)](https://filamentphp.com/)
 [![License](https://img.shields.io/badge/License-Proprietary-red.svg)]()
 
+> v1.3 status: Demo-ready, UAT tag `v1.3-uat` published. See `PROJECT_STATUS.md` for detailed module coverage and `api_spec_v_1_1.md` for contracts.
+
 A comprehensive multi-tenant hostel management system designed for educational institutions across India. Built with modern web and mobile technologies, featuring complete role-based access control, offline capabilities, and production-ready architecture.
 
 ## 🎯 Project Overview
