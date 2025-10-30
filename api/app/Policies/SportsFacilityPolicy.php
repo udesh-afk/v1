@@ -37,14 +37,26 @@ class SportsFacilityPolicy
 
     public function update(User $user, SportsFacility $facility): bool
     {
-        return $user->tenant_id === $facility->tenant_id && $user->hasAnyRole([
+        $attrs = $facility->getAttributes() ?? [];
+        if (array_key_exists('tenant_id', $attrs)) {
+            if ((string) $user->tenant_id !== (string) $facility->tenant_id) {
+                return false;
+            }
+        }
+        return $user->hasAnyRole([
             Roles::CAMPUS_MANAGER,
         ]);
     }
 
     public function delete(User $user, SportsFacility $facility): bool
     {
-        return $user->tenant_id === $facility->tenant_id && $user->hasAnyRole([
+        $attrs = $facility->getAttributes() ?? [];
+        if (array_key_exists('tenant_id', $attrs)) {
+            if ((string) $user->tenant_id !== (string) $facility->tenant_id) {
+                return false;
+            }
+        }
+        return $user->hasAnyRole([
             Roles::CAMPUS_MANAGER,
         ]);
     }

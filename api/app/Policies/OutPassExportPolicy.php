@@ -10,9 +10,13 @@ class OutPassExportPolicy
 {
     public function view(User $user, OutPassExport $export): Response
     {
-        return $user->tenant_id === $export->tenant_id
-            ? Response::allow()
-            : Response::deny('You do not own this export.');
+        $attrs = $export->getAttributes() ?? [];
+        if (array_key_exists('tenant_id', $attrs)) {
+            if ((string) $user->tenant_id !== (string) $export->tenant_id) {
+                return Response::deny('You do not own this export.');
+            }
+        }
+        return Response::allow();
     }
 
     public function create(User $user): Response

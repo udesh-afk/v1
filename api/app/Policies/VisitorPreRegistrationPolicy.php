@@ -53,9 +53,12 @@ class VisitorPreRegistrationPolicy
             return false;
         }
 
-        // Must be in same tenant
-        if ($user->tenant_id !== $preRegistration->tenant_id) {
-            return false;
+        // Must be in same tenant (only if model has tenant_id)
+        $attrs = $preRegistration->getAttributes() ?? [];
+        if (array_key_exists('tenant_id', $attrs)) {
+            if ((string) $user->tenant_id !== (string) $preRegistration->tenant_id) {
+                return false;
+            }
         }
 
         // Students can update their own pending pre-registrations
@@ -78,9 +81,12 @@ class VisitorPreRegistrationPolicy
             return false;
         }
 
-        // Must be in same tenant
-        if ($user->tenant_id !== $preRegistration->tenant_id) {
-            return false;
+        // Must be in same tenant (only if model has tenant_id)
+        $attrs = $preRegistration->getAttributes() ?? [];
+        if (array_key_exists('tenant_id', $attrs)) {
+            if ((string) $user->tenant_id !== (string) $preRegistration->tenant_id) {
+                return false;
+            }
         }
 
         // Warden can only approve for their hostels
@@ -108,8 +114,14 @@ class VisitorPreRegistrationPolicy
 
     public function delete(User $user, VisitorPreRegistration $preRegistration): bool
     {
-        // Only Super Admin can delete
-        return $user->hasRole('Super Admin') && $user->tenant_id === $preRegistration->tenant_id;
+        // Only Super Admin can delete (respect tenant_id only if present)
+        $attrs = $preRegistration->getAttributes() ?? [];
+        if (array_key_exists('tenant_id', $attrs)) {
+            if ((string) $user->tenant_id !== (string) $preRegistration->tenant_id) {
+                return false;
+            }
+        }
+        return $user->hasRole('Super Admin');
     }
 }
 
