@@ -1,6 +1,5 @@
 import React from 'react';
-import { View, StyleSheet, ViewStyle } from 'react-native';
-import SkeletonPlaceholder from 'react-native-skeleton-placeholder';
+import { View, StyleSheet, ViewStyle, ActivityIndicator } from 'react-native';
 import { theme } from '../theme/theme';
 
 interface SkeletonLoaderProps {
@@ -61,14 +60,20 @@ export const SkeletonLoader: React.FC<SkeletonLoaderProps> = ({
 
   const config = getVariantConfig();
 
+  // Simple skeleton implementation without gradient
   return (
-    <View style={[styles.container, { width: config.width, height: config.height }, style]}>
-      <SkeletonPlaceholder
-        backgroundColor={theme.colors.surface}
-        highlightColor={theme.colors.border}
-        borderRadius={config.borderRadius}>
-        {children || <SkeletonPlaceholder.Item {...config} />}
-      </SkeletonPlaceholder>
+    <View 
+      style={[
+        styles.container, 
+        { 
+          width: config.width, 
+          height: config.height,
+          borderRadius: config.borderRadius,
+          backgroundColor: theme.colors.border,
+        }, 
+        style
+      ]}>
+      {children || <View style={{ flex: 1 }} />}
     </View>
   );
 };

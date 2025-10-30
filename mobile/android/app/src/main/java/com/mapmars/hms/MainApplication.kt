@@ -1,4 +1,4 @@
-package com.rn082template
+package com.mapmars.hms
 
 import android.app.Application
 import com.facebook.react.PackageList
@@ -6,7 +6,7 @@ import com.facebook.react.ReactApplication
 import com.facebook.react.ReactHost
 import com.facebook.react.ReactNativeApplicationEntryPoint.loadReactNative
 import com.facebook.react.defaults.DefaultReactHost.getDefaultReactHost
-import com.rn082template.BuildConfigPackage
+import com.mapmars.hms.BuildConfigPackage
 
 class MainApplication : Application(), ReactApplication {
 

@@ -9,8 +9,10 @@ appId: com.mapmars.hmsstaff
 # Test Login Flow
 - inputText: "8888888888"
 - tapOn: "Send OTP"
+- tapOn: "OK"  # Dismiss test mode alert
 - assertVisible: "OTP"
 - inputText: "123456"
+- pressKey: Enter  # Dismiss keyboard
 - tapOn: "Verify & Login"
 
 # Wait for dashboard to load (role-based)

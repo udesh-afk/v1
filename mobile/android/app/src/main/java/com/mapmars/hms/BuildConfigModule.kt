@@ -1,4 +1,4 @@
-package com.rn082template
+package com.mapmars.hms
 
 import com.facebook.react.bridge.ReactApplicationContext
 import com.facebook.react.bridge.ReactContextBaseJavaModule

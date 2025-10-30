@@ -31,6 +31,7 @@ interface AuthState {
   loadFeatureFlags: () => Promise<void>;
   isFeatureEnabled: (feature: keyof TenantFeatureFlags) => boolean;
   setSelectedTenant: (tenant: Tenant) => void;
+  setDefaultTestTenant: () => Tenant;
   clearSelectedTenant: () => void;
 }
 
@@ -272,6 +273,19 @@ export const useAuthStore = create<AuthState>((set, get) => ({
     tenantService.setSelectedTenant(tenant);
     apiService.updateBaseUrl();
     set({ selectedTenant: tenant });
+  },
+  
+  // Helper to set default tenant for testing
+  setDefaultTestTenant: () => {
+    const defaultTenant: Tenant = {
+      id: '1',
+      code: 'DEMO',
+      name: 'Demo College',
+      domain: 'demo-college',
+      apiUrl: 'http://10.0.2.2:8000/v1'  // Android emulator localhost
+    };
+    set({ selectedTenant: defaultTenant });
+    return defaultTenant;
   },
 
   clearSelectedTenant: () => {

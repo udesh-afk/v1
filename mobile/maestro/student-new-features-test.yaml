@@ -9,8 +9,9 @@ appId: com.mapmars.hmsstudent
 # Login
 - inputText: "9999999999"
 - tapOn: "Send OTP"
+- tapOn: "OK"  # Dismiss test mode alert
 - inputText: "123456"
-- tapOn: "Verify & Login"
+- tapOn: "Verify"
 
 # Wait for dashboard
 - assertVisible: "Quick Actions"

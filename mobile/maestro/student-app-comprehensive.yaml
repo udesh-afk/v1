@@ -9,9 +9,10 @@ appId: com.mapmars.hmsstudent
 # Test Login Flow
 - inputText: "9999999999"
 - tapOn: "Send OTP"
+- tapOn: "OK"  # Dismiss test mode alert
 - assertVisible: "OTP"
 - inputText: "123456"
-- tapOn: "Verify & Login"
+- tapOn: "Verify"
 
 # Wait for dashboard to load
 - assertVisible: "Hello,"
@@ -141,8 +142,9 @@ appId: com.mapmars.hmsstudent
 # Test navigation and back buttons
 - inputText: "9999999999"
 - tapOn: "Send OTP"
+- tapOn: "OK"  # Dismiss test mode alert
 - inputText: "123456"
-- tapOn: "Verify & Login"
+- tapOn: "Verify"
 - assertVisible: "Quick Actions"
 
 # Test back navigation from each screen

@@ -47,10 +47,16 @@ export const RootNavigator = () => {
     clearRoleValidation,
     logout,
     setSelectedTenant,
+    setDefaultTestTenant,
   } = useAuthStore();
 
   useEffect(() => {
     loadStoredAuth();
+    
+    // Set default test tenant if in development
+    if (__DEV__ && !selectedTenant) {
+      setDefaultTestTenant();
+    }
   }, []);
 
   useEffect(() => {

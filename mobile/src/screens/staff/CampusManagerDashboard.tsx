@@ -593,34 +593,6 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'flex-end',
     gap: theme.spacing.md,
-  approvalStudent: {
-    fontSize: theme.fontSize.md,
-    fontWeight: theme.fontWeight.semibold,
-    color: theme.colors.text,
-  },
-  approvalHostel: {
-    fontSize: theme.fontSize.sm,
-    color: theme.colors.textMuted,
-  },
-  approvalTime: {
-    fontSize: theme.fontSize.sm,
-    color: theme.colors.textMuted,
-  },
-  approvalPurpose: {
-    fontSize: theme.fontSize.md,
-    fontWeight: theme.fontWeight.semibold,
-    color: theme.colors.text,
-    marginBottom: 4,
-  },
-  approvalDetails: {
-    fontSize: theme.fontSize.sm,
-    color: theme.colors.textSecondary,
-    marginBottom: theme.spacing.md,
-  },
-  approvalActions: {
-    flexDirection: 'row',
-    justifyContent: 'flex-end',
-    gap: theme.spacing.md,
   },
   approvalButton: {
     flexDirection: 'row',
@@ -657,34 +629,6 @@ const styles = StyleSheet.create({
     color: theme.colors.primary,
     fontSize: theme.fontSize.md,
     fontWeight: theme.fontWeight.semibold,
-  },
-  approvalCard: {
-    marginBottom: theme.spacing.md,
-  },
-  approvalHeader: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'flex-start',
-    marginBottom: theme.spacing.sm,
-  },
-  approvalStudentInfo: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    flex: 1,
-  },
-  approvalHostelRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    marginTop: theme.spacing.xs,
-  },
-  approvalTimeContainer: {
-    flexDirection: 'row',
-    alignItems: 'center',
-  },
-  approvalDetailsRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    marginBottom: theme.spacing.md,
   },
   complaintCard: {
     marginBottom: theme.spacing.md,
@@ -740,23 +684,5 @@ const styles = StyleSheet.create({
   noticeDate: {
     fontSize: theme.fontSize.sm,
     color: theme.colors.textMuted,
-  },
-  actionIconContainer: {
-    width: 48,
-    height: 48,
-    borderRadius: theme.borderRadius.full,
-    justifyContent: 'center',
-    alignItems: 'center',
-    marginBottom: theme.spacing.sm,
-  },
-  actionTitle: {
-    fontSize: theme.fontSize.md,
-    fontWeight: theme.fontWeight.semibold,
-    color: theme.colors.text,
-    marginBottom: theme.spacing.xs,
-  },
-  actionSubtitle: {
-    fontSize: theme.fontSize.sm,
-    color: theme.colors.textSecondary,
   },
 });

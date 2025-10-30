@@ -9,12 +9,14 @@ appId: com.mapmars.hmsstudent
 # Quick login
 - inputText: "9999999999"
 - tapOn: "Send OTP"
+- tapOn: "OK"  # Dismiss test mode alert
 - inputText: "123456"
-- tapOn: "Verify & Login"
+- pressKey: Enter  # Dismiss keyboard
+- tapOn: "Verify & Login"  # Try the exact button text
 
 # Verify dashboard loads
-- assertVisible: "Hello,"
-- assertVisible: "Quick Actions"
+- assertVisible: "Welcome back,"
+- assertVisible: "Additional Services"
 
 # Verify all 9 action cards are visible
 - assertVisible: "Gate Pass"
@@ -29,7 +31,7 @@ appId: com.mapmars.hmsstudent
 
 # Test one new feature quickly
 - tapOn: "Notices"
-- assertVisible: "Notices"
+- assertVisible: "All Notices"
 - tapOn: "←"  # Back
 
 - tapOn: "Payment"
