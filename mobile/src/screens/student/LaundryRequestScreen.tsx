@@ -339,7 +339,7 @@ export const LaundryRequestScreen = ({ navigation }: any) => {
 
                 {request.status === 'ready' && (
                   <View style={styles.readyBanner}>
-                    <Text style={styles.readyIcon}>✅</Text>
+                    <Ionicons name="checkmark-circle" size={20} color={theme.colors.success} style={{ marginRight: 8 }} />
                     <Text style={styles.readyText}>
                       Your laundry is ready for pickup!
                     </Text>
