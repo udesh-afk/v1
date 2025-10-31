@@ -13,6 +13,8 @@ import { apiService } from '../../services/api.service';
 import { DashboardStats } from '../../types';
 import { APP_CONFIG } from '../../config/app.config';
 import { format } from 'date-fns';
+import Ionicons from 'react-native-vector-icons/Ionicons';
+import { theme } from '../../theme/theme';
 
 export const RMSupervisorDashboard = ({ navigation }: any) => {
   const { user, logout } = useAuthStore();
@@ -71,7 +73,7 @@ export const RMSupervisorDashboard = ({ navigation }: any) => {
   const StatCard = ({ title, value, icon, color = '#4CAF50' }: any) => (
     <View style={[styles.statCard, { borderLeftColor: color }]}>
       <View style={styles.statHeader}>
-        <Text style={styles.statIcon}>{icon}</Text>
+        <Ionicons name={icon} size={20} color={color} style={styles.statIcon} />
         <Text style={styles.statTitle}>{title}</Text>
       </View>
       <Text style={styles.statValue}>{value}</Text>
@@ -103,7 +105,9 @@ export const RMSupervisorDashboard = ({ navigation }: any) => {
           <TouchableOpacity
             style={styles.actionCard}
             onPress={() => navigation.navigate('RoomAllocation')}>
-            <Text style={styles.actionIcon}>🏠</Text>
+            <View style={[styles.actionIconContainer, { backgroundColor: 'rgba(63, 81, 181, 0.1)' }]}>
+              <Ionicons name="home-outline" size={24} color="#3F51B5" />
+            </View>
             <Text style={styles.actionText}>Room</Text>
             <Text style={styles.actionSubtext}>Allocation</Text>
           </TouchableOpacity>
@@ -111,7 +115,9 @@ export const RMSupervisorDashboard = ({ navigation }: any) => {
           <TouchableOpacity
             style={styles.actionCard}
             onPress={() => navigation.navigate('RoomTransfer')}>
-            <Text style={styles.actionIcon}>🔄</Text>
+            <View style={[styles.actionIconContainer, { backgroundColor: 'rgba(0, 150, 136, 0.1)' }]}>
+              <Ionicons name="swap-horizontal-outline" size={24} color="#009688" />
+            </View>
             <Text style={styles.actionText}>Room</Text>
             <Text style={styles.actionSubtext}>Transfer</Text>
           </TouchableOpacity>
@@ -119,7 +125,9 @@ export const RMSupervisorDashboard = ({ navigation }: any) => {
           <TouchableOpacity
             style={styles.actionCard}
             onPress={() => navigation.navigate('RoomVacancy')}>
-            <Text style={styles.actionIcon}>📋</Text>
+            <View style={[styles.actionIconContainer, { backgroundColor: 'rgba(96, 125, 139, 0.1)' }]}>
+              <Ionicons name="clipboard-outline" size={24} color="#607D8B" />
+            </View>
             <Text style={styles.actionText}>Room</Text>
             <Text style={styles.actionSubtext}>Vacancy</Text>
           </TouchableOpacity>
@@ -127,7 +135,9 @@ export const RMSupervisorDashboard = ({ navigation }: any) => {
           <TouchableOpacity
             style={styles.actionCard}
             onPress={() => navigation.navigate('RoomMaintenance')}>
-            <Text style={styles.actionIcon}>🔧</Text>
+            <View style={[styles.actionIconContainer, { backgroundColor: 'rgba(255, 152, 0, 0.1)' }]}>
+              <Ionicons name="construct-outline" size={24} color={theme.colors.warning} />
+            </View>
             <Text style={styles.actionText}>Room</Text>
             <Text style={styles.actionSubtext}>Maintenance</Text>
           </TouchableOpacity>
@@ -135,7 +145,9 @@ export const RMSupervisorDashboard = ({ navigation }: any) => {
           <TouchableOpacity
             style={styles.actionCard}
             onPress={() => navigation.navigate('RoomInspection')}>
-            <Text style={styles.actionIcon}>🔍</Text>
+            <View style={[styles.actionIconContainer, { backgroundColor: 'rgba(103, 58, 183, 0.1)' }]}>
+              <Ionicons name="search-outline" size={24} color="#673AB7" />
+            </View>
             <Text style={styles.actionText}>Room</Text>
             <Text style={styles.actionSubtext}>Inspection</Text>
           </TouchableOpacity>
@@ -143,7 +155,9 @@ export const RMSupervisorDashboard = ({ navigation }: any) => {
           <TouchableOpacity
             style={styles.actionCard}
             onPress={() => navigation.navigate('TicketList')}>
-            <Text style={styles.actionIcon}>🎫</Text>
+            <View style={[styles.actionIconContainer, { backgroundColor: 'rgba(121, 85, 72, 0.1)' }]}>
+              <Ionicons name="ticket-outline" size={24} color="#795548" />
+            </View>
             <Text style={styles.actionText}>Tickets</Text>
             <Text style={styles.actionSubtext}>Manage Issues</Text>
           </TouchableOpacity>
@@ -151,7 +165,9 @@ export const RMSupervisorDashboard = ({ navigation }: any) => {
           <TouchableOpacity
             style={styles.actionCard}
             onPress={() => navigation.navigate('TicketCreate')}>
-            <Text style={styles.actionIcon}>➕</Text>
+            <View style={[styles.actionIconContainer, { backgroundColor: 'rgba(0, 150, 136, 0.1)' }]}>
+              <Ionicons name="add-circle-outline" size={24} color="#009688" />
+            </View>
             <Text style={styles.actionText}>New Ticket</Text>
             <Text style={styles.actionSubtext}>Report Issue</Text>
           </TouchableOpacity>
@@ -159,7 +175,9 @@ export const RMSupervisorDashboard = ({ navigation }: any) => {
           <TouchableOpacity
             style={styles.actionCard}
             onPress={() => navigation.navigate('Reports')}>
-            <Text style={styles.actionIcon}>📊</Text>
+            <View style={[styles.actionIconContainer, { backgroundColor: 'rgba(0, 150, 136, 0.1)' }]}>
+              <Ionicons name="bar-chart-outline" size={24} color="#009688" />
+            </View>
             <Text style={styles.actionText}>Reports</Text>
             <Text style={styles.actionSubtext}>Analytics</Text>
           </TouchableOpacity>
@@ -174,25 +192,25 @@ export const RMSupervisorDashboard = ({ navigation }: any) => {
             <StatCard
               title="Total Rooms"
               value="120"
-              icon="🏠"
+              icon="home-outline"
               color="#2196F3"
             />
             <StatCard
               title="Occupied"
               value="95"
-              icon="👥"
+              icon="people-outline"
               color="#4CAF50"
             />
             <StatCard
               title="Vacant"
               value="25"
-              icon="🆓"
+              icon="remove-circle-outline"
               color="#FF9800"
             />
             <StatCard
               title="Under Maintenance"
               value="3"
-              icon="🔧"
+              icon="construct-outline"
               color="#f44336"
             />
           </View>
@@ -347,8 +365,12 @@ const styles = StyleSheet.create({
     shadowOpacity: 0.1,
     shadowRadius: 4,
   },
-  actionIcon: {
-    fontSize: 32,
+  actionIconContainer: {
+    width: 48,
+    height: 48,
+    borderRadius: 24,
+    justifyContent: 'center',
+    alignItems: 'center',
     marginBottom: 8,
   },
   actionText: {

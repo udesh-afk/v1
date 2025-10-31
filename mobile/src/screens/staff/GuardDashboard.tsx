@@ -164,7 +164,9 @@ export const GuardDashboard = ({ navigation }: any) => {
           <TouchableOpacity
             style={styles.actionCard}
             onPress={() => navigation.navigate('QRScanner')}>
-            <Text style={styles.actionIcon}>📱</Text>
+            <View style={[styles.actionIconContainer, { backgroundColor: 'rgba(233, 30, 99, 0.1)' }]}>
+              <Ionicons name="qr-code-outline" size={24} color="#E91E63" />
+            </View>
             <Text style={styles.actionText}>QR Scanner</Text>
             <Text style={styles.actionSubtext}>Scan & Verify</Text>
           </TouchableOpacity>
@@ -172,7 +174,9 @@ export const GuardDashboard = ({ navigation }: any) => {
           <TouchableOpacity
             style={styles.actionCard}
             onPress={() => navigation.navigate('ManualEntry')}>
-            <Text style={styles.actionIcon}>✍️</Text>
+            <View style={[styles.actionIconContainer, { backgroundColor: 'rgba(0, 150, 136, 0.1)' }]}>
+              <Ionicons name="create-outline" size={24} color="#009688" />
+            </View>
             <Text style={styles.actionText}>Manual Entry</Text>
             <Text style={styles.actionSubtext}>Enter Details</Text>
           </TouchableOpacity>
@@ -180,7 +184,9 @@ export const GuardDashboard = ({ navigation }: any) => {
           <TouchableOpacity
             style={styles.actionCard}
             onPress={() => navigation.navigate('ActivePasses')}>
-            <Text style={styles.actionIcon}>🚪</Text>
+            <View style={[styles.actionIconContainer, { backgroundColor: 'rgba(63, 81, 181, 0.1)' }]}>
+              <Ionicons name="log-in-outline" size={24} color="#3F51B5" />
+            </View>
             <Text style={styles.actionText}>Active Passes</Text>
             <Text style={styles.actionSubtext}>View All</Text>
           </TouchableOpacity>
@@ -188,7 +194,9 @@ export const GuardDashboard = ({ navigation }: any) => {
           <TouchableOpacity
             style={styles.actionCard}
             onPress={() => navigation.navigate('GateLogs')}>
-            <Text style={styles.actionIcon}>📋</Text>
+            <View style={[styles.actionIconContainer, { backgroundColor: 'rgba(96, 125, 139, 0.1)' }]}>
+              <Ionicons name="list-outline" size={24} color="#607D8B" />
+            </View>
             <Text style={styles.actionText}>Gate Logs</Text>
             <Text style={styles.actionSubtext}>Today's Activity</Text>
           </TouchableOpacity>
@@ -196,7 +204,9 @@ export const GuardDashboard = ({ navigation }: any) => {
           <TouchableOpacity
             style={styles.actionCard}
             onPress={() => navigation.navigate('Emergency')}>
-            <Text style={styles.actionIcon}>🚨</Text>
+            <View style={[styles.actionIconContainer, { backgroundColor: 'rgba(244, 67, 54, 0.1)' }]}>
+              <Ionicons name="warning-outline" size={24} color="#F44336" />
+            </View>
             <Text style={styles.actionText}>Emergency</Text>
             <Text style={styles.actionSubtext}>Alert System</Text>
           </TouchableOpacity>
@@ -204,7 +214,9 @@ export const GuardDashboard = ({ navigation }: any) => {
           <TouchableOpacity
             style={styles.actionCard}
             onPress={() => navigation.navigate('Profile')}>
-            <Text style={styles.actionIcon}>👤</Text>
+            <View style={[styles.actionIconContainer, { backgroundColor: 'rgba(66, 66, 66, 0.1)' }]}>
+              <Ionicons name="person-outline" size={24} color="#424242" />
+            </View>
             <Text style={styles.actionText}>Profile</Text>
             <Text style={styles.actionSubtext}>Settings</Text>
           </TouchableOpacity>
@@ -392,8 +404,12 @@ const styles = StyleSheet.create({
     shadowOpacity: 0.1,
     shadowRadius: 4,
   },
-  actionIcon: {
-    fontSize: 32,
+  actionIconContainer: {
+    width: 48,
+    height: 48,
+    borderRadius: 24,
+    justifyContent: 'center',
+    alignItems: 'center',
     marginBottom: 8,
   },
   actionText: {

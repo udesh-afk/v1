@@ -1,0 +1,31 @@
+appId: com.mapmars.hmsstaff
+---
+# Campus Manager Dashboard Test
+
+- launchApp
+- assertVisible: "Phone Number"
+
+# Login as Campus Manager
+- inputText: "8888888888"  # Campus Manager test user
+- tapOn: "Send OTP"
+- tapOn: "OK"  # Dismiss test mode alert
+- inputText: "123456"
+- pressKey: Enter  # Dismiss keyboard
+- tapOn: "Login"
+
+# Wait for dashboard
+- assertVisible: "Hello,"
+- assertVisible: "Quick Actions"
+- assertVisible: "Campus Manager"
+
+# Verify Campus Manager specific actions
+- assertVisible: "Gate Pass"
+- assertVisible: "Students"
+- assertVisible: "Complaints"
+- assertVisible: "Reports"
+
+# Test logout
+- tapOn: "Logout"
+- tapOn: "Logout"  # Confirm
+- assertVisible: "Phone Number"
+

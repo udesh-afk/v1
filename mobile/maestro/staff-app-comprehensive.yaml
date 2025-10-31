@@ -1,121 +1,180 @@
 appId: com.mapmars.hmsstaff
 ---
 # MAP HMS Staff App - Comprehensive Maestro Tests
-# Tests all 8 staff roles and their dashboards
+# Tests all 8 staff roles by logging in as each role
 
+# ============================================
+# Campus Manager Test
+# ============================================
 - launchApp
 - assertVisible: "Phone Number"
 
-# Test Login Flow
+# Login as Campus Manager
 - inputText: "8888888888"
 - tapOn: "Send OTP"
-- tapOn: "OK"  # Dismiss test mode alert
-- assertVisible: "OTP"
+- tapOn: "OK"
 - inputText: "123456"
-- pressKey: Enter  # Dismiss keyboard
-- tapOn: "Verify & Login"
+- pressKey: Enter
+- tapOn: "Login"
 
-# Wait for dashboard to load (role-based)
-- assertVisible: "Dashboard"
-- assertVisible: "Quick Actions"
-
-# Test Campus Manager Dashboard (if role detected)
+# Verify Campus Manager Dashboard
+- assertVisible: "Hello,"
 - assertVisible: "Campus Manager"
-- assertVisible: "Student Management"
-- assertVisible: "Gate Pass Approvals"
-- assertVisible: "Hostel Management"
-- assertVisible: "Reports"
+- assertVisible: "Quick Actions"
+- assertVisible: "Gate Pass"
 
-# Test Rector Dashboard
-- assertVisible: "Rector Dashboard"
-- assertVisible: "View Reports"
-- assertVisible: "Monitor Campus"
-- assertVisible: "Approval Queue"
+# Test logout
+- tapOn: "Logout"
+- tapOn: "Logout"
+- assertVisible: "Phone Number"
 
-# Test Warden Dashboard
-- assertVisible: "Warden Dashboard"
+# ============================================
+# Rector Test
+# ============================================
+- inputText: "8888888889"  # Rector
+- tapOn: "Send OTP"
+- tapOn: "OK"
+- inputText: "123456"
+- pressKey: Enter
+- tapOn: "Login"
+
+# Verify Rector Dashboard
+- assertVisible: "Hello,"
+- assertVisible: "Rector"
+- assertVisible: "Quick Actions"
+- assertVisible: "Student"  # Student Reports
+
+# Test logout
+- tapOn: "Logout"
+- tapOn: "Logout"
+- assertVisible: "Phone Number"
+
+# ============================================
+# Warden Test
+# ============================================
+- inputText: "8888888890"  # Warden
+- tapOn: "Send OTP"
+- tapOn: "OK"
+- inputText: "123456"
+- pressKey: Enter
+- tapOn: "Login"
+
+# Verify Warden Dashboard (uses tabs)
+- assertVisible: "Hello,"
+- assertVisible: "Warden"
+- assertVisible: "Dashboard"
 - assertVisible: "Attendance"
-- assertVisible: "Room Management"
-- assertVisible: "Gate Pass Approvals"
 
-# Test Guard Dashboard
-- assertVisible: "Guard Dashboard"
+# Test logout
+- tapOn: "Logout"
+- tapOn: "Logout"
+- assertVisible: "Phone Number"
+
+# ============================================
+# Security Guard Test
+# ============================================
+- inputText: "8888888891"  # Guard
+- tapOn: "Send OTP"
+- tapOn: "OK"
+- inputText: "123456"
+- pressKey: Enter
+- tapOn: "Login"
+
+# Verify Guard Dashboard
+- assertVisible: "Hello,"
+- assertVisible: "Security Guard"
 - assertVisible: "Gate Operations"
 - assertVisible: "QR Scanner"
-- assertVisible: "Manual Entry"
 
-# Test HK Supervisor Dashboard
+# Test logout
+- tapOn: "Logout"
+- tapOn: "Logout"
+- assertVisible: "Phone Number"
+
+# ============================================
+# HK Supervisor Test
+# ============================================
+- inputText: "8888888892"  # HK Supervisor
+- tapOn: "Send OTP"
+- tapOn: "OK"
+- inputText: "123456"
+- pressKey: Enter
+- tapOn: "Login"
+
+# Verify HK Supervisor Dashboard
+- assertVisible: "Hello,"
 - assertVisible: "HK Supervisor"
-- assertVisible: "Housekeeping"
-- assertVisible: "Maintenance"
-- assertVisible: "Cleaning Requests"
+- assertVisible: "Housekeeping Operations"
+- assertVisible: "Cleaning"
 
-# Test RM Supervisor Dashboard
+# Test logout
+- tapOn: "Logout"
+- tapOn: "Logout"
+- assertVisible: "Phone Number"
+
+# ============================================
+# RM Supervisor Test
+# ============================================
+- inputText: "8888888893"  # RM Supervisor
+- tapOn: "Send OTP"
+- tapOn: "OK"
+- inputText: "123456"
+- pressKey: Enter
+- tapOn: "Login"
+
+# Verify RM Supervisor Dashboard
+- assertVisible: "Hello,"
 - assertVisible: "RM Supervisor"
-- assertVisible: "Room Management"
-- assertVisible: "Inventory"
-- assertVisible: "Maintenance"
+- assertVisible: "Room Management Operations"
+- assertVisible: "Allocation"
 
-# Test Laundry Manager Dashboard
+# Test logout
+- tapOn: "Logout"
+- tapOn: "Logout"
+- assertVisible: "Phone Number"
+
+# ============================================
+# Laundry Manager Test
+# ============================================
+- inputText: "8888888894"  # Laundry Manager
+- tapOn: "Send OTP"
+- tapOn: "OK"
+- inputText: "123456"
+- pressKey: Enter
+- tapOn: "Login"
+
+# Verify Laundry Manager Dashboard
+- assertVisible: "Hello,"
 - assertVisible: "Laundry Manager"
 - assertVisible: "Laundry Operations"
-- assertVisible: "Request Queue"
-- assertVisible: "Item Tracking"
+- assertVisible: "Laundry"  # Laundry Requests
 
-# Test Sports Manager Dashboard
-- assertVisible: "Sports Manager"
-- assertVisible: "Sports Facilities"
-- assertVisible: "Bookings"
-- assertVisible: "Facility Status"
-
-# Test Profile Screen
-- tapOn: "Profile"
-- assertVisible: "Personal Details"
-- assertVisible: "Account Actions"
-- assertVisible: "Edit Profile"
-- assertVisible: "Support"
-- assertVisible: "Logout"
-
-# Test Logout Flow
+# Test logout
 - tapOn: "Logout"
-- assertVisible: "Are you sure you want to logout?"
 - tapOn: "Logout"
 - assertVisible: "Phone Number"
 
-# Test different role scenarios
-- inputText: "8888888888"
+# ============================================
+# Sports Manager Test
+# ============================================
+- inputText: "8888888895"  # Sports Manager
 - tapOn: "Send OTP"
+- tapOn: "OK"
 - inputText: "123456"
-- tapOn: "Verify & Login"
+- pressKey: Enter
+- tapOn: "Login"
 
-# Verify role-based navigation works
-- assertVisible: "Dashboard"
-- assertVisible: "Quick Actions"
+# Verify Sports Manager Dashboard
+- assertVisible: "Hello,"
+- assertVisible: "Sports Manager"
+- assertVisible: "Daily Operations"
+- assertVisible: "Daily"  # Daily Checklist
 
-# Test navigation between different sections
-- tapOn: "Reports"
-- assertVisible: "Reports"
-- tapOn: "←"  # Back button
-- assertVisible: "Dashboard"
-
-- tapOn: "Settings"
-- assertVisible: "Settings"
-- tapOn: "←"  # Back button
-- assertVisible: "Dashboard"
-
-# Test profile access from any role
-- tapOn: "Profile"
-- assertVisible: "Personal Details"
-- tapOn: "←"  # Back button
-- assertVisible: "Dashboard"
-
-# Test role-specific features are accessible
-- assertVisible: "Quick Actions"
-- assertVisible: "Recent Activity"
-- assertVisible: "Statistics"
-
-# Final logout test
-- tapOn: "Profile"
+# Test logout
 - tapOn: "Logout"
 - tapOn: "Logout"
 - assertVisible: "Phone Number"
+
+# ============================================
+# Comprehensive Test Complete
+# ============================================

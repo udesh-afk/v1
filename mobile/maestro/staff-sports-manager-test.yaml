@@ -1,0 +1,30 @@
+appId: com.mapmars.hmsstaff
+---
+# Sports Manager Dashboard Test
+
+- launchApp
+- assertVisible: "Phone Number"
+
+# Login as Sports Manager
+- inputText: "8888888895"  # Sports Manager test user
+- tapOn: "Send OTP"
+- tapOn: "OK"
+- inputText: "123456"
+- pressKey: Enter
+- tapOn: "Login"
+
+# Verify dashboard
+- assertVisible: "Hello,"
+- assertVisible: "Sports Manager"
+- assertVisible: "Daily Operations"
+
+# Verify Sports Manager specific actions
+- assertVisible: "Daily"
+- assertVisible: "Checklist"
+- assertVisible: "Sports Facility"
+
+# Test logout
+- tapOn: "Logout"
+- tapOn: "Logout"
+- assertVisible: "Phone Number"
+

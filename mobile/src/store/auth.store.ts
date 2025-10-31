@@ -69,13 +69,49 @@ export const useAuthStore = create<AuthState>((set, get) => ({
     set({ isLoading: true, error: null, roleValidation: { mismatch: false, expected: get().roleValidation.expected, actual: null } });
     
     // Test mode - bypass for specific credentials
-    if ((phone === '9999999999' || phone === '8888888888') && otp === '123456') {
+    const STAFF_TEST_ROLES: Record<string, string> = {
+      '8888888888': 'campus_manager', // Campus Manager
+      '8888888889': 'rector', // Rector
+      '8888888890': 'warden', // Warden
+      '8888888891': 'guard', // Security Guard
+      '8888888892': 'hk_supervisor', // HK Supervisor
+      '8888888893': 'rm_supervisor', // RM Supervisor
+      '8888888894': 'laundry_manager', // Laundry Manager
+      '8888888895': 'sports_manager', // Sports Manager
+    };
+
+    const isStudentTest = phone === '9999999999';
+    const isStaffTest = STAFF_TEST_ROLES[phone];
+
+    if ((isStudentTest || isStaffTest) && otp === '123456') {
+      const roleMap: Record<string, string> = {
+        'campus_manager': 'campus_manager',
+        'rector': 'rector',
+        'warden': 'warden',
+        'guard': 'guard',
+        'hk_supervisor': 'hk_supervisor',
+        'rm_supervisor': 'rm_supervisor',
+        'laundry_manager': 'laundry_manager',
+        'sports_manager': 'sports_manager',
+      };
+
+      const displayNameMap: Record<string, string> = {
+        'campus_manager': 'Campus Manager',
+        'rector': 'Rector',
+        'warden': 'Warden',
+        'guard': 'Security Guard',
+        'hk_supervisor': 'HK Supervisor',
+        'rm_supervisor': 'RM Supervisor',
+        'laundry_manager': 'Laundry Manager',
+        'sports_manager': 'Sports Manager',
+      };
+
       const mockUser: User = {
-        id: '1',
-        name: phone === '9999999999' ? 'Test Student' : 'Test Staff',
+        id: 1,
+        name: isStudentTest ? 'Test Student' : displayNameMap[STAFF_TEST_ROLES[phone] || ''] || 'Test Staff',
         phone: phone,
-        email: phone === '9999999999' ? 'student@test.com' : 'staff@test.com',
-        role: phone === '9999999999' ? 'Student' : 'Campus Manager',
+        email: isStudentTest ? 'student@test.com' : 'staff@test.com',
+        role: isStudentTest ? 'student' : (roleMap[STAFF_TEST_ROLES[phone] || ''] || 'campus_manager'),
         tenant_id: '1',
         created_at: new Date().toISOString(),
         updated_at: new Date().toISOString(),

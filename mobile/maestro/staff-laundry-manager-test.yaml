@@ -1,0 +1,32 @@
+appId: com.mapmars.hmsstaff
+---
+# Laundry Manager Dashboard Test
+
+- launchApp
+- assertVisible: "Phone Number"
+
+# Login as Laundry Manager
+- inputText: "8888888894"  # Laundry Manager test user
+- tapOn: "Send OTP"
+- tapOn: "OK"
+- inputText: "123456"
+- pressKey: Enter
+- tapOn: "Login"
+
+# Verify dashboard
+- assertVisible: "Hello,"
+- assertVisible: "Laundry Manager"
+- assertVisible: "Laundry Operations"
+
+# Verify Laundry Manager specific actions
+- assertVisible: "Laundry"
+- assertVisible: "Tracking"
+- assertVisible: "Status"
+- assertVisible: "Staff"
+- assertVisible: "Inventory"
+
+# Test logout
+- tapOn: "Logout"
+- tapOn: "Logout"
+- assertVisible: "Phone Number"
+

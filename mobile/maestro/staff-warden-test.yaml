@@ -1,0 +1,33 @@
+appId: com.mapmars.hmsstaff
+---
+# Warden Dashboard Test
+
+- launchApp
+- assertVisible: "Phone Number"
+
+# Login as Warden
+- inputText: "8888888890"  # Warden test user
+- tapOn: "Send OTP"
+- tapOn: "OK"
+- inputText: "123456"
+- pressKey: Enter
+- tapOn: "Login"
+
+# Verify dashboard (Warden uses tabs)
+- assertVisible: "Hello,"
+- assertVisible: "Warden"
+- assertVisible: "Dashboard"
+- assertVisible: "Attendance"
+- assertVisible: "Checklist"
+
+# Verify tab navigation
+- tapOn: "Attendance"
+- assertVisible: "Attendance"
+- tapOn: "Dashboard"
+- assertVisible: "Dashboard"
+
+# Test logout
+- tapOn: "Logout"
+- tapOn: "Logout"
+- assertVisible: "Phone Number"
+

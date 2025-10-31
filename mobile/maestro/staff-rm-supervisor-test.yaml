@@ -1,0 +1,32 @@
+appId: com.mapmars.hmsstaff
+---
+# RM Supervisor Dashboard Test
+
+- launchApp
+- assertVisible: "Phone Number"
+
+# Login as RM Supervisor
+- inputText: "8888888893"  # RM Supervisor test user
+- tapOn: "Send OTP"
+- tapOn: "OK"
+- inputText: "123456"
+- pressKey: Enter
+- tapOn: "Login"
+
+# Verify dashboard
+- assertVisible: "Hello,"
+- assertVisible: "RM Supervisor"
+- assertVisible: "Room Management Operations"
+
+# Verify RM Supervisor specific actions
+- assertVisible: "Allocation"
+- assertVisible: "Transfer"
+- assertVisible: "Vacancy"
+- assertVisible: "Maintenance"
+- assertVisible: "Inspection"
+
+# Test logout
+- tapOn: "Logout"
+- tapOn: "Logout"
+- assertVisible: "Phone Number"
+
