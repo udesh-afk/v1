@@ -53,8 +53,8 @@ export const RootNavigator = () => {
   useEffect(() => {
     loadStoredAuth();
     
-    // Set default test tenant if in development
-    if (__DEV__ && !selectedTenant) {
+    // Set default test tenant for testing
+    if (!selectedTenant) {
       setDefaultTestTenant();
     }
   }, []);
