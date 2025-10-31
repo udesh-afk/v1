@@ -1,6 +1,7 @@
 import React from 'react';
 import { View } from 'react-native';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Ionicons from 'react-native-vector-icons/Ionicons';
 import { theme } from '../theme/theme';
 import { AnimatedTabIcon } from '../components/AnimatedTabIcon';
@@ -13,6 +14,8 @@ import { WardenStudentsScreen } from '../screens/staff/WardenStudentsScreen';
 const Tab = createBottomTabNavigator();
 
 export const WardenTabsNavigator = () => {
+  const insets = useSafeAreaInsets();
+  
   return (
     <Tab.Navigator
       screenOptions={({ route }) => ({
@@ -23,9 +26,9 @@ export const WardenTabsNavigator = () => {
         tabBarStyle: {
           backgroundColor: theme.colors.white,
           borderTopWidth: 0, // Remove border for cleaner look
-          paddingBottom: theme.spacing.sm,
+          paddingBottom: Math.max(insets.bottom, theme.spacing.sm),
           paddingTop: theme.spacing.sm,
-          height: 70, // Slightly taller for better touch targets
+          height: 70 + Math.max(insets.bottom - theme.spacing.sm, 0), // Slightly taller for better touch targets
           elevation: 12, // Enhanced elevation for depth
           shadowColor: theme.colors.black,
           shadowOffset: { width: 0, height: -4 },
