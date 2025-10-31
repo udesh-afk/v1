@@ -12,6 +12,7 @@ import {
   ScrollView,
   Image,
 } from 'react-native';
+import Ionicons from 'react-native-vector-icons/Ionicons';
 import { useAuthStore } from '../../store/auth.store';
 import { APP_CONFIG, isStudentApp } from '../../config/app.config';
 
@@ -93,8 +94,9 @@ export const LoginScreen = () => {
               {isStudentApp() ? 'Student App' : 'Staff App'}
             </Text>
             <View style={styles.testInfo}>
+              <Ionicons name="flask-outline" size={14} color="#666" style={{ marginRight: 6 }} />
               <Text style={styles.testInfoText}>
-                🧪 Test Login: {isStudentApp() ? '9999999999' : '8888888888'} / OTP: 123456
+                Test Login: {isStudentApp() ? '9999999999' : '8888888888'} / OTP: 123456
               </Text>
             </View>
           </View>
@@ -235,6 +237,9 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: '#FFCBB8',
     marginTop: 16,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   testInfoText: {
     fontSize: 12,

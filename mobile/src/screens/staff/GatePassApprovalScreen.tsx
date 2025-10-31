@@ -9,11 +9,13 @@ import {
   RefreshControl,
   ActivityIndicator,
 } from 'react-native';
+import Ionicons from 'react-native-vector-icons/Ionicons';
 import { useAuthStore } from '../../store/auth.store';
 import { apiService } from '../../services/api.service';
 import { stepUpOtpService } from '../../services/stepup-otp.service';
 import { GatePass } from '../../types';
 import { format } from 'date-fns';
+import { theme } from '../../theme/theme';
 
 export const GatePassApprovalScreen = ({ navigation }: any) => {
   const { user } = useAuthStore();
@@ -199,7 +201,7 @@ export const GatePassApprovalScreen = ({ navigation }: any) => {
         }>
         {pendingPasses.length === 0 ? (
           <View style={styles.emptyState}>
-            <Text style={styles.emptyIcon}>✅</Text>
+            <Ionicons name="checkmark-done-circle" size={64} color="#4CAF50" style={styles.emptyIcon} />
             <Text style={styles.emptyTitle}>All Caught Up!</Text>
             <Text style={styles.emptySubtitle}>
               No pending gate passes require your approval
@@ -224,7 +226,7 @@ export const GatePassApprovalScreen = ({ navigation }: any) => {
                     </Text>
                   </View>
                   <View style={styles.pendingBadge}>
-                    <Text style={styles.pendingIcon}>⏳</Text>
+                    <Ionicons name="time-outline" size={14} color="#fff" style={{ marginRight: 4 }} />
                     <Text style={styles.pendingText}>PENDING</Text>
                   </View>
                 </View>
@@ -259,7 +261,7 @@ export const GatePassApprovalScreen = ({ navigation }: any) => {
 
                 {/* Security Badge */}
                 <View style={styles.securityNotice}>
-                  <Text style={styles.securityIcon}>🔐</Text>
+                  <Ionicons name="lock-closed-outline" size={18} color="#FF9800" style={{ marginRight: 8 }} />
                   <Text style={styles.securityText}>
                     Approval requires OTP verification
                   </Text>
@@ -279,7 +281,7 @@ export const GatePassApprovalScreen = ({ navigation }: any) => {
                       <ActivityIndicator size="small" color="#fff" />
                     ) : (
                       <>
-                        <Text style={styles.actionIcon}>❌</Text>
+                        <Ionicons name="close-circle-outline" size={20} color="#fff" style={{ marginRight: 6 }} />
                         <Text style={styles.actionButtonText}>Reject</Text>
                       </>
                     )}
@@ -297,7 +299,7 @@ export const GatePassApprovalScreen = ({ navigation }: any) => {
                       <ActivityIndicator size="small" color="#fff" />
                     ) : (
                       <>
-                        <Text style={styles.actionIcon}>✅</Text>
+                        <Ionicons name="checkmark-circle-outline" size={20} color="#fff" style={{ marginRight: 6 }} />
                         <Text style={styles.actionButtonText}>Approve</Text>
                       </>
                     )}
@@ -431,9 +433,6 @@ const styles = StyleSheet.create({
     paddingVertical: 6,
     borderRadius: 16,
   },
-  pendingIcon: {
-    marginRight: 4,
-  },
   pendingText: {
     color: '#fff',
     fontSize: 12,
@@ -489,10 +488,6 @@ const styles = StyleSheet.create({
     borderRadius: 8,
     marginBottom: 16,
   },
-  securityIcon: {
-    fontSize: 16,
-    marginRight: 8,
-  },
   securityText: {
     fontSize: 13,
     color: '#1976d2',
@@ -520,9 +515,6 @@ const styles = StyleSheet.create({
   },
   disabledButton: {
     opacity: 0.6,
-  },
-  actionIcon: {
-    fontSize: 16,
   },
   actionButtonText: {
     color: '#fff',

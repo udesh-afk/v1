@@ -8,6 +8,7 @@ import {
   RefreshControl,
   Alert,
 } from 'react-native';
+import Ionicons from 'react-native-vector-icons/Ionicons';
 import { useAuthStore } from '../../store/auth.store';
 import { apiService } from '../../services/api.service';
 import { APP_CONFIG } from '../../config/app.config';
@@ -166,10 +167,10 @@ export const WardenChecklistScreen = ({ navigation }: any) => {
 
   const getCategoryIcon = (category: string) => {
     switch (category) {
-      case 'security': return '🔒';
-      case 'cleanliness': return '🧹';
-      case 'maintenance': return '🔧';
-      default: return '📋';
+      case 'security': return 'lock-closed-outline';
+      case 'cleanliness': return 'broom-outline';
+      case 'maintenance': return 'construct-outline';
+      default: return 'clipboard-outline';
     }
   };
 
@@ -185,7 +186,7 @@ export const WardenChecklistScreen = ({ navigation }: any) => {
     <View style={styles.checklistCard}>
       <View style={styles.cardHeader}>
         <View style={styles.categoryContainer}>
-          <Text style={styles.categoryIcon}>{getCategoryIcon(item.category)}</Text>
+          <Ionicons name={getCategoryIcon(item.category)} size={20} color={colors.primary} style={styles.categoryIcon} />
           <Text style={styles.categoryText}>{item.category.toUpperCase()}</Text>
         </View>
         <View style={[styles.statusBadge, { backgroundColor: getStatusColor(item.status) }]}>
