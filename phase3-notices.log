@@ -1,0 +1,31 @@
+
+   INFO  Seeding database.  
+
+
+📢 Creating notices for St. Xavier's College of Engineering...
+
+In Connection.php line 824:
+                                                                               
+  SQLSTATE[42703]: Undefined column: 7 ERROR:  column "campus_id" of relation  
+   "notices" does not exist                                                    
+  LINE 1: insert into "notices" ("campus_id", "title", "body", "audien...      
+                                 ^ (Connection: tenant, SQL: insert into "not  
+  ices" ("campus_id", "title", "body", "audience", "status", "channels", "pub  
+  lish_at", "published_at", "expires_at", "updated_at", "created_at") values   
+  (1, Campus Maintenance Schedule, Dear Students,                              
+                                                                               
+  Please be informed that routine maintenance work will be carried out in the  
+   campus premises on Sunday from 8:00 AM to 2:00 PM. We request your coopera  
+  tion., CampusWide, published, ["App","Email"], 2025-10-22 07:43:24, 2025-10  
+  -25 07:43:24, 2025-11-27 07:43:24, 2025-10-28 07:43:24, 2025-10-28 07:43:24  
+  ) returning "id")                                                            
+                                                                               
+
+In Connection.php line 411:
+                                                                               
+  SQLSTATE[42703]: Undefined column: 7 ERROR:  column "campus_id" of relation  
+   "notices" does not exist                                                    
+  LINE 1: insert into "notices" ("campus_id", "title", "body", "audien...      
+                                 ^                                             
+                                                                               
+

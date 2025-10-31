@@ -1,0 +1,23 @@
+
+   INFO  Seeding database.  
+
+
+👨‍🎓 Creating students for St. Xavier's College of Engineering...
+
+In Connection.php line 824:
+                                                                               
+  SQLSTATE[42703]: Undefined column: 7 ERROR:  column "registration_number" d  
+  oes not exist                                                                
+  LINE 1: select * from "students" where "registration_number" = $1 li...      
+                                         ^ (Connection: tenant, SQL: select *  
+   from "students" where "registration_number" = STXAV2024001 limit 1)         
+                                                                               
+
+In Connection.php line 411:
+                                                                               
+  SQLSTATE[42703]: Undefined column: 7 ERROR:  column "registration_number" d  
+  oes not exist                                                                
+  LINE 1: select * from "students" where "registration_number" = $1 li...      
+                                         ^                                     
+                                                                               
+

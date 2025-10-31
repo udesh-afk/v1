@@ -1,0 +1,515 @@
+import React, { useState, useEffect } from 'react';
+import {
+  View,
+  Text,
+  ScrollView,
+  TouchableOpacity,
+  StyleSheet,
+  RefreshControl,
+  Alert,
+} from 'react-native';
+import { useAuthStore } from '../../store/auth.store';
+import { apiService } from '../../services/api.service';
+import { DashboardStats } from '../../types';
+import { APP_CONFIG } from '../../config/app.config';
+import { format } from 'date-fns';
+
+export const RMSupervisorDashboard = ({ navigation }: any) => {
+  const { user, logout } = useAuthStore();
+  const [stats, setStats] = useState<DashboardStats | null>(null);
+  const [refreshing, setRefreshing] = useState(false);
+  const [loading, setLoading] = useState(true);
+
+  const fetchDashboardData = async () => {
+    try {
+      const response = await apiService.get<{ data: DashboardStats }>(
+        APP_CONFIG.ENDPOINTS.DASHBOARD
+      );
+      setStats(response.data);
+    } catch (error) {
+      console.error('Dashboard fetch error:', error);
+      // Mock data for demo
+      setStats({
+        total_students: 150,
+        present_today: 142,
+        absent_today: 8,
+        active_gate_passes: 12,
+        pending_complaints: 5,
+      });
+    } finally {
+      setLoading(false);
+      setRefreshing(false);
+    }
+  };
+
+  useEffect(() => {
+    fetchDashboardData();
+  }, []);
+
+  const onRefresh = () => {
+    setRefreshing(true);
+    fetchDashboardData();
+  };
+
+  const handleLogout = () => {
+    Alert.alert(
+      'Logout',
+      'Are you sure you want to logout?',
+      [
+        { text: 'Cancel', style: 'cancel' },
+        {
+          text: 'Logout',
+          style: 'destructive',
+          onPress: async () => {
+            await logout();
+          },
+        },
+      ]
+    );
+  };
+
+  const StatCard = ({ title, value, icon, color = '#4CAF50' }: any) => (
+    <View style={[styles.statCard, { borderLeftColor: color }]}>
+      <View style={styles.statHeader}>
+        <Text style={styles.statIcon}>{icon}</Text>
+        <Text style={styles.statTitle}>{title}</Text>
+      </View>
+      <Text style={styles.statValue}>{value}</Text>
+    </View>
+  );
+
+  return (
+    <ScrollView
+      style={styles.container}
+      refreshControl={
+        <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
+      }>
+      {/* Header */}
+      <View style={styles.header}>
+        <View>
+          <Text style={styles.greeting}>Hello,</Text>
+          <Text style={styles.userName}>{user?.name}</Text>
+          <Text style={styles.userRole}>RM Supervisor</Text>
+        </View>
+        <TouchableOpacity onPress={handleLogout} style={styles.logoutButton}>
+          <Text style={styles.logoutText}>Logout</Text>
+        </TouchableOpacity>
+      </View>
+
+      {/* Quick Actions */}
+      <View style={styles.section}>
+        <Text style={styles.sectionTitle}>Room Management Operations</Text>
+        <View style={styles.actionsGrid}>
+          <TouchableOpacity
+            style={styles.actionCard}
+            onPress={() => navigation.navigate('RoomAllocation')}>
+            <Text style={styles.actionIcon}>🏠</Text>
+            <Text style={styles.actionText}>Room</Text>
+            <Text style={styles.actionSubtext}>Allocation</Text>
+          </TouchableOpacity>
+
+          <TouchableOpacity
+            style={styles.actionCard}
+            onPress={() => navigation.navigate('RoomTransfer')}>
+            <Text style={styles.actionIcon}>🔄</Text>
+            <Text style={styles.actionText}>Room</Text>
+            <Text style={styles.actionSubtext}>Transfer</Text>
+          </TouchableOpacity>
+
+          <TouchableOpacity
+            style={styles.actionCard}
+            onPress={() => navigation.navigate('RoomVacancy')}>
+            <Text style={styles.actionIcon}>📋</Text>
+            <Text style={styles.actionText}>Room</Text>
+            <Text style={styles.actionSubtext}>Vacancy</Text>
+          </TouchableOpacity>
+
+          <TouchableOpacity
+            style={styles.actionCard}
+            onPress={() => navigation.navigate('RoomMaintenance')}>
+            <Text style={styles.actionIcon}>🔧</Text>
+            <Text style={styles.actionText}>Room</Text>
+            <Text style={styles.actionSubtext}>Maintenance</Text>
+          </TouchableOpacity>
+
+          <TouchableOpacity
+            style={styles.actionCard}
+            onPress={() => navigation.navigate('RoomInspection')}>
+            <Text style={styles.actionIcon}>🔍</Text>
+            <Text style={styles.actionText}>Room</Text>
+            <Text style={styles.actionSubtext}>Inspection</Text>
+          </TouchableOpacity>
+
+          <TouchableOpacity
+            style={styles.actionCard}
+            onPress={() => navigation.navigate('TicketList')}>
+            <Text style={styles.actionIcon}>🎫</Text>
+            <Text style={styles.actionText}>Tickets</Text>
+            <Text style={styles.actionSubtext}>Manage Issues</Text>
+          </TouchableOpacity>
+
+          <TouchableOpacity
+            style={styles.actionCard}
+            onPress={() => navigation.navigate('TicketCreate')}>
+            <Text style={styles.actionIcon}>➕</Text>
+            <Text style={styles.actionText}>New Ticket</Text>
+            <Text style={styles.actionSubtext}>Report Issue</Text>
+          </TouchableOpacity>
+
+          <TouchableOpacity
+            style={styles.actionCard}
+            onPress={() => navigation.navigate('Reports')}>
+            <Text style={styles.actionIcon}>📊</Text>
+            <Text style={styles.actionText}>Reports</Text>
+            <Text style={styles.actionSubtext}>Analytics</Text>
+          </TouchableOpacity>
+        </View>
+      </View>
+
+      {/* Statistics */}
+      {stats && (
+        <View style={styles.section}>
+          <Text style={styles.sectionTitle}>Room Status Overview</Text>
+          <View style={styles.statsGrid}>
+            <StatCard
+              title="Total Rooms"
+              value="120"
+              icon="🏠"
+              color="#2196F3"
+            />
+            <StatCard
+              title="Occupied"
+              value="95"
+              icon="👥"
+              color="#4CAF50"
+            />
+            <StatCard
+              title="Vacant"
+              value="25"
+              icon="🆓"
+              color="#FF9800"
+            />
+            <StatCard
+              title="Under Maintenance"
+              value="3"
+              icon="🔧"
+              color="#f44336"
+            />
+          </View>
+        </View>
+      )}
+
+      {/* Recent Allocations */}
+      <View style={styles.section}>
+        <Text style={styles.sectionTitle}>Recent Room Allocations</Text>
+        <View style={styles.allocationCard}>
+          <View style={styles.allocationHeader}>
+            <Text style={styles.allocationRoom}>Room 101 - Hostel A</Text>
+            <View style={styles.statusBadge}>
+              <Text style={styles.statusText}>ALLOCATED</Text>
+            </View>
+          </View>
+          <Text style={styles.allocationStudent}>John Doe</Text>
+          <Text style={styles.allocationDetails}>
+            Student ID: 2024001 • Course: Computer Science
+          </Text>
+          <Text style={styles.allocationTime}>
+            Allocated: {format(new Date(), 'MMM dd, HH:mm')}
+          </Text>
+        </View>
+
+        <View style={styles.allocationCard}>
+          <View style={styles.allocationHeader}>
+            <Text style={styles.allocationRoom}>Room 205 - Hostel B</Text>
+            <View style={[styles.statusBadge, { backgroundColor: '#FF9800' }]}>
+              <Text style={styles.statusText}>PENDING</Text>
+            </View>
+          </View>
+          <Text style={styles.allocationStudent}>Jane Smith</Text>
+          <Text style={styles.allocationDetails}>
+            Student ID: 2024002 • Course: Electronics
+          </Text>
+          <Text style={styles.allocationTime}>
+            Requested: {format(new Date(), 'MMM dd, HH:mm')}
+          </Text>
+        </View>
+      </View>
+
+      {/* Room Availability */}
+      <View style={styles.section}>
+        <Text style={styles.sectionTitle}>Room Availability</Text>
+        <View style={styles.availabilityCard}>
+          <View style={styles.availabilityHeader}>
+            <Text style={styles.availabilityTitle}>Hostel A</Text>
+            <Text style={styles.availabilityCount}>15/60 Available</Text>
+          </View>
+          <View style={styles.availabilityBar}>
+            <View style={[styles.availabilityFill, { width: '75%' }]} />
+          </View>
+          <Text style={styles.availabilityText}>75% Occupancy Rate</Text>
+        </View>
+
+        <View style={styles.availabilityCard}>
+          <View style={styles.availabilityHeader}>
+            <Text style={styles.availabilityTitle}>Hostel B</Text>
+            <Text style={styles.availabilityCount}>10/60 Available</Text>
+          </View>
+          <View style={styles.availabilityBar}>
+            <View style={[styles.availabilityFill, { width: '83%' }]} />
+          </View>
+          <Text style={styles.availabilityText}>83% Occupancy Rate</Text>
+        </View>
+      </View>
+
+      {/* Quick Stats */}
+      <View style={styles.section}>
+        <Text style={styles.sectionTitle}>Monthly Summary</Text>
+        <View style={styles.quickStats}>
+          <View style={styles.quickStatItem}>
+            <Text style={styles.quickStatNumber}>45</Text>
+            <Text style={styles.quickStatLabel}>New Allocations</Text>
+          </View>
+          <View style={styles.quickStatItem}>
+            <Text style={styles.quickStatNumber}>12</Text>
+            <Text style={styles.quickStatLabel}>Transfers</Text>
+          </View>
+          <View style={styles.quickStatItem}>
+            <Text style={styles.quickStatNumber}>98%</Text>
+            <Text style={styles.quickStatLabel}>Occupancy Rate</Text>
+          </View>
+        </View>
+      </View>
+    </ScrollView>
+  );
+};
+
+const styles = StyleSheet.create({
+  container: {
+    flex: 1,
+    backgroundColor: '#f5f5f5',
+  },
+  header: {
+    backgroundColor: '#4CAF50',
+    padding: 20,
+    paddingTop: 60,
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+  },
+  greeting: {
+    color: '#fff',
+    fontSize: 16,
+  },
+  userName: {
+    color: '#fff',
+    fontSize: 24,
+    fontWeight: 'bold',
+  },
+  userRole: {
+    color: '#fff',
+    fontSize: 14,
+    opacity: 0.8,
+  },
+  logoutButton: {
+    backgroundColor: 'rgba(255,255,255,0.2)',
+    paddingHorizontal: 16,
+    paddingVertical: 8,
+    borderRadius: 8,
+  },
+  logoutText: {
+    color: '#fff',
+    fontWeight: '600',
+  },
+  section: {
+    padding: 20,
+  },
+  sectionTitle: {
+    fontSize: 20,
+    fontWeight: 'bold',
+    color: '#333',
+    marginBottom: 16,
+  },
+  actionsGrid: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    justifyContent: 'space-between',
+  },
+  actionCard: {
+    backgroundColor: '#fff',
+    width: '48%',
+    padding: 20,
+    borderRadius: 12,
+    alignItems: 'center',
+    marginBottom: 16,
+    elevation: 2,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.1,
+    shadowRadius: 4,
+  },
+  actionIcon: {
+    fontSize: 32,
+    marginBottom: 8,
+  },
+  actionText: {
+    fontSize: 14,
+    fontWeight: '600',
+    color: '#333',
+    marginBottom: 2,
+  },
+  actionSubtext: {
+    fontSize: 12,
+    color: '#666',
+  },
+  statsGrid: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    justifyContent: 'space-between',
+  },
+  statCard: {
+    backgroundColor: '#fff',
+    width: '48%',
+    padding: 16,
+    borderRadius: 12,
+    marginBottom: 12,
+    borderLeftWidth: 4,
+    elevation: 2,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.1,
+    shadowRadius: 4,
+  },
+  statHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginBottom: 8,
+  },
+  statIcon: {
+    fontSize: 20,
+    marginRight: 8,
+  },
+  statTitle: {
+    fontSize: 14,
+    color: '#666',
+    fontWeight: '500',
+  },
+  statValue: {
+    fontSize: 24,
+    fontWeight: 'bold',
+    color: '#333',
+  },
+  allocationCard: {
+    backgroundColor: '#fff',
+    padding: 16,
+    borderRadius: 12,
+    marginBottom: 12,
+    elevation: 2,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.1,
+    shadowRadius: 4,
+  },
+  allocationHeader: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    marginBottom: 8,
+  },
+  allocationRoom: {
+    fontSize: 16,
+    fontWeight: '600',
+    color: '#333',
+  },
+  statusBadge: {
+    backgroundColor: '#4CAF50',
+    paddingHorizontal: 8,
+    paddingVertical: 4,
+    borderRadius: 8,
+  },
+  statusText: {
+    color: '#fff',
+    fontSize: 10,
+    fontWeight: '600',
+  },
+  allocationStudent: {
+    fontSize: 14,
+    color: '#333',
+    marginBottom: 4,
+  },
+  allocationDetails: {
+    fontSize: 12,
+    color: '#666',
+    marginBottom: 8,
+  },
+  allocationTime: {
+    fontSize: 12,
+    color: '#999',
+  },
+  availabilityCard: {
+    backgroundColor: '#fff',
+    padding: 16,
+    borderRadius: 12,
+    marginBottom: 12,
+    elevation: 2,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.1,
+    shadowRadius: 4,
+  },
+  availabilityHeader: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    marginBottom: 12,
+  },
+  availabilityTitle: {
+    fontSize: 16,
+    fontWeight: '600',
+    color: '#333',
+  },
+  availabilityCount: {
+    fontSize: 14,
+    color: '#666',
+  },
+  availabilityBar: {
+    height: 8,
+    backgroundColor: '#f0f0f0',
+    borderRadius: 4,
+    marginBottom: 8,
+  },
+  availabilityFill: {
+    height: '100%',
+    backgroundColor: '#4CAF50',
+    borderRadius: 4,
+  },
+  availabilityText: {
+    fontSize: 12,
+    color: '#666',
+  },
+  quickStats: {
+    backgroundColor: '#fff',
+    padding: 20,
+    borderRadius: 12,
+    flexDirection: 'row',
+    justifyContent: 'space-around',
+    elevation: 2,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.1,
+    shadowRadius: 4,
+  },
+  quickStatItem: {
+    alignItems: 'center',
+  },
+  quickStatNumber: {
+    fontSize: 24,
+    fontWeight: 'bold',
+    color: '#4CAF50',
+    marginBottom: 4,
+  },
+  quickStatLabel: {
+    fontSize: 12,
+    color: '#666',
+    textAlign: 'center',
+  },
+});

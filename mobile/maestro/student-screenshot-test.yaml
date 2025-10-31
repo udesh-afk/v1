@@ -1,0 +1,100 @@
+appId: com.mapmars.hmsstudent
+---
+# Student App - Screenshot Test with Visual Verification
+# This test will capture screenshots of all major screens
+
+- launchApp
+
+# Screenshot 1: Login Screen
+- takeScreenshot: screenshots/01-login-screen.png
+
+# Navigate through the app
+- inputText: "9876543210"
+- takeScreenshot: screenshots/02-phone-entered.png
+
+- tapOn: "Send OTP"
+- takeScreenshot: screenshots/03-otp-screen.png
+
+- inputText: "123456"
+- tapOn: "Login"
+
+# Wait for dashboard to load
+- extendedWaitUntil:
+    visible: "Quick Actions"
+    timeout: 10000
+
+# Screenshot 2: Dashboard
+- takeScreenshot: screenshots/04-dashboard.png
+
+# Test Gate Pass
+- scroll
+- tapOn: "Gate Pass"
+- extendedWaitUntil:
+    visible: "Gate Pass"
+    timeout: 5000
+- takeScreenshot: screenshots/05-gate-pass.png
+- back
+
+# Test Attendance
+- tapOn: "Attendance"
+- extendedWaitUntil:
+    visible: "Attendance"
+    timeout: 5000
+- takeScreenshot: screenshots/06-attendance.png
+- back
+
+# Test Complaints
+- tapOn: "Complaints"
+- extendedWaitUntil:
+    visible: "Complaints"
+    timeout: 5000
+- takeScreenshot: screenshots/07-complaints.png
+- back
+
+# Test Tickets
+- tapOn: "Tickets"
+- extendedWaitUntil:
+    visible: "Tickets"
+    timeout: 5000
+- takeScreenshot: screenshots/08-tickets.png
+- back
+
+# Test NEW Notices Feature
+- tapOn: "Notices"
+- extendedWaitUntil:
+    visible: "Notices"
+    timeout: 5000
+- takeScreenshot: screenshots/09-notices-NEW.png
+- back
+
+# Test NEW Payment Feature
+- tapOn: "Payment"
+- extendedWaitUntil:
+    visible: "Payment"
+    timeout: 5000
+- takeScreenshot: screenshots/10-payment-NEW.png
+- back
+
+# Test NEW Sports Feature
+- tapOn: "Sports"
+- extendedWaitUntil:
+    visible: "Sports"
+    timeout: 5000
+- takeScreenshot: screenshots/11-sports-NEW.png
+- back
+
+# Test NEW Laundry Feature
+- tapOn: "Laundry"
+- extendedWaitUntil:
+    visible: "Laundry"
+    timeout: 5000
+- takeScreenshot: screenshots/12-laundry-NEW.png
+- back
+
+# Test Profile
+- tapOn: "Profile"
+- extendedWaitUntil:
+    visible: "Profile"
+    timeout: 5000
+- takeScreenshot: screenshots/13-profile.png
+

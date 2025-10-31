@@ -1,0 +1,61 @@
+appId: org.reactjs.native.example.rn082template
+---
+# MAP HMS Student App - iOS Manual Testing Flow
+# This file documents the test flow for iOS simulator testing
+
+# NOTE: Due to iOS app configuration, manual testing is recommended
+# Use the COMPREHENSIVE_TESTING_CHECKLIST.md for detailed verification
+
+- launchApp
+- assertVisible:
+    text: "MAP HMS"
+    
+# Login Flow
+- tapOn: "Login"
+- inputText: "9876543210"
+- tapOn: "Send OTP"
+- inputText: "123456"
+- tapOn: "Login"
+
+# Dashboard Verification
+- assertVisible: "Dashboard"
+- assertVisible: "Quick Actions"
+
+# Navigate through features
+- tapOn: "Gate Pass"
+- assertVisible: "Gate Pass"
+- back
+
+- tapOn: "Attendance"
+- assertVisible: "Attendance"
+- back
+
+- tapOn: "Complaints"
+- assertVisible: "Complaints"
+- back
+
+- tapOn: "Tickets"
+- assertVisible: "Tickets"
+- back
+
+- tapOn: "Notices"
+- assertVisible: "Notices"
+- back
+
+- tapOn: "Payment"
+- assertVisible: "Payment"
+- back
+
+- tapOn: "Sports"
+- assertVisible: "Sports"
+- back
+
+- tapOn: "Laundry"
+- assertVisible: "Laundry"
+- back
+
+- tapOn: "Profile"
+- assertVisible: "Profile"
+- tapOn: "Logout"
+- tapOn: "Confirm"
+

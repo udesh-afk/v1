@@ -1,0 +1,114 @@
+(node:5364) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/paragmasteh/Downloads/MAP/test-all-admin-pages.js is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /Users/paragmasteh/Downloads/MAP/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+🧪 Testing All Admin Panel Pages for Errors
+
+================================================================================
+
+📝 Step 1: Logging in...
+✅ Logged in successfully
+
+================================================================================
+
+📋 Step 2: Discovering all admin panel pages...
+
+Found 10 unique pages to test:
+
+   1. MAP HMS → https://admin.mapservices.in/admin
+   2. Reports → https://admin.mapservices.in/admin/report-index
+   3. Staff Users → https://admin.mapservices.in/admin/staff-users
+   4. All Staff → https://admin.mapservices.in/admin/staff-managements
+   5. Onboarding Wizard → https://admin.mapservices.in/admin/onboarding-wizard
+   6. Tenants → https://admin.mapservices.in/admin/tenants
+   7. Campuses → https://admin.mapservices.in/admin/campuses
+   8. Hostels → https://admin.mapservices.in/admin/hostels
+   9. Students → https://admin.mapservices.in/admin/students
+   10. System Settings → https://admin.mapservices.in/admin/system-configuration
+
+================================================================================
+
+🔍 Step 3: Testing each page...
+
+[1/10] Testing: MAP HMS
+   URL: https://admin.mapservices.in/admin
+   ✅ OK (200)
+
+[2/10] Testing: Reports
+   URL: https://admin.mapservices.in/admin/report-index
+   ✅ OK (200)
+
+[3/10] Testing: Staff Users
+   URL: https://admin.mapservices.in/admin/staff-users
+   ✅ OK (200)
+
+[4/10] Testing: All Staff
+   URL: https://admin.mapservices.in/admin/staff-managements
+   ✅ OK (200)
+
+[5/10] Testing: Onboarding Wizard
+   URL: https://admin.mapservices.in/admin/onboarding-wizard
+   ❌ 500 ERROR - Screenshot saved: screenshots/error-500-5-onboarding-wizard.png
+   Error: Unknown error...
+
+[6/10] Testing: Tenants
+   URL: https://admin.mapservices.in/admin/tenants
+   ✅ OK (200)
+
+[7/10] Testing: Campuses
+   URL: https://admin.mapservices.in/admin/campuses
+   ✅ OK (200)
+
+[8/10] Testing: Hostels
+   URL: https://admin.mapservices.in/admin/hostels
+   ✅ OK (200)
+
+[9/10] Testing: Students
+   URL: https://admin.mapservices.in/admin/students
+   ❌ 500 ERROR - Screenshot saved: screenshots/error-500-9-students.png
+   Error: Unknown error...
+
+[10/10] Testing: System Settings
+   URL: https://admin.mapservices.in/admin/system-configuration
+   ✅ OK (200)
+
+================================================================================
+
+📊 TEST SUMMARY
+
+✅ Success: 8
+❌ Errors: 2
+⚠️  Warnings: 0
+================================================================================
+
+❌ ERRORS FOUND:
+
+1. Onboarding Wizard
+   URL: https://admin.mapservices.in/admin/onboarding-wizard
+   Type: 500 Internal Server Error
+   Message: Unknown error
+   Screenshot: screenshots/error-500-5-onboarding-wizard.png
+   Console Errors: 1
+      - Failed to load resource: the server responded with a status of 500 ()
+
+2. Students
+   URL: https://admin.mapservices.in/admin/students
+   Type: 500 Internal Server Error
+   Message: Unknown error
+   Screenshot: screenshots/error-500-9-students.png
+   Console Errors: 1
+      - Failed to load resource: the server responded with a status of 500 ()
+
+✅ SUCCESSFUL PAGES:
+
+1. MAP HMS (https://admin.mapservices.in/admin)
+2. Reports (https://admin.mapservices.in/admin/report-index)
+3. Staff Users (https://admin.mapservices.in/admin/staff-users)
+4. All Staff (https://admin.mapservices.in/admin/staff-managements)
+5. Tenants (https://admin.mapservices.in/admin/tenants)
+6. Campuses (https://admin.mapservices.in/admin/campuses)
+7. Hostels (https://admin.mapservices.in/admin/hostels)
+8. System Settings (https://admin.mapservices.in/admin/system-configuration)
+
+📄 Detailed report saved to: admin-panel-test-report.json
+

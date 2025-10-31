@@ -1,0 +1,28 @@
+appId: com.mapmars.hmsstaff
+---
+# MAP HMS Staff App - Smoke Test
+# Quick test to verify basic functionality
+
+- launchApp
+- assertVisible: "Login"
+
+# Quick login
+- inputText: "9876543210"
+- tapOn: "Send OTP"
+- inputText: "123456"
+- tapOn: "Login"
+
+# Verify dashboard loads
+- assertVisible: "Dashboard"
+- assertVisible: "Quick Actions"
+
+# Verify role-based dashboard appears
+- assertVisible: "Dashboard"
+
+# Test profile access
+- tapOn: "Profile"
+- assertVisible: "Personal Details"
+- tapOn: "←"  # Back
+
+# Verify we're back at dashboard
+- assertVisible: "Dashboard"

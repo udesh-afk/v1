@@ -1,0 +1,164 @@
+<?php
+
+namespace App\Filament\Pages\Admin;
+
+use App\Jobs\GenerateReport;
+use App\Services\Reports\Reports;
+use App\Support\HostelScope;
+use Filament\Actions\Action;
+use Filament\Forms;
+use Filament\Forms\Form;
+use Filament\Notifications\Notification;
+use Filament\Pages\Page;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
+
+class ReportIndex extends Page
+{
+    protected static ?string $navigationIcon = 'heroicon-o-document-chart-bar';
+
+    protected static ?string $navigationLabel = 'Reports';
+
+    protected static ?string $navigationGroup = 'Super Admin';
+
+    protected static string $view = 'filament.pages.admin.report-index';
+
+    public static function canAccess(): bool
+    {
+        return auth()->user()->hasRole('Super Admin') && 
+               config('features.super_admin_reports', false);
+    }
+
+    protected function getHeaderActions(): array
+    {
+        return [
+            Action::make('generate')
+                ->label('Generate Report')
+                ->icon('heroicon-o-document-plus')
+                ->color('primary')
+                ->form([
+                    Forms\Components\Select::make('report_name')
+                        ->label('Report Type')
+                        ->options(function () {
+                            $reports = Reports::getAvailableReports();
+                            return array_combine($reports, $reports);
+                        })
+                        ->required()
+                        ->searchable(),
+                        
+                    Forms\Components\DatePicker::make('from_date')
+                        ->label('From Date')
+                        ->required()
+                        ->default(now()->subDays(30)->format('Y-m-d')),
+                        
+                    Forms\Components\DatePicker::make('to_date')
+                        ->label('To Date')
+                        ->required()
+                        ->default(now()->format('Y-m-d')),
+                        
+                    Forms\Components\Select::make('hostel_id')
+                        ->label('Hostel Filter')
+                        ->options(function () {
+                            $user = auth()->user();
+                            
+                            // Super Admin sees all hostels
+                            if (!$user->tenant_id) {
+                                return \App\Models\Hostel::pluck('name', 'id');
+                            }
+                            
+                            // Tenant users see only their hostels
+                            $hostelIds = HostelScope::idsFor($user);
+                            return \App\Models\Hostel::whereIn('id', $hostelIds)
+                                ->pluck('name', 'id');
+                        })
+                        ->searchable()
+                        ->placeholder('All Hostels'),
+                ])
+                ->action(function (array $data) {
+                    $this->generateReportFromAction($data);
+                }),
+        ];
+    }
+
+    public function generateReportFromAction(array $data): void
+    {
+        
+        // Validate date range (max 90 days)
+        $fromDate = \Carbon\Carbon::parse($data['from_date']);
+        $toDate = \Carbon\Carbon::parse($data['to_date']);
+        
+        if ($fromDate->diffInDays($toDate) > 90) {
+            Notification::make()
+                ->title('Date range too large')
+                ->body('Maximum 90 days allowed')
+                ->danger()
+                ->send();
+            return;
+        }
+        
+        // Create report record
+        $reportData = [
+            'name' => $data['report_name'],
+            'params' => json_encode([
+                'from_date' => $data['from_date'],
+                'to_date' => $data['to_date'],
+                'hostel_id' => $data['hostel_id'] ?? null,
+            ]),
+            'status' => 'queued',
+            'created_at' => now(),
+            'updated_at' => now(),
+        ];
+        
+        // Add tenant_id only if user has one (Super Admin may not have tenant_id)
+        if (auth()->user()->tenant_id) {
+            $reportData['tenant_id'] = auth()->user()->tenant_id;
+        }
+        
+        $reportId = DB::table('reports')->insertGetId($reportData);
+        
+        // Dispatch job
+        GenerateReport::dispatch($reportId);
+        
+        Notification::make()
+            ->title('Report queued')
+            ->body('Your report is being generated. Check back in a few minutes.')
+            ->success()
+            ->send();
+    }
+
+    public function getReports()
+    {
+        $query = DB::table('reports');
+        
+        // If user has tenant_id, scope to that tenant only
+        // Super Admin (no tenant_id) sees all reports
+        if (auth()->user()->tenant_id) {
+            $query->where('tenant_id', auth()->user()->tenant_id);
+        }
+        
+        return $query->orderBy('created_at', 'desc')
+            ->limit(20)
+            ->get();
+    }
+
+    public function downloadReport(int $reportId): \Symfony\Component\HttpFoundation\StreamedResponse
+    {
+        $report = DB::table('reports')->find($reportId);
+        
+        // Check access: either Super Admin (no tenant_id) or matching tenant_id
+        $hasAccess = !$report ? false : (
+            !auth()->user()->tenant_id || // Super Admin can access all
+            $report->tenant_id === auth()->user()->tenant_id // Tenant user sees their reports only
+        );
+        
+        if (!$hasAccess) {
+            abort(404);
+        }
+        
+        if ($report->status !== 'done' || !$report->storage_path) {
+            abort(404);
+        }
+        
+        return Storage::download($report->storage_path);
+    }
+}

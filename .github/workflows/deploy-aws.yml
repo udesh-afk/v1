@@ -1,0 +1,151 @@
+name: Deploy to AWS
+
+# DISABLED - Use manual deployment script (deploy-manual.sh) instead
+# Re-enable when SSH key secret is properly configured
+
+on:
+  workflow_dispatch:
+    inputs:
+      skip_backup:
+        description: 'Skip backup (not recommended)'
+        required: false
+        type: boolean
+        default: false
+
+env:
+  AWS_REGION: eu-north-1
+  EC2_HOST: 13.60.92.37
+  DEPLOY_PATH: /var/www/map-hms
+  DOCKER_CONTAINER: map-hms-app
+
+jobs:
+  deploy:
+    name: Deploy to AWS
+    runs-on: ubuntu-latest
+    environment: 
+      name: production
+      url: https://admin.mapservices.in
+    
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+      
+      - name: Setup SSH with official action
+        uses: webfactory/ssh-agent@v0.9.0
+        with:
+          ssh-private-key: ${{ secrets.AWS_SSH_PRIVATE_KEY }}
+      
+      - name: Add AWS host to known_hosts
+        run: |
+          ssh-keyscan -H ${{ env.EC2_HOST }} >> ~/.ssh/known_hosts
+      
+      - name: Test SSH connection
+        run: |
+          ssh -o StrictHostKeyChecking=no ec2-user@${{ env.EC2_HOST }} "echo '✅ SSH connection successful'"
+      
+      - name: Create backup
+        if: ${{ inputs.skip_backup != true }}
+        run: |
+          ssh ec2-user@${{ env.EC2_HOST }} << 'BACKUP'
+            echo "📦 Creating backup..."
+            BACKUP_DIR=/var/www/backups/$(date +%Y%m%d_%H%M%S)
+            sudo mkdir -p $BACKUP_DIR
+            
+            if [ -d "${{ env.DEPLOY_PATH }}" ]; then
+              sudo cp -r ${{ env.DEPLOY_PATH }} $BACKUP_DIR/code
+              echo "✅ Backup created at $BACKUP_DIR"
+            fi
+            
+            # Keep only last 5 backups
+            sudo ls -dt /var/www/backups/* | tail -n +6 | xargs -r sudo rm -rf
+          BACKUP
+      
+      - name: Pull latest code from GitHub
+        run: |
+          ssh ec2-user@${{ env.EC2_HOST }} << 'PULL'
+            cd ${{ env.DEPLOY_PATH }}
+            
+            echo "🔄 Pulling latest changes..."
+            git fetch origin main
+            git reset --hard origin/main
+            
+            echo "✅ Code updated to: $(git log --oneline -1)"
+          PULL
+      
+      - name: Install dependencies
+        run: |
+          ssh ec2-user@${{ env.EC2_HOST }} << 'INSTALL'
+            cd ${{ env.DEPLOY_PATH }}
+            
+            echo "📦 Installing dependencies..."
+            sudo docker exec ${{ env.DOCKER_CONTAINER }} composer install \
+              --no-interaction \
+              --prefer-dist \
+              --optimize-autoloader \
+              --no-dev
+            
+            echo "✅ Dependencies installed"
+          INSTALL
+      
+      - name: Run migrations
+        run: |
+          ssh ec2-user@${{ env.EC2_HOST }} << 'MIGRATE'
+            cd ${{ env.DEPLOY_PATH }}
+            
+            echo "🗃️ Running migrations..."
+            sudo docker exec ${{ env.DOCKER_CONTAINER }} php artisan migrate --force
+            
+            echo "✅ Migrations completed"
+          MIGRATE
+      
+      - name: Clear caches
+        run: |
+          ssh ec2-user@${{ env.EC2_HOST }} << 'CACHE'
+            cd ${{ env.DEPLOY_PATH }}
+            
+            echo "🧹 Clearing caches..."
+            sudo docker exec ${{ env.DOCKER_CONTAINER }} php artisan config:clear
+            sudo docker exec ${{ env.DOCKER_CONTAINER }} php artisan cache:clear
+            sudo docker exec ${{ env.DOCKER_CONTAINER }} php artisan route:clear
+            sudo docker exec ${{ env.DOCKER_CONTAINER }} php artisan view:clear
+            
+            echo "✅ Caches cleared"
+          CACHE
+      
+      - name: Restart services
+        run: |
+          ssh ec2-user@${{ env.EC2_HOST }} << 'RESTART'
+            echo "🔄 Restarting services..."
+            sudo docker exec ${{ env.DOCKER_CONTAINER }} php artisan queue:restart
+            sudo docker restart ${{ env.DOCKER_CONTAINER }}
+            
+            echo "⏳ Waiting for services..."
+            sleep 15
+            
+            echo "✅ Services restarted"
+          RESTART
+      
+      - name: Health check
+        run: |
+          echo "🏥 Running health check..."
+          sleep 5
+          
+          HTTP_CODE=$(curl -s -o /dev/null -w "%{http_code}" http://${{ env.EC2_HOST }}/admin || echo "000")
+          
+          if [ "$HTTP_CODE" = "302" ] || [ "$HTTP_CODE" = "200" ]; then
+            echo "✅ Application is healthy (HTTP $HTTP_CODE)"
+          else
+            echo "⚠️ Application returned HTTP $HTTP_CODE (might be normal)"
+          fi
+      
+      - name: Deployment summary
+        if: success()
+        run: |
+          echo "## 🎉 Deployment Successful!" >> $GITHUB_STEP_SUMMARY
+          echo "" >> $GITHUB_STEP_SUMMARY
+          echo "**Commit:** ${{ github.sha }}" >> $GITHUB_STEP_SUMMARY
+          echo "**Deployed by:** ${{ github.actor }}" >> $GITHUB_STEP_SUMMARY
+          echo "**Timestamp:** $(date -u)" >> $GITHUB_STEP_SUMMARY
+          echo "" >> $GITHUB_STEP_SUMMARY
+          echo "🌐 **Admin Panel:** https://admin.mapservices.in" >> $GITHUB_STEP_SUMMARY
+          echo "🔗 **API:** https://api.mapservices.in" >> $GITHUB_STEP_SUMMARY

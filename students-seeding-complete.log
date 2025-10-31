@@ -1,0 +1,24 @@
+
+   INFO  Seeding database.  
+
+
+👨‍🎓 Creating students for St. Xavier's College of Engineering...
+
+In Connection.php line 824:
+                                                                               
+  SQLSTATE[42703]: Undefined column: 7 ERROR:  column "tenant_id" does not ex  
+  ist                                                                          
+  LINE 1: select * from "users" where "tenant_id" = $1 and "kind" = $2...      
+                                      ^ (Connection: tenant, SQL: select * fr  
+  om "users" where "tenant_id" = 49d4892b-99ca-415e-9dc2-926952848ecb and "ki  
+  nd" = student and "email" = student1@stxaviers.edu limit 1)                  
+                                                                               
+
+In Connection.php line 411:
+                                                                               
+  SQLSTATE[42703]: Undefined column: 7 ERROR:  column "tenant_id" does not ex  
+  ist                                                                          
+  LINE 1: select * from "users" where "tenant_id" = $1 and "kind" = $2...      
+                                      ^                                        
+                                                                               
+

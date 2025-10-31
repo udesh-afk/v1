@@ -1,0 +1,136 @@
+<?php
+
+/*
+|--------------------------------------------------------------------------
+| Central API Routes (Super Admin Only)
+|--------------------------------------------------------------------------
+|
+| These routes run on the CENTRAL database (not tenant databases).
+| Used for Super Admin operations like tenant management.
+|
+| Tenant-specific routes have been moved to routes/tenant.php
+| and are accessed via subdomains (e.g., jnu.yourapp.com/v1/...)
+|
+*/
+
+use Illuminate\Support\Facades\Route;
+use Stancl\Tenancy\Middleware\PreventAccessFromTenantDomains;
+
+// Central Health check (admin domain)
+Route::get('/v1/healthz', function () {
+    return response()->json([
+        'status' => 'ok',
+        'context' => 'central',
+        'timestamp' => now()->toISOString(),
+    ]);
+});
+
+// Tenant listing for mobile app
+Route::get('/v1/tenants', [App\Http\Controllers\Api\V1\TenantController::class, 'index']);
+
+// Upload routes (Super Admin only)
+Route::middleware(['auth:sanctum'])->group(function () {
+    Route::post('/v1/uploads/presigned', [App\Http\Controllers\Api\V1\UploadController::class, 'presigned']);
+});
+
+// Super Admin Routes (Central Database)
+Route::prefix('v1/super-admin')->middleware([
+    'api',
+    PreventAccessFromTenantDomains::class,
+    // Add auth middleware when ready
+])->group(function () {
+    
+    // Tenant Management
+    Route::get('/tenants', function () {
+        return \App\Models\Tenant::with('domains')->get();
+    });
+    
+    Route::post('/tenants', function (\Illuminate\Http\Request $request) {
+        $validated = $request->validate([
+            'code' => 'required|string|unique:tenants,code',
+            'name' => 'required|string',
+            'addon_security' => 'boolean',
+            'addon_sports' => 'boolean',
+            'addon_laundry' => 'boolean',
+        ]);
+        
+        $tenant = \App\Models\Tenant::create($validated);
+        $tenant->domains()->create([
+            'domain' => $validated['code'] . '.localhost',
+        ]);
+        
+        return response()->json($tenant->load('domains'), 201);
+    });
+    
+    // More super admin routes...
+});
+
+// Mobile API routes (bypass tenancy for mobile app)
+Route::prefix('v1/mobile')->group(function () {
+    Route::post('/auth/send-otp', function (\Illuminate\Http\Request $request) {
+        // Get tenant from request header or use default
+        $tenantCode = $request->header('X-Tenant-Code') ?? 'SIT';
+        $tenant = \App\Models\Tenant::where('code', $tenantCode)->first();
+        
+        if (!$tenant) {
+            return response()->json(['error' => 'Invalid tenant'], 400);
+        }
+        
+        // Initialize tenancy for this request
+        tenancy()->initialize($tenant);
+        
+        // Call the actual auth controller
+        $controller = new \App\Http\Controllers\Api\V1\AuthController();
+        return $controller->sendOtp($request);
+    });
+    
+    Route::post('/auth/verify-otp', function (\Illuminate\Http\Request $request) {
+        // Get tenant from request header or use default
+        $tenantCode = $request->header('X-Tenant-Code') ?? 'SIT';
+        $tenant = \App\Models\Tenant::where('code', $tenantCode)->first();
+        
+        if (!$tenant) {
+            return response()->json(['error' => 'Invalid tenant'], 400);
+        }
+        
+        // Initialize tenancy for this request
+        tenancy()->initialize($tenant);
+        
+        // Call the actual auth controller
+        $controller = new \App\Http\Controllers\Api\V1\AuthController();
+        return $controller->verifyOtp($request);
+    });
+    
+    Route::get('/healthz', function () {
+        $tenant = \App\Models\Tenant::first();
+        return response()->json([
+            'status' => 'ok',
+            'tenant' => $tenant ? $tenant->code : 'none',
+            'timestamp' => now()->toISOString(),
+        ]);
+    });
+    
+    // Step-up OTP routes
+    Route::post('/stepup-otp/request', [App\Http\Controllers\Api\V1\StepUpOtpController::class, 'request']);
+    Route::post('/stepup-otp/verify', [App\Http\Controllers\Api\V1\StepUpOtpController::class, 'verify']);
+    Route::get('/stepup-otp/status', [App\Http\Controllers\Api\V1\StepUpOtpController::class, 'status']);
+    
+    // Gate Pass routes
+    Route::post('/gate-pass/verify', [App\Http\Controllers\Api\V1\GatePassController::class, 'verify']);
+    Route::post('/gate-pass/scan', [App\Http\Controllers\Api\V1\GatePassController::class, 'scan']);
+    Route::get('/gate-pass/stats', [App\Http\Controllers\Api\V1\GatePassController::class, 'stats']);
+    
+    // Feature Flags routes
+    Route::get('/tenant/feature-flags', [App\Http\Controllers\Api\V1\FeatureFlagsController::class, 'index']);
+    Route::post('/tenant/feature-flags', [App\Http\Controllers\Api\V1\FeatureFlagsController::class, 'update']);
+    Route::get('/tenant/feature-flags/defaults', [App\Http\Controllers\Api\V1\FeatureFlagsController::class, 'defaults']);
+    Route::post('/tenant/feature-flags/initialize', [App\Http\Controllers\Api\V1\FeatureFlagsController::class, 'initialize']);
+    
+    // Offline Sync routes
+    Route::post('/offline/sync', [App\Http\Controllers\Api\V1\OfflineSyncController::class, 'sync']);
+    Route::get('/offline/status', [App\Http\Controllers\Api\V1\OfflineSyncController::class, 'status']);
+    Route::post('/offline/process', [App\Http\Controllers\Api\V1\OfflineSyncController::class, 'process']);
+});
+
+// NOTE: All tenant-specific API routes have moved to routes/tenant.php
+// Access them via tenant subdomains: https://{tenant}.yourapp.com/v1/...

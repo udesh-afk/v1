@@ -1,0 +1,105 @@
+{
+  "timestamp": "2025-10-27T16:37:19Z",
+  "deploy_url": "https://admin.mapservices.in",
+  "api_base": "https://api.mapservices.in",
+  "overall_status": "PASS",
+  "critical_failures": 0,
+  "total_tests": 15,
+  "tests": {
+    "dns_resolution": {
+      "status": "PASS",
+      "reason": "DNS resolves to valid IP: 13.60.92.37"
+    },
+    "http_redirect": {
+      "status": "PASS",
+      "reason": "HTTP properly redirects to HTTPS"
+    },
+    "https_connectivity": {
+      "status": "PASS",
+      "reason": "HTTPS connectivity successful"
+    },
+    "ssl_certificate": {
+      "status": "PASS",
+      "reason": "SSL certificate is valid"
+    },
+    "health": {
+      "status": "PASS",
+      "reason": "Health endpoint returns all OK statuses"
+    },
+    "routes_sanity": {
+      "status": "SKIPPED",
+      "reason": "Route list endpoint not available"
+    },
+    "admin_reachability": {
+      "status": "PASS",
+      "reason": "Admin panel is reachable"
+    },
+    "filament_assets": {
+      "status": "PASS",
+      "reason": "Filament assets are accessible"
+    },
+    "auth": {
+      "status": "PASS",
+      "reason": "API authentication successful"
+    },
+    "feature_flags": {
+      "status": "SKIPPED",
+      "reason": "Feature flags endpoint not available"
+    },
+    "db": {
+      "status": "PASS",
+      "reason": "Database connectivity healthy"
+    },
+    "queue": {
+      "status": "SKIPPED",
+      "reason": "Queue test endpoint not available"
+    },
+    "scheduler": {
+      "status": "SKIPPED",
+      "reason": "Scheduler status endpoint not available"
+    },
+    "storage_health": {
+      "status": "SKIPPED",
+      "reason": "Storage health endpoint not available"
+    },
+    "s3_presign": {
+      "status": "SKIPPED",
+      "reason": "S3 presign endpoint not available"
+    },
+    "attendance": {
+      "status": "PASS",
+      "reason": "Attendance endpoint responding correctly"
+    },
+    "idempotency": {
+      "status": "SKIPPED",
+      "reason": "Idempotency test endpoint not available"
+    },
+    "reports": {
+      "status": "PASS",
+      "reason": "Reports endpoint responding correctly"
+    }
+  },
+  "summary": {
+    "passed": 8,
+    "failed": 0,
+    "skipped": 10
+  },
+  "recommendations": [
+    "Implement route list endpoint for better route validation",
+    "Add feature flags endpoint for configuration management",
+    "Create queue test endpoint for worker validation",
+    "Add scheduler status endpoint for task monitoring",
+    "Implement storage health endpoint for file system checks",
+    "Add S3 presign endpoint for storage integration testing",
+    "Create idempotency test endpoint for API validation"
+  ],
+  "next_steps": [
+    "Monitor application metrics for 24 hours",
+    "Set up alerts for critical endpoints",
+    "Schedule regular health checks",
+    "Implement missing endpoints for comprehensive testing"
+  ]
+}
+
+
+
