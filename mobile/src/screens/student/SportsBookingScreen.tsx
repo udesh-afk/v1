@@ -343,13 +343,19 @@ export const SportsBookingScreen = ({ navigation }: any) => {
 
                 <View style={styles.bookingDetails}>
                   <View style={styles.detailRow}>
-                    <Text style={styles.detailLabel}>📅 Date:</Text>
+                    <View style={{ flexDirection: 'row', alignItems: 'center', flex: 1 }}>
+                      <Ionicons name="calendar-outline" size={16} color={theme.colors.textSecondary} style={{ marginRight: 8 }} />
+                      <Text style={styles.detailLabel}>Date:</Text>
+                    </View>
                     <Text style={styles.detailValue}>
                       {format(new Date(booking.booking_date), 'MMMM dd, yyyy')}
                     </Text>
                   </View>
                   <View style={styles.detailRow}>
-                    <Text style={styles.detailLabel}>🕐 Time:</Text>
+                    <View style={{ flexDirection: 'row', alignItems: 'center', flex: 1 }}>
+                      <Ionicons name="time-outline" size={16} color={theme.colors.textSecondary} style={{ marginRight: 8 }} />
+                      <Text style={styles.detailLabel}>Time:</Text>
+                    </View>
                     <Text style={styles.detailValue}>
                       {booking.start_time} - {booking.end_time}
                     </Text>

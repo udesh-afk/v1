@@ -1,3 +1,4 @@
+import NetInfo from '@react-native-community/netinfo';
 import { create } from 'zustand';
 import { apiService } from '../services/api.service';
 import { StorageService } from '../services/storage.service';
@@ -159,23 +160,8 @@ export const useOfflineStore = create<OfflineState>((set, get) => ({
   },
 }));
 
-// Setup NetInfo listener (with error handling)
-import('@react-native-community/netinfo')
-  .then(({ default: NetInfo }) => {
-    try {
-      NetInfo.addEventListener((state) => {
-        const isConnected = Boolean(state.isConnected);
-        useOfflineStore.getState().setOnlineStatus(isConnected);
-      });
-    } catch (error) {
-      console.warn('Failed to setup NetInfo listener:', error);
-      // Assume online if NetInfo fails
-      useOfflineStore.getState().setOnlineStatus(true);
-    }
-  })
-  .catch((error) => {
-    console.warn('NetInfo not available, assuming online:', error);
-    // Assume online if NetInfo module not available
-    useOfflineStore.getState().setOnlineStatus(true);
-  });
+NetInfo.addEventListener((state) => {
+  const isConnected = Boolean(state.isConnected);
+  useOfflineStore.getState().setOnlineStatus(isConnected);
+});
 

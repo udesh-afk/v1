@@ -84,7 +84,7 @@ export const StudentDashboardScreen = ({ navigation }: any) => {
             style={styles.serviceCard}
             onPress={() => navigation.navigate('Complaints')}>
             <Ionicons
-              name="chatbox-ellipses-outline"
+              name="document-text-outline"
               size={28}
               color={theme.colors.primary}
               style={styles.serviceIcon}
@@ -96,7 +96,7 @@ export const StudentDashboardScreen = ({ navigation }: any) => {
             style={styles.serviceCard}
             onPress={() => navigation.navigate('Tickets')}>
             <Ionicons
-              name="help-buoy-outline"
+              name="ticket-outline"
               size={28}
               color={theme.colors.primary}
               style={styles.serviceIcon}
@@ -108,7 +108,7 @@ export const StudentDashboardScreen = ({ navigation }: any) => {
             style={styles.serviceCard}
             onPress={() => navigation.navigate('PaymentStatus')}>
             <Ionicons
-              name="card-outline"
+              name="wallet-outline"
               size={28}
               color={theme.colors.primary}
               style={styles.serviceIcon}
@@ -120,7 +120,7 @@ export const StudentDashboardScreen = ({ navigation }: any) => {
             style={styles.serviceCard}
             onPress={() => navigation.navigate('SportsBooking')}>
             <Ionicons
-              name="barbell-outline"
+              name="football-outline"
               size={28}
               color={theme.colors.primary}
               style={styles.serviceIcon}

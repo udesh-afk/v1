@@ -9,8 +9,11 @@ class AttendancePolicy
 {
     public function viewSession(User $user, AttendanceSession $session): bool
     {
-        if ($user->tenant_id !== $session->tenant_id) {
-            return false;
+        $attrs = $session->getAttributes() ?? [];
+        if (array_key_exists('tenant_id', $attrs)) {
+            if ((string) $user->tenant_id !== (string) $session->tenant_id) {
+                return false;
+            }
         }
 
         if ($user->hasAnyRole(['Campus Manager', 'Super Admin'])) {
@@ -36,8 +39,11 @@ class AttendancePolicy
 
     public function mark(User $user, AttendanceSession $session): bool
     {
-        if ($user->tenant_id !== $session->tenant_id) {
-            return false;
+        $attrs = $session->getAttributes() ?? [];
+        if (array_key_exists('tenant_id', $attrs)) {
+            if ((string) $user->tenant_id !== (string) $session->tenant_id) {
+                return false;
+            }
         }
 
         if ($session->status === AttendanceSession::STATUS_CLOSED) {
@@ -57,8 +63,11 @@ class AttendancePolicy
 
     public function submitRoom(User $user, AttendanceSession $session, int $roomId): bool
     {
-        if ($user->tenant_id !== $session->tenant_id) {
-            return false;
+        $attrs = $session->getAttributes() ?? [];
+        if (array_key_exists('tenant_id', $attrs)) {
+            if ((string) $user->tenant_id !== (string) $session->tenant_id) {
+                return false;
+            }
         }
 
         if ($session->status === 'closed') {
@@ -135,7 +144,13 @@ class AttendancePolicy
 
     public function view(User $user, AttendanceSession $session): bool
     {
-        return $user->tenant_id === $session->tenant_id && $this->viewAny($user);
+        $attrs = $session->getAttributes() ?? [];
+        if (array_key_exists('tenant_id', $attrs)) {
+            if ((string) $user->tenant_id !== (string) $session->tenant_id) {
+                return false;
+            }
+        }
+        return $this->viewAny($user);
     }
 
     public function create(User $user): bool
@@ -145,12 +160,24 @@ class AttendancePolicy
 
     public function update(User $user, AttendanceSession $session): bool
     {
-        return $user->tenant_id === $session->tenant_id && $user->hasAnyRole(['Campus Manager', 'Rector', 'Guard']);
+        $attrs = $session->getAttributes() ?? [];
+        if (array_key_exists('tenant_id', $attrs)) {
+            if ((string) $user->tenant_id !== (string) $session->tenant_id) {
+                return false;
+            }
+        }
+        return $user->hasAnyRole(['Campus Manager', 'Rector', 'Guard']);
     }
 
     public function delete(User $user, AttendanceSession $session): bool
     {
-        return $user->tenant_id === $session->tenant_id && $user->hasAnyRole(['Campus Manager']);
+        $attrs = $session->getAttributes() ?? [];
+        if (array_key_exists('tenant_id', $attrs)) {
+            if ((string) $user->tenant_id !== (string) $session->tenant_id) {
+                return false;
+            }
+        }
+        return $user->hasAnyRole(['Campus Manager']);
     }
 
     private function isWardenForHostel(User $user, int $hostelId): bool

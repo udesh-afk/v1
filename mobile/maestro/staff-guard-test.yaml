@@ -1,0 +1,31 @@
+appId: com.mapmars.hmsstaff
+---
+# Security Guard Dashboard Test
+
+- launchApp
+- assertVisible: "Phone Number"
+
+# Login as Security Guard
+- inputText: "8888888891"  # Guard test user
+- tapOn: "Send OTP"
+- tapOn: "OK"
+- inputText: "123456"
+- pressKey: Enter
+- tapOn: "Login"
+
+# Verify dashboard
+- assertVisible: "Hello,"
+- assertVisible: "Security Guard"
+- assertVisible: "Gate Operations"
+
+# Verify Guard specific actions
+- assertVisible: "QR Scanner"
+- assertVisible: "Manual Entry"
+- assertVisible: "Active Passes"
+- assertVisible: "Emergency"
+
+# Test logout
+- tapOn: "Logout"
+- tapOn: "Logout"
+- assertVisible: "Phone Number"
+

@@ -1,11 +1,10 @@
 import React, { useEffect } from 'react';
-import { View, Text } from 'react-native';
 import { NavigationContainer } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { useAuthStore } from '../store/auth.store';
 import { StorageService } from '../services/storage.service';
-import { LoginScreen } from '../screens/Auth/LoginScreen';
-import { TenantSelectionScreen } from '../screens/Auth/TenantSelectionScreen';
+import { LoginScreen } from '../screens/auth/LoginScreen';
+import { TenantSelectionScreen } from '../screens/auth/TenantSelectionScreen';
 import { StudentTabsNavigator } from './student.tabs';
 import { ComplaintsScreen } from '../screens/student/ComplaintsScreen';
 import { TicketsScreen } from '../screens/student/TicketsScreen';
@@ -24,7 +23,7 @@ import { SportsManagerDashboard } from '../screens/staff/SportsManagerDashboard'
 import { SportsManagerChecklistScreen } from '../screens/staff/SportsManagerChecklistScreen';
 import { StaffProfileScreen } from '../screens/staff/StaffProfileScreen';
 import { isStudentApp } from '../config/app.config';
-import { UnsupportedRoleScreen } from '../screens/Auth/UnsupportedRoleScreen';
+import { UnsupportedRoleScreen } from '../screens/auth/UnsupportedRoleScreen';
 import { QRScannerScreen } from '../screens/staff/QRScannerScreen';
 import { GatePassApprovalScreen } from '../screens/staff/GatePassApprovalScreen';
 import { GuardVisitorManagementScreen } from '../screens/staff/GuardVisitorManagementScreen';
@@ -39,8 +38,6 @@ import { TicketCreateScreen } from '../screens/staff/TicketCreateScreen';
 const Stack = createNativeStackNavigator();
 
 export const RootNavigator = () => {
-  console.log('[RootNavigator] Component loading...');
-  
   const {
     isAuthenticated,
     loadStoredAuth,
@@ -50,34 +47,26 @@ export const RootNavigator = () => {
     clearRoleValidation,
     logout,
     setSelectedTenant,
+    setDefaultTestTenant,
   } = useAuthStore();
 
-  console.log('[RootNavigator] Auth state - isAuthenticated:', isAuthenticated, 'hasUser:', !!user, 'hasTenant:', !!selectedTenant);
-
   useEffect(() => {
-    console.log('[RootNavigator] useEffect: loadStoredAuth called');
-    try {
-      loadStoredAuth();
-    } catch (error) {
-      console.error('[RootNavigator] Error in loadStoredAuth:', error);
+    loadStoredAuth();
+    
+    // Set default test tenant for testing
+    if (!selectedTenant) {
+      setDefaultTestTenant();
     }
   }, []);
 
   useEffect(() => {
     if (roleValidation.mismatch) {
-      console.log('[RootNavigator] Role mismatch detected, clearing storage');
       StorageService.clear();
     }
   }, [roleValidation.mismatch]);
-  
-  console.log('[RootNavigator] Rendering with state:', { isAuthenticated, hasTenant: !!selectedTenant, roleMismatch: roleValidation.mismatch });
 
   const getStaffDashboard = () => {
-    // Normalize role to lowercase for case-insensitive comparison
-    const normalizedRole = user?.role?.toLowerCase();
-    console.log('[RootNavigator] Getting staff dashboard for role:', user?.role, 'normalized:', normalizedRole);
-    
-    switch (normalizedRole) {
+    switch (user?.role) {
       case 'campus_manager':
         return CampusManagerDashboard;
       case 'rector':
@@ -95,18 +84,19 @@ export const RootNavigator = () => {
       case 'sports_manager':
         return SportsManagerDashboard;
       default:
-        console.log('[RootNavigator] No matching role, using CampusManagerDashboard as fallback');
         return CampusManagerDashboard; // Default fallback
     }
   };
 
   if (roleValidation.mismatch) {
     return (
-      <NavigationContainer>
-        <Stack.Navigator screenOptions={{ headerShown: false }}>
-          <Stack.Screen name="UnsupportedRole" component={UnsupportedRoleScreen} />
-        </Stack.Navigator>
-      </NavigationContainer>
+      <UnsupportedRoleScreen
+        userRole={roleValidation.actual ?? 'unknown'}
+        onLogout={async () => {
+          clearRoleValidation();
+          await logout();
+        }}
+      />
     );
   }
 

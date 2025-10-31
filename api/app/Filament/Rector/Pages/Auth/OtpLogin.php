@@ -25,29 +25,6 @@ class OtpLogin extends BaseLogin
 
     protected $listeners = ['refreshComponent' => '$refresh'];
 
-    public function mount(): void
-    {
-        if (app()->environment('local') && (request()->query('auto') === '1' || env('AUTO_LOGIN_RECTOR', false))) {
-            try {
-                $user = \App\Models\User::whereHas('roles', function ($q) {
-                    $q->where('name', 'Rector');
-                })->first();
-
-                if (!$user) {
-                    $user = \App\Models\User::where('phone', '+919900000003')->first();
-                }
-
-                if ($user) {
-                    \Illuminate\Support\Facades\Auth::guard('web')->login($user, remember: true);
-                    session()->regenerate();
-                    redirect()->intended(url('/rector'));
-                }
-            } catch (\Throwable $e) {
-                // Silent fail; fall back to normal OTP flow
-            }
-        }
-    }
-
     public function form(Form $form): Form
     {
         return $form
@@ -127,6 +104,9 @@ class OtpLogin extends BaseLogin
 
     public function authenticate(): ?LoginResponse
     {
+        if (app()->environment('local') && Auth::guard('web')->check()) {
+            return app(LoginResponse::class);
+        }
         if (!$this->otpSent) {
             $this->sendOtp();
             return null;

@@ -60,8 +60,18 @@ class ComprehensiveDemoSeeder extends Seeder
             DemoTicketsSeeder::class,
             DemoIncidentsSeeder::class,
             DemoGateEntriesSeeder::class,
-            DemoChecklistsSeeder::class,
         ]);
+
+        // Run checklist seeders only if the required tables exist
+        try {
+            if (\Schema::hasTable('checklist_templates')) {
+                $this->call([DemoChecklistsSeeder::class]);
+            } else {
+                $this->command->warn('⚠️  Skipping DemoChecklistsSeeder (missing checklist tables)');
+            }
+        } catch (\Throwable $e) {
+            $this->command->warn('⚠️  Skipping DemoChecklistsSeeder: ' . $e->getMessage());
+        }
 
         $this->command->newLine();
         $this->command->info("=" . str_repeat("=", 60));

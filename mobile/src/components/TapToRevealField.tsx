@@ -8,6 +8,7 @@ import {
   TextStyle,
   ActivityIndicator,
 } from 'react-native';
+import Ionicons from 'react-native-vector-icons/Ionicons';
 
 interface TapToRevealFieldProps {
   label: string;
@@ -112,7 +113,7 @@ export const TapToRevealField: React.FC<TapToRevealFieldProps> = ({
 
       {requireStepUp && !isRevealed && (
         <View style={styles.securityBadge}>
-          <Text style={styles.securityBadgeIcon}>🔐</Text>
+          <Ionicons name="lock-closed-outline" size={14} color="#FF9800" style={{ marginRight: 6 }} />
           <Text style={styles.securityBadgeText}>OTP verification required</Text>
         </View>
       )}
@@ -193,10 +194,6 @@ const styles = StyleSheet.create({
     backgroundColor: '#fff3e0',
     borderRadius: 8,
     alignSelf: 'flex-start',
-  },
-  securityBadgeIcon: {
-    fontSize: 12,
-    marginRight: 6,
   },
   securityBadgeText: {
     fontSize: 12,

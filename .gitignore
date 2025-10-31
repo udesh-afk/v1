@@ -11,3 +11,10 @@
 
 # Archived documentation
 .archive/
+
+# Temporary build artifacts and template folders
+TempAndroid/
+temp-*/
+build-artifacts/
+rn082template/
+*-template/

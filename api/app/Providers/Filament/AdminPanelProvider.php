@@ -30,7 +30,7 @@ class AdminPanelProvider extends PanelProvider
             ->authGuard('web')
             ->login(\Filament\Pages\Auth\Login::class)
             ->colors([
-                'primary' => Color::Amber,
+                'primary' => Color::hex('#1E56D9'),
             ])
             ->discoverResources(in: app_path('Filament/Resources/Admin'), for: 'App\\Filament\\Resources\\Admin')
             ->discoverPages(in: app_path('Filament/Pages/Admin'), for: 'App\\Filament\\Pages\\Admin')

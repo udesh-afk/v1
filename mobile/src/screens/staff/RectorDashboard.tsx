@@ -83,7 +83,7 @@ export const RectorDashboard = ({ navigation }: any) => {
   const StatCard = ({ title, value, icon, color = '#4CAF50' }: any) => (
     <View style={[styles.statCard, { borderLeftColor: color }]}>
       <View style={styles.statHeader}>
-        <Text style={styles.statIcon}>{icon}</Text>
+        <Ionicons name={icon} size={20} color={color} style={styles.statIcon} />
         <Text style={styles.statTitle}>{title}</Text>
       </View>
       <Text style={styles.statValue}>{value}</Text>
@@ -107,17 +107,17 @@ export const RectorDashboard = ({ navigation }: any) => {
   const getStatusIcon = (status: string) => {
     switch (status) {
       case 'approved':
-        return '✅';
+        return 'checkmark-circle-outline';
       case 'pending':
-        return '⏳';
+        return 'time-outline';
       case 'rejected':
-        return '❌';
+        return 'close-circle-outline';
       case 'active':
-        return '🚶';
+        return 'walk-outline';
       case 'completed':
-        return '🏁';
+        return 'flag-outline';
       default:
-        return '📝';
+        return 'document-text-outline';
     }
   };
 
@@ -153,7 +153,9 @@ export const RectorDashboard = ({ navigation }: any) => {
           <TouchableOpacity
             style={styles.actionCard}
             onPress={() => navigation.navigate('StudentReports')}>
-            <Text style={styles.actionIcon}>📊</Text>
+            <View style={[styles.actionIconContainer, { backgroundColor: 'rgba(0, 150, 136, 0.1)' }]}>
+              <Ionicons name="bar-chart-outline" size={24} color="#009688" />
+            </View>
             <Text style={styles.actionText}>Student</Text>
             <Text style={styles.actionSubtext}>Reports</Text>
           </TouchableOpacity>
@@ -161,7 +163,9 @@ export const RectorDashboard = ({ navigation }: any) => {
           <TouchableOpacity
             style={styles.actionCard}
             onPress={() => navigation.navigate('AttendanceReports')}>
-            <Text style={styles.actionIcon}>📅</Text>
+            <View style={[styles.actionIconContainer, { backgroundColor: 'rgba(156, 39, 176, 0.1)' }]}>
+              <Ionicons name="calendar-outline" size={24} color="#9C27B0" />
+            </View>
             <Text style={styles.actionText}>Attendance</Text>
             <Text style={styles.actionSubtext}>Reports</Text>
           </TouchableOpacity>
@@ -169,7 +173,9 @@ export const RectorDashboard = ({ navigation }: any) => {
           <TouchableOpacity
             style={styles.actionCard}
             onPress={() => navigation.navigate('GatePassApprovals')}>
-            <Text style={styles.actionIcon}>✅</Text>
+            <View style={[styles.actionIconContainer, { backgroundColor: 'rgba(76, 175, 80, 0.1)' }]}>
+              <Ionicons name="checkmark-done-circle-outline" size={24} color={theme.colors.success} />
+            </View>
             <Text style={styles.actionText}>Approvals</Text>
             <Text style={[
               styles.actionSubtext,
@@ -182,7 +188,9 @@ export const RectorDashboard = ({ navigation }: any) => {
           <TouchableOpacity
             style={styles.actionCard}
             onPress={() => navigation.navigate('GatePassReports')}>
-            <Text style={styles.actionIcon}>🚪</Text>
+            <View style={[styles.actionIconContainer, { backgroundColor: 'rgba(63, 81, 181, 0.1)' }]}>
+              <Ionicons name="log-out-outline" size={24} color="#3F51B5" />
+            </View>
             <Text style={styles.actionText}>Gate Pass</Text>
             <Text style={styles.actionSubtext}>Reports</Text>
           </TouchableOpacity>
@@ -190,7 +198,9 @@ export const RectorDashboard = ({ navigation }: any) => {
           <TouchableOpacity
             style={styles.actionCard}
             onPress={() => navigation.navigate('ComplaintReports')}>
-            <Text style={styles.actionIcon}>📝</Text>
+            <View style={[styles.actionIconContainer, { backgroundColor: 'rgba(96, 125, 139, 0.1)' }]}>
+              <Ionicons name="document-text-outline" size={24} color="#607D8B" />
+            </View>
             <Text style={styles.actionText}>Complaint</Text>
             <Text style={styles.actionSubtext}>Reports</Text>
           </TouchableOpacity>
@@ -198,7 +208,9 @@ export const RectorDashboard = ({ navigation }: any) => {
           <TouchableOpacity
             style={styles.actionCard}
             onPress={() => navigation.navigate('NoticeView')}>
-            <Text style={styles.actionIcon}>📢</Text>
+            <View style={[styles.actionIconContainer, { backgroundColor: 'rgba(255, 107, 53, 0.1)' }]}>
+              <Ionicons name="megaphone-outline" size={24} color="#FF6B35" />
+            </View>
             <Text style={styles.actionText}>Notices</Text>
             <Text style={styles.actionSubtext}>View All</Text>
           </TouchableOpacity>
@@ -206,7 +218,9 @@ export const RectorDashboard = ({ navigation }: any) => {
           <TouchableOpacity
             style={styles.actionCard}
             onPress={() => navigation.navigate('Profile')}>
-            <Text style={styles.actionIcon}>👤</Text>
+            <View style={[styles.actionIconContainer, { backgroundColor: 'rgba(66, 66, 66, 0.1)' }]}>
+              <Ionicons name="person-outline" size={24} color="#424242" />
+            </View>
             <Text style={styles.actionText}>Profile</Text>
             <Text style={styles.actionSubtext}>Settings</Text>
           </TouchableOpacity>
@@ -221,25 +235,25 @@ export const RectorDashboard = ({ navigation }: any) => {
             <StatCard
               title="Total Students"
               value={stats.total_students || 0}
-              icon="👥"
+              icon="people-outline"
               color="#2196F3"
             />
             <StatCard
               title="Present Today"
               value={stats.present_today || 0}
-              icon="✅"
+              icon="checkmark-circle-outline"
               color="#4CAF50"
             />
             <StatCard
               title="Absent Today"
               value={stats.absent_today || 0}
-              icon="❌"
+              icon="close-circle-outline"
               color="#f44336"
             />
             <StatCard
               title="Active Gate Passes"
               value={stats.active_gate_passes || 0}
-              icon="🚪"
+              icon="log-out-outline"
               color="#FF9800"
             />
           </View>
@@ -251,7 +265,7 @@ export const RectorDashboard = ({ navigation }: any) => {
         <Text style={styles.sectionTitle}>Recent Gate Passes</Text>
         {recentGatePasses.length === 0 ? (
           <View style={styles.emptyState}>
-            <Text style={styles.emptyIcon}>🚪</Text>
+            <Ionicons name="log-out-outline" size={48} color="#999" style={{ marginBottom: 16 }} />
             <Text style={styles.emptyTitle}>No Gate Passes</Text>
             <Text style={styles.emptySubtitle}>
               Recent gate pass activities will appear here
@@ -270,9 +284,7 @@ export const RectorDashboard = ({ navigation }: any) => {
                     styles.statusBadge,
                     { backgroundColor: getStatusColor(pass.status) },
                   ]}>
-                  <Text style={styles.statusIcon}>
-                    {getStatusIcon(pass.status)}
-                  </Text>
+                  <Ionicons name={getStatusIcon(pass.status)} size={12} color="#fff" style={{ marginRight: 4 }} />
                   <Text style={styles.statusText}>
                     {pass.status.toUpperCase()}
                   </Text>
@@ -298,7 +310,7 @@ export const RectorDashboard = ({ navigation }: any) => {
         <Text style={styles.sectionTitle}>Recent Complaints</Text>
         {recentComplaints.length === 0 ? (
           <View style={styles.emptyState}>
-            <Text style={styles.emptyIcon}>📝</Text>
+            <Ionicons name="document-text-outline" size={48} color="#999" style={{ marginBottom: 16 }} />
             <Text style={styles.emptyTitle}>No Complaints</Text>
             <Text style={styles.emptySubtitle}>
               Recent complaints will appear here
@@ -422,8 +434,12 @@ const styles = StyleSheet.create({
     shadowOpacity: 0.1,
     shadowRadius: 4,
   },
-  actionIcon: {
-    fontSize: 32,
+  actionIconContainer: {
+    width: 48,
+    height: 48,
+    borderRadius: 24,
+    justifyContent: 'center',
+    alignItems: 'center',
     marginBottom: 8,
   },
   actionText: {
@@ -535,9 +551,6 @@ const styles = StyleSheet.create({
     paddingHorizontal: 8,
     paddingVertical: 4,
     borderRadius: 12,
-  },
-  statusIcon: {
-    marginRight: 4,
   },
   statusText: {
     color: '#fff',

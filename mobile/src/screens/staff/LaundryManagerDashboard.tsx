@@ -13,6 +13,8 @@ import { apiService } from '../../services/api.service';
 import { DashboardStats } from '../../types';
 import { APP_CONFIG } from '../../config/app.config';
 import { format } from 'date-fns';
+import Ionicons from 'react-native-vector-icons/Ionicons';
+import { theme } from '../../theme/theme';
 
 export const LaundryManagerDashboard = ({ navigation }: any) => {
   const { user, logout } = useAuthStore();
@@ -71,7 +73,7 @@ export const LaundryManagerDashboard = ({ navigation }: any) => {
   const StatCard = ({ title, value, icon, color = '#4CAF50' }: any) => (
     <View style={[styles.statCard, { borderLeftColor: color }]}>
       <View style={styles.statHeader}>
-        <Text style={styles.statIcon}>{icon}</Text>
+        <Ionicons name={icon} size={20} color={color} style={styles.statIcon} />
         <Text style={styles.statTitle}>{title}</Text>
       </View>
       <Text style={styles.statValue}>{value}</Text>
@@ -103,7 +105,9 @@ export const LaundryManagerDashboard = ({ navigation }: any) => {
           <TouchableOpacity
             style={styles.actionCard}
             onPress={() => navigation.navigate('LaundryRequests')}>
-            <Text style={styles.actionIcon}>🧺</Text>
+            <View style={[styles.actionIconContainer, { backgroundColor: 'rgba(0, 188, 212, 0.1)' }]}>
+              <Ionicons name="shirt-outline" size={24} color="#00BCD4" />
+            </View>
             <Text style={styles.actionText}>Laundry</Text>
             <Text style={styles.actionSubtext}>Requests</Text>
           </TouchableOpacity>
@@ -111,7 +115,9 @@ export const LaundryManagerDashboard = ({ navigation }: any) => {
           <TouchableOpacity
             style={styles.actionCard}
             onPress={() => navigation.navigate('ItemTracking')}>
-            <Text style={styles.actionIcon}>📦</Text>
+            <View style={[styles.actionIconContainer, { backgroundColor: 'rgba(96, 125, 139, 0.1)' }]}>
+              <Ionicons name="cube-outline" size={24} color="#607D8B" />
+            </View>
             <Text style={styles.actionText}>Item</Text>
             <Text style={styles.actionSubtext}>Tracking</Text>
           </TouchableOpacity>
@@ -119,7 +125,9 @@ export const LaundryManagerDashboard = ({ navigation }: any) => {
           <TouchableOpacity
             style={styles.actionCard}
             onPress={() => navigation.navigate('StatusUpdates')}>
-            <Text style={styles.actionIcon}>🔄</Text>
+            <View style={[styles.actionIconContainer, { backgroundColor: 'rgba(0, 150, 136, 0.1)' }]}>
+              <Ionicons name="refresh-outline" size={24} color="#009688" />
+            </View>
             <Text style={styles.actionText}>Status</Text>
             <Text style={styles.actionSubtext}>Updates</Text>
           </TouchableOpacity>
@@ -127,7 +135,9 @@ export const LaundryManagerDashboard = ({ navigation }: any) => {
           <TouchableOpacity
             style={styles.actionCard}
             onPress={() => navigation.navigate('StaffManagement')}>
-            <Text style={styles.actionIcon}>👥</Text>
+            <View style={[styles.actionIconContainer, { backgroundColor: 'rgba(33, 150, 243, 0.1)' }]}>
+              <Ionicons name="people-outline" size={24} color={theme.colors.info} />
+            </View>
             <Text style={styles.actionText}>Staff</Text>
             <Text style={styles.actionSubtext}>Management</Text>
           </TouchableOpacity>
@@ -135,7 +145,9 @@ export const LaundryManagerDashboard = ({ navigation }: any) => {
           <TouchableOpacity
             style={styles.actionCard}
             onPress={() => navigation.navigate('InventoryManagement')}>
-            <Text style={styles.actionIcon}>📋</Text>
+            <View style={[styles.actionIconContainer, { backgroundColor: 'rgba(96, 125, 139, 0.1)' }]}>
+              <Ionicons name="clipboard-outline" size={24} color="#607D8B" />
+            </View>
             <Text style={styles.actionText}>Inventory</Text>
             <Text style={styles.actionSubtext}>Management</Text>
           </TouchableOpacity>
@@ -143,7 +155,9 @@ export const LaundryManagerDashboard = ({ navigation }: any) => {
           <TouchableOpacity
             style={styles.actionCard}
             onPress={() => navigation.navigate('Reports')}>
-            <Text style={styles.actionIcon}>📊</Text>
+            <View style={[styles.actionIconContainer, { backgroundColor: 'rgba(0, 150, 136, 0.1)' }]}>
+              <Ionicons name="bar-chart-outline" size={24} color="#009688" />
+            </View>
             <Text style={styles.actionText}>Reports</Text>
             <Text style={styles.actionSubtext}>Analytics</Text>
           </TouchableOpacity>
@@ -158,25 +172,25 @@ export const LaundryManagerDashboard = ({ navigation }: any) => {
             <StatCard
               title="Pending Requests"
               value="18"
-              icon="⏳"
+              icon="time-outline"
               color="#FF9800"
             />
             <StatCard
               title="In Progress"
               value="12"
-              icon="🔄"
+              icon="refresh-outline"
               color="#2196F3"
             />
             <StatCard
               title="Completed Today"
               value="25"
-              icon="✅"
+              icon="checkmark-circle-outline"
               color="#4CAF50"
             />
             <StatCard
               title="Ready for Pickup"
               value="8"
-              icon="📦"
+              icon="cube-outline"
               color="#9C27B0"
             />
           </View>
@@ -351,8 +365,12 @@ const styles = StyleSheet.create({
     shadowOpacity: 0.1,
     shadowRadius: 4,
   },
-  actionIcon: {
-    fontSize: 32,
+  actionIconContainer: {
+    width: 48,
+    height: 48,
+    borderRadius: 24,
+    justifyContent: 'center',
+    alignItems: 'center',
     marginBottom: 8,
   },
   actionText: {

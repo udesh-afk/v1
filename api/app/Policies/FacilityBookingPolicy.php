@@ -19,7 +19,13 @@ class FacilityBookingPolicy
 
     public function view(User $user, FacilityBooking $booking): bool
     {
-        return $user->tenant_id === $booking->tenant_id && $this->viewAny($user);
+        $attrs = $booking->getAttributes() ?? [];
+        if (array_key_exists('tenant_id', $attrs)) {
+            if ((string) $user->tenant_id !== (string) $booking->tenant_id) {
+                return false;
+            }
+        }
+        return $this->viewAny($user);
     }
 
     public function create(User $user): bool
@@ -29,7 +35,13 @@ class FacilityBookingPolicy
 
     public function update(User $user, FacilityBooking $booking): bool
     {
-        return $user->tenant_id === $booking->tenant_id && (
+        $attrs = $booking->getAttributes() ?? [];
+        if (array_key_exists('tenant_id', $attrs)) {
+            if ((string) $user->tenant_id !== (string) $booking->tenant_id) {
+                return false;
+            }
+        }
+        return (
             $user->hasAnyRole([Roles::CAMPUS_MANAGER, Roles::SPORTS_MANAGER]) ||
             ($user->hasRole(Roles::STUDENT) && $booking->student_id === $user->student->id)
         );
@@ -37,7 +49,13 @@ class FacilityBookingPolicy
 
     public function delete(User $user, FacilityBooking $booking): bool
     {
-        return $user->tenant_id === $booking->tenant_id && (
+        $attrs = $booking->getAttributes() ?? [];
+        if (array_key_exists('tenant_id', $attrs)) {
+            if ((string) $user->tenant_id !== (string) $booking->tenant_id) {
+                return false;
+            }
+        }
+        return (
             $user->hasAnyRole([Roles::CAMPUS_MANAGER, Roles::SPORTS_MANAGER]) ||
             ($user->hasRole(Roles::STUDENT) && $booking->student_id === $user->student->id)
         );

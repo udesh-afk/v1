@@ -9,8 +9,11 @@ class ChecklistPolicy
 {
     public function view(User $user, ChecklistInstance $instance): bool
     {
-        if ($user->tenant_id !== $instance->tenant_id) {
-            return false;
+        $attrs = $instance->getAttributes() ?? [];
+        if (array_key_exists('tenant_id', $attrs)) {
+            if ((string) $user->tenant_id !== (string) $instance->tenant_id) {
+                return false;
+            }
         }
 
         if ($user->id === $instance->assignee_user_id) {
@@ -22,8 +25,13 @@ class ChecklistPolicy
 
     public function mark(User $user, ChecklistInstance $instance): bool
     {
-        return $user->tenant_id === $instance->tenant_id
-            && $user->id === $instance->assignee_user_id
+        $attrs = $instance->getAttributes() ?? [];
+        if (array_key_exists('tenant_id', $attrs)) {
+            if ((string) $user->tenant_id !== (string) $instance->tenant_id) {
+                return false;
+            }
+        }
+        return $user->id === $instance->assignee_user_id
             && $instance->status === 'Pending';
     }
 
@@ -34,8 +42,11 @@ class ChecklistPolicy
 
     public function approve(User $user, ChecklistInstance $instance): bool
     {
-        if ($user->tenant_id !== $instance->tenant_id) {
-            return false;
+        $attrs = $instance->getAttributes() ?? [];
+        if (array_key_exists('tenant_id', $attrs)) {
+            if ((string) $user->tenant_id !== (string) $instance->tenant_id) {
+                return false;
+            }
         }
 
         if (! $user->hasAnyRole(['Campus Manager', 'Super Admin'])) {

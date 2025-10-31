@@ -1,0 +1,32 @@
+appId: com.mapmars.hmsstaff
+---
+# HK Supervisor Dashboard Test
+
+- launchApp
+- assertVisible: "Phone Number"
+
+# Login as HK Supervisor
+- inputText: "8888888892"  # HK Supervisor test user
+- tapOn: "Send OTP"
+- tapOn: "OK"
+- inputText: "123456"
+- pressKey: Enter
+- tapOn: "Login"
+
+# Verify dashboard
+- assertVisible: "Hello,"
+- assertVisible: "HK Supervisor"
+- assertVisible: "Housekeeping Operations"
+
+# Verify HK Supervisor specific actions
+- assertVisible: "Cleaning"
+- assertVisible: "Room"
+- assertVisible: "Staff"
+- assertVisible: "Tickets"
+- assertVisible: "Reports"
+
+# Test logout
+- tapOn: "Logout"
+- tapOn: "Logout"
+- assertVisible: "Phone Number"
+

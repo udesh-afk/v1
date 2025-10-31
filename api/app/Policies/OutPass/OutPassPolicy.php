@@ -16,7 +16,11 @@ class OutPassPolicy
 
     public function view(User $user, OutPass $outPass): bool
     {
-        return $user->tenant_id === $outPass->tenant_id;
+        $attrs = $outPass->getAttributes() ?? [];
+        if (array_key_exists('tenant_id', $attrs)) {
+            return (string) $user->tenant_id === (string) $outPass->tenant_id;
+        }
+        return true;
     }
 
     public function create(User $user): bool
@@ -26,15 +30,24 @@ class OutPassPolicy
 
     public function update(User $user, OutPass $outPass): bool
     {
-        return $user->tenant_id === $outPass->tenant_id
+        $attrs = $outPass->getAttributes() ?? [];
+        if (array_key_exists('tenant_id', $attrs)) {
+            if ((string) $user->tenant_id !== (string) $outPass->tenant_id) {
+                return false;
+            }
+        }
+        return
             && in_array($user->kind, ['Rector', 'CampusManager'], true)
             && $outPass->status === OutPassStatus::PENDING;
     }
 
     public function cancel(User $user, OutPass $outPass): bool
     {
-        if ($user->tenant_id !== $outPass->tenant_id) {
-            return false;
+        $attrs = $outPass->getAttributes() ?? [];
+        if (array_key_exists('tenant_id', $attrs)) {
+            if ((string) $user->tenant_id !== (string) $outPass->tenant_id) {
+                return false;
+            }
         }
 
         if ($user->kind === 'CampusManager' && in_array($outPass->status, [OutPassStatus::PENDING, OutPassStatus::APPROVED], true)) {

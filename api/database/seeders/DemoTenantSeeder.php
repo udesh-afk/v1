@@ -22,7 +22,6 @@ use App\Models\Room;
 use App\Models\RoomAllocation;
 use App\Models\RoomBed;
 use App\Models\SportsEnrollment;
-use App\Models\SportsEquipmentLoan;
 use App\Models\SportsEvent;
 use App\Models\Student;
 use App\Models\Tenant;
@@ -556,16 +555,7 @@ class DemoTenantSeeder extends Seeder
             ]);
         }
 
-        // Create equipment loans for some students
-        $students = Student::take(5)->get();
-        foreach ($students as $student) {
-            SportsEquipmentLoan::factory()->create([
-                'student_id' => $student->id,
-                'item_name' => fake()->randomElement(['Basketball', 'Tennis Racket', 'Cricket Bat']),
-                'checked_out_at' => now()->subDays(2),
-                'due_at' => now()->addDays(3),
-            ]);
-        }
+        // Equipment loans removed from project
     }
 
     protected function createNotices(): void

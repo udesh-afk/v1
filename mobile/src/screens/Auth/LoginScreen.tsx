@@ -10,7 +10,9 @@ import {
   KeyboardAvoidingView,
   Platform,
   ScrollView,
+  Image,
 } from 'react-native';
+import Ionicons from 'react-native-vector-icons/Ionicons';
 import { useAuthStore } from '../../store/auth.store';
 import { APP_CONFIG, isStudentApp } from '../../config/app.config';
 
@@ -18,7 +20,6 @@ import { APP_CONFIG, isStudentApp } from '../../config/app.config';
 const TEST_CREDENTIALS = {
   student: { phone: '9999999999', otp: '123456' },
   staff: { phone: '8888888888', otp: '123456' },
-  warden: { phone: '9876543212', otp: '123456' },
 };
 
 export const LoginScreen = () => {
@@ -35,10 +36,8 @@ export const LoginScreen = () => {
     }
 
     // Test mode - bypass for specific phone numbers
-    const testCred = isStudentApp() 
-      ? TEST_CREDENTIALS.student 
-      : (phone === TEST_CREDENTIALS.warden.phone ? TEST_CREDENTIALS.warden : TEST_CREDENTIALS.staff);
-    if (phone === testCred.phone || phone === TEST_CREDENTIALS.warden.phone) {
+    const testCred = isStudentApp() ? TEST_CREDENTIALS.student : TEST_CREDENTIALS.staff;
+    if (phone === testCred.phone) {
       setOtpSent(true);
       Alert.alert('Test Mode', `Test OTP: ${testCred.otp}`);
       return;
@@ -82,17 +81,22 @@ export const LoginScreen = () => {
         <View style={styles.content}>
           {/* Header */}
           <View style={styles.header}>
-            {/* Logo - Text Based */}
+            {/* Logo */}
             <View style={styles.logoContainer}>
-              <Text style={styles.logoText}>MAP</Text>
+              <Image 
+                source={require('../../assets/map-logo.png')} 
+                style={styles.logoImage}
+                resizeMode="contain"
+              />
             </View>
             <Text style={styles.title}>Hostel Management System</Text>
             <Text style={styles.subtitle}>
               {isStudentApp() ? 'Student App' : 'Staff App'}
             </Text>
             <View style={styles.testInfo}>
+              <Ionicons name="flask-outline" size={14} color="#666" style={{ marginRight: 6 }} />
               <Text style={styles.testInfoText}>
-                🧪 Test Login: {isStudentApp() ? '9999999999' : '8888888888'} / OTP: 123456
+                Test Login: {isStudentApp() ? '9999999999' : '8888888888'} / OTP: 123456
               </Text>
             </View>
           </View>
@@ -142,7 +146,8 @@ export const LoginScreen = () => {
               <TouchableOpacity
                 style={[styles.button, isLoading && styles.buttonDisabled]}
                 onPress={handleSendOTP}
-                disabled={isLoading}>
+                disabled={isLoading}
+                accessibilityLabel="Send OTP">
                 {isLoading ? (
                   <ActivityIndicator color="#fff" />
                 ) : (
@@ -151,16 +156,17 @@ export const LoginScreen = () => {
               </TouchableOpacity>
             ) : (
               <>
-                <TouchableOpacity
-                  style={[styles.button, isLoading && styles.buttonDisabled]}
-                  onPress={handleVerifyOTP}
-                  disabled={isLoading}>
-                  {isLoading ? (
-                    <ActivityIndicator color="#fff" />
-                  ) : (
-                    <Text style={styles.buttonText}>Verify & Login</Text>
-                  )}
-                </TouchableOpacity>
+              <TouchableOpacity
+                style={[styles.button, isLoading && styles.buttonDisabled]}
+                onPress={handleVerifyOTP}
+                disabled={isLoading}
+                accessibilityLabel="Login">
+                {isLoading ? (
+                  <ActivityIndicator color="#fff" />
+                ) : (
+                  <Text style={styles.buttonText}>Verify & Login</Text>
+                )}
+              </TouchableOpacity>
 
                 <TouchableOpacity
                   style={styles.linkButton}
@@ -202,24 +208,15 @@ const styles = StyleSheet.create({
     marginBottom: 48,
   },
   logoContainer: {
-    width: 100,
-    height: 100,
-    borderRadius: 50,
-    backgroundColor: '#FF6B35',
+    width: 120,
+    height: 120,
     justifyContent: 'center',
     alignItems: 'center',
     marginBottom: 24,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.2,
-    shadowRadius: 8,
-    elevation: 8,
   },
-  logoText: {
-    fontSize: 42,
-    fontWeight: 'bold',
-    color: '#fff',
-    letterSpacing: 2,
+  logoImage: {
+    width: '100%',
+    height: '100%',
   },
   title: {
     fontSize: 28,
@@ -240,6 +237,9 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: '#FFCBB8',
     marginTop: 16,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   testInfoText: {
     fontSize: 12,

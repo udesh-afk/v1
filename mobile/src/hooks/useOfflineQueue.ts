@@ -27,55 +27,33 @@ export const useOfflineQueue = (): UseOfflineQueueResult => {
 
   useEffect(() => {
     // Subscribe to queue count changes
-    let unsubscribe: (() => void) | undefined;
-    let unsubscribeNet: (() => void) | undefined;
+    const unsubscribe = offlineQueueService.subscribe((count) => {
+      setQueueCount(count);
+    });
 
-    try {
-      unsubscribe = offlineQueueService?.subscribe((count) => {
-        setQueueCount(count);
-      });
-    } catch (error) {
-      console.warn('Failed to subscribe to offline queue service:', error);
-    }
-
-    // Setup network listener (with error handling)
-    import('@react-native-community/netinfo')
-      .then(({ default: NetInfo }) => {
-        try {
-          unsubscribeNet = NetInfo.addEventListener(state => {
-            setIsOnline(state.isConnected || false);
-          });
-        } catch (error) {
-          console.warn('NetInfo listener setup failed:', error);
-          setIsOnline(true); // Assume online if NetInfo fails
-        }
-      })
-      .catch((error) => {
-        console.warn('NetInfo not available, assuming online:', error);
-        setIsOnline(true); // Assume online if NetInfo fails
+    // Setup network listener
+    import('@react-native-community/netinfo').then(({ default: NetInfo }) => {
+      const unsubscribeNet = NetInfo.addEventListener(state => {
+        setIsOnline(state.isConnected || false);
       });
 
-    return () => {
-      if (unsubscribe) unsubscribe();
-      if (unsubscribeNet) unsubscribeNet();
-    };
+      return () => {
+        unsubscribe();
+        unsubscribeNet();
+      };
+    });
+
+    return unsubscribe;
   }, []);
 
   const addAction = async (
     actionType: OfflineAction['action_type'],
     payload: Record<string, any>
   ): Promise<void> => {
-    if (!offlineQueueService) {
-      throw new Error('Offline queue service is not available');
-    }
     await offlineQueueService.addAction(actionType, payload);
   };
 
   const sync = async (): Promise<void> => {
-    if (!offlineQueueService) {
-      console.warn('Offline queue service is not available');
-      return;
-    }
     setIsSyncing(true);
     try {
       await offlineQueueService.sync();
@@ -85,16 +63,12 @@ export const useOfflineQueue = (): UseOfflineQueueResult => {
   };
 
   const clearQueue = async (): Promise<void> => {
-    if (!offlineQueueService) {
-      console.warn('Offline queue service is not available');
-      return;
-    }
     await offlineQueueService.clearQueue();
   };
 
   return {
     queueCount,
-    queue: offlineQueueService?.getQueue() || [],
+    queue: offlineQueueService.getQueue(),
     isOnline,
     isSyncing,
     addAction,

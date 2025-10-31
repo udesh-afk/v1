@@ -20,7 +20,13 @@ class LaundryCyclePolicy
 
     public function view(User $user, LaundryCycle $cycle): bool
     {
-        return $user->tenant_id === $cycle->tenant_id && $this->viewAny($user);
+        $attrs = $cycle->getAttributes() ?? [];
+        if (array_key_exists('tenant_id', $attrs)) {
+            if ((string) $user->tenant_id !== (string) $cycle->tenant_id) {
+                return false;
+            }
+        }
+        return $this->viewAny($user);
     }
 
     public function create(User $user): bool

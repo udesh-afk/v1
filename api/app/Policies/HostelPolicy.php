@@ -15,6 +15,10 @@ class HostelPolicy
 
     public function view(User $user, Hostel $hostel): bool
     {
-        return $user->tenant_id === $hostel->tenant_id;
+        $attrs = $hostel->getAttributes() ?? [];
+        if (array_key_exists('tenant_id', $attrs)) {
+            return (string) $user->tenant_id === (string) $hostel->tenant_id;
+        }
+        return true;
     }
 }

@@ -58,20 +58,6 @@ class FeatureFlagsService {
       return this.flags;
     }
 
-    // In development, use default flags (don't fetch from API)
-    if (__DEV__) {
-      this.flags = DEFAULT_FLAGS;
-      this.lastFetchTime = now;
-      
-      // Cache default flags
-      StorageService.setObject(STORAGE_KEY, {
-        flags: this.flags,
-        timestamp: now,
-      });
-      
-      return this.flags;
-    }
-
     this.isFetching = true;
 
     try {
@@ -93,7 +79,6 @@ class FeatureFlagsService {
       return this.flags;
     } catch (error) {
       console.error('Failed to fetch feature flags:', error);
-      console.log('Using default feature flags');
       
       // Try to load from cache
       const cached = StorageService.getObject<{
@@ -104,10 +89,6 @@ class FeatureFlagsService {
       if (cached && cached.flags) {
         this.flags = cached.flags;
         this.lastFetchTime = cached.timestamp;
-      } else {
-        // Use default flags if no cache
-        this.flags = DEFAULT_FLAGS;
-        this.lastFetchTime = now;
       }
 
       return this.flags;

@@ -16,7 +16,6 @@ import { format } from 'date-fns';
 import { StatusBadge, Card, CardContent, ComplaintSkeleton } from '../../components';
 import Ionicons from 'react-native-vector-icons/Ionicons';
 import { theme } from '../../theme/theme';
-import { colors } from '../../theme/colors';
 import { hapticService } from '../../services/haptic.service';
 import { useOfflineQueue } from '../../hooks/useOfflineQueue';
 import { OfflineIndicator } from '../../components/shared/OfflineIndicator';

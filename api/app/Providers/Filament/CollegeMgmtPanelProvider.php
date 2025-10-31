@@ -20,12 +20,15 @@ use Illuminate\Routing\Middleware\SubstituteBindings;
 use Illuminate\Session\Middleware\StartSession;
 use Illuminate\View\Middleware\ShareErrorsFromSession;
 use Stancl\Tenancy\Middleware\InitializeTenancyByDomain;
+use App\Http\Middleware\DevInitializeTenancyFromSession;
+use App\Http\Middleware\DevExposeException;
 
 class CollegeMgmtPanelProvider extends PanelProvider
 {
     public function panel(Panel $panel): Panel
     {
-        return $panel
+        try {
+            return $panel
             ->id('college-mgmt')
             ->path('college-mgmt')
             ->authGuard('web')
@@ -36,7 +39,7 @@ class CollegeMgmtPanelProvider extends PanelProvider
             ->favicon(asset('images/map-logo.svg'))
             ->sidebarCollapsibleOnDesktop()
             ->colors([
-                'primary' => Color::hex('#059669'),  // Green for College Management panel
+                'primary' => Color::hex('#1E56D9'),
             ])
             ->discoverResources(in: app_path('Filament/CollegeMgmt/Resources'), for: 'App\\Filament\\CollegeMgmt\\Resources')
             ->discoverPages(in: app_path('Filament/CollegeMgmt/Pages'), for: 'App\\Filament\\CollegeMgmt\\Pages')
@@ -49,10 +52,12 @@ class CollegeMgmtPanelProvider extends PanelProvider
             ])
             ->tenant(true)
             ->middleware([
+                DevExposeException::class,
                 EncryptCookies::class,
                 AddQueuedCookiesToResponse::class,
                 StartSession::class,
-                InitializeTenancyByDomain::class,
+                DevInitializeTenancyFromSession::class,
+                ...(app()->environment('local') ? [] : [InitializeTenancyByDomain::class]),
                 AuthenticateSession::class,
                 ShareErrorsFromSession::class,
                 VerifyCsrfToken::class,
@@ -63,6 +68,17 @@ class CollegeMgmtPanelProvider extends PanelProvider
             ->authMiddleware([
                 Authenticate::class,
             ]);
+        } catch (\Throwable $e) {
+            if (app()->environment('local')) {
+                \Log::error('COLLEGE_PANEL_BOOT_ERR', [
+                    'class' => get_class($e),
+                    'message' => $e->getMessage(),
+                    'file' => $e->getFile(),
+                    'line' => $e->getLine(),
+                ]);
+            }
+            throw $e;
+        }
     }
 }
 

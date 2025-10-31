@@ -15,21 +15,23 @@ use Filament\Support\Colors\Color;
 use Filament\Widgets;
 use Illuminate\Cookie\Middleware\AddQueuedCookiesToResponse;
 use Illuminate\Cookie\Middleware\EncryptCookies;
-use App\Http\Middleware\VerifyCsrfToken;
+use Illuminate\Foundation\Http\Middleware\VerifyCsrfToken;
 use Illuminate\Routing\Middleware\SubstituteBindings;
 use Illuminate\Session\Middleware\StartSession;
 use Illuminate\View\Middleware\ShareErrorsFromSession;
 use Stancl\Tenancy\Middleware\InitializeTenancyByDomain;
+use App\Http\Middleware\DevInitializeTenancyFromSession;
+use App\Http\Middleware\DevExposeException;
 
 class RectorPanelProvider extends PanelProvider
 {
     public function panel(Panel $panel): Panel
     {
-        return $panel
+        try {
+            return $panel
             ->id('rector')
             ->path('rector')
             ->authGuard('web')
-            // Use OTP login for Rector panel (phone + OTP)
             ->login(OtpLogin::class)
             ->brandName(fn () => tenant() ? tenant()->name . ' - MAP HMS (Rector)' : 'MAP - HMS (Rector)')
             ->brandLogo(asset('images/map-logo.svg'))
@@ -37,7 +39,7 @@ class RectorPanelProvider extends PanelProvider
             ->favicon(asset('images/map-logo.svg'))
             ->sidebarCollapsibleOnDesktop()
             ->colors([
-                'primary' => Color::hex('#4F46E5'),  // Indigo for Rector panel
+                'primary' => Color::hex('#1E56D9'),
             ])
             ->discoverResources(in: app_path('Filament/Rector/Resources'), for: 'App\\Filament\\Rector\\Resources')
             ->discoverPages(in: app_path('Filament/Rector/Pages'), for: 'App\\Filament\\Rector\\Pages')
@@ -50,14 +52,15 @@ class RectorPanelProvider extends PanelProvider
             ])
             ->tenant(true)
             ->middleware([
+                DevExposeException::class,
                 EncryptCookies::class,
                 AddQueuedCookiesToResponse::class,
                 StartSession::class,
-                InitializeTenancyByDomain::class,
+                DevInitializeTenancyFromSession::class,
+                ...(app()->environment('local') ? [] : [InitializeTenancyByDomain::class]),
                 AuthenticateSession::class,
                 ShareErrorsFromSession::class,
-                // Temporarily disable CSRF for local debugging of Livewire 419
-                // VerifyCsrfToken::class,
+                VerifyCsrfToken::class,
                 SubstituteBindings::class,
                 DisableBladeIconComponents::class,
                 DispatchServingFilamentEvent::class,
@@ -65,6 +68,17 @@ class RectorPanelProvider extends PanelProvider
             ->authMiddleware([
                 Authenticate::class,
             ]);
+        } catch (\Throwable $e) {
+            if (app()->environment('local')) {
+                \Log::error('RECTOR_PANEL_BOOT_ERR', [
+                    'class' => get_class($e),
+                    'message' => $e->getMessage(),
+                    'file' => $e->getFile(),
+                    'line' => $e->getLine(),
+                ]);
+            }
+            throw $e;
+        }
     }
 }
 

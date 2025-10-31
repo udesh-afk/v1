@@ -20,7 +20,13 @@ class LaundryRequestPolicy
 
     public function view(User $user, LaundryRequest $request): bool
     {
-        return $user->tenant_id === $request->tenant_id && $this->viewAny($user);
+        $attrs = $request->getAttributes() ?? [];
+        if (array_key_exists('tenant_id', $attrs)) {
+            if ((string) $user->tenant_id !== (string) $request->tenant_id) {
+                return false;
+            }
+        }
+        return $this->viewAny($user);
     }
 
     public function create(User $user): bool

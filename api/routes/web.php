@@ -34,6 +34,99 @@ Route::get('/demo', function () {
     return view('demo');
 });
 
+// Local-only SSO shim for panel tests
+if (app()->environment('local')) {
+    Route::get('/_dev/sso/{panel}/{tenant}', function (string $panel, string $tenantKey) {
+        $map = [
+            'campus-manager' => 'cm1@stxaviers.edu',
+            'rector' => 'rector@stxaviers.edu',
+            'college-mgmt' => 'admin1@stxaviers.edu',
+        ];
+        $email = $map[$panel] ?? null;
+        if (!$email) abort(404);
+
+        $tenantModel = null;
+        if (class_exists('Stancl\\Tenancy\\Database\\Models\\Tenant')) {
+            $T = \Stancl\Tenancy\Database\Models\Tenant::query();
+            $tenantModel = $T->find($tenantKey);
+            if (!$tenantModel) {
+                // try by data->code or data->slug
+                $tenantModel = $T->where('data->code', $tenantKey)->orWhere('data->slug', $tenantKey)->first();
+            }
+            if (!$tenantModel) {
+                // try by domain name without port
+                $tenantModel = $T->whereHas('domains', function ($q) use ($tenantKey) {
+                    $q->where('domain', 'like', "%$tenantKey%");
+                })->first();
+            }
+        }
+        if (!$tenantModel) abort(404, 'Tenant not found');
+
+        // Initialize tenancy for the given tenant
+        if (class_exists('Stancl\\Tenancy\\Facades\\Tenancy')) {
+            \Stancl\Tenancy\Facades\Tenancy::initialize($tenantModel);
+        }
+
+        $user = \App\Models\User::where('email', $email)->first();
+        if (!$user) abort(404);
+
+        // Persist tenant for subsequent requests via dev middleware
+        session(['dev_tenant_id' => $tenantModel->id]);
+
+        // Login via the panel's Filament guard/context
+        $panelInstance = \Filament\Facades\Filament::getPanel($panel);
+        if (!$panelInstance) {
+            abort(404, 'Panel not found');
+        }
+        $guard = $panelInstance->getAuthGuard() ?? 'web';
+        auth($guard)->login($user);
+        \Filament\Facades\Filament::setCurrentPanel($panelInstance);
+        session()->migrate(true);
+
+        // Redirect to panel root on current domain while tenancy is active
+        return redirect("/{$panel}");
+    })->name('dev.sso');
+
+    Route::get('/_dev/logs/tail', function () {
+        $path = storage_path('logs/laravel.log');
+        if (!file_exists($path)) {
+            return response('no log file', 200, ['Content-Type' => 'text/plain; charset=utf-8']);
+        }
+        $lines = (int) request('lines', 300);
+        $content = file_get_contents($path);
+        $tail = substr($content, -20000);
+        $parts = explode("\n", $tail);
+        $tailLines = array_slice($parts, -$lines);
+        return response(implode("\n", $tailLines), 200, ['Content-Type' => 'text/plain; charset=utf-8']);
+    })->name('dev.logs.tail');
+
+    Route::get('/_dev/tenant/resolve/{key}', function (string $key) {
+        $T = \App\Models\Tenant::query();
+        $tenant = $T->where('id', $key)
+            ->orWhere('code', $key)
+            ->orWhere('data->code', $key)
+            ->orWhere('data->slug', $key)
+            ->orWhere('subdomain', $key)
+            ->first();
+        if (!$tenant) return response()->json(['error' => 'not_found'], 404);
+        return response()->json([
+            'id' => $tenant->id,
+            'code' => $tenant->code,
+            'name' => $tenant->name,
+            'subdomain' => $tenant->subdomain ?? null,
+        ]);
+    })->name('dev.tenant.resolve');
+
+    Route::get('/_dev/tenant/list', function () {
+        $tenants = \App\Models\Tenant::query()
+            ->select(['id','code','name'])
+            ->orderBy('created_at', 'asc')
+            ->limit(20)
+            ->get();
+        return response()->json($tenants);
+    })->name('dev.tenant.list');
+}
+
 // Health check endpoint
 Route::get('/healthz', function () {
     $checks = [];

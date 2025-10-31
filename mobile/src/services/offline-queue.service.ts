@@ -5,9 +5,10 @@
  * Queues actions when offline and syncs when network is restored.
  */
 
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import NetInfo from '@react-native-community/netinfo';
 import { apiService } from './api.service';
 import { APP_CONFIG } from '../config/app.config';
-import { StorageService } from './storage.service';
 
 const OFFLINE_QUEUE_KEY = '@map/offline_queue';
 const MAX_QUEUE_SIZE = 500; // Prevent queue overflow
@@ -39,23 +40,18 @@ class OfflineQueueService {
   private listeners: Set<(count: number) => void> = new Set();
 
   constructor() {
-    try {
-      this.loadQueue();
-      this.setupNetworkListener();
-    } catch (error) {
-      console.warn('Offline queue service initialization error:', error);
-      // Continue anyway - queue will work, just without network monitoring
-    }
+    this.loadQueue();
+    this.setupNetworkListener();
   }
 
   /**
-   * Load queue from StorageService (MMKV)
+   * Load queue from AsyncStorage
    */
-  private loadQueue(): void {
+  private async loadQueue(): Promise<void> {
     try {
-      const stored = StorageService.getObject<OfflineAction[]>(OFFLINE_QUEUE_KEY);
+      const stored = await AsyncStorage.getItem(OFFLINE_QUEUE_KEY);
       if (stored) {
-        this.queue = stored;
+        this.queue = JSON.parse(stored);
         this.notifyListeners();
       }
     } catch (error) {
@@ -64,11 +60,11 @@ class OfflineQueueService {
   }
 
   /**
-   * Save queue to StorageService (MMKV)
+   * Save queue to AsyncStorage
    */
-  private saveQueue(): void {
+  private async saveQueue(): Promise<void> {
     try {
-      StorageService.setObject(OFFLINE_QUEUE_KEY, this.queue);
+      await AsyncStorage.setItem(OFFLINE_QUEUE_KEY, JSON.stringify(this.queue));
       this.notifyListeners();
     } catch (error) {
       console.error('Failed to save offline queue:', error);
@@ -79,20 +75,11 @@ class OfflineQueueService {
    * Setup network state listener
    */
   private setupNetworkListener(): void {
-    // Lazy import NetInfo to avoid native module errors
-    import('@react-native-community/netinfo').then(({ default: NetInfo }) => {
-      try {
-        NetInfo.addEventListener(state => {
-          if (state.isConnected && this.queue.length > 0) {
-            console.log('Network restored, attempting sync...');
-            this.sync();
-          }
-        });
-      } catch (error) {
-        console.warn('NetInfo not available, network monitoring disabled:', error);
+    NetInfo.addEventListener(state => {
+      if (state.isConnected && this.queue.length > 0) {
+        console.log('Network restored, attempting sync...');
+        this.sync();
       }
-    }).catch((error) => {
-      console.warn('Failed to load NetInfo, network monitoring disabled:', error);
     });
 
     // Also try syncing periodically if there's a queue
@@ -124,7 +111,7 @@ class OfflineQueueService {
     };
 
     this.queue.push(action);
-    this.saveQueue();
+    await this.saveQueue();
 
     console.log(`Action queued: ${actionType}`, payload);
 
@@ -140,17 +127,11 @@ class OfflineQueueService {
       return null;
     }
 
-    // Check network connectivity (with error handling)
-    try {
-      const { default: NetInfo } = await import('@react-native-community/netinfo');
-      const netInfo = await NetInfo.fetch();
-      if (!netInfo.isConnected) {
-        console.log('No network connection, sync delayed');
-        return null;
-      }
-    } catch (error) {
-      // If NetInfo fails, assume we're online and try to sync anyway
-      console.warn('NetInfo check failed, attempting sync anyway:', error);
+    // Check network connectivity
+    const netInfo = await NetInfo.fetch();
+    if (!netInfo.isConnected) {
+      console.log('No network connection, sync delayed');
+      return null;
     }
 
     this.isSyncing = true;
@@ -174,7 +155,7 @@ class OfflineQueueService {
         // Keep only failed actions (by matching errors)
         const failedIndices = new Set(result.errors.map(e => e.index));
         this.queue = this.queue.filter((_, index) => failedIndices.has(index));
-        this.saveQueue();
+        await this.saveQueue();
       }
 
       // Increment retry count for failed actions
@@ -184,7 +165,7 @@ class OfflineQueueService {
             action.retry_count = (action.retry_count || 0) + 1;
           }
         });
-        this.saveQueue();
+        await this.saveQueue();
       }
 
       this.isSyncing = false;
@@ -198,7 +179,7 @@ class OfflineQueueService {
       this.queue.forEach(action => {
         action.retry_count = (action.retry_count || 0) + 1;
       });
-      this.saveQueue();
+      await this.saveQueue();
 
       throw error;
     }
@@ -223,7 +204,7 @@ class OfflineQueueService {
    */
   async clearQueue(): Promise<void> {
     this.queue = [];
-    this.saveQueue();
+    await this.saveQueue();
   }
 
   /**

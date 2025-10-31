@@ -12,7 +12,6 @@ use Laravel\Sanctum\HasApiTokens;
 use Spatie\Permission\Traits\HasRoles;
 use Filament\Panel;
 use Filament\Models\Contracts\FilamentUser;
-use Illuminate\Support\Collection;
 
 /**
  * User Model (Central Database)
@@ -105,16 +104,5 @@ class User extends Authenticatable implements FilamentUser
             'college-mgmt' => $isSuper || $this->hasRole('College Management') || $this->hasRole('College Mgmt'),
             default => false,
         };
-    }
-
-    /**
-     * Filament multi-tenant helper expected by Filament\FilamentManager.
-     * Our users belong to exactly one tenant via `tenant_id` in the central DB,
-     * so return a collection with that single tenant.
-     */
-    public function getTenants(): Collection
-    {
-        $tenant = $this->tenant()->first();
-        return collect($tenant ? [$tenant] : []);
     }
 }

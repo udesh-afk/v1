@@ -19,35 +19,6 @@ class TenantService {
   private readonly CACHE_EXPIRY_MS = 5 * 60 * 1000; // 5 minutes
 
   /**
-   * Get sample/mock tenants for development
-   */
-  private getSampleTenants(): Tenant[] {
-    return [
-      {
-        id: '1',
-        code: 'demo',
-        name: 'Demo College',
-        domain: 'demo',
-        apiUrl: `${APP_CONFIG.API_PROTOCOL}://demo.${APP_CONFIG.API_BASE_DOMAIN}/v1`
-      },
-      {
-        id: '2',
-        code: 'test',
-        name: 'Test University',
-        domain: 'test',
-        apiUrl: `${APP_CONFIG.API_PROTOCOL}://test.${APP_CONFIG.API_BASE_DOMAIN}/v1`
-      },
-      {
-        id: '3',
-        code: 'sample',
-        name: 'Sample Institute',
-        domain: 'sample',
-        apiUrl: `${APP_CONFIG.API_PROTOCOL}://sample.${APP_CONFIG.API_BASE_DOMAIN}/v1`
-      }
-    ];
-  }
-
-  /**
    * Get list of available tenants
    */
   async getTenantList(): Promise<Tenant[]> {
@@ -62,18 +33,7 @@ class TenantService {
         return cached.tenants;
       }
 
-      // In development, use sample data first
-      if (__DEV__) {
-        const sampleTenants = this.getSampleTenants();
-        // Cache sample data
-        StorageService.setObject(this.CACHE_KEY, {
-          tenants: sampleTenants,
-          timestamp: Date.now()
-        });
-        return sampleTenants;
-      }
-
-      // Fetch from API (production)
+      // Fetch from API
       const response = await fetch(`${APP_CONFIG.CENTRAL_API_URL}/tenants`);
       if (!response.ok) {
         throw new Error('Failed to fetch tenants');
@@ -94,7 +54,6 @@ class TenantService {
       return tenants;
     } catch (error) {
       console.error('Failed to fetch tenant list:', error);
-      console.log('Using sample tenant data instead');
       
       // Return cached data if available
       const cached = StorageService.getObject<{
@@ -102,17 +61,7 @@ class TenantService {
         timestamp: number;
       }>(this.CACHE_KEY);
       
-      // If no cache and network failed, return sample data
-      if (!cached?.tenants || cached.tenants.length === 0) {
-        const sampleTenants = this.getSampleTenants();
-        StorageService.setObject(this.CACHE_KEY, {
-          tenants: sampleTenants,
-          timestamp: Date.now()
-        });
-        return sampleTenants;
-      }
-      
-      return cached.tenants;
+      return cached?.tenants || [];
     }
   }
 

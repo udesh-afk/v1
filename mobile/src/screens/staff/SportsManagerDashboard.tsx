@@ -13,6 +13,8 @@ import { apiService } from '../../services/api.service';
 import { DashboardStats } from '../../types';
 import { APP_CONFIG } from '../../config/app.config';
 import { format } from 'date-fns';
+import Ionicons from 'react-native-vector-icons/Ionicons';
+import { theme } from '../../theme/theme';
 
 export const SportsManagerDashboard = ({ navigation }: any) => {
   const { user, logout } = useAuthStore();
@@ -70,7 +72,7 @@ export const SportsManagerDashboard = ({ navigation }: any) => {
   const StatCard = ({ title, value, icon, color = '#4CAF50' }: any) => (
     <View style={[styles.statCard, { borderLeftColor: color }]}>
       <View style={styles.statHeader}>
-        <Text style={styles.statIcon}>{icon}</Text>
+        <Ionicons name={icon} size={20} color={color} style={styles.statIcon} />
         <Text style={styles.statTitle}>{title}</Text>
       </View>
       <Text style={styles.statValue}>{value}</Text>
@@ -102,7 +104,9 @@ export const SportsManagerDashboard = ({ navigation }: any) => {
           <TouchableOpacity
             style={styles.actionCard}
             onPress={() => navigation.navigate('Checklist')}>
-            <Text style={styles.actionIcon}>✅</Text>
+            <View style={[styles.actionIconContainer, { backgroundColor: 'rgba(76, 175, 80, 0.1)' }]}>
+              <Ionicons name="checkmark-done-circle-outline" size={24} color={theme.colors.success} />
+            </View>
             <Text style={styles.actionText}>Daily</Text>
             <Text style={styles.actionSubtext}>Checklist</Text>
           </TouchableOpacity>
@@ -117,25 +121,25 @@ export const SportsManagerDashboard = ({ navigation }: any) => {
             <StatCard
               title="Total Facilities"
               value={stats.total_facilities?.toString() || "0"}
-              icon="🏢"
+              icon="business-outline"
               color="#2196F3"
             />
             <StatCard
               title="Available Now"
               value={stats.available_facilities?.toString() || "0"}
-              icon="✅"
+              icon="checkmark-circle-outline"
               color="#4CAF50"
             />
             <StatCard
               title="In Use"
               value={stats.active_bookings?.toString() || "0"}
-              icon="🏃"
+              icon="fitness-outline"
               color="#FF9800"
             />
             <StatCard
               title="Maintenance"
               value="0"
-              icon="🔧"
+              icon="construct-outline"
               color="#9C27B0"
             />
           </View>
@@ -236,8 +240,12 @@ const styles = StyleSheet.create({
     shadowOpacity: 0.1,
     shadowRadius: 4,
   },
-  actionIcon: {
-    fontSize: 32,
+  actionIconContainer: {
+    width: 48,
+    height: 48,
+    borderRadius: 24,
+    justifyContent: 'center',
+    alignItems: 'center',
     marginBottom: 8,
   },
   actionText: {

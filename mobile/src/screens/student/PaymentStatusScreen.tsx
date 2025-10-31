@@ -87,17 +87,17 @@ export const PaymentStatusScreen = ({ navigation }: any) => {
   const getPaymentModeIcon = (mode?: string) => {
     switch (mode) {
       case 'cash':
-        return '💵';
+        return 'cash-outline';
       case 'upi':
-        return '📱';
+        return 'phone-portrait-outline';
       case 'card':
-        return '💳';
+        return 'card-outline';
       case 'bank':
-        return '🏦';
+        return 'business-outline';
       case 'cheque':
-        return '📝';
+        return 'document-text-outline';
       default:
-        return '💰';
+        return 'wallet-outline';
     }
   };
 
@@ -176,9 +176,11 @@ export const PaymentStatusScreen = ({ navigation }: any) => {
                 },
               ]}>
               <View style={styles.statusIconContainer}>
-                <Text style={styles.statusIcon}>
-                  {paymentStatus.hostel_fee_paid ? '✅' : '⚠️'}
-                </Text>
+                <Ionicons 
+                  name={paymentStatus.hostel_fee_paid ? 'checkmark-circle' : 'warning'} 
+                  size={48} 
+                  color={paymentStatus.hostel_fee_paid ? theme.colors.success : theme.colors.warning}
+                />
               </View>
               <Text style={styles.statusTitle}>
                 {paymentStatus.hostel_fee_paid
@@ -222,9 +224,12 @@ export const PaymentStatusScreen = ({ navigation }: any) => {
                   <View style={styles.detailRow}>
                     <Text style={styles.detailLabel}>Payment Mode:</Text>
                     <View style={styles.paymentModeContainer}>
-                      <Text style={styles.paymentModeIcon}>
-                        {getPaymentModeIcon(paymentStatus.payment_mode)}
-                      </Text>
+                      <Ionicons 
+                        name={getPaymentModeIcon(paymentStatus.payment_mode)} 
+                        size={20} 
+                        color={theme.colors.text} 
+                        style={{ marginRight: 8 }}
+                      />
                       <Text style={styles.detailValue}>
                         {getPaymentModeLabel(paymentStatus.payment_mode)}
                       </Text>

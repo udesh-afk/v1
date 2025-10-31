@@ -31,6 +31,7 @@ interface AuthState {
   loadFeatureFlags: () => Promise<void>;
   isFeatureEnabled: (feature: keyof TenantFeatureFlags) => boolean;
   setSelectedTenant: (tenant: Tenant) => void;
+  setDefaultTestTenant: () => Tenant;
   clearSelectedTenant: () => void;
 }
 
@@ -68,31 +69,49 @@ export const useAuthStore = create<AuthState>((set, get) => ({
     set({ isLoading: true, error: null, roleValidation: { mismatch: false, expected: get().roleValidation.expected, actual: null } });
     
     // Test mode - bypass for specific credentials
-    if ((phone === '9999999999' || phone === '8888888888' || phone === '9876543212') && otp === '123456') {
-      let role: string;
-      let name: string;
-      let email: string;
-      
-      if (phone === '9999999999') {
-        role = 'Student';
-        name = 'Test Student';
-        email = 'student@test.com';
-      } else if (phone === '9876543212') {
-        role = 'warden';
-        name = 'Test Warden';
-        email = 'warden@test.com';
-      } else {
-        role = 'Campus Manager';
-        name = 'Test Staff';
-        email = 'staff@test.com';
-      }
-      
+    const STAFF_TEST_ROLES: Record<string, string> = {
+      '8888888888': 'campus_manager', // Campus Manager
+      '8888888889': 'rector', // Rector
+      '8888888890': 'warden', // Warden
+      '8888888891': 'guard', // Security Guard
+      '8888888892': 'hk_supervisor', // HK Supervisor
+      '8888888893': 'rm_supervisor', // RM Supervisor
+      '8888888894': 'laundry_manager', // Laundry Manager
+      '8888888895': 'sports_manager', // Sports Manager
+    };
+
+    const isStudentTest = phone === '9999999999';
+    const isStaffTest = STAFF_TEST_ROLES[phone];
+
+    if ((isStudentTest || isStaffTest) && otp === '123456') {
+      const roleMap: Record<string, string> = {
+        'campus_manager': 'campus_manager',
+        'rector': 'rector',
+        'warden': 'warden',
+        'guard': 'guard',
+        'hk_supervisor': 'hk_supervisor',
+        'rm_supervisor': 'rm_supervisor',
+        'laundry_manager': 'laundry_manager',
+        'sports_manager': 'sports_manager',
+      };
+
+      const displayNameMap: Record<string, string> = {
+        'campus_manager': 'Campus Manager',
+        'rector': 'Rector',
+        'warden': 'Warden',
+        'guard': 'Security Guard',
+        'hk_supervisor': 'HK Supervisor',
+        'rm_supervisor': 'RM Supervisor',
+        'laundry_manager': 'Laundry Manager',
+        'sports_manager': 'Sports Manager',
+      };
+
       const mockUser: User = {
-        id: '1',
-        name: name,
+        id: 1,
+        name: isStudentTest ? 'Test Student' : displayNameMap[STAFF_TEST_ROLES[phone] || ''] || 'Test Staff',
         phone: phone,
-        email: email,
-        role: role,
+        email: isStudentTest ? 'student@test.com' : 'staff@test.com',
+        role: isStudentTest ? 'student' : (roleMap[STAFF_TEST_ROLES[phone] || ''] || 'campus_manager'),
         tenant_id: '1',
         created_at: new Date().toISOString(),
         updated_at: new Date().toISOString(),
@@ -194,18 +213,9 @@ export const useAuthStore = create<AuthState>((set, get) => ({
     set({ isLoading: true });
     try {
       await apiService.post(APP_CONFIG.ENDPOINTS.LOGOUT);
-    } catch (error: any) {
+    } catch (error) {
       // Continue with logout even if API call fails
-      // Only log network errors in development, not in production
-      if (__DEV__) {
-        // Silently handle network errors - logout works locally regardless
-        const isNetworkError = error?.message?.includes('Network Error') || 
-                               error?.code === 'NETWORK_ERROR' ||
-                               !error?.response;
-        if (!isNetworkError) {
-          console.warn('Logout API error (non-network):', error);
-        }
-      }
+      console.error('Logout API error:', error);
     } finally {
       // Clear storage and state
       StorageService.clear();
@@ -299,6 +309,19 @@ export const useAuthStore = create<AuthState>((set, get) => ({
     tenantService.setSelectedTenant(tenant);
     apiService.updateBaseUrl();
     set({ selectedTenant: tenant });
+  },
+  
+  // Helper to set default tenant for testing
+  setDefaultTestTenant: () => {
+    const defaultTenant: Tenant = {
+      id: '1',
+      code: 'DEMO',
+      name: 'Demo College',
+      domain: 'demo-college',
+      apiUrl: 'http://10.0.2.2:8000/v1'  // Android emulator localhost
+    };
+    set({ selectedTenant: defaultTenant });
+    return defaultTenant;
   },
 
   clearSelectedTenant: () => {

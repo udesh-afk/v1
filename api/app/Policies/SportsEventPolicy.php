@@ -19,7 +19,13 @@ class SportsEventPolicy
 
     public function view(User $user, SportsEvent $event): bool
     {
-        return $user->tenant_id === $event->tenant_id && $this->viewAny($user);
+        $attrs = $event->getAttributes() ?? [];
+        if (array_key_exists('tenant_id', $attrs)) {
+            if ((string) $user->tenant_id !== (string) $event->tenant_id) {
+                return false;
+            }
+        }
+        return $this->viewAny($user);
     }
 
     public function create(User $user): bool
@@ -32,7 +38,13 @@ class SportsEventPolicy
 
     public function update(User $user, SportsEvent $event): bool
     {
-        return $user->tenant_id === $event->tenant_id && $user->hasAnyRole([
+        $attrs = $event->getAttributes() ?? [];
+        if (array_key_exists('tenant_id', $attrs)) {
+            if ((string) $user->tenant_id !== (string) $event->tenant_id) {
+                return false;
+            }
+        }
+        return $user->hasAnyRole([
             Roles::CAMPUS_MANAGER,
             Roles::SPORTS_MANAGER,
         ]);
@@ -40,7 +52,13 @@ class SportsEventPolicy
 
     public function delete(User $user, SportsEvent $event): bool
     {
-        return $user->tenant_id === $event->tenant_id && $user->hasAnyRole([
+        $attrs = $event->getAttributes() ?? [];
+        if (array_key_exists('tenant_id', $attrs)) {
+            if ((string) $user->tenant_id !== (string) $event->tenant_id) {
+                return false;
+            }
+        }
+        return $user->hasAnyRole([
             Roles::CAMPUS_MANAGER,
             Roles::SPORTS_MANAGER,
         ]);
@@ -48,7 +66,13 @@ class SportsEventPolicy
 
     public function enroll(User $user, SportsEvent $event): bool
     {
-        return $user->tenant_id === $event->tenant_id && (
+        $attrs = $event->getAttributes() ?? [];
+        if (array_key_exists('tenant_id', $attrs)) {
+            if ((string) $user->tenant_id !== (string) $event->tenant_id) {
+                return false;
+            }
+        }
+        return (
             $user->hasAnyRole([Roles::CAMPUS_MANAGER, Roles::SPORTS_MANAGER]) ||
             ($user->hasRole(Roles::STUDENT) && $event->isActive() && $event->isRegistrationOpen())
         );
@@ -56,7 +80,13 @@ class SportsEventPolicy
 
     public function cancel(User $user, SportsEvent $event): bool
     {
-        return $user->tenant_id === $event->tenant_id && $user->hasAnyRole([
+        $attrs = $event->getAttributes() ?? [];
+        if (array_key_exists('tenant_id', $attrs)) {
+            if ((string) $user->tenant_id !== (string) $event->tenant_id) {
+                return false;
+            }
+        }
+        return $user->hasAnyRole([
             Roles::CAMPUS_MANAGER,
             Roles::SPORTS_MANAGER,
         ]);

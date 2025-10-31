@@ -1,6 +1,7 @@
 import React from 'react';
 import { View } from 'react-native';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Ionicons from 'react-native-vector-icons/Ionicons';
 import { theme } from '../theme/theme';
 import { AnimatedTabIcon } from '../components/AnimatedTabIcon';
@@ -13,6 +14,8 @@ import { ProfileScreen } from '../screens/student/ProfileScreen';
 const Tab = createBottomTabNavigator();
 
 export const StudentTabsNavigator = () => {
+  const insets = useSafeAreaInsets();
+  
   return (
     <Tab.Navigator
       screenOptions={({ route }) => ({
@@ -32,9 +35,9 @@ export const StudentTabsNavigator = () => {
         tabBarStyle: {
           backgroundColor: theme.colors.white,
           borderTopWidth: 0, // Remove border for cleaner look
-          paddingBottom: theme.spacing.sm,
+          paddingBottom: Math.max(insets.bottom, theme.spacing.sm),
           paddingTop: theme.spacing.sm,
-          height: 70, // Slightly taller for better touch targets
+          height: 70 + Math.max(insets.bottom - theme.spacing.sm, 0), // Slightly taller for better touch targets
           elevation: 12, // Enhanced elevation for depth
           shadowColor: theme.colors.black,
           shadowOffset: { width: 0, height: -4 },
@@ -82,12 +85,6 @@ export const StudentTabsNavigator = () => {
         options={{
           tabBarLabel: 'Gate Pass',
           headerTitle: 'Gate Pass',
-          headerShown: false, // Let GatePassScreen handle its own header
-        }}
-        listeners={{
-          tabPress: () => {
-            console.log('[TabNavigator] Gate Pass tab pressed');
-          },
         }}
       />
       <Tab.Screen

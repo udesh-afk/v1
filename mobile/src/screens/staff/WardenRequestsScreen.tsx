@@ -8,6 +8,7 @@ import {
   RefreshControl,
   Alert,
 } from 'react-native';
+import Ionicons from 'react-native-vector-icons/Ionicons';
 import { useAuthStore } from '../../store/auth.store';
 import { apiService } from '../../services/api.service';
 import { Request } from '../../types';
@@ -165,11 +166,11 @@ export const WardenRequestsScreen = ({ navigation }: any) => {
 
   const getTypeIcon = (type: string) => {
     switch (type) {
-      case 'housekeeping': return '🧹';
-      case 'repair_maintenance': return '🔧';
-      case 'outpass': return '🚪';
-      case 'guest_entry': return '👥';
-      default: return '📝';
+      case 'housekeeping': return 'broom-outline';
+      case 'repair_maintenance': return 'construct-outline';
+      case 'outpass': return 'log-out-outline';
+      case 'guest_entry': return 'people-outline';
+      default: return 'document-text-outline';
     }
   };
 
@@ -204,7 +205,7 @@ export const WardenRequestsScreen = ({ navigation }: any) => {
     <View style={styles.requestCard}>
       <View style={styles.cardHeader}>
         <View style={styles.typeContainer}>
-          <Text style={styles.typeIcon}>{getTypeIcon(request.type)}</Text>
+          <Ionicons name={getTypeIcon(request.type)} size={20} color={colors.primary} style={styles.typeIcon} />
           <Text style={styles.typeText}>{request.type.replace('_', ' ').toUpperCase()}</Text>
         </View>
         <View style={[styles.statusBadge, { backgroundColor: getStatusColor(request.status) }]}>
