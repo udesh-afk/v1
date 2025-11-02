@@ -1,0 +1,59 @@
+--------- beginning of main
+11-03 00:45:07.533  2116  2116 I EPDG -- SIM0 [SMARTWIFI]: isProfiling, hash=90230096, started=true
+11-03 00:45:07.534  2116  2116 W Settings: Setting wifi_on has moved from android.provider.Settings.System to android.provider.Settings.Secure, returning read-only value.
+11-03 00:45:07.534  2116  2116 W Settings: Setting wifi_on has moved from android.provider.Settings.Secure to android.provider.Settings.Global.
+11-03 00:45:07.534  1145  1373 D ConnectivityService: notifyType CALLBACK_CAP_CHANGED for [681 WIFI]
+11-03 00:45:07.537  2116  2116 I EPDG -- SIM0 [SMARTWIFI]: isWifiRssiLessOrEqualsHandoverThreshold: received rssi is: -73 handover threshold is: -100
+11-03 00:45:07.537  2116  2116 I EPDG -- SIM0 [SMARTWIFI]: isProfiling, hash=90230096, started=true
+11-03 00:45:07.539  2116  2116 I EPDG -- SIM0 [SMARTWIFI]: Rssi : -73 highrange : -101 lowrange : -100 mIsRssiInHystersis : false
+11-03 00:45:07.541  1145  1381 D SemWifiApNsd:Client: lpInterface:wlan0
+11-03 00:45:07.541  1145  1381 D SemWifiSwitchForIndividualAppsService: stopTCPMonitoring : already stopped
+11-03 00:45:07.541  1145  1381 I WifiConnectivityMonitor.NCC: sNetworkCallback(oCC) FULL : 681(valid: true/captive: false)
+11-03 00:45:07.542  2116  2116 I EPDG -- SIM0 [SMARTWIFI]: Rssi : -73 highrange : -101 lowrange : -100 mIsRssiInHystersis : false
+11-03 00:45:07.542  2116  2116 I EPDG -- SIM0 [SMARTWIFI]: getHandoverThresholdMet: value is: false
+11-03 00:45:07.542  1145  1381 I WifiConnectivityMonitor.NCC: [ Transports: WIFI Capabilities: NOT_METERED&INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VPN&VALIDATED&NOT_ROAMING&FOREGROUND&NOT_CONGESTED&NOT_SUSPENDED&NOT_VCN_MANAGED&NOT_BANDWIDTH_CONSTRAINED LinkUpBandwidth>=12000Kbps LinkDnBandwidth>=60000Kbps TransportInfo: <SSID: <unknown ssid>, BSSID: 02:00:00:**:**:00, MAC: 02:00:00:**:**:00, IP: /192.***.**.21, Security type: 2, Supplicant state: COMPLETED, Wi-Fi standard: 11ac, RSSI: -73, Link speed: 175Mbps, Tx Link speed: 175Mbps, Max Supported Tx Link speed: 866Mbps, Rx Link speed: 234Mbps, Max Supported Rx Link speed: 866Mbps, Frequency: 5805MHz, Net ID: -1, Metered hint: false, score: 60, isUsable: true, CarrierMerged: false, SubscriptionId: -1, IsPrimary: 1, Trusted: true, Restricted: false, Ephemeral: false, OEM paid: false, OEM private: false, OSU AP: false, FQDN: <none>, Provider friendly name: <none>, Requesting package name: <none><none>MLO Information: , Is TID-To-Link negotiation supported by the AP: false, AP MLD Address: <none>, AP MLO Link Id: <none>, AP MLO Affiliated links: <none>, Vendor Data: <none>> SignalStrength: -73 AdminUids: [1000] SSID: "Masteh 5G" UnderlyingNetworks: Null]
+11-03 00:45:07.543  1559  2147 D WifiPickerTracker: updateWifiEntries capabilities
+11-03 00:45:07.547  7462  8679 I HBD     : i onCapabilitiesChanged network : 681 current network state : wifi 
+11-03 00:45:07.549  1559  2147 D WifiPickerTracker: update AutoHotspot Entries() : bleAccessPoints -> 0
+11-03 00:45:07.549  1145  1484 D WifiConnectivityMonitor: HANDLE_ON_CAPABILITIES_CHANGED
+11-03 00:45:07.549  1559  2147 D WifiPickerTracker: handleNetworkCapabilitiesChanged
+11-03 00:45:07.549  1559  2000 D Tile.WifiTile: handleUpdateState isTransient=false transientEnabling =false cb.isTransient=false state.state = 2 mStateBeforeClick.value =false enabled =true
+11-03 00:45:07.549  4686  5743 I NullBinder: NullBinder for android.net.action.RECOMMEND_NETWORKS triggering remote TransactionTooLargeException due to Service without Chimera impl, calling uid: 1000, calling pid: 0
+11-03 00:45:07.549  4686  5743 W .gms.persistent: Large reply transaction of 1056768 bytes, interface descriptor , code 1
+11-03 00:45:07.550  1145  1484 I WifiConnectivityMonitor: determineMode : MODE_NON_SWITCHABLE_BY_POOR_NETWORK_DETECTION_DISABLED
+11-03 00:45:07.552 11744 11802 I BugleRcsEngine: Connected state: [1], networkType: [WIFI] [CONTEXT thread_id=394 ]
+11-03 00:45:07.552 11744 11841 I BugleRcsEngine: handleMessage processing message:[NOTIFY_UPTIME_IGNORE_STATE_CHANGED] with [non-null]:RcsEngineImpl reference [CONTEXT log_prefix="RcsEngineImpl[DUAL_REG]:[a9268e95-2520]>Handler" thread_id=400 ]
+11-03 00:45:07.551  1145  1484 D OpenNetworkQos[4.00]: updateBssidNoInternet: mBssidNoInternet = false
+11-03 00:45:07.552  1145  1484 D OpenNetworkQos[4.00]: getOpenNetworkQosNoInternetStatus: false
+11-03 00:45:07.553  1145  1484 D OpenNetworkQos[4.00]: getOpenNetworkQosScores: 30 26 30 
+--------- beginning of system
+11-03 00:45:07.553  1145  1484 D KNOX_MDM_SettingsProvider: isChangeAllowed() : name = wifi_wcm_qos_sharing_score_summary
+11-03 00:45:07.554  1145  3483 D SemWifiUsabilityStatsMonitor: onWifiUsabilityStats - seqNum 17900, isSameBssidAndFreq true
+11-03 00:45:07.557  1145  1484 I WifiProfileShare: network QoS data was changed (internet), updateQoSData networkType: true, qosData: false
+11-03 00:45:07.560  1145  2999 V WifiProfileShare.Caster: update wips network, size: 0
+11-03 00:45:07.560  1145  2999 D WifiProfileShare: nearby scanning settings run
+11-03 00:45:07.560  1145  2999 D WifiProfileShare: network score provider settings enabled
+11-03 00:45:07.560  1145  2999 D OpenNetworkQos[4.00]: getOpenNetworkQosScores: 30 26 30 
+11-03 00:45:07.560  1145  2999 D OpenNetworkQos[4.00]: getOpenNetworkQosNoInternetStatus: false
+11-03 00:45:07.560  1145  2999 I WifiProfileShare.Caster: current network type: 0, score: [30, 26, 30]
+11-03 00:45:07.560  1145  2999 V WifiProfileShare.Caster: captive portal configuration was set
+11-03 00:45:07.562  1145  2999 V WifiProfileShare.Cache: update network score 8c:a3:99:**:**:e0
+11-03 00:45:07.563  1145  2999 D WifiProfileShare.ScanMatcher: getMcfDataList size:1
+11-03 00:45:07.563  1145  2999 I WifiProfileShare.Caster: qos data was updated , before:type:QOS, pBssid:74:75:6c, qosData:f9 after:type:QOS, pBssid:74:75:6c, qosData:f9
+11-03 00:45:07.564  1145  2999 I [MCFSDK_android_1.2.27006]_4_McfCasterImpl: isNetworkEnabled - type : 1 ret : true
+11-03 00:45:07.564  1145  2999 D WifiProfileShare.McfCast: -ME--- mIsNetworkEnabled :true
+11-03 00:45:07.564  1145  2999 D WifiProfileShare.McfCast: updateQoSData ignored, same contents
+11-03 00:45:07.564  1145  2999 D WifiProfileShare.MCF: success update QosData !
+11-03 00:45:07.565  1145  2999 I [MCFSDK_android_1.2.27006]_4_McfCasterImpl: isNetworkEnabled - type : 1 ret : true
+11-03 00:45:07.565  1145  2999 D WifiProfileShare.McfCast: -ME--- mIsNetworkEnabled :true
+11-03 00:45:07.565  1145  2999 D WifiProfileShare.McfCast: -ME--- updatePasswordDate pwdData size:1
+11-03 00:45:07.651  7462  7462 I HBD     : i onCapabilityChanged  setNetworkState currentNetworkState : wifi 
+11-03 00:45:08.073  4686 10528 I NearbySharing: Network state changed: NetworkState(isRestricted=false, isOnline=true, isCongested=false, isMetered=false, isWifiConnected=true)
+11-03 00:45:08.262   508   508 D io_stats: !@   8,0 r 10706708 265128125 w 8653221 120502488 d 1159534 201954952 f 527865 1663187 iot 14197852 0 th 0 0 0 pt 0 inp 0 0 363521.925
+11-03 00:45:08.475   751 27592 W C2BqBuffer: last successful dequeue was 3191901715 us ago, 0 consecutive failures
+11-03 00:45:09.653  1145  1458 I SemWifiServiceDetector: Service det. resumed: T / T / 27174
+11-03 00:45:09.969  2073  2314 W bluetooth: system/gd/hci/hci_layer.cc:835 on_vs_event: Unhandled vendor specific event of type Unknown VseSubeventCode(0x63)
+11-03 00:45:09.970  2073  2314 W bluetooth: system/gd/hci/hci_layer.cc:835 on_vs_event: Unhandled vendor specific event of type Unknown VseSubeventCode(0x63)
+11-03 00:45:10.264   508   508 D io_stats: !@   8,0 r 10706708 265128125 w 8653226 120502616 d 1159534 201954952 f 527865 1663187 iot 14197864 0 th 0 0 0 pt 0 inp 0 0 363523.927
+11-03 00:45:10.265   508   508 D io_stats: !@ Read_top(KB): kworker/u16:2(9283) 32
+11-03 00:45:10.265   508   508 D io_stats: !@ Write_top(KB): kworker/u16:3(3398) 128 earchbox:search(10218) 20

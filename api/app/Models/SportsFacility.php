@@ -65,12 +65,27 @@ class SportsFacility extends Model
             ->orderBy('start_at');
     }
 
+    public function blockouts(): HasMany
+    {
+        return $this->hasMany(SportsBlockout::class, 'facility_id');
+    }
+
+    public function activeBlockouts(): HasMany
+    {
+        $now = now();
+        return $this->hasMany(SportsBlockout::class, 'facility_id')
+            ->where('start_at', '<=', $now)
+            ->where('end_at', '>=', $now);
+    }
+
     /**
      * Check if the facility is available for a given time slot
+     * Considers both active bookings and blockouts
      */
     public function isAvailable($startTime, $endTime): bool
     {
-        return !$this->bookings()
+        // Check for overlapping bookings
+        $hasOverlappingBooking = $this->bookings()
             ->where('status', 'active')
             ->where(function ($query) use ($startTime, $endTime) {
                 $query->whereBetween('start_at', [$startTime, $endTime])
@@ -79,6 +94,33 @@ class SportsFacility extends Model
                           $q->where('start_at', '<=', $startTime)
                             ->where('end_at', '>=', $endTime);
                       });
+            })
+            ->exists();
+
+        if ($hasOverlappingBooking) {
+            return false;
+        }
+
+        // Check for overlapping blockouts
+        $hasOverlappingBlockout = $this->blockouts()
+            ->where(function ($query) use ($startTime, $endTime) {
+                $query->where('start_at', '<', $endTime)
+                      ->where('end_at', '>', $startTime);
+            })
+            ->exists();
+
+        return !$hasOverlappingBlockout;
+    }
+
+    /**
+     * Check if facility has a blockout for a given time slot
+     */
+    public function hasBlockout($startTime, $endTime): bool
+    {
+        return $this->blockouts()
+            ->where(function ($query) use ($startTime, $endTime) {
+                $query->where('start_at', '<', $endTime)
+                      ->where('end_at', '>', $startTime);
             })
             ->exists();
     }

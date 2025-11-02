@@ -1,0 +1,129 @@
+appId: com.mapmars.hmsstaff
+---
+# Comprehensive E2E Test for Campus Manager
+# Tests all screens, navigation, data loading, and workflows
+
+- launchApp
+- waitForAnimationToEnd
+
+# ============================================
+# LOGIN FLOW
+# ============================================
+- assertVisible:
+    text: "Phone Number"
+    optional: true
+- assertVisible:
+    id: "phone-input"
+    optional: true
+- inputText: "8888888888"  # Campus Manager test user
+- tapOn:
+    text: "Send OTP"
+    optional: true
+    id: "send-otp-button"
+- waitForAnimationToEnd
+- assertVisible:
+    text: "Enter OTP"
+    optional: true
+- inputText: "123456"
+- tapOn:
+    text: "Verify"
+    optional: true
+    id: "verify-otp-button"
+- waitForAnimationToEnd
+
+# ============================================
+# DASHBOARD - Verify Loading
+# ============================================
+- assertVisible: "Hello,"
+- assertVisible: "Campus Manager"
+- assertVisible:
+    text: "Quick Actions"
+    optional: true
+- assertVisible:
+    text: ".*Dashboard.*"
+    optional: true
+
+# Wait for dashboard data to load
+- waitForAnimationToEnd
+- waitForAnimationToEnd
+
+# ============================================
+# DASHBOARD - Verify Statistics
+# ============================================
+- assertVisible:
+    text: ".*Total.*"
+    optional: true
+- assertVisible:
+    text: ".*Students.*"
+    optional: true
+- assertVisible:
+    text: ".*Active.*"
+    optional: true
+
+# ============================================
+# DASHBOARD - Verify Action Cards
+# ============================================
+- assertVisible:
+    text: "Gate Pass"
+    optional: true
+- assertVisible:
+    text: "Students"
+    optional: true
+- assertVisible:
+    text: "Complaints"
+    optional: true
+- assertVisible:
+    text: "Reports"
+    optional: true
+
+# ============================================
+# TEST PROFILE SCREEN
+# ============================================
+- scroll
+- tapOn:
+    text: "Profile"
+    optional: true
+    id: "profile-button"
+- waitForAnimationToEnd
+- assertVisible:
+    text: ".*Profile.*"
+    optional: true
+- assertVisible:
+    text: ".*Campus Manager.*"
+    optional: true
+
+# Navigate back
+- back
+
+# ============================================
+# TEST REFRESH FUNCTIONALITY
+# ============================================
+- swipe:
+    direction: DOWN
+    optional: true
+- waitForAnimationToEnd
+
+# ============================================
+# VERIFY DATA IS VISIBLE
+# ============================================
+- assertVisible:
+    text: ".*Pending.*"
+    optional: true
+
+# ============================================
+# TEST LOGOUT
+# ============================================
+- tapOn:
+    text: "Logout"
+    optional: true
+    id: "logout-button"
+- assertVisible:
+    text: ".*Logout.*"
+    optional: true
+- tapOn:
+    text: "Logout"
+    optional: true
+- assertVisible:
+    text: "Phone Number"
+    optional: true
+

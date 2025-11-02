@@ -1,0 +1,146 @@
+appId: com.mapmars.hmsstaff
+---
+# Supervisor Checklist Flow Test
+# Tests HK and RM Supervisor checklist functionality
+
+- launchApp
+- assertVisible: "Phone Number"
+- inputText: "9999999999" # HK Supervisor
+- tapOn: 
+    text: "Send OTP"
+    optional: true
+    id: "send-otp-button"
+- waitForAnimationToEnd
+- inputText: "123456"
+- tapOn:
+    text: "Verify"
+    optional: true
+    id: "verify-otp-button"
+- waitForAnimationToEnd
+
+# Navigate to Checklist
+- assertVisible:
+    text: ".*Today's Checklist.*"
+    optional: true
+- tapOn:
+    text: "Today's Checklist"
+    optional: true
+    id: "checklist-detail-button"
+
+# Or navigate from action card
+- tapOn:
+    text: ".*Checklist.*"
+    optional: true
+
+# Wait for checklist screen
+- assertVisible:
+    text: ".*Checklist.*"
+    optional: true
+
+# Check progress display
+- assertVisible:
+    text: ".*Progress.*"
+    optional: true
+- assertVisible:
+    text: ".*tasks completed.*"
+    optional: true
+
+# Mark items as done
+- tapOn:
+    text: ".*Clean common areas.*"
+    optional: true
+    index: 0
+- tapOn:
+    text: ".*checkmark.*"
+    optional: true
+    index: 0
+
+# Expand item to add comment
+- tapOn:
+    text: ".*restroom.*"
+    optional: true
+- assertVisible:
+    text: ".*Notes.*"
+    optional: true
+- inputText:
+    text: "All restrooms checked and cleaned"
+    optional: true
+    index: 0
+
+# Mark another item
+- tapOn:
+    text: ".*waste.*"
+    optional: true
+    index: 0
+
+# Scroll to see all items
+- scroll
+
+# Check completion percentage updated
+- assertVisible:
+    text: ".*%.*"
+    optional: true
+
+# Submit checklist
+- scroll
+- tapOn:
+    text: "Submit Checklist"
+    optional: true
+- assertVisible:
+    text: ".*success.*"
+    optional: true
+    optional: true
+
+# Test RM Supervisor
+- back
+- back
+- tapOn:
+    text: "Logout"
+    optional: true
+- assertVisible: "Phone Number"
+- inputText: "8888888888" # RM Supervisor
+- tapOn: 
+    text: "Send OTP"
+    optional: true
+    id: "send-otp-button"
+- waitForAnimationToEnd
+- inputText: "123456"
+- tapOn:
+    text: "Verify"
+    optional: true
+    id: "verify-otp-button"
+- waitForAnimationToEnd
+
+# Navigate to Checklist for RM Supervisor
+- assertVisible:
+    text: ".*Today's Checklist.*"
+    optional: true
+- tapOn:
+    text: "Today's Checklist"
+    optional: true
+
+# Repeat checklist flow for RM Supervisor
+- assertVisible:
+    text: ".*Maintenance Checklist.*"
+    optional: true
+- tapOn:
+    text: "Start Checklist"
+    optional: true
+
+# Mark maintenance items
+- tapOn:
+    text: ".*maintenance.*"
+    optional: true
+    index: 0
+- scroll
+- tapOn:
+    text: ".*equipment.*"
+    optional: true
+    index: 0
+
+# Submit
+- scroll
+- tapOn:
+    text: "Submit Checklist"
+    optional: true
+

@@ -16,18 +16,44 @@ import { format } from 'date-fns';
 import Ionicons from 'react-native-vector-icons/Ionicons';
 import { theme } from '../../theme/theme';
 
+interface ChecklistStatus {
+  id: number;
+  status: 'pending' | 'submitted' | 'approved' | 'sent_back';
+  completed_tasks: number;
+  total_tasks: number;
+}
+
 export const HKSupervisorDashboard = ({ navigation }: any) => {
   const { user, logout } = useAuthStore();
   const [stats, setStats] = useState<DashboardStats | null>(null);
+  const [checklistStatus, setChecklistStatus] = useState<ChecklistStatus | null>(null);
   const [refreshing, setRefreshing] = useState(false);
   const [loading, setLoading] = useState(true);
 
   const fetchDashboardData = async () => {
     try {
-      const response = await apiService.get<{ data: DashboardStats }>(
-        APP_CONFIG.ENDPOINTS.DASHBOARD
-      );
-      setStats(response.data);
+      const [dashboardResponse, checklistResponse] = await Promise.all([
+        apiService.get<{ data: DashboardStats }>(APP_CONFIG.ENDPOINTS.DASHBOARD),
+        apiService.get<{ data: any }>(`${APP_CONFIG.ENDPOINTS.ADMIN_CHECKLISTS}/today`).catch(() => null),
+      ]);
+      setStats(dashboardResponse.data);
+      
+      if (checklistResponse?.data) {
+        setChecklistStatus({
+          id: checklistResponse.data.id,
+          status: checklistResponse.data.status,
+          completed_tasks: checklistResponse.data.completed_tasks || 0,
+          total_tasks: checklistResponse.data.total_tasks || 0,
+        });
+      } else {
+        // Mock checklist status
+        setChecklistStatus({
+          id: 1,
+          status: 'pending',
+          completed_tasks: 0,
+          total_tasks: 8,
+        });
+      }
     } catch (error) {
       console.error('Dashboard fetch error:', error);
       // Mock data for demo
@@ -37,6 +63,12 @@ export const HKSupervisorDashboard = ({ navigation }: any) => {
         absent_today: 8,
         active_gate_passes: 12,
         pending_complaints: 5,
+      });
+      setChecklistStatus({
+        id: 1,
+        status: 'pending',
+        completed_tasks: 0,
+        total_tasks: 8,
       });
     } finally {
       setLoading(false);
@@ -154,6 +186,16 @@ export const HKSupervisorDashboard = ({ navigation }: any) => {
 
           <TouchableOpacity
             style={styles.actionCard}
+            onPress={() => navigation.navigate('ChecklistDetail')}>
+            <View style={[styles.actionIconContainer, { backgroundColor: 'rgba(76, 175, 80, 0.1)' }]}>
+              <Ionicons name="clipboard-outline" size={24} color={theme.colors.success} />
+            </View>
+            <Text style={styles.actionText}>Today's Checklist</Text>
+            <Text style={styles.actionSubtext}>Daily Tasks</Text>
+          </TouchableOpacity>
+
+          <TouchableOpacity
+            style={styles.actionCard}
             onPress={() => navigation.navigate('TicketList')}>
             <View style={[styles.actionIconContainer, { backgroundColor: 'rgba(121, 85, 72, 0.1)' }]}>
               <Ionicons name="ticket-outline" size={24} color="#795548" />
@@ -183,6 +225,62 @@ export const HKSupervisorDashboard = ({ navigation }: any) => {
           </TouchableOpacity>
         </View>
       </View>
+
+      {/* Today's Checklist Status */}
+      {checklistStatus && (
+        <View style={styles.section}>
+          <Text style={styles.sectionTitle}>Today's Checklist</Text>
+          <TouchableOpacity
+            style={styles.checklistCard}
+            onPress={() => navigation.navigate('ChecklistDetail')}
+          >
+            <View style={styles.checklistHeader}>
+              <View style={styles.checklistInfo}>
+                <Text style={styles.checklistTitle}>Daily Housekeeping Checklist</Text>
+                <Text style={styles.checklistStatusText}>
+                  {checklistStatus.status === 'pending' ? 'Pending' :
+                   checklistStatus.status === 'submitted' ? 'Submitted' :
+                   checklistStatus.status === 'approved' ? 'Approved' :
+                   'Needs Review'}
+                </Text>
+              </View>
+              <Ionicons
+                name={checklistStatus.status === 'approved' ? 'checkmark-circle' : 'clipboard-outline'}
+                size={32}
+                color={
+                  checklistStatus.status === 'approved' ? theme.colors.success :
+                  checklistStatus.status === 'submitted' ? theme.colors.info :
+                  checklistStatus.status === 'sent_back' ? theme.colors.warning :
+                  theme.colors.textSecondary
+                }
+              />
+            </View>
+            <View style={styles.checklistProgress}>
+              <View style={styles.progressBar}>
+                <View
+                  style={[
+                    styles.progressFill,
+                    {
+                      width: `${Math.round((checklistStatus.completed_tasks / checklistStatus.total_tasks) * 100)}%`,
+                    },
+                  ]}
+                />
+              </View>
+              <Text style={styles.progressText}>
+                {checklistStatus.completed_tasks} of {checklistStatus.total_tasks} tasks completed
+              </Text>
+            </View>
+            {checklistStatus.status === 'pending' && (
+              <TouchableOpacity
+                style={styles.startButton}
+                onPress={() => navigation.navigate('ChecklistDetail')}
+              >
+                <Text style={styles.startButtonText}>Start Checklist</Text>
+              </TouchableOpacity>
+            )}
+          </TouchableOpacity>
+        </View>
+      )}
 
       {/* Statistics */}
       {stats && (
@@ -466,5 +564,66 @@ const styles = StyleSheet.create({
     fontSize: 12,
     color: '#666',
     textAlign: 'center',
+  },
+  checklistCard: {
+    backgroundColor: '#fff',
+    padding: 16,
+    borderRadius: 12,
+    marginBottom: 12,
+    elevation: 2,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.1,
+    shadowRadius: 4,
+  },
+  checklistHeader: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    marginBottom: 12,
+  },
+  checklistInfo: {
+    flex: 1,
+  },
+  checklistTitle: {
+    fontSize: 16,
+    fontWeight: '600',
+    color: '#333',
+    marginBottom: 4,
+  },
+  checklistStatusText: {
+    fontSize: 14,
+    color: '#666',
+  },
+  checklistProgress: {
+    marginBottom: 12,
+  },
+  progressBar: {
+    height: 8,
+    backgroundColor: '#E0E0E0',
+    borderRadius: 4,
+    marginBottom: 8,
+  },
+  progressFill: {
+    height: '100%',
+    backgroundColor: '#4CAF50',
+    borderRadius: 4,
+  },
+  progressText: {
+    fontSize: 12,
+    color: '#666',
+    textAlign: 'center',
+  },
+  startButton: {
+    backgroundColor: '#4CAF50',
+    paddingVertical: 12,
+    paddingHorizontal: 24,
+    borderRadius: 8,
+    alignItems: 'center',
+  },
+  startButtonText: {
+    color: '#fff',
+    fontSize: 14,
+    fontWeight: '600',
   },
 });

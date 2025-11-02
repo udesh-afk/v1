@@ -71,8 +71,14 @@ class FacilityBookingController extends Controller
         $facility = SportsFacility::findOrFail($validated['facility_id']);
         $student = Auth::user()->student ?? throw new \Exception('User must be a student');
 
-        // Check facility availability
+        // Check facility availability (includes blockouts)
         if (!$facility->isAvailable($validated['start_at'], $validated['end_at'])) {
+            // Check if it's blocked by a blockout
+            if ($facility->hasBlockout($validated['start_at'], $validated['end_at'])) {
+                return response()->json([
+                    'error' => 'Facility is blocked for the selected time slot'
+                ], Response::HTTP_CONFLICT);
+            }
             return response()->json([
                 'error' => 'Facility is not available for the selected time slot'
             ], Response::HTTP_CONFLICT);

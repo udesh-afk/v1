@@ -153,7 +153,7 @@ export const TicketListScreen = ({ navigation }: any) => {
           onPress: async () => {
             try {
               if (isOnline) {
-                await apiService.post(`/tickets/${ticket.id}/assign`, {
+                await apiService.post(`/tickets/tickets/${ticket.id}/assign`, {
                   assigned_to: user?.id
                 });
                 Alert.alert('Success', 'Ticket assigned successfully');

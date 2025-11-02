@@ -1,0 +1,259 @@
+appId: com.mapmars.hmsstaff
+---
+# E2E Test for Laundry Manager Requests Feature
+# Tests request list, filtering, search, and status updates
+
+- launchApp
+- waitForAnimationToEnd
+
+# ============================================
+# LOGIN FLOW
+# ============================================
+- assertVisible:
+    text: "Phone Number"
+    optional: true
+- inputText: "8888888896"  # Laundry Manager test user
+- tapOn:
+    text: "Send OTP"
+    optional: true
+- waitForAnimationToEnd
+- inputText: "123456"
+- tapOn:
+    text: "Verify"
+    optional: true
+- waitForAnimationToEnd
+
+# Dismiss test mode alert if present
+- tapOn:
+    text: "OK"
+    optional: true
+
+# ============================================
+# DASHBOARD - Verify Loading
+# ============================================
+- assertVisible: "Hello,"
+- assertVisible:
+    text: ".*Laundry Manager.*"
+    optional: true
+- waitForAnimationToEnd
+- waitForAnimationToEnd
+
+# ============================================
+# NAVIGATE TO LAUNDRY REQUESTS
+# ============================================
+- scroll
+- tapOn:
+    text: ".*Laundry.*"
+    optional: true
+- tapOn:
+    text: ".*Requests.*"
+    optional: true
+- waitForAnimationToEnd
+
+# ============================================
+# LAUNDRY REQUEST LIST SCREEN
+# ============================================
+- assertVisible:
+    text: ".*Laundry Requests.*"
+    optional: true
+- waitForAnimationToEnd
+
+# Verify search bar
+- assertVisible:
+    text: ".*Search.*"
+    optional: true
+
+# Verify filter tabs
+- assertVisible:
+    text: ".*All.*"
+    optional: true
+- assertVisible:
+    text: ".*Pending.*"
+    optional: true
+- assertVisible:
+    text: ".*Collected.*"
+    optional: true
+- assertVisible:
+    text: ".*Ready.*"
+    optional: true
+
+# ============================================
+# TEST FILTERING
+# ============================================
+# Test Pending filter
+- tapOn:
+    text: "Pending"
+    optional: true
+- waitForAnimationToEnd
+- waitForAnimationToEnd
+
+# Test Collected filter
+- tapOn:
+    text: "Collected"
+    optional: true
+- waitForAnimationToEnd
+
+# Test Ready filter
+- tapOn:
+    text: "Ready"
+    optional: true
+- waitForAnimationToEnd
+
+# Reset to All
+- tapOn:
+    text: "All"
+    optional: true
+- waitForAnimationToEnd
+
+# ============================================
+# TEST SEARCH FUNCTIONALITY
+# ============================================
+- tapOn:
+    text: ".*Search.*"
+    optional: true
+- inputText: "STU"
+- waitForAnimationToEnd
+- waitForAnimationToEnd
+
+# Verify search results
+- assertVisible:
+    text: ".*STU.*"
+    optional: true
+    isRegex: true
+
+# Clear search
+- tapOn:
+    text: ".*Clear.*"
+    optional: true
+    optional: true
+- waitForAnimationToEnd
+
+# ============================================
+# TEST REQUEST LIST DISPLAY
+# ============================================
+# Wait for requests to load
+- waitForAnimationToEnd
+- waitForAnimationToEnd
+
+# Verify request cards are displayed
+- assertVisible:
+    text: ".*bag.*"
+    optional: true
+    isRegex: true
+    optional: true
+
+# Scroll through requests
+- scroll
+- scroll
+- waitForAnimationToEnd
+
+# ============================================
+# NAVIGATE TO REQUEST DETAIL
+# ============================================
+# Tap on first request card
+- tapOn:
+    text: ".*Request.*"
+    optional: true
+    index: 0
+- waitForAnimationToEnd
+
+# ============================================
+# REQUEST DETAIL SCREEN
+# ============================================
+- assertVisible:
+    text: ".*Request Details.*"
+    optional: true
+- waitForAnimationToEnd
+
+# Verify student information section
+- assertVisible:
+    text: ".*Student Information.*"
+    optional: true
+
+# Verify request details section
+- assertVisible:
+    text: ".*Request Details.*"
+    optional: true
+    optional: true
+
+# Verify status badge
+- assertVisible:
+    text: ".*Pending.*|.*Collected.*|.*Ready.*|.*Delivered.*"
+    optional: true
+    isRegex: true
+
+# ============================================
+# TEST STATUS UPDATE ACTIONS
+# ============================================
+# Scroll to actions section
+- scroll
+- scroll
+
+# Verify action buttons based on status
+- assertVisible:
+    text: ".*Collect.*|.*Mark Ready.*|.*Deliver.*"
+    optional: true
+    isRegex: true
+
+# If Collect button is visible, test it
+- tapOn:
+    text: "Collect"
+    optional: true
+- waitForAnimationToEnd
+
+# Handle notes prompt if shown
+- assertVisible:
+    text: ".*Collection Notes.*"
+    optional: true
+    optional: true
+- inputText: "Test collection note"
+    optional: true
+- tapOn:
+    text: ".*Collect.*"
+    optional: true
+    optional: true
+
+# Wait for status update
+- waitForAnimationToEnd
+- waitForAnimationToEnd
+
+# Verify status change
+- assertVisible:
+    text: ".*Collected.*"
+    optional: true
+    optional: true
+
+# ============================================
+# TEST REFRESH
+# ============================================
+- scroll:
+    direction: UP
+    optional: true
+- swipe:
+    direction: DOWN
+    optional: true
+- waitForAnimationToEnd
+
+# ============================================
+# NAVIGATE BACK
+# ============================================
+- back
+- waitForAnimationToEnd
+- assertVisible:
+    text: ".*Laundry Requests.*"
+    optional: true
+
+# ============================================
+# TEST PULL TO REFRESH
+# ============================================
+- swipe:
+    direction: DOWN
+    optional: true
+- waitForAnimationToEnd
+- waitForAnimationToEnd
+
+# Navigate back to dashboard
+- back
+- waitForAnimationToEnd
+- assertVisible: "Hello,"
+

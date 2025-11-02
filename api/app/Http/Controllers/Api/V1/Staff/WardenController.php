@@ -277,5 +277,126 @@ class WardenController extends Controller
             ], Response::HTTP_INTERNAL_SERVER_ERROR);
         }
     }
+
+    /**
+     * Get unmarked students for today's attendance session
+     * Phase 1.5: Warden Unmarked Student Tracking
+     */
+    public function unmarkedStudents(Request $request): JsonResponse
+    {
+        $user = $request->user();
+        
+        if (!$user->hasRole('Warden')) {
+            return response()->json([
+                'type' => 'https://map-hms.dev/errors/forbidden',
+                'title' => 'Forbidden',
+                'status' => Response::HTTP_FORBIDDEN,
+                'detail' => 'Only wardens can access this endpoint.',
+            ], Response::HTTP_FORBIDDEN);
+        }
+
+        try {
+            // Get warden's assigned hostel(s)
+            $hostelIds = $user->staffAssignments()
+                ->where('role_type', 'warden')
+                ->pluck('hostel_id')
+                ->toArray();
+            
+            if (empty($hostelIds)) {
+                return response()->json([
+                    'data' => [],
+                    'count' => 0,
+                ], Response::HTTP_OK);
+            }
+
+            // Find today's attendance session
+            $session = \App\Domain\Attendance\Models\AttendanceSession::query()
+                ->where('tenant_id', $user->tenant_id)
+                ->whereIn('hostel_id', $hostelIds)
+                ->where('kind', 'night_check')
+                ->whereDate('scheduled_at', now()->toDateString())
+                ->where('status', 'open')
+                ->first();
+
+            if (!$session) {
+                return response()->json([
+                    'data' => [],
+                    'count' => 0,
+                    'message' => 'No active attendance session for today',
+                ], Response::HTTP_OK);
+            }
+
+            // Get all students in warden's hostels
+            $allStudentIds = Student::whereIn('hostel_id', $hostelIds)
+                ->pluck('id')
+                ->toArray();
+
+            // Get marked student IDs for today's session
+            $markedStudentIds = \App\Domain\Attendance\Models\AttendanceMark::query()
+                ->where('attendance_session_id', $session->id)
+                ->whereIn('student_id', $allStudentIds)
+                ->pluck('student_id')
+                ->toArray();
+
+            // Get students on approved leave (should not be marked)
+            $leaveDeriver = app(\App\Services\Attendance\LeaveDeriver::class);
+            $leaveStudentIds = $leaveDeriver->leaveStudentIds($session)->toArray();
+
+            // Unmarked = All students - Marked - On Leave
+            $unmarkedStudentIds = array_diff(
+                $allStudentIds,
+                $markedStudentIds,
+                $leaveStudentIds
+            );
+
+            if (empty($unmarkedStudentIds)) {
+                return response()->json([
+                    'data' => [],
+                    'count' => 0,
+                ], Response::HTTP_OK);
+            }
+
+            // Get unmarked student details grouped by room
+            $unmarkedStudents = Student::whereIn('id', $unmarkedStudentIds)
+                ->with(['user', 'hostel', 'roomBed.room'])
+                ->get()
+                ->map(function ($student) {
+                    return [
+                        'student_id' => (string) $student->id,
+                        'name' => $student->user?->name,
+                        'hostel_name' => $student->hostel?->name,
+                        'room_no' => $student->roomBed?->room?->room_no ?? 'N/A',
+                    ];
+                })
+                ->groupBy('room_no')
+                ->map(function ($students, $roomNo) {
+                    return [
+                        'room_no' => $roomNo,
+                        'count' => $students->count(),
+                        'students' => $students->values(),
+                    ];
+                })
+                ->values();
+
+            return response()->json([
+                'data' => $unmarkedStudents,
+                'count' => count($unmarkedStudentIds),
+                'session_id' => $session->id,
+            ], Response::HTTP_OK);
+
+        } catch (\Exception $e) {
+            Log::error('Failed to fetch unmarked students', [
+                'error' => $e->getMessage(),
+                'user_id' => $user->id,
+            ]);
+
+            return response()->json([
+                'type' => 'https://map-hms.dev/errors/fetch_failed',
+                'title' => 'Fetch Failed',
+                'status' => Response::HTTP_INTERNAL_SERVER_ERROR,
+                'detail' => 'Failed to retrieve unmarked students. Please try again.',
+            ], Response::HTTP_INTERNAL_SERVER_ERROR);
+        }
+    }
 }
 

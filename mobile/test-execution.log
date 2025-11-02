@@ -1,0 +1,19 @@
+==========================================
+MAP HMS - Comprehensive E2E Test Suite
+==========================================
+
+Date: Sun Nov  2 23:54:12 IST 2025
+Output: test-results/e2e-staff-test-results-20251102_235412.json
+
+Device connected:
+RZCY405VAPD	device
+
+==========================================
+Running Comprehensive E2E Test Suite
+==========================================
+
+[0;34m━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━[0m
+[1;33mTesting: Campus Manager[0m
+[0;34mTest: Campus Manager - E2E All Screens[0m
+[0;34mFile: maestro/e2e-campus-manager-comprehensive.yaml[0m
+

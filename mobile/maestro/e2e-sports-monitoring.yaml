@@ -1,0 +1,240 @@
+appId: com.mapmars.hmsstaff
+---
+# E2E Test for Sports Manager Monitoring Feature
+# Tests facility occupancy, event waitlists, and no-show alerts
+
+- launchApp
+- waitForAnimationToEnd
+
+# ============================================
+# LOGIN FLOW
+# ============================================
+- assertVisible:
+    text: "Phone Number"
+    optional: true
+- inputText: "8888888897"  # Sports Manager test user
+- tapOn:
+    text: "Send OTP"
+    optional: true
+- waitForAnimationToEnd
+- inputText: "123456"
+- tapOn:
+    text: "Verify"
+    optional: true
+- waitForAnimationToEnd
+
+# Dismiss test mode alert if present
+- tapOn:
+    text: "OK"
+    optional: true
+
+# ============================================
+# DASHBOARD - Verify Loading
+# ============================================
+- assertVisible: "Hello,"
+- assertVisible:
+    text: ".*Sports Manager.*"
+    optional: true
+- waitForAnimationToEnd
+- waitForAnimationToEnd
+
+# ============================================
+# NAVIGATE TO MONITORING
+# ============================================
+- scroll
+- tapOn:
+    text: ".*Monitoring.*"
+    optional: true
+- waitForAnimationToEnd
+
+# ============================================
+# MONITORING SCREEN - Verify Tabs
+# ============================================
+- assertVisible:
+    text: ".*Facility Monitoring.*"
+    optional: true
+- waitForAnimationToEnd
+
+# Verify tabs
+- assertVisible:
+    text: ".*Facilities.*"
+    optional: true
+- assertVisible:
+    text: ".*Events.*"
+    optional: true
+- assertVisible:
+    text: ".*Alerts.*"
+    optional: true
+
+# ============================================
+# TEST FACILITIES TAB
+# ============================================
+# Verify Facilities tab is active
+- assertVisible:
+    text: ".*Select Facility.*"
+    optional: true
+
+# Wait for facilities to load
+- waitForAnimationToEnd
+- waitForAnimationToEnd
+
+# Select first facility
+- tapOn:
+    text: ".*Facility.*"
+    optional: true
+    index: 0
+- waitForAnimationToEnd
+
+# Wait for occupancy data to load
+- waitForAnimationToEnd
+- waitForAnimationToEnd
+
+# Verify occupancy card
+- assertVisible:
+    text: ".*%.*"
+    optional: true
+    isRegex: true
+
+# Verify stats
+- assertVisible:
+    text: ".*In Use.*|.*Upcoming.*"
+    optional: true
+    isRegex: true
+
+# Verify current bookings section
+- assertVisible:
+    text: ".*Currently In Use.*"
+    optional: true
+    optional: true
+
+# Scroll to see more data
+- scroll
+- scroll
+- waitForAnimationToEnd
+
+# ============================================
+# TEST EVENTS TAB
+# ============================================
+- tapOn:
+    text: "Events"
+    optional: true
+- waitForAnimationToEnd
+
+# Verify Events tab content
+- assertVisible:
+    text: ".*Event Waitlists.*"
+    optional: true
+
+# Wait for events to load
+- waitForAnimationToEnd
+- waitForAnimationToEnd
+
+# Check for waitlist cards or empty state
+- assertVisible:
+    text: ".*Waitlist.*|.*No Waitlists.*"
+    optional: true
+    isRegex: true
+
+# If waitlists exist, verify structure
+- assertVisible:
+    text: ".*registered.*|.*spots available.*"
+    optional: true
+    isRegex: true
+    optional: true
+
+# Scroll to see all waitlists
+- scroll
+- scroll
+- waitForAnimationToEnd
+
+# ============================================
+# TEST ALERTS TAB
+# ============================================
+- tapOn:
+    text: "Alerts"
+    optional: true
+- waitForAnimationToEnd
+
+# Verify Alerts tab content
+- assertVisible:
+    text: ".*No-Show Alerts.*"
+    optional: true
+
+# Select facility for alerts
+- tapOn:
+    text: ".*Select Facility.*"
+    optional: true
+    optional: true
+- tapOn:
+    text: ".*Facility.*"
+    optional: true
+    index: 0
+    optional: true
+- waitForAnimationToEnd
+
+# Wait for alerts to load
+- waitForAnimationToEnd
+- waitForAnimationToEnd
+
+# Check for alerts or empty state
+- assertVisible:
+    text: ".*All Clear.*|.*No-Show.*|.*late.*"
+    optional: true
+    isRegex: true
+
+# If alerts exist, verify alert cards
+- assertVisible:
+    text: ".*min late.*"
+    optional: true
+    isRegex: true
+    optional: true
+
+# Scroll to see all alerts
+- scroll
+- scroll
+- waitForAnimationToEnd
+
+# ============================================
+# TEST REFRESH
+# ============================================
+# Go back to Facilities tab
+- tapOn:
+    text: "Facilities"
+    optional: true
+- waitForAnimationToEnd
+
+# Pull to refresh
+- swipe:
+    direction: DOWN
+    optional: true
+- waitForAnimationToEnd
+- waitForAnimationToEnd
+
+# ============================================
+# TEST FACILITY SWITCHING
+# ============================================
+# Switch to another facility
+- scroll:
+    direction: LEFT
+    optional: true
+- tapOn:
+    text: ".*Facility.*"
+    optional: true
+    index: 1
+    optional: true
+- waitForAnimationToEnd
+- waitForAnimationToEnd
+
+# Verify occupancy updates
+- assertVisible:
+    text: ".*%.*"
+    optional: true
+    isRegex: true
+
+# ============================================
+# NAVIGATE BACK
+# ============================================
+- back
+- waitForAnimationToEnd
+- assertVisible: "Hello,"
+

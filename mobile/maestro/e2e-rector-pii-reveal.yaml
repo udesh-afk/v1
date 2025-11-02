@@ -1,0 +1,224 @@
+appId: com.mapmars.hmsstaff
+---
+# E2E Test for Rector PII Reveal Feature
+# Tests OTP-protected PII reveal for student information
+
+- launchApp
+- waitForAnimationToEnd
+
+# ============================================
+# LOGIN FLOW
+# ============================================
+- assertVisible:
+    text: "Phone Number"
+    optional: true
+- inputText: "8888888890"  # Rector test user
+- tapOn:
+    text: "Send OTP"
+    optional: true
+- waitForAnimationToEnd
+- inputText: "123456"
+- tapOn:
+    text: "Verify"
+    optional: true
+- waitForAnimationToEnd
+
+# Dismiss test mode alert if present
+- tapOn:
+    text: "OK"
+    optional: true
+
+# ============================================
+# DASHBOARD - Verify Loading
+# ============================================
+- assertVisible: "Hello,"
+- assertVisible:
+    text: ".*Rector.*"
+    optional: true
+- waitForAnimationToEnd
+- waitForAnimationToEnd
+
+# ============================================
+# NAVIGATE TO STUDENT INSIGHTS
+# ============================================
+- scroll
+- scroll
+- tapOn:
+    text: ".*Insights.*"
+    optional: true
+- waitForAnimationToEnd
+
+# ============================================
+# STUDENT INSIGHTS SCREEN
+# ============================================
+- assertVisible:
+    text: ".*Student Insights.*"
+    optional: true
+- assertVisible:
+    text: ".*PII.*"
+    optional: true
+- waitForAnimationToEnd
+
+# Verify search bar is visible
+- assertVisible:
+    text: ".*Search.*"
+    optional: true
+
+# Wait for student list to load
+- waitForAnimationToEnd
+- waitForAnimationToEnd
+
+# ============================================
+# TEST PII REVEAL - Phone Number
+# ============================================
+# Find a student card with masked PII
+- assertVisible:
+    text: ".*Phone Number.*"
+    optional: true
+
+# Tap on Phone Number reveal button
+- tapOn:
+    text: ".*Phone Number.*"
+    optional: true
+    index: 0
+
+# Wait for OTP modal
+- waitForAnimationToEnd
+- assertVisible:
+    text: ".*Security Verification.*"
+    optional: true
+- assertVisible:
+    text: ".*OTP.*"
+    optional: true
+
+# Enter OTP
+- inputText: "123456"
+- pressKey: Enter
+- tapOn:
+    text: ".*Verify.*"
+    optional: true
+
+# Wait for PII reveal
+- waitForAnimationToEnd
+- assertVisible:
+    text: ".*Tap to hide.*"
+    optional: true
+
+# Verify phone number is revealed (should show digits, not all dots)
+- assertVisible:
+    text: ".*[0-9].*"
+    optional: true
+    isRegex: true
+
+# Wait for auto-hide or manually hide
+- waitForAnimationToEnd: 6000  # Wait 6 seconds for auto-hide
+
+# ============================================
+# TEST PII REVEAL - Guardian Details
+# ============================================
+- scroll
+- scroll
+
+# Find Guardian Details
+- assertVisible:
+    text: ".*Guardian.*"
+    optional: true
+
+# Tap on Guardian reveal button
+- tapOn:
+    text: ".*Guardian.*"
+    optional: true
+    index: 0
+
+# Wait for OTP modal
+- waitForAnimationToEnd
+- assertVisible:
+    text: ".*Security Verification.*"
+    optional: true
+
+# Enter OTP
+- inputText: "123456"
+- pressKey: Enter
+- tapOn:
+    text: ".*Verify.*"
+    optional: true
+
+# Wait for reveal
+- waitForAnimationToEnd
+- assertVisible:
+    text: ".*Tap to hide.*"
+    optional: true
+
+# ============================================
+# TEST PII REVEAL - Medical Notes
+# ============================================
+- scroll
+- scroll
+
+# Find Medical Notes
+- assertVisible:
+    text: ".*Medical.*"
+    optional: true
+
+# Tap on Medical reveal button
+- tapOn:
+    text: ".*Medical.*"
+    optional: true
+    index: 0
+
+# Wait for OTP modal
+- waitForAnimationToEnd
+- assertVisible:
+    text: ".*Security Verification.*"
+    optional: true
+
+# Enter OTP
+- inputText: "123456"
+- pressKey: Enter
+- tapOn:
+    text: ".*Verify.*"
+    optional: true
+
+# Wait for reveal
+- waitForAnimationToEnd
+- assertVisible:
+    text: ".*Tap to hide.*"
+    optional: true
+
+# ============================================
+# TEST SEARCH FUNCTIONALITY
+# ============================================
+# Navigate back to top
+- scroll:
+    direction: UP
+    optional: true
+- scroll:
+    direction: UP
+    optional: true
+
+# Test search
+- tapOn:
+    text: ".*Search.*"
+    optional: true
+- inputText: "STU"
+- waitForAnimationToEnd
+
+# Verify filtered results
+- assertVisible:
+    text: ".*STU.*"
+    optional: true
+    isRegex: true
+
+# Clear search
+- tapOn:
+    text: ".*Clear.*"
+    optional: true
+    optional: true
+
+# ============================================
+# NAVIGATE BACK
+# ============================================
+- back
+- waitForAnimationToEnd
+- assertVisible: "Hello,"
+

@@ -20,8 +20,12 @@ Route::middleware(['auth:sanctum'])->prefix('rector')->group(function () {
         ->name('api.rector.dashboard');
     
     // Approval Queue - All pending out-passes
-    Route::get('/approvals', [RectorDashboardController::class, 'approvalQueue'])
+    Route::get('/approvals', [RectorDashboardController::class, 'approvals'])
         ->name('api.rector.approvals');
+    
+    // Bulk Approval - Approve multiple out-passes at once
+    Route::post('/approvals/bulk', [RectorDashboardController::class, 'bulkApprove'])
+        ->name('api.rector.approvals.bulk');
     
     // Incidents Timeline
     Route::get('/incidents', [RectorDashboardController::class, 'incidents'])

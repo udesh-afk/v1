@@ -217,6 +217,16 @@ export const RectorDashboard = ({ navigation }: any) => {
 
           <TouchableOpacity
             style={styles.actionCard}
+            onPress={() => navigation.navigate('RectorInsights')}>
+            <View style={[styles.actionIconContainer, { backgroundColor: 'rgba(33, 150, 243, 0.1)' }]}>
+              <Ionicons name="eye-outline" size={24} color="#2196F3" />
+            </View>
+            <Text style={styles.actionText}>Insights</Text>
+            <Text style={styles.actionSubtext}>Student PII</Text>
+          </TouchableOpacity>
+
+          <TouchableOpacity
+            style={styles.actionCard}
             onPress={() => navigation.navigate('Profile')}>
             <View style={[styles.actionIconContainer, { backgroundColor: 'rgba(66, 66, 66, 0.1)' }]}>
               <Ionicons name="person-outline" size={24} color="#424242" />

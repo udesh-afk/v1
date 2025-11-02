@@ -1,0 +1,368 @@
+--------- beginning of main
+11-03 00:44:50.807 14735 14735 D WM-SystemJobService: onStartJob for WorkGenerationalId(workSpecId=3eda4337-1400-4ffc-8ec9-55d7f7a76fd3, generation=8)
+11-03 00:44:50.811 14735 14841 D WM-Processor: Work WorkGenerationalId(workSpecId=3eda4337-1400-4ffc-8ec9-55d7f7a76fd3, generation=8) is already enqueued for processing
+11-03 00:44:50.813 14735 14841 I WM-WorkerWrapper: Worker result SUCCESS for Work [ id=3eda4337-1400-4ffc-8ec9-55d7f7a76fd3, tags={ com.whatsapp.marketingmessagemanagement.messagesend.notification.SendSuccessNotificationWorker } ]
+11-03 00:44:50.813  3587 10505 I Authzen : [DeviceStateSyncManager] The server is in sync with current state. Nothing to do
+11-03 00:44:50.819 14735 14735 D WM-Processor: HFm 3eda4337-1400-4ffc-8ec9-55d7f7a76fd3 executed; reschedule = false
+11-03 00:44:50.820 14735 14735 D WM-SystemJobService: 3eda4337-1400-4ffc-8ec9-55d7f7a76fd3 executed on JobScheduler
+11-03 00:44:50.824 14735 14788 D WM-GreedyScheduler: Cancelling work ID 3eda4337-1400-4ffc-8ec9-55d7f7a76fd3
+11-03 00:44:50.832 14735 14788 D WM-SystemJobScheduler: Scheduling work ID 3eda4337-1400-4ffc-8ec9-55d7f7a76fd3Job ID 1707
+11-03 00:44:50.906  1145  1145 D PocketProximityManager: setStateOut()
+11-03 00:44:50.909  1145  1145 D PocketModeEvent: OutPocket prox 2
+11-03 00:44:50.952 14735 14735 D WM-DelayedWorkTracker: Scheduling work 44ca0d35-0506-4b29-88ea-3273d828fc8c
+11-03 00:44:50.953 14735 14735 D WM-GreedyScheduler: Starting tracking for 44ca0d35-0506-4b29-88ea-3273d828fc8c
+11-03 00:44:50.960 14735 14844 D WM-ConstraintTracker: HGn: initial state = NetworkState(isConnected=true, isValidated=true, isMetered=false, isNotRoaming=true)
+11-03 00:44:50.960 14735 14844 D WM-NetworkStateTracker: Registering network callback
+11-03 00:44:50.961 14735 14844 D ConnectivityManager: StackLog: [android.net.ConnectivityManager.sendRequestForNetwork(ConnectivityManager.java:4671)] [android.net.ConnectivityManager.registerDefaultNetworkCallbackForUid(ConnectivityManager.java:5360)] [android.net.ConnectivityManager.registerDefaultNetworkCallback(ConnectivityManager.java:5327)] [android.net.ConnectivityManager.registerDefaultNetworkCallback(ConnectivityManager.java:5301)] [X.HGn.A03(:20)] [androidx.work.impl.constraints.controllers.BaseConstraintController$track$1.invokeSuspend(:81)] [androidx.work.impl.constraints.controllers.BaseConstraintController$track$1.invoke(:8)] [X.43b.A00(:2)] [X.43Z.A00(:52)] [X.1gh.invokeSuspend(:26)] [X.0vk.resumeWith(:8)] [X.0w8.run(:89)] [X.HGJ.run(:2)] [java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)] [java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)] [java.lang.Thread.run(Thread.java:1012)]
+11-03 00:44:50.964  1145  3868 D ConnectivityService: requestNetwork for uid/pid:10333/14735 activeRequest: null callbackRequest: 15590 [NetworkRequest [ REQUEST id=15591, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED&NOT_BANDWIDTH_CONSTRAINED Uid: 10333 RequestorUid: 10333 RequestorPkg: com.whatsapp.w4b UnderlyingNetworks: Null] ]] callback flags: 0 order: 2147483647 isUidTracked: false declaredMethods: ALL
+11-03 00:44:50.965  1145  1373 D ConnectivityService:    accepting network in place of null for NetworkRequest [ REQUEST id=15591, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED&NOT_BANDWIDTH_CONSTRAINED Uid: 10333 RequestorUid: 10333 RequestorPkg: com.whatsapp.w4b UnderlyingNetworks: Null] ]
+11-03 00:44:50.965 14735 14845 D WM-GreedyScheduler: Constraints met: Scheduling work ID WorkGenerationalId(workSpecId=44ca0d35-0506-4b29-88ea-3273d828fc8c, generation=0)
+11-03 00:44:50.968 14735 14849 D WM-NetworkStateTracker: Network capabilities changed: [ Transports: WIFI Capabilities: NOT_METERED&INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VPN&VALIDATED&NOT_ROAMING&FOREGROUND&NOT_CONGESTED&NOT_SUSPENDED&NOT_VCN_MANAGED&NOT_BANDWIDTH_CONSTRAINED LinkUpBandwidth>=12000Kbps LinkDnBandwidth>=30000Kbps TransportInfo: <SSID: <unknown ssid>, BSSID: 02:00:00:00:00:00, MAC: 02:00:00:00:00:00, IP: /192.168.29.21, Security type: 2, Supplicant state: COMPLETED, Wi-Fi standard: 11ac, RSSI: -76, Link speed: 175Mbps, Tx Link speed: 175Mbps, Max Supported Tx Link speed: 866Mbps, Rx Link speed: 234Mbps, Max Supported Rx Link speed: 866Mbps, Frequency: 5805MHz, Net ID: -1, Metered hint: false, score: 60, isUsable: true, CarrierMerged: false, SubscriptionId: -1, IsPrimary: -1, Trusted: true, Restricted: false, Ephemeral: false, OEM paid: false, OEM private: false, OSU AP: false, FQDN: <none>, Provider friendly name: <none>, Requesting package name: <none><none>MLO Information: , Is TID-To-Link negotiation supported by the AP: false, AP MLD Address: <none>, AP MLO Link Id: <none>, AP MLO Affiliated links: <none>, Vendor Data: <none>> SignalStrength: -76 UnderlyingNetworks: Null]
+11-03 00:44:50.969 14735 14845 D WM-Processor: HFm: processing WorkGenerationalId(workSpecId=44ca0d35-0506-4b29-88ea-3273d828fc8c, generation=0)
+11-03 00:44:50.970  1145  1361 D WifiNetworkFactory: got request NetworkRequest [ REQUEST id=15591, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED&NOT_BANDWIDTH_CONSTRAINED Uid: 10333 RequestorUid: 10333 RequestorPkg: com.whatsapp.w4b UnderlyingNetworks: Null] ]
+11-03 00:44:50.970  1145  1361 D UntrustedWifiNetworkFactory: got request NetworkRequest [ REQUEST id=15591, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED&NOT_BANDWIDTH_CONSTRAINED Uid: 10333 RequestorUid: 10333 RequestorPkg: com.whatsapp.w4b UnderlyingNetworks: Null] ]
+11-03 00:44:50.970  1145  1361 D OemPaidWifiNetworkFactory: got request NetworkRequest [ REQUEST id=15591, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED&NOT_BANDWIDTH_CONSTRAINED Uid: 10333 RequestorUid: 10333 RequestorPkg: com.whatsapp.w4b UnderlyingNetworks: Null] ]
+11-03 00:44:50.970  1145  1361 D MultiInternetWifiNetworkFactory: got request NetworkRequest [ REQUEST id=15591, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED&NOT_BANDWIDTH_CONSTRAINED Uid: 10333 RequestorUid: 10333 RequestorPkg: com.whatsapp.w4b UnderlyingNetworks: Null] ]
+11-03 00:44:50.971  1145  1373 D ConnectivityService: Rematched networks [computed 1ms] [applied 1ms] [issued 4]
+11-03 00:44:50.971  1145  1373 D ConnectivityService: NetworkReassignment :
+11-03 00:44:50.971  1145  1373 D ConnectivityService:   15591 : null → 681
+11-03 00:44:50.974 14735 14735 D WM-WorkerWrapper: Starting work for com.whatsapp.bizintegrity.logger.receiver.scheduler.ReceiverLoggingWorker
+11-03 00:44:50.977 14735 14844 I WM-WorkerWrapper: Worker result SUCCESS for Work [ id=44ca0d35-0506-4b29-88ea-3273d828fc8c, tags={ com.whatsapp.bizintegrity.logger.receiver.scheduler.ReceiverLoggingWorker } ]
+11-03 00:44:50.982 14735 14735 D WM-Processor: HFm 44ca0d35-0506-4b29-88ea-3273d828fc8c executed; reschedule = false
+11-03 00:44:50.982 14735 14735 D WM-GreedyScheduler: Stopping tracking for WorkGenerationalId(workSpecId=44ca0d35-0506-4b29-88ea-3273d828fc8c, generation=0)
+11-03 00:44:50.990 14735 14841 D WM-GreedyScheduler: Cancelling work ID 44ca0d35-0506-4b29-88ea-3273d828fc8c
+11-03 00:44:50.997 14735 14841 D WM-SystemJobScheduler: Scheduling work ID 44ca0d35-0506-4b29-88ea-3273d828fc8cJob ID 1720
+11-03 00:44:51.003 14735 14841 D WM-NetworkStateTracker: Unregistering network callback
+11-03 00:44:51.003 14735 14841 D ConnectivityManager: StackLog: [android.net.ConnectivityManager.unregisterNetworkCallback(ConnectivityManager.java:5470)] [X.HGn.A04(:20)] [X.KHE.invoke(:27)] [X.2o7.A00(:98)] [X.3Eq.invokeSuspend(:10)] [X.0vk.resumeWith(:8)] [X.0w8.run(:98)] [X.HGJ.run(:2)] [java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)] [java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)] [java.lang.Thread.run(Thread.java:1012)]
+11-03 00:44:51.005  1145  1373 D ConnectivityService:  Removing from current network [681 WIFI], leaving 166 requests.
+11-03 00:44:51.067  1145  1145 D PocketProximityManager: setStateOut()
+11-03 00:44:51.067  1145  1145 D PocketModeEvent: OutPocket prox 2
+11-03 00:44:51.151   751 27641 W C2BqBuffer: last successful dequeue was 3171623066 us ago, 0 consecutive failures
+11-03 00:44:51.230  1145  1145 D PocketProximityManager: setStateOut()
+11-03 00:44:51.230  1145  1145 D PocketModeEvent: OutPocket prox 2
+11-03 00:44:51.391  1145  1145 D PocketProximityManager: setStateOut()
+11-03 00:44:51.391  1145  1145 D PocketModeEvent: OutPocket prox 2
+11-03 00:44:51.551  1145  1145 D PocketProximityManager: setStateOut()
+11-03 00:44:51.552  1145  1145 D PocketModeEvent: OutPocket prox 2
+11-03 00:44:51.619  1145  1458 I SemWifiServiceDetector: Service det. resumed: T / T / 27174
+11-03 00:44:51.714  1145  1145 D PocketProximityManager: setStateOut()
+11-03 00:44:51.714  1145  1145 D PocketModeEvent: OutPocket prox 2
+11-03 00:44:51.875  1145  1145 D PocketProximityManager: setStateOut()
+11-03 00:44:51.876  1145  1145 D PocketModeEvent: OutPocket prox 2
+--------- beginning of system
+11-03 00:44:51.883 10320 10320 I wpa_supplicant: Heartbeat 5093
+11-03 00:44:52.034  1145  1145 D PocketProximityManager: setStateOut()
+11-03 00:44:52.035  1145  1145 D PocketModeEvent: OutPocket prox 2
+11-03 00:44:52.149 14735 10061 I om.whatsapp.w4b: Explicit concurrent mark compact GC freed 6045KB AllocSpace bytes, 10(584KB) LOS objects, 66% free, 13MB/40MB, paused 1.679ms,4.627ms total 230.738ms
+11-03 00:44:52.151 14735 14740 D InputTransport: Input channel destroyed: 'ClientS', fd=298
+11-03 00:44:52.196  1145  1145 D PocketProximityManager: setStateOut()
+11-03 00:44:52.196  1145  1145 D PocketModeEvent: OutPocket prox 2
+11-03 00:44:52.246   508   508 D io_stats: !@   8,0 r 10706411 265120969 w 8653188 120502052 d 1159532 201954908 f 527865 1663186 iot 14197656 0 th 0 0 0 pt 0 inp 0 0 363505.908
+11-03 00:44:52.344  1145  3483 D SemWifiUsabilityStatsMonitor: onWifiUsabilityStats - seqNum 17895, isSameBssidAndFreq true
+11-03 00:44:52.346  1145  1459 I SemWifiLinkQualityMonitor: Link stat: 0 / 0 / 1.00 (2) / 175 / -76.0 || 100.0 : 175.00 / 0.5 : 1.00 / 0.55 : 0.30 / B (G) || 99d7ece05805: 0.149 / 53.846 /  / D || N N / 1 / N 2.0 / Y 0 / 363506007 0
+11-03 00:44:52.357  1145  1145 D PocketProximityManager: setStateOut()
+11-03 00:44:52.358  1145  1145 D PocketModeEvent: OutPocket prox 2
+11-03 00:44:52.358  1145  3882 D SGM:GameManager: identifyGamePackage. com.sec.android.app.launcher, mCurrentUserId: 0, callerUserId: 0, callingMethodInfo: com.samsung.android.game.IGameManagerService$Stub.onTransact(IGameManagerService.java:228)
+11-03 00:44:52.520  1145  1145 D PocketProximityManager: setStateOut()
+11-03 00:44:52.520  1145  1145 D PocketModeEvent: OutPocket prox 2
+11-03 00:44:52.681  1145  1145 D PocketProximityManager: setStateOut()
+11-03 00:44:52.681  1145  1145 D PocketModeEvent: OutPocket prox 2
+11-03 00:44:52.751  1145  1300 D InputReader: Btn_touch(3): value=1 when=363506.413251
+11-03 00:44:52.751  1145  1300 I InputReader: Touch event's action is 0x0 (id=6, t=0) [pCnt=1, s=0.5787 ] when=363506.413251
+11-03 00:44:52.755  1145  1299 I InputDispatcher: Delivering touch to (1559): action: 0x4, f=0x0, d=0, '6953761', t=1 
+11-03 00:44:52.755  1145  1299 I InputDispatcher: Delivering touch to (15317): action: 0x4, f=0x0, d=0, '3107135', t=1 
+11-03 00:44:52.755  1145  1299 I InputDispatcher: Delivering touch to (2389): action: 0x0, f=0x0, d=0, 'a083e35', t=1 
+11-03 00:44:52.756  2389  2389 I VRI[LauncherActivity]@9b54cdb: ViewPostIme pointer 0
+11-03 00:44:52.756  2389  2389 I HoneySpace.IconHoney: call activeLaunch 26
+11-03 00:44:52.757  2389  2389 I HoneySpace.LongPressTouchController: ACTION_DOWN, (226.0, 1762.0)
+11-03 00:44:52.757  1145  1299 D PowerManagerService: [api] userActivityFromNative : touch displayId=0 eventTime=363506413
+11-03 00:44:52.757  2389  2389 I HoneySpace.LongPressTouchController: is not VacantCell
+11-03 00:44:52.757  1145  3882 I Pageboost: start alp : com.sec.android.app.clockpackage
+11-03 00:44:52.757  2389  2389 I HoneySpace.HomeView: findControllerToHandleTouch ev = 0
+11-03 00:44:52.757  1145  1165 I GestureDetector: obtain mCurrentDownEvent. id: 69430726 caller: com.android.server.wm.SystemGesturesPointerEventListener.onPointerEvent:17 com.android.server.wm.PointerEventDispatcher.onInputEvent:51 android.view.InputEventReceiver.dispatchInputEvent:385 
+11-03 00:44:52.757  2389  2389 I HoneySpace.StatusBarTouchController: canInterceptTouch showNotificationPanel : true systemUiProxy.isActive() = true honeyScreenManager.currentHoneyScreen : HOME honeyScreen.currentHoneyState : com.honeyspace.sdk.HomeScreen$Normal@562e06e
+11-03 00:44:52.757  2389  2389 I HoneySpace.FinderTouchController: onControllerInterceptTouchEvent :: canInterceptTouch() = false, QuickOptionUtil.isShowQuickOption() : false QuickOptionUtil.isDragging : false
+11-03 00:44:52.757  2389  2389 I HoneySpace.HomeAppsTouchController: currentChangeState : com.honeyspace.sdk.HomeScreen$Normal@562e06e, currentHoneyState : com.honeyspace.sdk.HomeScreen$Normal@562e06e, EditLockPopup : false, isOpenFolderMode : false, isChildScrolling : false, isDragAnimRunning : false
+11-03 00:44:52.757  2389  2389 I HoneySpace.HomeAppsTouchController: currentChangeState : com.honeyspace.sdk.HomeScreen$Normal@562e06e, currentHoneyState : com.honeyspace.sdk.HomeScreen$Normal@562e06e, EditLockPopup : false, isOpenFolderMode : false, isChildScrolling : false, isDragAnimRunning : false
+11-03 00:44:52.757  1145  1165 I GestureDetector: obtain mCurrentDownEvent. id: 69430726 caller: com.android.server.wm.SystemPerformancePointerEventListener.onPointerEvent:13 com.android.server.wm.PointerEventDispatcher.onInputEvent:51 android.view.InputEventReceiver.dispatchInputEvent:385 
+11-03 00:44:52.758  2389  2389 I HoneySpace.PageEditTouchController: onControllerInterceptTouchEvent, isInProgress = false
+11-03 00:44:52.758  2389  2389 I HoneySpace.WorkspaceFastRecyclerView: dispatchTouchEvent() event.action=0
+11-03 00:44:52.758  2389  2389 I HoneySpace.WorkspaceFastRecyclerView: processDownMotionEvent, index = 0, id = 0
+11-03 00:44:52.758  1145  1299 D PowerManagerService: UserActivityStateListenerState: 1
+11-03 00:44:52.758  2389  2389 I HoneySpace.WorkspaceFastRecyclerView: initTouchPoint, index = 0, id = 0
+11-03 00:44:52.758  1145  1536 I Pageboost: alp for : com.sec.android.app.clockpackage , 1
+11-03 00:44:52.758  2389  2389 I HoneySpace.IconView: start dim animation : Clock
+11-03 00:44:52.759  2389  2389 I VRI[LauncherActivity]@9b54cdb: call setFrameRateCategory for touch hint category=high hint, reason=touch, vri=VRI[LauncherActivity]@9b54cdb
+11-03 00:44:52.759  1145  3882 W ContextImpl: Calling a method in the system process without a qualified user: android.app.ContextImpl.startActivity:1189 com.android.server.am.ActivityManagerService.doActiveLaunch:99 android.app.IActivityManager$Stub.onTransact:4999 com.android.server.am.ActivityManagerService.onTransact:464 android.os.Binder.execTransactInternal:1541 
+11-03 00:44:52.760  6979  6979 I SemDvfsHyPerManager: acquire hyper - TATouchBoost/6979@21, type = -999
+11-03 00:44:52.761   799   799 I SurfaceFlinger: Touch Boost - choose 120.00 Hz
+11-03 00:44:52.761  1145  3882 D ActivityTaskManager: startActivityAsUser: callingPid=1145, callingUid=1000, caller=com.android.server.wm.ActivityTaskManagerService.startActivity:120 android.app.Instrumentation.execStartActivity:2000 android.app.ContextImpl.startActivity:1207 com.android.server.am.ActivityManagerService.doActiveLaunch:99 android.app.IActivityManager$Stub.onTransact:4999 com.android.server.am.ActivityManagerService.onTransact:464 android.os.Binder.execTransactInternal:1541 
+11-03 00:44:52.761  1145  1353 D PocketModeEvent: touch action : 0
+11-03 00:44:52.762   799   799 I HWComposer: [4633128672291735932] ActiveConfigToHWC, ID : 2
+11-03 00:44:52.762  1145  3882 D ActivityTaskManager: request preloading for newly launching app
+11-03 00:44:52.763   747   816 I HYPER-HAL: [RequestManager.cpp]acquire(): Acquired ID : 24503521  [6979 / 21]    HINT :      list : [TABoost / 1] [TIMEOUT / 1500] 
+11-03 00:44:52.763  1145  3882 I ActivityTaskManager: starting ActiveLaunch
+11-03 00:44:52.763  1145  3882 D ActivityManager: starting Active launch
+11-03 00:44:52.764   462   462 I lmkd    : check proc pid launching app : 6730
+11-03 00:44:52.764   740   907 I display : Current VRR MODE is 3
+11-03 00:44:52.764   740   907 I display : setActiveConfigWithConstraints:: HFR match - config: 2, base: 2, try: 1
+11-03 00:44:52.764   740   907 I display : setActiveConfigWithConstraints::update 1080x2340@120hs
+11-03 00:44:52.766  1145  1165 I GestureDetector: obtain mCurrentMotionEventRaw. action: 2 id: 634339757
+11-03 00:44:52.766  1145  1165 I GestureDetector: obtain mCurrentMotionEventRaw. action: 2 id: 634339757
+11-03 00:44:52.767  3017 10513 E pageboostd: alp start : app comsecandroidappclockpackage
+11-03 00:44:52.776  2389  2389 I HoneySpace.HomeView: findControllerToHandleTouch ev = 2
+11-03 00:44:52.776  2389  2389 I HoneySpace.FinderTouchController: onControllerInterceptTouchEvent :: canInterceptTouch() = false, QuickOptionUtil.isShowQuickOption() : false QuickOptionUtil.isDragging : false
+11-03 00:44:52.776  2389  2389 I HoneySpace.HomeAppsTouchController: currentChangeState : com.honeyspace.sdk.HomeScreen$Normal@562e06e, currentHoneyState : com.honeyspace.sdk.HomeScreen$Normal@562e06e, EditLockPopup : false, isOpenFolderMode : false, isChildScrolling : false, isDragAnimRunning : false
+11-03 00:44:52.777  2389  2389 I HoneySpace.PageEditTouchController: onControllerInterceptTouchEvent, isInProgress = false
+11-03 00:44:52.777  2389  2389 I HoneySpace.MinusOnePageController: ACTION_MOVE isValidState: false isNormalState: true shouldStartScroll: false delta: 2.0 isScrollableItemTouch: false touchSlop: 34.5 minusOnePageMover: q3.d@60f9d34
+11-03 00:44:52.777  2389  2389 I HoneySpace.WorkspaceFastRecyclerView: updateIsBeingDraggedOnTouchDown touchSlop:35, diff:2, moved:false, useLongTouchSlop:true
+11-03 00:44:52.778   799   906 I VSyncReactor: Current= 60, Period= 120, hwcPeriod= 120
+11-03 00:44:52.783  1559  1995 D ShellStartingWindow: preload Icon com.sec.android.app.clockpackage
+11-03 00:44:52.785   799   799 I SurfaceFlinger: [com.sec.android.app.launcher/com.sec.android.app.launcher.activities.LauncherActivity$_2389#26030] setFrameRateCategory: HighHint
+11-03 00:44:52.789  2389  2389 I HoneySpace.HomeView: findControllerToHandleTouch ev = 2
+11-03 00:44:52.789  2389  2389 I HoneySpace.FinderTouchController: onControllerInterceptTouchEvent :: canInterceptTouch() = false, QuickOptionUtil.isShowQuickOption() : false QuickOptionUtil.isDragging : false
+11-03 00:44:52.789  2389  2389 I HoneySpace.HomeAppsTouchController: currentChangeState : com.honeyspace.sdk.HomeScreen$Normal@562e06e, currentHoneyState : com.honeyspace.sdk.HomeScreen$Normal@562e06e, EditLockPopup : false, isOpenFolderMode : false, isChildScrolling : false, isDragAnimRunning : false
+11-03 00:44:52.789  2389  2389 I HoneySpace.PageEditTouchController: onControllerInterceptTouchEvent, isInProgress = false
+11-03 00:44:52.789  2389  2389 I HoneySpace.MinusOnePageController: ACTION_MOVE isValidState: false isNormalState: true shouldStartScroll: false delta: 2.0 isScrollableItemTouch: false touchSlop: 34.5 minusOnePageMover: q3.d@60f9d34
+11-03 00:44:52.789  2389  2389 I HoneySpace.WorkspaceFastRecyclerView: updateIsBeingDraggedOnTouchDown touchSlop:35, diff:2, moved:false, useLongTouchSlop:true
+11-03 00:44:52.792  3017 10513 E pageboostd: comsecandroidappclockpackage, amt 23221880 scnt 5 fcnt 0
+11-03 00:44:52.793  2389  2389 I HoneySpace.HomeView: findControllerToHandleTouch ev = 2
+11-03 00:44:52.793  2389  2389 I HoneySpace.FinderTouchController: onControllerInterceptTouchEvent :: canInterceptTouch() = false, QuickOptionUtil.isShowQuickOption() : false QuickOptionUtil.isDragging : false
+11-03 00:44:52.793  2389  2389 I HoneySpace.HomeAppsTouchController: currentChangeState : com.honeyspace.sdk.HomeScreen$Normal@562e06e, currentHoneyState : com.honeyspace.sdk.HomeScreen$Normal@562e06e, EditLockPopup : false, isOpenFolderMode : false, isChildScrolling : false, isDragAnimRunning : false
+11-03 00:44:52.793  2389  2389 I HoneySpace.PageEditTouchController: onControllerInterceptTouchEvent, isInProgress = false
+11-03 00:44:52.793  2389  2389 I HoneySpace.MinusOnePageController: ACTION_MOVE isValidState: false isNormalState: true shouldStartScroll: false delta: 2.0 isScrollableItemTouch: false touchSlop: 34.5 minusOnePageMover: q3.d@60f9d34
+11-03 00:44:52.793  2389  2389 I HoneySpace.WorkspaceFastRecyclerView: updateIsBeingDraggedOnTouchDown touchSlop:35, diff:2, moved:false, useLongTouchSlop:true
+11-03 00:44:52.794  3017 10513 E pageboostd: comsecandroidappclockpackage, amt 5222400 scnt 4 fcnt 9
+11-03 00:44:52.794  3017 10513 E pageboostd: alp end : app comsecandroidappclockpackage data_amount 28444280
+11-03 00:44:52.802  2389  2389 I HoneySpace.HomeView: findControllerToHandleTouch ev = 2
+11-03 00:44:52.802  2389  2389 I HoneySpace.FinderTouchController: onControllerInterceptTouchEvent :: canInterceptTouch() = false, QuickOptionUtil.isShowQuickOption() : false QuickOptionUtil.isDragging : false
+11-03 00:44:52.802  2389  2389 I HoneySpace.HomeAppsTouchController: currentChangeState : com.honeyspace.sdk.HomeScreen$Normal@562e06e, currentHoneyState : com.honeyspace.sdk.HomeScreen$Normal@562e06e, EditLockPopup : false, isOpenFolderMode : false, isChildScrolling : false, isDragAnimRunning : false
+11-03 00:44:52.802  2389  2389 I HoneySpace.PageEditTouchController: onControllerInterceptTouchEvent, isInProgress = false
+11-03 00:44:52.802  2389  2389 I HoneySpace.MinusOnePageController: ACTION_MOVE isValidState: false isNormalState: true shouldStartScroll: false delta: 0.9765625 isScrollableItemTouch: false touchSlop: 34.5 minusOnePageMover: q3.d@60f9d34
+11-03 00:44:52.802  2389  2389 I HoneySpace.WorkspaceFastRecyclerView: updateIsBeingDraggedOnTouchDown touchSlop:35, diff:0, moved:false, useLongTouchSlop:true
+11-03 00:44:52.810   799   906 I VSyncReactor: Current= 120, Period= 120, hwcPeriod= 120
+11-03 00:44:52.818  2389  2389 I HoneySpace.HomeView: findControllerToHandleTouch ev = 2
+11-03 00:44:52.819  2389  2389 I HoneySpace.TouchDirectionDetector: displacementComponent = -65.206055
+11-03 00:44:52.819  2389  2389 I HoneySpace.TouchDirectionDetector: canScrollNegative direction = true
+11-03 00:44:52.819  2389  2389 I HoneySpace.TouchDirectionDetector: direction.isNegative(displacement) = false
+11-03 00:44:52.819  2389  2389 I HoneySpace.TouchDirectionDetector: canScrollPositive direction = false
+11-03 00:44:52.819  2389  2389 I HoneySpace.TouchDirectionDetector: direction.isPositive(displacement) = true
+11-03 00:44:52.819  2389  2389 I HoneySpace.FinderTouchController: onControllerInterceptTouchEvent :: canInterceptTouch() = false, QuickOptionUtil.isShowQuickOption() : false QuickOptionUtil.isDragging : false
+11-03 00:44:52.819  2389  2389 I HoneySpace.HomeAppsTouchController: currentChangeState : com.honeyspace.sdk.HomeScreen$Normal@562e06e, currentHoneyState : com.honeyspace.sdk.HomeScreen$Normal@562e06e, EditLockPopup : false, isOpenFolderMode : false, isChildScrolling : false, isDragAnimRunning : false
+11-03 00:44:52.819  2389  2389 I HoneySpace.TouchDirectionDetector: displacementComponent = -65.206055
+11-03 00:44:52.819  2389  2389 I HoneySpace.TouchDirectionDetector: canScrollNegative direction = true
+11-03 00:44:52.819  2389  2389 I HoneySpace.TouchDirectionDetector: direction.isNegative(displacement) = false
+11-03 00:44:52.819  2389  2389 I HoneySpace.TouchDirectionDetector: canScrollPositive direction = true
+11-03 00:44:52.819  2389  2389 I HoneySpace.TouchDirectionDetector: direction.isPositive(displacement) = true
+11-03 00:44:52.819  2389  2389 I HoneySpace.HomeAppsTouchController: initVelocityTracker
+11-03 00:44:52.819  2389  2389 I HoneySpace.HomeAppsTouchController: currentChangeState : com.honeyspace.sdk.HomeScreen$Normal@562e06e, currentHoneyState : com.honeyspace.sdk.HomeScreen$Normal@562e06e, EditLockPopup : false, isOpenFolderMode : false, isChildScrolling : false, isDragAnimRunning : false
+11-03 00:44:52.819  2389  2389 I HoneySpace.BackgroundManagerImpl: updateProperties[ch=187379728], com.honeyspace.sdk.AppScreen$Normal@4dfc7db, true
+11-03 00:44:52.819  2389  2389 I HoneySpace.BackgroundManagerImpl: updateDimColor[ch=187379728]
+11-03 00:44:52.819  2389  2389 I HoneySpace.BackgroundManagerImpl: updated the scrimView's end color : com.honeyspace.sdk.AppScreen$Normal@4dfc7db
+11-03 00:44:52.819  2389  2389 I HoneySpace.BackgroundManagerImpl: updateLastDimAndBlur[ch=187379728]dim[0.0 -> 0.0] ,wBlur[2.0 -> 0.0
+11-03 00:44:52.819  2389  2389 I HoneySpace.BackgroundManagerImpl: updateLastState[187379728]: com.honeyspace.sdk.HomeScreen$Normal@562e06e -> com.honeyspace.sdk.AppScreen$Normal@4dfc7db
+11-03 00:44:52.820  2389  2389 I HoneySpace.BlurBackgroundControllerImpl: updateLastState com.honeyspace.sdk.AppScreen$Normal@4dfc7db 2
+11-03 00:44:52.820  2389  2389 I HoneySpace.BlurBackgroundControllerImpl: updateLastState com.honeyspace.sdk.AppScreen$Normal@4dfc7db 5
+11-03 00:44:52.820  2389  2389 I HoneySpace.CapturedBlurViewModel: shouldUpdateWallpaperBlur : needToUpdateWallpaper = false, needToUpdateWallpaperBlur = false, capture = nonNull, isOrientationChanged() = false, isDisplayChanged() = false, isLiveWallpaper = false
+11-03 00:44:52.820  2389  2389 I HoneySpace.CapturedBlurViewModel: updateWallpaperBlur() already captured
+11-03 00:44:52.820  2389  2389 I HoneySpace.AppscreenPot: onPlayStarted com.honeyspace.sdk.AppScreen$Normal@4dfc7db
+11-03 00:44:52.820  2389  2389 I HoneySpace.HoneyScreenManagerImpl: start state transition: J2.M@ed247a3
+11-03 00:44:52.822  2389  2389 I HoneySpace.AppscreenPot: show() honeyState: com.honeyspace.sdk.AppScreen$Normal@4dfc7db, ongoing: false, K1.k.gotoScreenWithAnimation(Unknown Source:391)
+11-03 00:44:52.823  2389  2389 I HoneySpace.AppscreenPot: update SystemUI, changedState = com.honeyspace.sdk.AppScreen$Normal@4dfc7db
+11-03 00:44:52.823  2389  2389 I HoneySpace.SystemUIControlUtils: updateSystemUI, show: true, type: statusBars navigationBars, forLauncher: true
+11-03 00:44:52.823  2389  2389 I HoneySpace.WhiteBgColorUpdater: changeWhiteBgSystemUIColor, com.android.internal.policy.DecorView{bcb4d7d V.E...... R....... 0,0-1080,2340 aid=0}[LauncherActivity], type = 2, supportWhiteBg = false, forced = false, fromHoneyType = appscreen, darkStatusBar = 1, darkNavigationBar = false
+11-03 00:44:52.823  2389  2389 I HoneySpace.WhiteBgColorChanger: changeStatusBarColor, view = com.android.internal.policy.DecorView{bcb4d7d V.E...... R....... 0,0-1080,2340 aid=0}[LauncherActivity], isDarkColor = false
+11-03 00:44:52.823  2389  2389 I HoneySpace.WhiteBgColorUpdater: changeWhiteBgSystemUIColor, com.android.internal.policy.DecorView{bcb4d7d V.E...... R....... 0,0-1080,2340 aid=0}[LauncherActivity], type = 3, supportWhiteBg = false, forced = false, fromHoneyType = appscreen, darkStatusBar = 1, darkNavigationBar = false
+11-03 00:44:52.823  2389  2389 I HoneySpace.WhiteBgColorChanger: changeNavigationBarColor, view = com.android.internal.policy.DecorView{bcb4d7d V.E...... R....... 0,0-1080,2340 aid=0}[LauncherActivity], isDarkColor = false
+11-03 00:44:52.823  2389  2389 I HoneySpace.BackgroundViewAlphaUpdater: setAlpha: 0.16301514
+11-03 00:44:52.824  2389  2389 I HoneySpace.HomeView: founded touch controller : HomeAppsTouchController u3.c@784d688
+11-03 00:44:52.824  2389  2389 I HoneySpace.WorkspaceFastRecyclerView: dispatchTouchEvent() screenManager.isOnStateTransition=true, suppressLayout=false
+11-03 00:44:52.824  2389  2389 I HoneySpace.WorkspaceFastRecyclerView: onInterceptTouchEvent() return by isOnStateTransition
+11-03 00:44:52.826  2389  2389 I BLASTBufferQueue_Java: update, w= 1080 h= 2340 mName = VRI[LauncherActivity]@9b54cdb mNativeObject= 0xb4000075fff05c70 sc.mNativeObject= 0xb40000755fe70090 format= -2 caller= android.view.ViewRootImpl.updateBlastSurfaceIfNeeded:3386 android.view.ViewRootImpl.relayoutWindow:11361 android.view.ViewRootImpl.performTraversals:4544 android.view.ViewRootImpl.doTraversal:3708 android.view.ViewRootImpl$TraversalRunnable.run:12542 android.view.Choreographer$CallbackRecord.run:1751 
+11-03 00:44:52.826  2389  2389 I VRI[LauncherActivity]@9b54cdb: Relayout returned: old=(0,0,1080,2340) new=(0,0,1080,2340) relayoutAsync=true req=(1080,2340)0 dur=0 res=0x0 s={true 0xb40000768ff85680} ch=false seqId=0
+11-03 00:44:52.827  2389  2389 I VRI[LauncherActivity]@9b54cdb: registerCallbackForPendingTransactions
+11-03 00:44:52.828  1145  3882 V WindowManager: Relayout Window{a083e35 u0 com.sec.android.app.launcher/com.sec.android.app.launcher.activities.LauncherActivity}: viewVisibility=0 req=1080x2340 ty=1 d0
+11-03 00:44:52.831  1145  3882 D WindowManager: updateSystemBarAttributes: displayId=0, focusedCanBeNavColorWin=false, win=Window{a083e35 u0 com.sec.android.app.launcher/com.sec.android.app.launcher.activities.LauncherActivity}, navColorWin=Window{a083e35 u0 com.sec.android.app.launcher/com.sec.android.app.launcher.activities.LauncherActivity}, caller=com.android.server.wm.DisplayPolicy.finishPostLayoutPolicyLw:17 com.android.server.wm.RootWindowContainer.applySurfaceChangesTransaction$1:194 com.android.server.wm.RootWindowContainer.performSurfacePlacementNoTrace:59 
+11-03 00:44:52.831  1145  3882 D WindowManager: updateSystemBarAttributes, bhv=2, apr=0, statusBarAprRegions=[AppearanceRegion{ bounds=[0,0][1080,2340]}], requestedVisibilities=-9
+11-03 00:44:52.832  1559  1559 D SamsungLightBarControlHelper: updateStatusBar (WHITE icon) numStacks:1, StatusBarMode:MODE_TRANSPARENT, lightBarBounds:[], StatusBarState:SHADE, packageName:, isWhiteKeyguardStatusBar:false
+11-03 00:44:52.832  1559  1559 D SamsungLightBarControlHelper: onStatusBarAppearanceChanged() -  sbModeChanged:false, statusBarMode:0, barState:MODE_TRANSPARENT, isKeyguardShowing:false, navbarColorManagedByIme:false, (AppearanceRegion{ bounds=[0,0][1080,2340]}, )
+11-03 00:44:52.832  1559  1559 D NavigationBar: onSystemBarAttributesChanged() -  displayId:0, appearance:0, packageName: com.sec.android.app.launcher, navbarColorManagedByIme:false
+11-03 00:44:52.836  1145  3882 V WindowManager: Relayout hash=a083e35, pid=0, syncId=-1: mAttrs={(0,0)(fillxfill) sim={adjust=nothing} layoutInDisplayCutoutMode=always ty=BASE_APPLICATION fmt=TRANSPARENT wanim=0x1030301
+11-03 00:44:52.836  1145  3882 V WindowManager:   fl=81910100
+11-03 00:44:52.836  1145  3882 V WindowManager:   pfl=10008840
+11-03 00:44:52.836  1145  3882 V WindowManager:   bhv=2
+11-03 00:44:52.836  1145  3882 V WindowManager:   fitSides=0
+11-03 00:44:52.836  1145  3882 V WindowManager:   frameRateBoostOnTouch=true
+11-03 00:44:52.836  1145  3882 V WindowManager:   dvrrWindowFrameRateHint=true naviIconColor=0}
+11-03 00:44:52.840  1145  1145 D PocketProximityManager: setStateOut()
+11-03 00:44:52.841  1145  1145 D PocketModeEvent: OutPocket prox 2
+11-03 00:44:52.844  2389  7441 I VRI[LauncherActivity]@9b54cdb: mWNT: t=0xb40000764feb0110 mBlastBufferQueue=0xb4000075fff05c70 fn= 37 HdrRenderState mRenderHdrSdrRatio=1.0 caller= android.view.ViewRootImpl$9.onFrameDraw:6276 android.view.ViewRootImpl$3.onFrameDraw:2440 android.view.ThreadedRenderer$1.onFrameDraw:761 
+11-03 00:44:52.845  2389  2389 I HoneySpace.HomeView: onTouch event = 2, Touch controller: u3.c@784d688
+11-03 00:44:52.845  2389  2389 I HoneySpace.HomeAppsTouchController: currentChangeState : com.honeyspace.sdk.HomeScreen$Normal@562e06e, currentHoneyState : com.honeyspace.sdk.HomeScreen$Normal@562e06e, EditLockPopup : false, isOpenFolderMode : false, isChildScrolling : false, isDragAnimRunning : false
+11-03 00:44:52.846  2389  2389 I HoneySpace.AppscreenPot: show() honeyState: com.honeyspace.sdk.AppScreen$Normal@4dfc7db, ongoing: false, K1.k.gotoScreenWithAnimation(Unknown Source:391)
+11-03 00:44:52.846  2389  2389 I HoneySpace.BackgroundViewAlphaUpdater: setAlpha: 0.34463868
+11-03 00:44:52.852  2389  2389 I HoneySpace.HomeView: onTouch event = 2, Touch controller: u3.c@784d688
+11-03 00:44:52.852  2389  2389 I HoneySpace.HomeAppsTouchController: currentChangeState : com.honeyspace.sdk.HomeScreen$Normal@562e06e, currentHoneyState : com.honeyspace.sdk.HomeScreen$Normal@562e06e, EditLockPopup : false, isOpenFolderMode : false, isChildScrolling : false, isDragAnimRunning : false
+11-03 00:44:52.853  2389  2389 I HoneySpace.AppscreenPot: show() honeyState: com.honeyspace.sdk.AppScreen$Normal@4dfc7db, ongoing: false, K1.k.gotoScreenWithAnimation(Unknown Source:391)
+11-03 00:44:52.853  2389  2389 I HoneySpace.BackgroundViewAlphaUpdater: setAlpha: 0.39912355
+11-03 00:44:52.859  1145  1536 I Pageboost: stop alp by timeout
+11-03 00:44:52.859  3017  3017 E pageboostd: Received HALT command code 2
+11-03 00:44:52.860  2389  2389 I HoneySpace.HomeView: onTouch event = 2, Touch controller: u3.c@784d688
+11-03 00:44:52.860  2389  2389 I HoneySpace.HomeAppsTouchController: currentChangeState : com.honeyspace.sdk.HomeScreen$Normal@562e06e, currentHoneyState : com.honeyspace.sdk.HomeScreen$Normal@562e06e, EditLockPopup : false, isOpenFolderMode : false, isChildScrolling : false, isDragAnimRunning : false
+11-03 00:44:52.860  2389  2389 I HoneySpace.HoneyScreenManagerImpl: stopAppClosing
+11-03 00:44:52.860  2389  2389 I HoneySpace.AppscreenPot: show() honeyState: com.honeyspace.sdk.AppScreen$Normal@4dfc7db, ongoing: false, K1.k.gotoScreenWithAnimation(Unknown Source:391)
+11-03 00:44:52.860  2389  2389 I HoneySpace.BackgroundViewAlphaUpdater: setAlpha: 0.45252687
+11-03 00:44:52.866  6979  6979 I SemDvfsHyPerManager: acquire hyper - TATouchBoost/6979@21, type = -999
+11-03 00:44:52.866   747   816 I HYPER-HAL: [RequestManager.cpp]acquire(): Acquired ID : 24503521  [6979 / 21]    HINT :      list : [TABoost / 1] [TIMEOUT / 1500] 
+11-03 00:44:52.869  2389  2389 I HoneySpace.HomeView: onTouch event = 2, Touch controller: u3.c@784d688
+11-03 00:44:52.869  2389  2389 I HoneySpace.HomeAppsTouchController: currentChangeState : com.honeyspace.sdk.HomeScreen$Normal@562e06e, currentHoneyState : com.honeyspace.sdk.HomeScreen$Normal@562e06e, EditLockPopup : false, isOpenFolderMode : false, isChildScrolling : false, isDragAnimRunning : false
+11-03 00:44:52.870  2389  2389 I HoneySpace.HoneyScreenManagerImpl: stopAppClosing
+11-03 00:44:52.870  2389  2389 I HoneySpace.AppscreenPot: show() honeyState: com.honeyspace.sdk.AppScreen$Normal@4dfc7db, ongoing: false, K1.k.gotoScreenWithAnimation(Unknown Source:391)
+11-03 00:44:52.871  2389  2389 I HoneySpace.BackgroundViewAlphaUpdater: setAlpha: 0.49
+11-03 00:44:52.877  2389  2389 I HoneySpace.HomeView: onTouch event = 2, Touch controller: u3.c@784d688
+11-03 00:44:52.877  2389  2389 I HoneySpace.HomeAppsTouchController: currentChangeState : com.honeyspace.sdk.HomeScreen$Normal@562e06e, currentHoneyState : com.honeyspace.sdk.HomeScreen$Normal@562e06e, EditLockPopup : false, isOpenFolderMode : false, isChildScrolling : false, isDragAnimRunning : false
+11-03 00:44:52.878  2389  2389 I HoneySpace.HoneyScreenManagerImpl: stopAppClosing
+11-03 00:44:52.878  2389  2389 I HoneySpace.AppscreenPot: show() honeyState: com.honeyspace.sdk.AppScreen$Normal@4dfc7db, ongoing: false, K1.k.gotoScreenWithAnimation(Unknown Source:391)
+11-03 00:44:52.879  2389  2389 I HoneySpace.BackgroundViewAlphaUpdater: setAlpha: 0.53375
+11-03 00:44:52.881  1145  1300 D InputReader: Btn_touch(3): value=0 when=363506.543927
+11-03 00:44:52.881  1145  1300 I InputReader: Touch event's action is 0x1 (id=6, t=0) [pCnt=1, s=] when=363506.543927
+11-03 00:44:52.884  1145  1299 I InputDispatcher: Delivering touch to (2389): action: 0x1, f=0x0, d=0, 'a083e35', t=1 
+11-03 00:44:52.885  2389  2389 I HoneySpace.HomeView: onTouch event = 2, Touch controller: u3.c@784d688
+11-03 00:44:52.885  2389  2389 I HoneySpace.HomeAppsTouchController: currentChangeState : com.honeyspace.sdk.HomeScreen$Normal@562e06e, currentHoneyState : com.honeyspace.sdk.HomeScreen$Normal@562e06e, EditLockPopup : false, isOpenFolderMode : false, isChildScrolling : false, isDragAnimRunning : false
+11-03 00:44:52.885  2389  2389 I HoneySpace.HoneyScreenManagerImpl: stopAppClosing
+11-03 00:44:52.885  2389  2389 I HoneySpace.AppscreenPot: show() honeyState: com.honeyspace.sdk.AppScreen$Normal@4dfc7db, ongoing: false, K1.k.gotoScreenWithAnimation(Unknown Source:391)
+11-03 00:44:52.885  2389  2389 I HoneySpace.BackgroundViewAlphaUpdater: setAlpha: 0.555
+11-03 00:44:52.886  2389  2389 I VRI[LauncherActivity]@9b54cdb: ViewPostIme pointer 1
+11-03 00:44:52.886  2389  2389 I HoneySpace.HomeView: onTouch event = 1, Touch controller: u3.c@784d688
+11-03 00:44:52.886  2389  2389 I HoneySpace.HomeAppsTouchController: currentChangeState : com.honeyspace.sdk.HomeScreen$Normal@562e06e, currentHoneyState : com.honeyspace.sdk.HomeScreen$Normal@562e06e, EditLockPopup : false, isOpenFolderMode : false, isChildScrolling : false, isDragAnimRunning : false
+11-03 00:44:52.886  2389  2389 I HoneySpace.HomeAppsTouchController: Swipe Pos(HomeAppsTouchController) : (0.081508, 0)-(0.172319, 25)-(0.199562, 9)-(0.226263, 8)-(0.245000, 8)-(0.266875, 9)-(0.277500, 8)-End
+11-03 00:44:52.887  2389  2389 I HoneySpace.HoneyScreenManagerImpl: stopAppClosing
+11-03 00:44:52.887  2389  2389 I HoneySpace.AppscreenPot: show() honeyState: com.honeyspace.sdk.AppScreen$Normal@4dfc7db, ongoing: true, K1.k.gotoScreenWithAnimation(Unknown Source:391)
+11-03 00:44:52.887  2389  2389 I HoneySpace.AppscreenViewModel: resetAnimatedValues
+11-03 00:44:52.888  2389  2389 I HoneySpace.AppscreenPot: update SystemUI, changedState = com.honeyspace.sdk.AppScreen$Normal@4dfc7db
+11-03 00:44:52.888  2389  2389 I HoneySpace.SystemUIControlUtils: updateSystemUI, show: true, type: statusBars navigationBars, forLauncher: true
+11-03 00:44:52.888  2389  2389 I HoneySpace.WhiteBgColorUpdater: changeWhiteBgSystemUIColor, com.android.internal.policy.DecorView{bcb4d7d V.E...... R....... 0,0-1080,2340 aid=0}[LauncherActivity], type = 2, supportWhiteBg = false, forced = false, fromHoneyType = appscreen, darkStatusBar = 1, darkNavigationBar = false
+11-03 00:44:52.888  2389  2389 I HoneySpace.WhiteBgColorChanger: changeStatusBarColor, view = com.android.internal.policy.DecorView{bcb4d7d V.E...... R....... 0,0-1080,2340 aid=0}[LauncherActivity], isDarkColor = false
+11-03 00:44:52.888  2389  2389 I HoneySpace.WhiteBgColorUpdater: changeWhiteBgSystemUIColor, com.android.internal.policy.DecorView{bcb4d7d V.E...... R....... 0,0-1080,2340 aid=0}[LauncherActivity], type = 3, supportWhiteBg = false, forced = false, fromHoneyType = appscreen, darkStatusBar = 1, darkNavigationBar = false
+11-03 00:44:52.888  2389  2389 I HoneySpace.WhiteBgColorChanger: changeNavigationBarColor, view = com.android.internal.policy.DecorView{bcb4d7d V.E...... R....... 0,0-1080,2340 aid=0}[LauncherActivity], isDarkColor = false
+11-03 00:44:52.889  2389  2389 I HoneySpace.HoneyScreenManagerImpl: show APPS
+11-03 00:44:52.890  2389  2389 I HoneySpace.HomeAppsTouchController: recycleVelocityTracker
+11-03 00:44:52.891  2389  2481 I HoneySpace.SALoggingUtils: SA Logging screenID: 101 eventId: 1010 detail: {det=1} value: -1
+11-03 00:44:52.892  2389  7469 I HoneySpace.SPayHandler: updateSpayHandler, show = false, defaultPage = false
+11-03 00:44:52.894  1145  1145 I SemDvfsHyPerManager: acquire hyper - GESTURE_DETECTED_HRR/1145@29, type = -999
+11-03 00:44:52.894  1145  1145 I SemDvfsHyPerManager: acquire hyper - GESTURE_DETECTED_HRR/1145@29, type = -999
+11-03 00:44:52.895  2389  2389 I HoneySpace.BackgroundViewAlphaUpdater: setAlpha: 0.6336218
+11-03 00:44:52.895  1145  1145 I SemDvfsHyPerManager: acquire hyper - SMOOTH_SCROLL/1145@26, type = -999
+11-03 00:44:52.896   747   816 I HYPER-HAL: [RequestManager.cpp]acquire(): Acquired ID : 689754  [1145 / 29]    HINT : GESTURE_DETECTED_HRR    list : [TIMEOUT / 1406] 
+11-03 00:44:52.902  2389  2389 I HoneySpace.BackgroundViewAlphaUpdater: setAlpha: 0.71860176
+11-03 00:44:52.904   747   816 I HYPER-HAL: [RequestManager.cpp]acquire(): Acquired ID : 689754  [1145 / 29]    HINT : GESTURE_DETECTED_HRR    list : [TIMEOUT / 1406] 
+11-03 00:44:52.910  2389  2389 I HoneySpace.BackgroundViewAlphaUpdater: setAlpha: 0.7911158
+11-03 00:44:52.917  1145  2958 I NSLocationMonitor: getGPSUsingApps() called
+11-03 00:44:52.919  2389  2389 I HoneySpace.BackgroundViewAlphaUpdater: setAlpha: 0.8608415
+11-03 00:44:52.919  2935 18601 I NSLocationManager_FLP: getGPSUsingApps, No change
+11-03 00:44:52.927  2389  2389 I HoneySpace.BackgroundViewAlphaUpdater: setAlpha: 0.9360176
+11-03 00:44:52.934  1145  2958 D FreecessController: com.whatsapp.w4b(10333) is important[2]
+11-03 00:44:52.935  2389  2389 I HoneySpace.BackgroundViewAlphaUpdater: setAlpha: 0.9999989
+11-03 00:44:52.944  2389  2389 I HoneySpace.BackgroundViewAlphaUpdater: setAlpha: 1.0
+11-03 00:44:52.952  2389  2389 I HoneySpace.BackgroundViewAlphaUpdater: setAlpha: 1.0
+11-03 00:44:52.960  2389  2389 I HoneySpace.BackgroundViewAlphaUpdater: setAlpha: 1.0
+11-03 00:44:52.969  2389  2389 I HoneySpace.BackgroundViewAlphaUpdater: setAlpha: 1.0
+11-03 00:44:52.977  2389  2389 I HoneySpace.BackgroundViewAlphaUpdater: setAlpha: 1.0
+11-03 00:44:52.985  2389  2389 I HoneySpace.BackgroundViewAlphaUpdater: setAlpha: 1.0
+11-03 00:44:52.994  2389  2389 I HoneySpace.BackgroundViewAlphaUpdater: setAlpha: 1.0
+11-03 00:44:53.001  1145  1145 D PocketProximityManager: setStateOut()
+11-03 00:44:53.002  1145  1145 D PocketModeEvent: OutPocket prox 2
+11-03 00:44:53.002  2389  2389 I HoneySpace.BackgroundViewAlphaUpdater: setAlpha: 1.0
+11-03 00:44:53.010  2389  2389 I HoneySpace.BackgroundViewAlphaUpdater: setAlpha: 1.0
+11-03 00:44:53.019  2389  2389 I HoneySpace.BackgroundViewAlphaUpdater: setAlpha: 1.0
+11-03 00:44:53.027  2389  2389 I HoneySpace.BackgroundViewAlphaUpdater: setAlpha: 1.0
+11-03 00:44:53.035  2389  2389 I HoneySpace.BackgroundViewAlphaUpdater: setAlpha: 1.0
+11-03 00:44:53.044  2389  2389 I HoneySpace.BackgroundViewAlphaUpdater: setAlpha: 1.0
+11-03 00:44:53.052  2389  2389 I HoneySpace.BackgroundViewAlphaUpdater: setAlpha: 1.0
+11-03 00:44:53.060  2389  2389 I HoneySpace.BackgroundViewAlphaUpdater: setAlpha: 1.0
+11-03 00:44:53.069  2389  2389 I HoneySpace.BackgroundViewAlphaUpdater: setAlpha: 1.0
+11-03 00:44:53.077  2389  2389 I HoneySpace.BackgroundViewAlphaUpdater: setAlpha: 1.0
+11-03 00:44:53.085  2389  2389 I HoneySpace.BackgroundViewAlphaUpdater: setAlpha: 1.0
+11-03 00:44:53.094  2389  2389 I HoneySpace.BackgroundViewAlphaUpdater: setAlpha: 1.0
+11-03 00:44:53.102  2389  2389 I HoneySpace.BackgroundViewAlphaUpdater: setAlpha: 1.0
+11-03 00:44:53.110  2389  2389 I HoneySpace.BackgroundViewAlphaUpdater: setAlpha: 1.0
+11-03 00:44:53.119  2389  2389 I HoneySpace.BackgroundViewAlphaUpdater: setAlpha: 1.0
+11-03 00:44:53.127  2389  2389 I HoneySpace.BackgroundViewAlphaUpdater: setAlpha: 1.0
+11-03 00:44:53.135  2389  2389 I HoneySpace.BackgroundViewAlphaUpdater: setAlpha: 1.0
+11-03 00:44:53.144  2389  2389 I HoneySpace.BackgroundViewAlphaUpdater: setAlpha: 1.0
+11-03 00:44:53.152  2389  2389 I HoneySpace.BackgroundViewAlphaUpdater: setAlpha: 1.0
+11-03 00:44:53.160  2389  2389 I HoneySpace.BackgroundViewAlphaUpdater: setAlpha: 1.0
+11-03 00:44:53.163  1145  1145 D PocketProximityManager: setStateOut()
+11-03 00:44:53.164  1145  1145 D PocketModeEvent: OutPocket prox 2
+11-03 00:44:53.169  2389  2389 I HoneySpace.BackgroundViewAlphaUpdater: setAlpha: 1.0
+11-03 00:44:53.177  2389  2389 I HoneySpace.BackgroundViewAlphaUpdater: setAlpha: 1.0
+11-03 00:44:53.185  2389  2389 I HoneySpace.BackgroundViewAlphaUpdater: setAlpha: 1.0
+11-03 00:44:53.194  2389  2389 I HoneySpace.BackgroundViewAlphaUpdater: setAlpha: 1.0
+11-03 00:44:53.202  2389  2389 I HoneySpace.BackgroundViewAlphaUpdater: setAlpha: 1.0
+11-03 00:44:53.210  2389  2389 I HoneySpace.BackgroundViewAlphaUpdater: setAlpha: 1.0
+11-03 00:44:53.219  2389  2389 I HoneySpace.BackgroundViewAlphaUpdater: setAlpha: 1.0
+11-03 00:44:53.227  2389  2389 I HoneySpace.BackgroundViewAlphaUpdater: setAlpha: 1.0
+11-03 00:44:53.235  2389  2389 I HoneySpace.BackgroundViewAlphaUpdater: setAlpha: 1.0
+11-03 00:44:53.244  2389  2389 I HoneySpace.BackgroundViewAlphaUpdater: setAlpha: 1.0
+11-03 00:44:53.252  2389  2389 I HoneySpace.BackgroundViewAlphaUpdater: setAlpha: 1.0
+11-03 00:44:53.260  2389  2389 I HoneySpace.BackgroundViewAlphaUpdater: setAlpha: 1.0
+11-03 00:44:53.269  2389  2389 I HoneySpace.BackgroundViewAlphaUpdater: setAlpha: 1.0
+11-03 00:44:53.277  2389  2389 I HoneySpace.BackgroundViewAlphaUpdater: setAlpha: 1.0
+11-03 00:44:53.285  2389  2389 I HoneySpace.BackgroundViewAlphaUpdater: setAlpha: 1.0
+11-03 00:44:53.294  2389  2389 I HoneySpace.BackgroundViewAlphaUpdater: setAlpha: 1.0
+11-03 00:44:53.302  2389  2389 I HoneySpace.BackgroundViewAlphaUpdater: setAlpha: 1.0
+11-03 00:44:53.311  2389  2389 I HoneySpace.BackgroundViewAlphaUpdater: setAlpha: 1.0
+11-03 00:44:53.319  2389  2389 I HoneySpace.BackgroundManagerImpl: setProgress: com.honeyspace.sdk.AppScreen$Normal@4dfc7db, p=1.0, ch=187379728, open=true
+11-03 00:44:53.319  2389  2389 I HoneySpace.BackgroundManagerImpl: setProgressToScrimView[ch=187379728]: progress = 1.0, dim = 0.0, currentDimAlpha={138640869=0.0, 187379728=0.0, 81060088=0.0}
+11-03 00:44:53.319  2389  2389 I HoneySpace.BackgroundViewAlphaUpdater: setAlpha: 1.0
+11-03 00:44:53.319  2389  2389 I HoneySpace.BackgroundManagerImpl: setProgressToBlurView[ch=187379728, st =  com.honeyspace.sdk.AppScreen$Normal@4dfc7db, progress = 1.0, wb= 2.0]
+11-03 00:44:53.319  2389  2389 I HoneySpace.HoneyScreenManagerImpl: gotoScreenWithAnimation shouldOpen doOnEnd: APPS
+11-03 00:44:53.319  2389  2389 I HoneySpace.HoneyScreenManagerImpl: setPreviousState: com.honeyspace.sdk.AppScreen$Normal@4dfc7db
+11-03 00:44:53.319  2389  2389 I HoneySpace.HoneyScreenManagerImpl: Hide HOME
+11-03 00:44:53.319  2389  2389 I HoneySpace.ContentsAnimator: end call
+11-03 00:44:53.319  2389  2389 I HoneySpace.HomescreenPot: hide screenShow: true
+11-03 00:44:53.319  2389  2389 I HoneySpace.WorkspaceFastRecyclerView: setCurrentPage() currentPage: 1, getNextPage: 1
+11-03 00:44:53.320  2389  2389 I HoneySpace.WorkspacePageIndicatorViewModel: updateCurrentPage position : 1
+11-03 00:44:53.320  2389  2389 I HoneySpace.WorkspacePageIndicatorViewModel: updateTargetPage 1
+11-03 00:44:53.320  2389  2389 I HoneySpace.DiscoverPageMover: closeMinusOnePage : isSwipe true
+11-03 00:44:53.321  2389  2389 I HoneySpace.AppscreenPot: onShown: com.honeyspace.sdk.AppScreen$Normal@4dfc7db
+11-03 00:44:53.321  2389  2389 I HoneySpace.BackgroundManagerImpl: checkAndUpdateBackgroundEffect: com.honeyspace.sdk.AppScreen$Normal@4dfc7db, ch=187379728, forceApply=false
+11-03 00:44:53.321  2389  2389 I HoneySpace.BackgroundManagerImpl: applyCurrentBackgroundEffect
+11-03 00:44:53.321  2389  2389 I HoneySpace.WhiteBgColorUpdater: changeWhiteBgSystemUIColor, com.android.internal.policy.DecorView{bcb4d7d V.E...... R......D 0,0-1080,2340 aid=0}[LauncherActivity], type = 2, supportWhiteBg = false, forced = false, fromHoneyType = appscreen, darkStatusBar = 1, darkNavigationBar = false
+11-03 00:44:53.321  2389  2389 I HoneySpace.WhiteBgColorChanger: changeStatusBarColor, view = com.android.internal.policy.DecorView{bcb4d7d V.E...... R......D 0,0-1080,2340 aid=0}[LauncherActivity], isDarkColor = false
+11-03 00:44:53.321  2389  2389 I HoneySpace.WhiteBgColorUpdater: changeWhiteBgSystemUIColor, com.android.internal.policy.DecorView{bcb4d7d V.E...... R......D 0,0-1080,2340 aid=0}[LauncherActivity], type = 3, supportWhiteBg = false, forced = false, fromHoneyType = appscreen, darkStatusBar = 1, darkNavigationBar = false
+11-03 00:44:53.321  2389  2389 I HoneySpace.WhiteBgColorChanger: changeNavigationBarColor, view = com.android.internal.policy.DecorView{bcb4d7d V.E...... R......D 0,0-1080,2340 aid=0}[LauncherActivity], isDarkColor = false
+11-03 00:44:53.322  2389  7469 I HoneySpace.SPayHandler: updateSpayHandler, show = true, defaultPage = false
+11-03 00:44:53.325  1145  1145 D PocketProximityManager: setStateOut()
+11-03 00:44:53.325  1145  1145 D PocketModeEvent: OutPocket prox 2
+11-03 00:44:53.325  2389  7469 I HoneySpace.SPayHandler: updateSpayHandler, show = false, defaultPage = false
+11-03 00:44:53.418   751 27592 W C2BqBuffer: last successful dequeue was 3176844614 us ago, 0 consecutive failures
+11-03 00:44:53.485  1145  1145 D PocketProximityManager: setStateOut()
+11-03 00:44:53.485  1145  1145 D PocketModeEvent: OutPocket prox 2
+11-03 00:44:53.591   799   799 I LayerHistory: StatusBar$_1559#90 Max (can't resolve refresh rate)
+11-03 00:44:53.592   799   799 I LayerHistory: com.sec.android.app.launcher/com.sec.android.app.launcher.activities.LauncherActivity$_2389#26030 Max (can't resolve refresh rate)
+11-03 00:44:53.592   799   799 I SurfaceFlinger: Idle - choose 60.00 Hz
+11-03 00:44:53.592   799   799 I HWComposer: [4633128672291735932] ActiveConfigToHWC, ID : 3
+11-03 00:44:53.593   799   906 I VSyncReactor: Current= 120, Period= 60, hwcPeriod= 120
+11-03 00:44:53.594   799   906 I VSyncReactor: Current= 120, Period= 60, hwcPeriod= 120
+11-03 00:44:53.594   740   907 I display : Current VRR MODE is 3
+11-03 00:44:53.594   740   907 I display : setActiveConfigWithConstraints:: HFR match - config: 4, base: 3, try: 0
+11-03 00:44:53.594   740   907 I display : setActiveConfigWithConstraints::update 1080x2340@60phs
+11-03 00:44:53.602   799   906 I VSyncReactor: Current= 120, Period= 60, hwcPeriod= 60
+11-03 00:44:53.646  1145  1145 D PocketProximityManager: setStateOut()
+11-03 00:44:53.646  1145  1145 D PocketModeEvent: OutPocket prox 2
+11-03 00:44:53.808  1145  1145 D PocketProximityManager: setStateOut()
+11-03 00:44:53.808  1145  1145 D PocketModeEvent: OutPocket prox 2
+11-03 00:44:53.845  1145  1356 D PocketModeEvent: MSG_TYPE_HOVER_RECHECK_DISABLE
+11-03 00:44:53.969  1145  1145 D PocketProximityManager: setStateOut()
+11-03 00:44:53.969  1145  1145 D PocketModeEvent: OutPocket prox 2
+11-03 00:44:53.969  1145  1356 E PocketModeEvent: MSG_TYPE_STOP_SENSING
+11-03 00:44:53.969  1145  1356 E PocketModeEvent: unregisterSensor L : -1 P : 0
+11-03 00:44:53.970   742   742 I SensorsHub: queueActivate: handle 34 enable 0
+11-03 00:44:53.970   742   742 I SensorsHub: type : 34, enable : 0
+11-03 00:44:53.971  1145  1356 D SensorManager: unregisterListener :: com.samsung.android.gesture.PocketModeEvent$2@688bc8a
+11-03 00:44:54.132  4686 10183 I NearbyMediums: No BLE Fast/GATT advertisements found in the latest cycle.
+11-03 00:44:54.132  4686 10183 I NearbyMediums: Current Tracked Scanning Clients are : {NearbyConnections.EnvironmentMonitor, NearbySharing, NearbyConnections.TxAdvertisement}
+11-03 00:44:54.247   508   508 D io_stats: !@   8,0 r 10706602 265126005 w 8653197 120502084 d 1159532 201954908 f 527865 1663187 iot 14197712 0 th 0 0 0 pt 0 inp 0 0 363507.910
+11-03 00:44:54.247   508   508 D io_stats: !@ Read_top(KB): pageboostd(3017) 4548 ndroid.systemui(1559) 420 martsuggestions(6749) 288
+11-03 00:44:54.248   508   508 D io_stats: !@ Write_top(KB): id.diagmonagent(6880) 28 gle.android.gms(3587) 8

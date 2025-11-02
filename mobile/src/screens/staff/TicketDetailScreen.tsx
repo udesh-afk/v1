@@ -40,6 +40,7 @@ interface Ticket {
   location?: string;
   tags: string[];
   comments: Comment[];
+  parts_cost?: number;
 }
 
 interface Comment {
@@ -59,8 +60,8 @@ export const TicketDetailScreen = ({ navigation, route }: any) => {
   const [refreshing, setRefreshing] = useState(false);
   const [newComment, setNewComment] = useState('');
   const [submittingComment, setSubmittingComment] = useState(false);
-  const [showStatusModal, setShowStatusModal] = useState(false);
-  const [showAssignModal, setShowAssignModal] = useState(false);
+  const [updatingStatus, setUpdatingStatus] = useState(false);
+  const [assigning, setAssigning] = useState(false);
 
   const fetchTicketDetails = async () => {
     try {
@@ -118,9 +119,10 @@ export const TicketDetailScreen = ({ navigation, route }: any) => {
   const handleStatusChange = async (newStatus: string) => {
     if (!ticket) return;
 
+    setUpdatingStatus(true);
     try {
       if (isOnline) {
-        await apiService.put(`/tickets/${ticket.id}`, { status: newStatus });
+        await apiService.post(`/tickets/${ticket.id}/status`, { status: newStatus });
         Alert.alert('Success', 'Ticket status updated successfully');
         fetchTicketDetails();
       } else {
@@ -136,22 +138,25 @@ export const TicketDetailScreen = ({ navigation, route }: any) => {
           updated_at: new Date().toISOString()
         } : null);
       }
-    } catch (error) {
+    } catch (error: any) {
       console.error('Update ticket status error:', error);
-      Alert.alert('Error', 'Failed to update ticket status');
+      const errorMessage = error?.response?.data?.message || error?.message || 'Failed to update ticket status';
+      Alert.alert('Error', errorMessage);
+    } finally {
+      setUpdatingStatus(false);
     }
-    setShowStatusModal(false);
   };
 
   const handleAssignTicket = async () => {
     if (!ticket) return;
 
+    setAssigning(true);
     try {
       if (isOnline) {
-        await apiService.post(`/tickets/${ticket.id}/assign`, {
+        await apiService.post(`/tickets/tickets/${ticket.id}/assign`, {
           assigned_to: user?.id
         });
-        Alert.alert('Success', 'Ticket assigned successfully');
+        Alert.alert('Success', 'Ticket assigned to you successfully');
         fetchTicketDetails();
       } else {
         await addAction('ticket_assign', {
@@ -166,11 +171,13 @@ export const TicketDetailScreen = ({ navigation, route }: any) => {
           status: 'in_progress' as any
         } : null);
       }
-    } catch (error) {
+    } catch (error: any) {
       console.error('Assign ticket error:', error);
-      Alert.alert('Error', 'Failed to assign ticket');
+      const errorMessage = error?.response?.data?.message || error?.message || 'Failed to assign ticket';
+      Alert.alert('Error', errorMessage);
+    } finally {
+      setAssigning(false);
     }
-    setShowAssignModal(false);
   };
 
   const handleAddComment = async () => {
@@ -179,7 +186,7 @@ export const TicketDetailScreen = ({ navigation, route }: any) => {
     setSubmittingComment(true);
     try {
       if (isOnline) {
-        await apiService.post(`/tickets/${ticket.id}/comments`, {
+        await apiService.post(`/tickets/tickets/${ticket.id}/comments`, {
           content: newComment.trim(),
           is_internal: false
         });
@@ -231,9 +238,32 @@ export const TicketDetailScreen = ({ navigation, route }: any) => {
     switch (status) {
       case 'open': return colors.error;
       case 'in_progress': return colors.warning;
+      case 'on_hold': return '#FF9800';
       case 'resolved': return colors.success;
       case 'closed': return colors.gray;
       default: return colors.gray;
+    }
+  };
+
+  const getAllowedNextStatuses = (currentStatus: string): string[] => {
+    const allowedTransitions: Record<string, string[]> = {
+      'open': ['in_progress', 'on_hold', 'closed'],
+      'in_progress': ['on_hold', 'resolved', 'closed'],
+      'on_hold': ['in_progress', 'closed'],
+      'resolved': ['closed', 'open'],
+      'closed': ['open'],
+    };
+    return allowedTransitions[currentStatus] || [];
+  };
+
+  const getStatusIcon = (status: string) => {
+    switch (status) {
+      case 'open': return 'alert-circle-outline';
+      case 'in_progress': return 'hourglass-outline';
+      case 'on_hold': return 'pause-circle-outline';
+      case 'resolved': return 'checkmark-circle-outline';
+      case 'closed': return 'close-circle-outline';
+      default: return 'help-circle-outline';
     }
   };
 
@@ -352,6 +382,15 @@ export const TicketDetailScreen = ({ navigation, route }: any) => {
               <Text style={styles.detailLabel}>Category:</Text>
               <Text style={styles.detailValue}>{ticket.category}</Text>
             </View>
+
+            {/* Parts Cost (RM Supervisor only) */}
+            {user?.role === 'rm_supervisor' && ticket.parts_cost !== undefined && (
+              <View style={styles.detailRow}>
+                <Ionicons name="cash-outline" size={16} color={colors.gray} />
+                <Text style={styles.detailLabel}>Parts Cost:</Text>
+                <Text style={styles.detailValue}>₹{ticket.parts_cost.toFixed(2)}</Text>
+              </View>
+            )}
           </View>
 
           {/* Tags */}
@@ -373,23 +412,47 @@ export const TicketDetailScreen = ({ navigation, route }: any) => {
         <View style={styles.actionsCard}>
           <Text style={styles.actionsTitle}>Actions</Text>
           
-          <View style={styles.actionButtons}>
-            {!ticket.assigned_to && (
-              <TouchableOpacity
-                style={styles.actionButton}
-                onPress={() => setShowAssignModal(true)}>
-                <Ionicons name="person-add" size={20} color={colors.primary} />
-                <Text style={styles.actionButtonText}>Assign to Me</Text>
-              </TouchableOpacity>
-            )}
-            
+          {/* Assign to Me Button */}
+          {!ticket.assigned_to && (
             <TouchableOpacity
-              style={styles.actionButton}
-              onPress={() => setShowStatusModal(true)}>
-              <Ionicons name="refresh" size={20} color={colors.warning} />
-              <Text style={styles.actionButtonText}>Change Status</Text>
+              style={[styles.assignButton, assigning && styles.buttonDisabled]}
+              onPress={handleAssignTicket}
+              disabled={assigning}>
+              {assigning ? (
+                <ActivityIndicator size="small" color={colors.white} />
+              ) : (
+                <>
+                  <Ionicons name="person-add" size={20} color={colors.white} />
+                  <Text style={styles.assignButtonText}>Assign to Me</Text>
+                </>
+              )}
             </TouchableOpacity>
-          </View>
+          )}
+
+          {/* Status Update Buttons */}
+          {getAllowedNextStatuses(ticket.status).length > 0 && (
+            <View style={styles.statusButtonsContainer}>
+              <Text style={styles.statusButtonsTitle}>Update Status</Text>
+              <View style={styles.statusButtons}>
+                {getAllowedNextStatuses(ticket.status).map((status) => (
+                  <TouchableOpacity
+                    key={status}
+                    style={[
+                      styles.statusButton,
+                      { backgroundColor: getStatusColor(status) + '20', borderColor: getStatusColor(status) },
+                      updatingStatus && styles.buttonDisabled,
+                    ]}
+                    onPress={() => handleStatusChange(status)}
+                    disabled={updatingStatus}>
+                    <Ionicons name={getStatusIcon(status)} size={18} color={getStatusColor(status)} />
+                    <Text style={[styles.statusButtonText, { color: getStatusColor(status) }]}>
+                      {status.charAt(0).toUpperCase() + status.slice(1).replace('_', ' ')}
+                    </Text>
+                  </TouchableOpacity>
+                ))}
+              </View>
+            </View>
+          )}
         </View>
 
         {/* Comments */}
@@ -440,53 +503,6 @@ export const TicketDetailScreen = ({ navigation, route }: any) => {
         </View>
       </ScrollView>
 
-      {/* Status Change Modal */}
-      {showStatusModal && (
-        <View style={styles.modalOverlay}>
-          <View style={styles.modalContent}>
-            <Text style={styles.modalTitle}>Change Status</Text>
-            {['open', 'in_progress', 'resolved', 'closed'].map((status) => (
-              <TouchableOpacity
-                key={status}
-                style={styles.modalOption}
-                onPress={() => handleStatusChange(status)}>
-                <Text style={styles.modalOptionText}>
-                  {status.charAt(0).toUpperCase() + status.slice(1).replace('_', ' ')}
-                </Text>
-              </TouchableOpacity>
-            ))}
-            <TouchableOpacity
-              style={styles.modalCancel}
-              onPress={() => setShowStatusModal(false)}>
-              <Text style={styles.modalCancelText}>Cancel</Text>
-            </TouchableOpacity>
-          </View>
-        </View>
-      )}
-
-      {/* Assign Modal */}
-      {showAssignModal && (
-        <View style={styles.modalOverlay}>
-          <View style={styles.modalContent}>
-            <Text style={styles.modalTitle}>Assign Ticket</Text>
-            <Text style={styles.modalDescription}>
-              Assign this ticket to yourself?
-            </Text>
-            <View style={styles.modalButtons}>
-              <TouchableOpacity
-                style={styles.modalButton}
-                onPress={handleAssignTicket}>
-                <Text style={styles.modalButtonText}>Assign</Text>
-              </TouchableOpacity>
-              <TouchableOpacity
-                style={styles.modalCancel}
-                onPress={() => setShowAssignModal(false)}>
-                <Text style={styles.modalCancelText}>Cancel</Text>
-              </TouchableOpacity>
-            </View>
-          </View>
-        </View>
-      )}
     </View>
   );
 };
@@ -690,6 +706,53 @@ const styles = StyleSheet.create({
     color: colors.primary,
     marginLeft: 8,
     fontWeight: '500',
+  },
+  assignButton: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: colors.primary,
+    paddingVertical: 12,
+    paddingHorizontal: 16,
+    borderRadius: 8,
+    marginBottom: 16,
+    gap: 8,
+  },
+  assignButtonText: {
+    color: colors.white,
+    fontSize: 14,
+    fontWeight: '600',
+  },
+  statusButtonsContainer: {
+    marginTop: 8,
+  },
+  statusButtonsTitle: {
+    fontSize: 14,
+    fontWeight: '500',
+    color: colors.text,
+    marginBottom: 12,
+  },
+  statusButtons: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: 8,
+  },
+  statusButton: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingHorizontal: 12,
+    paddingVertical: 10,
+    borderRadius: 8,
+    borderWidth: 1,
+    gap: 6,
+    minWidth: 120,
+  },
+  statusButtonText: {
+    fontSize: 13,
+    fontWeight: '600',
+  },
+  buttonDisabled: {
+    opacity: 0.6,
   },
   commentsCard: {
     backgroundColor: colors.white,

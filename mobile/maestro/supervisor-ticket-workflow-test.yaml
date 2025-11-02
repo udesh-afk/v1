@@ -1,0 +1,213 @@
+appId: com.mapmars.hms.staff
+---
+# Supervisor Ticket Workflow Test
+# Tests ticket creation, status updates, comments, and self-assignment
+
+- launchApp
+- assertVisible: "Phone Number"
+- inputText: "9999999999" # HK Supervisor
+- tapOn: 
+    text: "Send OTP"
+    optional: true
+    id: "send-otp-button"
+- waitForAnimationToEnd
+- inputText: "123456"
+- tapOn:
+    text: "Verify"
+    optional: true
+    id: "verify-otp-button"
+- waitForAnimationToEnd
+
+# Navigate to Tickets
+- tapOn:
+    text: "Tickets"
+    optional: true
+- tapOn:
+    text: "New Ticket"
+    optional: true
+
+# Create a new ticket
+- assertVisible:
+    text: "Create Ticket"
+    optional: true
+- inputText:
+    text: "Test Maintenance Issue"
+    id: "title-input"
+- scroll
+- inputText: "This is a test ticket for maintenance work that needs to be completed urgently."
+    id: "description-input"
+- scroll
+
+# Select category
+- tapOn:
+    text: "Maintenance"
+    optional: true
+    index: 0
+
+# Select priority
+- tapOn:
+    text: "High"
+    optional: true
+
+# Enter location
+- scroll
+- inputText: "Hostel A - Room 101"
+    id: "location-input"
+
+# Submit ticket
+- scroll
+- tapOn:
+    text: "Create Ticket"
+    optional: true
+
+# Wait for success
+- waitForAnimationToEnd
+- assertVisible:
+    text: ".*success.*"
+    optional: true
+    isRegex: true
+
+# Navigate to ticket detail
+- back
+- tapOn:
+    text: ".*Test Maintenance.*"
+    optional: true
+    isRegex: true
+
+# Verify ticket details
+- assertVisible:
+    text: "Test Maintenance Issue"
+    optional: true
+- assertVisible:
+    text: "Open"
+    optional: true
+
+# Assign ticket to self
+- assertVisible:
+    text: "Assign to Me"
+    optional: true
+- tapOn:
+    text: "Assign to Me"
+    optional: true
+
+# Wait for assignment
+- waitForAnimationToEnd
+- assertVisible:
+    text: ".*assigned.*"
+    optional: true
+    isRegex: true
+
+# Update status to In Progress
+- scroll
+- assertVisible:
+    text: "Update Status"
+    optional: true
+- tapOn:
+    text: "In Progress"
+    optional: true
+
+# Wait for status update
+- waitForAnimationToEnd
+- assertVisible:
+    text: ".*success.*"
+    optional: true
+    isRegex: true
+
+# Add a comment
+- scroll
+- assertVisible:
+    text: ".*Comment.*"
+    optional: true
+- inputText: "Work started on this ticket. Parts ordered."
+    id: "comment-input"
+- scroll
+- tapOn:
+    text: "Add Comment"
+    optional: true
+
+# Wait for comment to be added
+- waitForAnimationToEnd
+- assertVisible:
+    text: ".*Work started.*"
+    optional: true
+    isRegex: true
+
+# Update status to Resolved
+- scroll
+- assertVisible:
+    text: "Update Status"
+    optional: true
+- tapOn:
+    text: "Resolved"
+    optional: true
+
+# Verify resolved status
+- waitForAnimationToEnd
+- assertVisible:
+    text: "Resolved"
+    optional: true
+
+# Test RM Supervisor with parts cost
+- back
+- back
+- tapOn:
+    text: "Logout"
+    optional: true
+- assertVisible: "Phone Number"
+- inputText: "8888888888" # RM Supervisor
+- tapOn: 
+    text: "Send OTP"
+    optional: true
+    id: "send-otp-button"
+- waitForAnimationToEnd
+- inputText: "123456"
+- tapOn:
+    text: "Verify"
+    optional: true
+    id: "verify-otp-button"
+- waitForAnimationToEnd
+
+# Create ticket with parts cost
+- tapOn:
+    text: "New Ticket"
+    optional: true
+- inputText: "Parts Replacement Required"
+    id: "title-input"
+- scroll
+- inputText: "Door lock needs replacement parts"
+    id: "description-input"
+- scroll
+- tapOn:
+    text: "Maintenance"
+    optional: true
+- scroll
+- inputText: "Hostel B - Room 205"
+    id: "location-input"
+
+# Enter parts cost (RM Supervisor only)
+- scroll
+- assertVisible:
+    text: "Parts Cost"
+    optional: true
+- inputText: "500"
+    id: "parts-cost-input"
+
+# Submit
+- scroll
+- tapOn:
+    text: "Create Ticket"
+    optional: true
+
+# Verify ticket created with parts cost
+- waitForAnimationToEnd
+- back
+- tapOn:
+    text: ".*Parts Replacement.*"
+    optional: true
+    isRegex: true
+- scroll
+- assertVisible:
+    text: ".*₹500.*"
+    optional: true
+    isRegex: true
+

@@ -52,6 +52,14 @@ Route::middleware([
     require __DIR__.'/modules/attendance_v2.php';
     require __DIR__.'/api/rector.php';
     
+    // Audit & PII Reveal
+    Route::prefix('audit')->middleware(['auth:sanctum'])->group(function () {
+        Route::post('/pii/reveal', [App\Http\Controllers\Api\V1\AuditController::class, 'revealPii'])
+            ->name('api.audit.pii.reveal');
+        Route::get('/pii/logs', [App\Http\Controllers\Api\V1\AuditController::class, 'getPiiLogs'])
+            ->name('api.audit.pii.logs');
+    });
+    
     // Student-facing API routes
     require __DIR__.'/api/student.php';
     

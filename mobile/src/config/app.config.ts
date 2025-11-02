@@ -62,6 +62,7 @@ export const APP_CONFIG = {
     WARDEN_STUDENTS: '/warden/students',
     WARDEN_REQUESTS: '/warden/requests',
     WARDEN_CHECKLIST: '/warden/checklist',
+    WARDEN_UNMARKED: '/warden/unmarked',
     
     // Gate operations (Guard role)
     GATE_ENTRIES: '/gate/entries',
@@ -77,15 +78,25 @@ export const APP_CONFIG = {
     RECTOR_APPROVALS: '/rector/approvals',
     RECTOR_DASHBOARD: '/rector/dashboard',
     RECTOR_INCIDENTS: '/rector/incidents',
+    RECTOR_INSIGHTS: '/rector/insights',
+    
+    // PII Reveal (Audit)
+    PII_REVEAL: '/audit/pii/reveal',
     
     // Admin/Campus Manager
     ADMIN_CAMPUSES: '/admin/campuses',
     ADMIN_HOSTELS: '/admin/hostels',
     ADMIN_ROOMS: '/admin/rooms',
+    ADMIN_CHECKLISTS: '/admin/checklists',
     
     // Feature-flagged modules
     SPORTS: '/sports',
+    SPORTS_FACILITIES: '/sports/facilities',
+    SPORTS_BLOCKOUTS: '/sports/facilities',
+    SPORTS_EVENTS: '/sports/events',
+    SPORTS_MONITORING: '/sports/facilities',
     LAUNDRY: '/laundry',
+    LAUNDRY_REQUESTS: '/laundry/requests',
   },
   
   // Storage Keys

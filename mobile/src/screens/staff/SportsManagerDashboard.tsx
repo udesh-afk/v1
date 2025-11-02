@@ -110,6 +110,26 @@ export const SportsManagerDashboard = ({ navigation }: any) => {
             <Text style={styles.actionText}>Daily</Text>
             <Text style={styles.actionSubtext}>Checklist</Text>
           </TouchableOpacity>
+
+          <TouchableOpacity
+            style={styles.actionCard}
+            onPress={() => navigation.navigate('SportsBlockouts')}>
+            <View style={[styles.actionIconContainer, { backgroundColor: 'rgba(255, 152, 0, 0.1)' }]}>
+              <Ionicons name="ban-outline" size={24} color="#FF9800" />
+            </View>
+            <Text style={styles.actionText}>Blockouts</Text>
+            <Text style={styles.actionSubtext}>Manage</Text>
+          </TouchableOpacity>
+
+          <TouchableOpacity
+            style={styles.actionCard}
+            onPress={() => navigation.navigate('SportsFacilityMonitoring')}>
+            <View style={[styles.actionIconContainer, { backgroundColor: 'rgba(33, 150, 243, 0.1)' }]}>
+              <Ionicons name="analytics-outline" size={24} color="#2196F3" />
+            </View>
+            <Text style={styles.actionText}>Monitoring</Text>
+            <Text style={styles.actionSubtext}>Occupancy</Text>
+          </TouchableOpacity>
         </View>
       </View>
 

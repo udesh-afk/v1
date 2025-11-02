@@ -26,6 +26,7 @@ import { isStudentApp } from '../config/app.config';
 import { UnsupportedRoleScreen } from '../screens/auth/UnsupportedRoleScreen';
 import { QRScannerScreen } from '../screens/staff/QRScannerScreen';
 import { GatePassApprovalScreen } from '../screens/staff/GatePassApprovalScreen';
+import { RectorInsightsScreen } from '../screens/staff/RectorInsightsScreen';
 import { GuardVisitorManagementScreen } from '../screens/staff/GuardVisitorManagementScreen';
 import { SecurityIncidentScreen } from '../screens/staff/SecurityIncidentScreen';
 import { GateEntryScreen } from '../screens/staff/GateEntryScreen';
@@ -34,6 +35,11 @@ import { GatePassDetailScreen } from '../screens/staff/GatePassDetailScreen';
 import { TicketListScreen } from '../screens/staff/TicketListScreen';
 import { TicketDetailScreen } from '../screens/staff/TicketDetailScreen';
 import { TicketCreateScreen } from '../screens/staff/TicketCreateScreen';
+import { SupervisorChecklistDetailScreen } from '../screens/staff/SupervisorChecklistDetailScreen';
+import { LaundryRequestListScreen } from '../screens/staff/LaundryRequestListScreen';
+import { LaundryRequestDetailScreen } from '../screens/staff/LaundryRequestDetailScreen';
+import { SportsBlockoutScreen } from '../screens/staff/SportsBlockoutScreen';
+import { SportsFacilityMonitoringScreen } from '../screens/staff/SportsFacilityMonitoringScreen';
 
 const Stack = createNativeStackNavigator();
 
@@ -219,6 +225,11 @@ export const RootNavigator = () => {
                   options={{ title: 'Gate Pass Approvals' }}
                 />
                 <Stack.Screen
+                  name="RectorInsights"
+                  component={RectorInsightsScreen}
+                  options={{ title: 'Student Insights' }}
+                />
+                <Stack.Screen
                   name="WardenAttendanceDetail"
                   component={WardenAttendanceDetailScreen}
                   options={{ title: 'Room Attendance' }}
@@ -232,6 +243,11 @@ export const RootNavigator = () => {
                   name="Checklist"
                   component={SportsManagerChecklistScreen}
                   options={{ title: 'Daily Checklist' }}
+                />
+                <Stack.Screen
+                  name="ChecklistDetail"
+                  component={SupervisorChecklistDetailScreen}
+                  options={{ title: "Today's Checklist" }}
                 />
                 <Stack.Screen
                   name="GuardVisitorManagement"
@@ -272,6 +288,26 @@ export const RootNavigator = () => {
                   name="TicketCreate"
                   component={TicketCreateScreen}
                   options={{ title: 'Create Ticket' }}
+                />
+                <Stack.Screen
+                  name="LaundryRequestList"
+                  component={LaundryRequestListScreen}
+                  options={{ title: 'Laundry Requests' }}
+                />
+                <Stack.Screen
+                  name="LaundryRequestDetail"
+                  component={LaundryRequestDetailScreen}
+                  options={{ title: 'Request Details' }}
+                />
+                <Stack.Screen
+                  name="SportsBlockouts"
+                  component={SportsBlockoutScreen}
+                  options={{ title: 'Facility Blockouts' }}
+                />
+                <Stack.Screen
+                  name="SportsFacilityMonitoring"
+                  component={SportsFacilityMonitoringScreen}
+                  options={{ title: 'Facility Monitoring' }}
                 />
                 {/* Add more staff screens as needed */}
               </>
