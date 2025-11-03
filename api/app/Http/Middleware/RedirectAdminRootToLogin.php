@@ -4,6 +4,7 @@ namespace App\Http\Middleware;
 
 use Closure;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Log;
 use Symfony\Component\HttpFoundation\Response;
 
 class RedirectAdminRootToLogin
@@ -29,7 +30,7 @@ class RedirectAdminRootToLogin
         
         // Debug logging in production
         if (app()->environment('production')) {
-            \Log::info('RedirectAdminRootToLogin middleware', [
+            Log::info('RedirectAdminRootToLogin middleware', [
                 'host' => $host,
                 'path' => $path,
                 'uri' => $uri,
@@ -55,7 +56,7 @@ class RedirectAdminRootToLogin
         
         // Debug
         if (app()->environment('production')) {
-            \Log::info('RedirectAdminRootToLogin check', [
+            Log::info('RedirectAdminRootToLogin check', [
                 'isAdminDomain' => $isAdminDomain,
                 'isRoot' => $isRoot,
                 'shouldRedirect' => $isAdminDomain && $isRoot,
@@ -65,7 +66,7 @@ class RedirectAdminRootToLogin
         // Redirect admin domain root to login immediately
         if ($isAdminDomain && $isRoot) {
             if (app()->environment('production')) {
-                \Log::info('Redirecting admin root to /admin/login');
+                Log::info('Redirecting admin root to /admin/login');
             }
             // Use redirect helper
             return redirect('/admin/login', 302);
