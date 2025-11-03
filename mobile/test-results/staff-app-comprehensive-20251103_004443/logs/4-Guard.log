@@ -1,0 +1,197 @@
+--------- beginning of main
+11-03 00:45:01.702   799   906 I VSyncReactor: Current= 120, Period= 60, hwcPeriod= 120
+11-03 00:45:01.703   799   799 I LayerHistory: StatusBar$_1559#90 Max (can't resolve refresh rate)
+11-03 00:45:01.703   799   799 I LayerHistory: com.sec.android.app.launcher/com.sec.android.app.launcher.activities.LauncherActivity$_2389#26030 Max (can't resolve refresh rate)
+11-03 00:45:01.703   799   799 I SurfaceFlinger: Idle - choose 60.00 Hz
+11-03 00:45:01.704   799   799 I HWComposer: [4633128672291735932] ActiveConfigToHWC, ID : 3
+11-03 00:45:01.708   740   907 I display : Current VRR MODE is 3
+11-03 00:45:01.708   740   907 I display : setActiveConfigWithConstraints:: HFR match - config: 4, base: 3, try: 0
+11-03 00:45:01.708   740   907 I display : setActiveConfigWithConstraints::update 1080x2340@60phs
+11-03 00:45:01.717   799   906 I VSyncReactor: Current= 120, Period= 60, hwcPeriod= 60
+--------- beginning of system
+11-03 00:45:01.894 10320 10320 I wpa_supplicant: Heartbeat 5094
+11-03 00:45:02.256   508   508 D io_stats: !@   8,0 r 10706606 265126029 w 8653212 120502428 d 1159532 201954908 f 527865 1663187 iot 14197752 0 th 0 0 0 pt 0 inp 0 0 363515.919
+11-03 00:45:02.257   508   508 D io_stats: !@ Read_top(KB): .gms.persistent(4686) 24
+11-03 00:45:02.257   508   508 D io_stats: !@ Write_top(KB): kworker/u16:3(3398) 20 martsuggestions(6749) 4 om.whatsapp.w4b(14735) 4
+11-03 00:45:03.454   751 27592 W C2BqBuffer: last successful dequeue was 3186880674 us ago, 0 consecutive failures
+11-03 00:45:03.888  2116  2116 I EPDG -- SIM0 [SMARTCELLULAR]: onSignalStrengthsChanged: SignalStrength:{mCdma=Invalid,mGsm=Invalid,mWcdma=Invalid,mTdscdma=Invalid,mLte=CellSignalStrengthLte: rssi=-113 rsrp=-115 rsrq=-8 rssnr=7 cqiTableIndex=1 cqi=11 ta=2147483647 level=2 parametersUseForLevel=0,mNr=Invalid,SignalBarInfo{ lteLevel=2 },rat=14,primary=CellSignalStrengthLte}
+11-03 00:45:03.890  2116  3158 I EPDG -- SIM0 [SMARTCELLULAR]: lastLteRSRP is -113 currentLteRSRP is -115 lastLteRSRQ is -7 currentLteRSRQ is -8 lastLteSNR is 8 currentLteSNR is 7
+11-03 00:45:04.135  4686 10528 I NearbyMediums: No BLE Fast/GATT advertisements found in the latest cycle.
+11-03 00:45:04.136  4686 10528 I NearbyMediums: Current Tracked Scanning Clients are : {NearbyConnections.EnvironmentMonitor, NearbySharing, NearbyConnections.TxAdvertisement}
+11-03 00:45:04.171  1145  1170 E Watchdog: !@Sync: 12102 heap(MB): 135 / 150 FD: 1213 [2025-11-03 00:45:04.171]
+11-03 00:45:04.489  1145  3483 D SemWifiUsabilityStatsMonitor: onWifiUsabilityStats - seqNum 17899, isSameBssidAndFreq true
+11-03 00:45:04.490  1145  1373 D ConnectivityService: notifyType CALLBACK_CAP_CHANGED for [681 WIFI]
+11-03 00:45:04.496   799   906 I VSyncReactor: Current= 60, Period= 60, hwcPeriod= 60
+11-03 00:45:04.497  2116  2116 I EPDG -- SIM0 [SMARTWIFI]: isProfiling, hash=90230096, started=true
+11-03 00:45:04.497  2116  2116 W Settings: Setting wifi_on has moved from android.provider.Settings.System to android.provider.Settings.Secure, returning read-only value.
+11-03 00:45:04.497  2116  2116 W Settings: Setting wifi_on has moved from android.provider.Settings.Secure to android.provider.Settings.Global.
+11-03 00:45:04.497  2116  2116 I EPDG -- SIM0 [SMARTWIFI]: isWifiRssiLessOrEqualsHandoverThreshold: received rssi is: -74 handover threshold is: -100
+11-03 00:45:04.497  2116  2116 I EPDG -- SIM0 [SMARTWIFI]: isProfiling, hash=90230096, started=true
+11-03 00:45:04.499  1559  2000 D Tile.WifiTile: handleUpdateState isTransient=false transientEnabling =false cb.isTransient=false state.state = 2 mStateBeforeClick.value =false enabled =true
+11-03 00:45:04.502  2116  2116 I EPDG -- SIM0 [SMARTWIFI]: Rssi : -74 highrange : -101 lowrange : -100 mIsRssiInHystersis : false
+11-03 00:45:04.502  7462  8679 I HBD     : i onCapabilitiesChanged network : 681 current network state : wifi 
+11-03 00:45:04.503  2116  2116 I EPDG -- SIM0 [SMARTWIFI]: Rssi : -74 highrange : -101 lowrange : -100 mIsRssiInHystersis : false
+11-03 00:45:04.503  2116  2116 I EPDG -- SIM0 [SMARTWIFI]: getHandoverThresholdMet: value is: false
+11-03 00:45:04.510 11744 11841 I BugleRcsEngine: handleMessage processing message:[NOTIFY_UPTIME_IGNORE_STATE_CHANGED] with [non-null]:RcsEngineImpl reference [CONTEXT log_prefix="RcsEngineImpl[DUAL_REG]:[a9268e95-2520]>Handler" thread_id=400 ]
+11-03 00:45:04.515  4686  4715 I NullBinder: NullBinder for android.net.action.RECOMMEND_NETWORKS triggering remote TransactionTooLargeException due to Service without Chimera impl, calling uid: 1000, calling pid: 0
+11-03 00:45:04.515  4686  4715 W .gms.persistent: Large reply transaction of 1056768 bytes, interface descriptor , code 1
+11-03 00:45:04.517  1559  2147 D WifiPickerTracker: updateWifiEntries capabilities
+11-03 00:45:04.520  1145  1381 D SemWifiApNsd:Client: lpInterface:wlan0
+11-03 00:45:04.521  1145  1381 D SemWifiSwitchForIndividualAppsService: stopTCPMonitoring : already stopped
+11-03 00:45:04.527 11744 11802 I BugleRcsEngine: Connected state: [1], networkType: [WIFI] [CONTEXT thread_id=394 ]
+11-03 00:45:04.527  1145  1381 I WifiConnectivityMonitor.NCC: sNetworkCallback(oCC) FULL : 681(valid: true/captive: false)
+11-03 00:45:04.528 10314 10364 D ConnectivityManager: StackLog: [android.net.ConnectivityManager.sendRequestForNetwork(ConnectivityManager.java:4671)] [android.net.ConnectivityManager.registerDefaultNetworkCallbackForUid(ConnectivityManager.java:5360)] [android.net.ConnectivityManager.registerDefaultNetworkCallback(ConnectivityManager.java:5327)] [android.net.ConnectivityManager.registerDefaultNetworkCallback(ConnectivityManager.java:5301)] [androidx.work.impl.utils.NetworkApi24.registerDefaultNetworkCallbackCompat(NetworkApi24.kt:5)] [androidx.work.impl.constraints.trackers.NetworkStateTracker24.startTracking(NetworkStateTracker.kt:25)] [androidx.work.impl.constraints.controllers.BaseConstraintController$track$1.invokeSuspend(ContraintControllers.kt:103)] [androidx.work.impl.constraints.controllers.BaseConstraintController$track$1.invoke(ContraintControllers.kt:16)] [kotlinx.coroutines.flow.CallbackFlowBuilder.collectTo$ar$class_merging(Builders.kt:61)] [kotlinx.coroutines.flow.internal.ChannelFlow$collectToFun$1.invokeSuspend(ChannelFlow.kt:25)] [kotlin.coroutines.jvm.internal.BaseContinuationImpl.resumeWith(ContinuationImpl.kt:10)] [kotlinx.coroutines.DispatchedTask.run(DispatchedTask.kt:134)] [androidx.work.impl.utils.SerialExecutorImpl$Task.run(SerialExecutorImpl.java:3)] [java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)] [java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)] [java.lang.Thread.run(Thread.java:1012)]
+11-03 00:45:04.530  1559  2147 D WifiPickerTracker: update AutoHotspot Entries() : bleAccessPoints -> 0
+11-03 00:45:04.530  1559  2147 D WifiPickerTracker: handleNetworkCapabilitiesChanged
+11-03 00:45:04.530  1145  3878 D ConnectivityService: requestNetwork for uid/pid:10253/10314 activeRequest: null callbackRequest: 15592 [NetworkRequest [ REQUEST id=15593, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED&NOT_BANDWIDTH_CONSTRAINED Uid: 10253 RequestorUid: 10253 RequestorPkg: com.google.android.syncadapters.calendar UnderlyingNetworks: Null] ]] callback flags: 0 order: 2147483647 isUidTracked: false declaredMethods: ALL
+11-03 00:45:04.533  1145  1373 D ConnectivityService:    accepting network in place of null for NetworkRequest [ REQUEST id=15593, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED&NOT_BANDWIDTH_CONSTRAINED Uid: 10253 RequestorUid: 10253 RequestorPkg: com.google.android.syncadapters.calendar UnderlyingNetworks: Null] ]
+11-03 00:45:04.533  1559  1559 D WifiInteractor: get wifiIconGroup ePDGConnected : false
+11-03 00:45:04.533  1559  1559 D WifiInteractor: get wifiIconGroup ePDGConnected : false
+11-03 00:45:04.537  1145  1361 D WifiNetworkFactory: got request NetworkRequest [ REQUEST id=15593, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED&NOT_BANDWIDTH_CONSTRAINED Uid: 10253 RequestorUid: 10253 RequestorPkg: com.google.android.syncadapters.calendar UnderlyingNetworks: Null] ]
+11-03 00:45:04.537  1145  1361 D UntrustedWifiNetworkFactory: got request NetworkRequest [ REQUEST id=15593, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED&NOT_BANDWIDTH_CONSTRAINED Uid: 10253 RequestorUid: 10253 RequestorPkg: com.google.android.syncadapters.calendar UnderlyingNetworks: Null] ]
+11-03 00:45:04.537  1145  1361 D OemPaidWifiNetworkFactory: got request NetworkRequest [ REQUEST id=15593, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED&NOT_BANDWIDTH_CONSTRAINED Uid: 10253 RequestorUid: 10253 RequestorPkg: com.google.android.syncadapters.calendar UnderlyingNetworks: Null] ]
+11-03 00:45:04.537  1145  1361 D MultiInternetWifiNetworkFactory: got request NetworkRequest [ REQUEST id=15593, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED&NOT_BANDWIDTH_CONSTRAINED Uid: 10253 RequestorUid: 10253 RequestorPkg: com.google.android.syncadapters.calendar UnderlyingNetworks: Null] ]
+11-03 00:45:04.538  1145  1373 D ConnectivityService: Rematched networks [computed 0ms] [applied 2ms] [issued 3]
+11-03 00:45:04.538  1145  1373 D ConnectivityService: NetworkReassignment :
+11-03 00:45:04.538  1145  1373 D ConnectivityService:   15593 : null → 681
+11-03 00:45:04.539  1145  1381 I WifiConnectivityMonitor.NCC: [ Transports: WIFI Capabilities: NOT_METERED&INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VPN&VALIDATED&NOT_ROAMING&FOREGROUND&NOT_CONGESTED&NOT_SUSPENDED&NOT_VCN_MANAGED&NOT_BANDWIDTH_CONSTRAINED LinkUpBandwidth>=12000Kbps LinkDnBandwidth>=60000Kbps TransportInfo: <SSID: <unknown ssid>, BSSID: 02:00:00:**:**:00, MAC: 02:00:00:**:**:00, IP: /192.***.**.21, Security type: 2, Supplicant state: COMPLETED, Wi-Fi standard: 11ac, RSSI: -74, Link speed: 175Mbps, Tx Link speed: 175Mbps, Max Supported Tx Link speed: 866Mbps, Rx Link speed: 175Mbps, Max Supported Rx Link speed: 866Mbps, Frequency: 5805MHz, Net ID: -1, Metered hint: false, score: 60, isUsable: true, CarrierMerged: false, SubscriptionId: -1, IsPrimary: 1, Trusted: true, Restricted: false, Ephemeral: false, OEM paid: false, OEM private: false, OSU AP: false, FQDN: <none>, Provider friendly name: <none>, Requesting package name: <none><none>MLO Information: , Is TID-To-Link negotiation supported by the AP: false, AP MLD Address: <none>, AP MLO Link Id: <none>, AP MLO Affiliated links: <none>, Vendor Data: <none>> SignalStrength: -74 AdminUids: [1000] SSID: "Masteh 5G" UnderlyingNetworks: Null]
+11-03 00:45:04.539  1145  1484 D WifiConnectivityMonitor: HANDLE_ON_CAPABILITIES_CHANGED
+11-03 00:45:04.539  1145  1484 I WifiConnectivityMonitor: determineMode : MODE_NON_SWITCHABLE_BY_POOR_NETWORK_DETECTION_DISABLED
+11-03 00:45:04.539  1145  1484 D OpenNetworkQos[4.00]: updateBssidNoInternet: mBssidNoInternet = false
+11-03 00:45:04.539  1145  1484 D OpenNetworkQos[4.00]: getOpenNetworkQosNoInternetStatus: false
+11-03 00:45:04.539  1145  1484 D OpenNetworkQos[4.00]: getOpenNetworkQosScores: 30 26 30 
+11-03 00:45:04.539  1145  1484 D KNOX_MDM_SettingsProvider: isChangeAllowed() : name = wifi_wcm_qos_sharing_score_summary
+11-03 00:45:04.540  1145  1484 I WifiProfileShare: network QoS data was changed (internet), updateQoSData networkType: true, qosData: false
+11-03 00:45:04.540  1145  2999 V WifiProfileShare.Caster: update wips network, size: 0
+11-03 00:45:04.540  1145  2999 D WifiProfileShare: nearby scanning settings run
+11-03 00:45:04.540  1145  2999 D WifiProfileShare: network score provider settings enabled
+11-03 00:45:04.540  1145  2999 D OpenNetworkQos[4.00]: getOpenNetworkQosScores: 30 26 30 
+11-03 00:45:04.540  1145  2999 D OpenNetworkQos[4.00]: getOpenNetworkQosNoInternetStatus: false
+11-03 00:45:04.540  1145  2999 I WifiProfileShare.Caster: current network type: 0, score: [30, 26, 30]
+11-03 00:45:04.540  1145  2999 V WifiProfileShare.Caster: captive portal configuration was set
+11-03 00:45:04.540  1145  2999 V WifiProfileShare.Cache: update network score 8c:a3:99:**:**:e0
+11-03 00:45:04.541  1145  2999 D WifiProfileShare.ScanMatcher: getMcfDataList size:1
+11-03 00:45:04.541  1559  2000 D Tile.WifiTile: handleUpdateState isTransient=false transientEnabling =false cb.isTransient=false state.state = 2 mStateBeforeClick.value =false enabled =true
+11-03 00:45:04.541  1145  2999 I WifiProfileShare.Caster: qos data was updated , before:type:QOS, pBssid:74:75:6c, qosData:f9 after:type:QOS, pBssid:74:75:6c, qosData:f9
+11-03 00:45:04.542  1145  2999 I [MCFSDK_android_1.2.27006]_4_McfCasterImpl: isNetworkEnabled - type : 1 ret : true
+11-03 00:45:04.542  1145  2999 D WifiProfileShare.McfCast: -ME--- mIsNetworkEnabled :true
+11-03 00:45:04.542  1145  2999 D WifiProfileShare.McfCast: updateQoSData ignored, same contents
+11-03 00:45:04.542  1145  2999 D WifiProfileShare.MCF: success update QosData !
+11-03 00:45:04.543  1145  2999 I [MCFSDK_android_1.2.27006]_4_McfCasterImpl: isNetworkEnabled - type : 1 ret : true
+11-03 00:45:04.544  1145  2999 D WifiProfileShare.McfCast: -ME--- mIsNetworkEnabled :true
+11-03 00:45:04.544  1145  2999 D WifiProfileShare.McfCast: -ME--- updatePasswordDate pwdData size:1
+11-03 00:45:04.589  4686  5743 E AuthPII : [RequestTokenManager] getToken() -> BAD_AUTHENTICATION. App: com.google.android.syncadapters.calendar, Service: oauth2:https://www.googleapis.com/auth/notifications
+11-03 00:45:04.589  4686  5743 E AuthPII : bbxh: Long live credential not available.
+11-03 00:45:04.589  4686  5743 E AuthPII : 	at aerw.a(:com.google.android.gms@254232035@25.42.32 (260400-820822052):1289)
+11-03 00:45:04.589  4686  5743 E AuthPII : 	at aesc.b(:com.google.android.gms@254232035@25.42.32 (260400-820822052):28)
+11-03 00:45:04.589  4686  5743 E AuthPII : 	at aesa.a(:com.google.android.gms@254232035@25.42.32 (260400-820822052):537)
+11-03 00:45:04.589  4686  5743 E AuthPII : 	at aerz.b(:com.google.android.gms@254232035@25.42.32 (260400-820822052):141)
+11-03 00:45:04.589  4686  5743 E AuthPII : 	at ybt.d(:com.google.android.gms@254232035@25.42.32 (260400-820822052):620)
+11-03 00:45:04.589  4686  5743 E AuthPII : 	at ybt.dispatchTransaction(:com.google.android.gms@254232035@25.42.32 (260400-820822052):153)
+11-03 00:45:04.589  4686  5743 E AuthPII : 	at btvo.a(:com.google.android.gms@254232035@25.42.32 (260400-820822052):72)
+11-03 00:45:04.589  4686  5743 E AuthPII : 	at xjx.onTransact(:com.google.android.gms@254232035@25.42.32 (260400-820822052):23)
+11-03 00:45:04.589  4686  5743 E AuthPII : 	at android.os.Binder.transact(Binder.java:1381)
+11-03 00:45:04.589  4686  5743 E AuthPII : 	at cexk.onTransact(:com.google.android.gms@254232035@25.42.32 (260400-820822052):10)
+11-03 00:45:04.589  4686  5743 E AuthPII : 	at android.os.Binder.transact(Binder.java:1381)
+11-03 00:45:04.589  4686  5743 E AuthPII : 	at btwc.onTransact(:com.google.android.gms@254232035@25.42.32 (260400-820822052):161)
+11-03 00:45:04.589  4686  5743 E AuthPII : 	at android.os.Binder.execTransactInternal(Binder.java:1536)
+11-03 00:45:04.589  4686  5743 E AuthPII : 	at android.os.Binder.execTransact(Binder.java:1480)
+11-03 00:45:04.589  4686  5743 E AuthPII : Message is Long live credential not available.
+11-03 00:45:04.589  4686  5743 E AuthPII : bbxh: Long live credential not available.
+11-03 00:45:04.589  4686  5743 E AuthPII : 	at aerw.a(:com.google.android.gms@254232035@25.42.32 (260400-820822052):1289)
+11-03 00:45:04.589  4686  5743 E AuthPII : 	at aesc.b(:com.google.android.gms@254232035@25.42.32 (260400-820822052):28)
+11-03 00:45:04.589  4686  5743 E AuthPII : 	at aesa.a(:com.google.android.gms@254232035@25.42.32 (260400-820822052):537)
+11-03 00:45:04.589  4686  5743 E AuthPII : 	at aerz.b(:com.google.android.gms@254232035@25.42.32 (260400-820822052):141)
+11-03 00:45:04.589  4686  5743 E AuthPII : 	at ybt.d(:com.google.android.gms@254232035@25.42.32 (260400-820822052):620)
+11-03 00:45:04.589  4686  5743 E AuthPII : 	at ybt.dispatchTransaction(:com.google.android.gms@254232035@25.42.32 (260400-820822052):153)
+11-03 00:45:04.589  4686  5743 E AuthPII : 	at btvo.a(:com.google.android.gms@254232035@25.42.32 (260400-820822052):72)
+11-03 00:45:04.589  4686  5743 E AuthPII : 	at xjx.onTransact(:com.google.android.gms@254232035@25.42.32 (260400-820822052):23)
+11-03 00:45:04.589  4686  5743 E AuthPII : 	at android.os.Binder.transact(Binder.java:1381)
+11-03 00:45:04.589  4686  5743 E AuthPII : 	at cexk.onTransact(:com.google.android.gms@254232035@25.42.32 (260400-820822052):10)
+11-03 00:45:04.589  4686  5743 E AuthPII : 	at android.os.Binder.transact(Binder.java:1381)
+11-03 00:45:04.589  4686  5743 E AuthPII : 	at btwc.onTransact(:com.google.android.gms@254232035@25.42.32 (260400-820822052):161)
+11-03 00:45:04.589  4686  5743 E AuthPII : 	at android.os.Binder.execTransactInternal(Binder.java:1536)
+11-03 00:45:04.589  4686  5743 E AuthPII : 	at android.os.Binder.execTransact(Binder.java:1480)
+11-03 00:45:04.604  4686  5743 I Auth    : (REDACTED) [GetToken] GetToken failed for app=%s with userRecoverable status: %s 
+11-03 00:45:04.605  7462  7462 I HBD     : i onCapabilityChanged  setNetworkState currentNetworkState : wifi 
+11-03 00:45:04.605  4686  5743 W Auth    : [ChimeraGetToken] exception while trying to fetch auth tokens for app=com.google.android.syncadapters.calendar, scope=oauth2:https://www.googleapis.com/auth/notifications [CONTEXT service_id=153 ]
+11-03 00:45:04.605  4686  5743 W Auth    : aerv: GetToken failed with status code and recovery intent: BadAuthentication
+11-03 00:45:04.605  4686  5743 W Auth    : 	at aerz.b(:com.google.android.gms@254232035@25.42.32 (260400-820822052):338)
+11-03 00:45:04.605  4686  5743 W Auth    : 	at ybt.d(:com.google.android.gms@254232035@25.42.32 (260400-820822052):620)
+11-03 00:45:04.605  4686  5743 W Auth    : 	at ybt.dispatchTransaction(:com.google.android.gms@254232035@25.42.32 (260400-820822052):153)
+11-03 00:45:04.605  4686  5743 W Auth    : 	at btvo.a(:com.google.android.gms@254232035@25.42.32 (260400-820822052):72)
+11-03 00:45:04.605  4686  5743 W Auth    : 	at xjx.onTransact(:com.google.android.gms@254232035@25.42.32 (260400-820822052):23)
+11-03 00:45:04.605  4686  5743 W Auth    : 	at android.os.Binder.transact(Binder.java:1381)
+11-03 00:45:04.605  4686  5743 W Auth    : 	at cexk.onTransact(:com.google.android.gms@254232035@25.42.32 (260400-820822052):10)
+11-03 00:45:04.605  4686  5743 W Auth    : 	at android.os.Binder.transact(Binder.java:1381)
+11-03 00:45:04.605  4686  5743 W Auth    : 	at btwc.onTransact(:com.google.android.gms@254232035@25.42.32 (260400-820822052):161)
+11-03 00:45:04.605  4686  5743 W Auth    : 	at android.os.Binder.execTransactInternal(Binder.java:1536)
+11-03 00:45:04.605  4686  5743 W Auth    : 	at android.os.Binder.execTransact(Binder.java:1480)
+11-03 00:45:04.606 10314 10545 W Auth    : [GoogleAuthUtil] [GoogleAuthUtil] error status:BAD_AUTHENTICATION with method:getTokenWithDetails
+11-03 00:45:04.608 10314 10435 W GnpSdk  : Job finished with transient failure. Job ID: 'GNP_SDK_JOB::no_account::15', key: 'GNP_REGISTRATION'
+11-03 00:45:04.608 10314 10435 W GnpSdk  : com.google.android.gms.auth.UserRecoverableAuthException: BadAuthentication
+11-03 00:45:04.608 10314 10435 W GnpSdk  : 	at com.google.android.gms.auth.GoogleAuthUtilLight.extractTokenDataFrom$ar$ds(GoogleAuthUtilLight.java:308)
+11-03 00:45:04.608 10314 10435 W GnpSdk  : 	at com.google.android.gms.auth.GoogleAuthUtilLight$$ExternalSyntheticLambda3.exec(D8$$SyntheticClass:41)
+11-03 00:45:04.608 10314 10435 W GnpSdk  : 	at com.google.android.gms.auth.GoogleAuthUtilLight.connectAndExecute$ar$ds(GoogleAuthUtilLight.java:54)
+11-03 00:45:04.608 10314 10435 W GnpSdk  : 	at com.google.android.gms.auth.GoogleAuthUtilLight.getTokenWithDetails$ar$ds(GoogleAuthUtilLight.java:236)
+11-03 00:45:04.608 10314 10435 W GnpSdk  : 	at com.google.android.libraries.notifications.platform.internal.gms.auth.impl.GnpAuthManagerImpl.getAuthTokenFromGmsCore(GnpAuthManagerImpl.kt:9)
+11-03 00:45:04.608 10314 10435 W GnpSdk  : 	at com.google.android.libraries.notifications.platform.internal.gms.auth.impl.GnpAuthManagerImpl.getAuthToken(GnpAuthManagerImpl.kt:39)
+11-03 00:45:04.608 10314 10435 W GnpSdk  : 	at com.google.android.libraries.notifications.platform.internal.rpc.impl.GnpChimeApiClientImpl.getAuthTokenForAccount(GnpChimeApiClientImpl.kt:81)
+11-03 00:45:04.608 10314 10435 W GnpSdk  : 	at com.google.android.libraries.notifications.platform.internal.rpc.impl.GnpChimeApiClientImpl.addAuthToUserRegistration(GnpChimeApiClientImpl.kt:9)
+11-03 00:45:04.608 10314 10435 W GnpSdk  : 	at com.google.android.libraries.notifications.platform.internal.rpc.impl.GnpChimeApiClientImpl.addAuthTokensToMultiLoginUpdateRequest(GnpChimeApiClientImpl.kt:195)
+11-03 00:45:04.608 10314 10435 W GnpSdk  : 	at com.google.android.libraries.notifications.platform.internal.rpc.impl.GnpChimeApiClientImpl.executeMultiLoginUpdate(GnpChimeApiClientImpl.kt:78)
+11-03 00:45:04.608 10314 10435 W GnpSdk  : 	at com.google.android.libraries.notifications.platform.internal.rpc.impl.GnpChimeApiClientImpl$multiLoginUpdate$2.invokeSuspend(GnpChimeApiClientImpl.kt:36)
+11-03 00:45:04.608 10314 10435 W GnpSdk  : 	at kotlin.coroutines.jvm.internal.BaseContinuationImpl.resumeWith(ContinuationImpl.kt:10)
+11-03 00:45:04.608 10314 10435 W GnpSdk  : 	at kotlinx.coroutines.DispatchedTask.run(DispatchedTask.kt:134)
+11-03 00:45:04.608 10314 10435 W GnpSdk  : 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
+11-03 00:45:04.608 10314 10435 W GnpSdk  : 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
+11-03 00:45:04.608 10314 10435 W GnpSdk  : 	at java.lang.Thread.run(Thread.java:1012)
+11-03 00:45:04.611 10314 10379 I WM-WorkerWrapper: Worker result RETRY for Work [ id=630e06f6-3a2f-4bad-9e6c-ea1bcd91a29e, tags={ com.google.android.libraries.notifications.platform.entrypoints.job.GnpWorker,GNP_SDK_JOB } ]
+11-03 00:45:04.626  1145  3878 D CompatChangeReporter: Compat change id reported: 271850009; UID 10253; state: ENABLED
+11-03 00:45:04.627  1145  1257 D CompatChangeReporter: Compat change id reported: 151861875; UID 5004; state: ENABLED
+11-03 00:45:04.627  1145  1257 V GrammaticalInflectionUtils: AttributionSource: AttributionSource { uid = 5004, packageName = null, attributionTag = null, token = android.os.Binder@40f01b3, deviceId = 0, next = null } does not have READ_SYSTEM_GRAMMATICAL_GENDER permission.
+11-03 00:45:04.639 10314 10383 D ConnectivityManager: StackLog: [android.net.ConnectivityManager.unregisterNetworkCallback(ConnectivityManager.java:5470)] [androidx.work.impl.utils.NetworkApi21.unregisterNetworkCallbackCompat(NetworkApi21.kt:5)] [androidx.work.impl.constraints.trackers.NetworkStateTracker24.stopTracking(NetworkStateTracker.kt:25)] [androidx.work.impl.constraints.trackers.ConstraintTracker.removeListener$ar$class_merging(ConstraintTracker.kt:20)] [androidx.work.impl.constraints.controllers.BaseConstraintController$track$1$1.invoke(ContraintControllers.kt:7)] [kotlinx.coroutines.channels.ProduceKt.awaitClose$ar$class_merging(Produce.kt:113)] [kotlinx.coroutines.channels.ProduceKt$awaitClose$1.invokeSuspend(Produce.kt:11)] [kotlin.coroutines.jvm.internal.BaseContinuationImpl.resumeWith(ContinuationImpl.kt:10)] [kotlinx.coroutines.DispatchedTask.run(DispatchedTask.kt:126)] [androidx.work.impl.utils.SerialExecutorImpl$Task.run(SerialExecutorImpl.java:3)] [java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)] [java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)] [java.lang.Thread.run(Thread.java:1012)]
+11-03 00:45:04.640  1145  1373 D ConnectivityService:  Removing from current network [681 WIFI], leaving 166 requests.
+11-03 00:45:04.649   721   721 D Zygote  : Forked child process 10546
+11-03 00:45:04.650  1145  1175 I ActivityManager: Start proc 10546:com.samsung.faceservice/5004 for service {com.samsung.faceservice/androidx.work.impl.background.systemjob.SystemJobService}
+11-03 00:45:04.663 10546 10546 I ung.faceservice: Using CollectorTypeCMC GC.
+11-03 00:45:04.666 10546 10546 E ung.faceservice: Not starting debugger since process cannot load the jdwp agent.
+11-03 00:45:04.721 10546 10546 I FaceServiceProvider: [NewFaceService:2.0] In onCreate() ....  
+11-03 00:45:04.725 10546 10546 I FaceServiceApplication:: [NewFaceService:2.0] New Face Service started with context  com.samsung.faceservice.FaceServiceApplication@16f73ed
+11-03 00:45:04.725 10546 10546 I FaceServiceApplication:: [NewFaceService:2.0] Initialize face controller  com.samsung.faceservice.FaceServiceApplication@16f73ed
+11-03 00:45:04.725 10546 10546 I FaceController: [NewFaceService:2.0] initialize() ... 
+11-03 00:45:04.725 10546 10546 I FaceController: [NewFaceService:2.0] new  FaceController ...  
+11-03 00:45:04.726 10546 10546 I FaceController: [NewFaceService:2.0] initializeBroadcastReceiver ...  
+11-03 00:45:04.727 10546 10546 I FaceServiceBroadcastReceiver: [NewFaceService:2.0]  in initialize FaceServiceBroadcastReceiver 
+11-03 00:45:04.727 10546 10546 I FaceServiceBroadcastReceiver: [NewFaceService:2.0]  in new FaceServiceBroadcastReceiver :: construct 1 ...  
+11-03 00:45:04.727 10546 10546 I FaceController: [NewFaceService:2.0] initializeBroadcastReceiver ...  
+11-03 00:45:04.727 10546 10546 I PolicyManager: [NewFaceService:2.0]  new PolicyManager() ...  
+11-03 00:45:04.728 10546 10546 I FaceServiceBroadcastReceiver: [NewFaceService:2.0] unregisterListener completed in time  8 microsec. 
+11-03 00:45:04.728 10546 10546 I FaceServiceBroadcastReceiver: [NewFaceService:2.0]  in register intent 
+11-03 00:45:04.730 10546 10546 I FaceServiceBroadcastReceiver: [NewFaceService:2.0]  Registered 
+11-03 00:45:04.730 10546 10546 I FaceServiceBroadcastReceiver: [NewFaceService:2.0] registerListener completed in time  1870 microsec. 
+11-03 00:45:04.730 10546 10546 I WorkerUtils: [NewFaceService:2.0] updateCurrentSystemConditions: E ...  
+11-03 00:45:04.730  1145  3878 D SGM:GameManager: identifyForegroundApp. com.sec.android.app.launcher, mCurrentUserId: 0, callerUserId: 0
+11-03 00:45:04.731 10546 10546 I WorkerUtils: [NewFaceService:2.0] Is foreground game app: false
+11-03 00:45:04.731 10546 10546 I WorkerUtils: [NewFaceService:2.0]  setPreempted :  false
+11-03 00:45:04.731 10546 10546 I WorkerUtils: [NewFaceService:2.0]  SIOP Level :  -2 Camera Status:0 Game Status:false Screen Status:true
+11-03 00:45:04.731 10546 10546 I WorkerUtils: [NewFaceService:2.0] updateCurrentSystemConditions: X ...  
+11-03 00:45:04.768 10546 10567 I FaceServicePeriodicWorker: [NewFaceService:2.0] In FaceServicePeriodicWorker doWork: E ...  
+11-03 00:45:04.769 10546 10567 I WorkerUtils: [NewFaceService:2.0]  For : periodic_worker_tag isDuplicateWorkerEnqueuedRunningBlocked() : E ...
+11-03 00:45:04.776 10546 10567 I WorkerUtils: [NewFaceService:2.0]  workInfoList  size :   1
+11-03 00:45:04.777 10546 10567 I WorkerUtils: [NewFaceService:2.0]  For : periodic_worker_tagm.k@7b0d891[status=SUCCESS, result=[[WorkInfo{id='307e0751-9cf4-483f-a646-0490917b3e0e', state=RUNNING, outputData=Data {}, tags=[com.samsung.faceservice.worker.FaceServicePeriodicWorker, periodic_worker_tag], progress=Data {}, runAttemptCount=1, generation=0, constraints=Constraints{requiredNetworkType=NOT_REQUIRED, requiresCharging=true, requiresDeviceIdle=false, requiresBatteryNotLow=true, requiresStorageNotLow=false, contentTriggerUpdateDelayMillis=-1, contentTriggerMaxDelayMillis=-1, contentUriTriggers=[], }, initialDelayMillis=30000, periodicityInfo=PeriodicityInfo{repeatIntervalMillis=1800000, flexIntervalMillis=1800000}, nextScheduleTimeMillis=9223372036854775807}, stopReason=-256]]] : X 
+11-03 00:45:04.778 10546 10567 I WorkerUtils: [NewFaceService:2.0] Battery Percentage is:  1.0, High Temp: 0
+11-03 00:45:04.780 10546 10567 I WorkerUtils: [NewFaceService:2.0] getThresholdSIOPLevelFloatingFeature :: 2
+11-03 00:45:04.781  1145  3878 D SGM:GameManager: identifyForegroundApp. com.sec.android.app.launcher, mCurrentUserId: 0, callerUserId: 0
+11-03 00:45:04.781 10546 10567 I WorkerUtils: [NewFaceService:2.0] Is foreground game app: false
+11-03 00:45:04.782 10546 10567 I WorkerUtils: [NewFaceService:2.0]  For : instant_face_service_tag isWorkerEnqueuedRunningBlocked() : E ...
+11-03 00:45:04.783 10546 10567 I WorkerUtils: [NewFaceService:2.0]  workInfoList  size :   0
+11-03 00:45:04.783 10546 10567 I WorkerUtils: [NewFaceService:2.0]  For : instant_face_service_tagm.k@b6e23f7[status=SUCCESS, result=[[]]] : X 
+11-03 00:45:04.784 10546 10567 I WorkerUtils: [NewFaceService:2.0]  isDeviceIdle:  false as isValid SIOP:false SIOP Level : -2 Camera Status:0 Game Status:false Screen Status:true Instant worker isInstantWorker_ERB :false percentage:1.0 mBatteryLevel:1.0IsValid Battery:true
+11-03 00:45:04.785 10546 10567 E WorkerUtils: [NewFaceService:2.0]  
+11-03 00:45:04.785 10546 10567 I FaceServicePeriodicWorker: [NewFaceService:2.0]  Could not submit FaceServicePeriodicWorker ,ignore current request as submittedStatus : false isDeviceIdle :false
+11-03 00:45:04.787 10546 10563 I WM-WorkerWrapper: Worker result SUCCESS for Work [ id=307e0751-9cf4-483f-a646-0490917b3e0e, tags={ com.samsung.faceservice.worker.FaceServicePeriodicWorker,periodic_worker_tag } ]
+11-03 00:45:04.793  1145  3878 D CompatChangeReporter: Compat change id reported: 311208629; UID 5004; state: ENABLED
+11-03 00:45:04.799 10546 10546 I FaceServiceApplication:: [NewFaceService:2.0] In onTrimMemory() update ...  
+11-03 00:45:04.804  1145  3878 D CompatChangeReporter: Compat change id reported: 311402873; UID 5004; state: ENABLED
+11-03 00:45:04.804  1145  3878 D CompatChangeReporter: Compat change id reported: 323349338; UID 5004; state: ENABLED

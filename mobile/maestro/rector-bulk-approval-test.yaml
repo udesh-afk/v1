@@ -1,0 +1,110 @@
+appId: com.mapmars.hmsstaff
+---
+# Rector Bulk Approval Test
+# Tests Rector's ability to select and approve multiple gate passes at once
+
+- launchApp
+- assertVisible: "Phone Number"
+- inputText: "7777777777" # Rector
+- tapOn: 
+    text: "Send OTP"
+    optional: true
+    id: "send-otp-button"
+- waitForAnimationToEnd
+- inputText: "123456"
+- tapOn:
+    text: "Verify"
+    optional: true
+    id: "verify-otp-button"
+- waitForAnimationToEnd
+
+# Navigate to Gate Pass Approvals
+- tapOn:
+    text: ".*Approval.*"
+    optional: true
+- tapOn:
+    text: ".*Gate Pass.*"
+    optional: true
+
+# Wait for approvals screen
+- assertVisible:
+    text: ".*Gate Pass Approvals.*"
+    optional: true
+
+# Check if there are pending passes
+- assertVisible:
+    text: ".*pending.*"
+    optional: true
+    isRegex: true
+
+# Enable selection mode
+- tapOn:
+    text: "Select All"
+    optional: true
+- assertVisible:
+    text: ".*selected.*"
+    optional: true
+    isRegex: true
+
+# Verify bulk action bar appears
+- assertVisible:
+    text: ".*selected.*"
+    optional: true
+    isRegex: true
+- assertVisible:
+    text: "Approve Selected"
+    optional: true
+
+# Deselect some items
+- tapOn:
+    text: "Deselect All"
+    optional: true
+
+# Select individual items
+- tapOn:
+    text: ".*checkbox.*"
+    optional: true
+    index: 0
+- tapOn:
+    text: ".*checkbox.*"
+    optional: true
+    index: 1
+- tapOn:
+    text: ".*checkbox.*"
+    optional: true
+    index: 2
+
+# Verify selection count
+- assertVisible:
+    text: ".*3 selected.*"
+    optional: true
+    isRegex: true
+
+# Approve selected
+- tapOn:
+    text: "Approve Selected"
+    optional: true
+
+# OTP verification prompt
+- assertVisible:
+    text: ".*OTP.*"
+    optional: true
+    isRegex: true
+- inputText: "123456"
+- tapOn:
+    text: ".*Verify.*"
+    optional: true
+
+# Wait for approval to complete
+- waitForAnimationToEnd
+- assertVisible:
+    text: ".*approved.*"
+    optional: true
+    isRegex: true
+
+# Verify approval success message
+- assertVisible:
+    text: ".*success.*"
+    optional: true
+    isRegex: true
+

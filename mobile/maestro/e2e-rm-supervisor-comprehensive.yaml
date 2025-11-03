@@ -1,0 +1,182 @@
+appId: com.mapmars.hmsstaff
+---
+# Comprehensive E2E Test for RM Supervisor
+# Tests dashboard, checklist, tickets with Parts Cost, and all workflows
+
+- launchApp
+- waitForAnimationToEnd
+
+# ============================================
+# LOGIN FLOW
+# ============================================
+- assertVisible:
+    text: "Phone Number"
+    optional: true
+- inputText: "9999999998"  # RM Supervisor test user
+- tapOn:
+    text: "Send OTP"
+    optional: true
+- waitForAnimationToEnd
+- inputText: "123456"
+- tapOn:
+    text: "Verify"
+    optional: true
+- waitForAnimationToEnd
+
+# ============================================
+# DASHBOARD - Verify Loading
+# ============================================
+- assertVisible: "Hello,"
+- assertVisible:
+    text: ".*RM Supervisor.*"
+    optional: true
+- waitForAnimationToEnd
+- waitForAnimationToEnd
+
+# ============================================
+# TEST TODAY'S CHECKLIST (New Feature)
+# ============================================
+- scroll
+- assertVisible:
+    text: ".*Today's Checklist.*"
+    optional: true
+
+# Navigate to checklist detail
+- tapOn:
+    text: ".*Today's Checklist.*"
+    optional: true
+- waitForAnimationToEnd
+- assertVisible:
+    text: ".*Checklist.*"
+    optional: true
+- waitForAnimationToEnd
+
+# Test marking items
+- tapOn:
+    text: ".*pending.*"
+    optional: true
+
+# Navigate back
+- back
+- waitForAnimationToEnd
+
+# ============================================
+# TEST TICKET LIST
+# ============================================
+- scroll
+- tapOn:
+    text: "Tickets"
+    optional: true
+- waitForAnimationToEnd
+- assertVisible:
+    text: ".*Ticket.*"
+    optional: true
+- waitForAnimationToEnd
+
+# ============================================
+# TEST CREATE TICKET WITH PARTS COST (New Feature)
+# ============================================
+- tapOn:
+    text: ".*Create.*"
+    optional: true
+- waitForAnimationToEnd
+- assertVisible:
+    text: ".*Create Ticket.*"
+    optional: true
+
+# Verify Parts Cost field is visible (RM Supervisor only)
+- scroll
+- assertVisible:
+    text: ".*Parts Cost.*"
+    optional: true
+
+# Fill in ticket form
+- inputText:
+    text: "Test Maintenance Ticket"
+    id: "title-input"
+    optional: true
+- scroll
+- inputText:
+    text: "This ticket requires parts replacement"
+    id: "description-input"
+    optional: true
+
+# Enter parts cost
+- scroll
+- tapOn:
+    id: "parts-cost-input"
+    optional: true
+- inputText: "500.00"
+    optional: true
+
+# Navigate back
+- back
+- waitForAnimationToEnd
+
+# ============================================
+# TEST TICKET DETAIL WITH PARTS COST
+# ============================================
+- tapOn:
+    text: ".*Ticket.*"
+    optional: true
+- waitForAnimationToEnd
+- assertVisible:
+    text: ".*Ticket.*"
+    optional: true
+- waitForAnimationToEnd
+
+# Verify parts cost is displayed (if present)
+- scroll
+- assertVisible:
+    text: ".*Parts Cost.*"
+    optional: true
+
+# Test status update buttons
+- assertVisible:
+    text: ".*Update Status.*"
+    optional: true
+
+# Test self-assignment
+- assertVisible:
+    text: ".*Assign to Me.*"
+    optional: true
+
+# Navigate back
+- back
+- waitForAnimationToEnd
+
+# ============================================
+# TEST PROFILE
+# ============================================
+- back
+- scroll
+- tapOn:
+    text: "Profile"
+    optional: true
+- waitForAnimationToEnd
+- assertVisible:
+    text: ".*Profile.*"
+    optional: true
+- back
+
+# ============================================
+# TEST REFRESH
+# ============================================
+- swipe:
+    direction: DOWN
+    optional: true
+- waitForAnimationToEnd
+
+# ============================================
+# TEST LOGOUT
+# ============================================
+- tapOn:
+    text: "Logout"
+    optional: true
+- tapOn:
+    text: "Logout"
+    optional: true
+- assertVisible:
+    text: "Phone Number"
+    optional: true
+

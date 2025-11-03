@@ -17,6 +17,7 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 use Symfony\Component\HttpFoundation\Response;
 
 class SportsEventController extends Controller
@@ -135,6 +136,58 @@ class SportsEventController extends Controller
                 'waitlist_position' => $enrollment->waitlist_position,
             ],
         ], Response::HTTP_CREATED);
+    }
+
+    /**
+     * Get waitlist for an event
+     * 
+     * GET /api/v1/sports/events/{event}/waitlist
+     */
+    public function waitlist(SportsEvent $sportsEvent): JsonResponse
+    {
+        abort_unless(Feature::isEnabled('sports_module'), Response::HTTP_NOT_FOUND);
+
+        $this->authorize('view', $sportsEvent);
+
+        try {
+            $waitlistedEnrollments = $sportsEvent->waitlistedEnrollments()
+                ->with(['student.user'])
+                ->orderBy('waitlist_position', 'asc')
+                ->get()
+                ->map(function ($enrollment) {
+                    return [
+                        'id' => $enrollment->id,
+                        'student_name' => $enrollment->student->user->name ?? 'Unknown',
+                        'student_uid' => $enrollment->student->student_uid ?? null,
+                        'waitlist_position' => $enrollment->waitlist_position,
+                        'enrolled_at' => $enrollment->enrolled_at->toISOString(),
+                        'notes' => $enrollment->notes,
+                    ];
+                });
+
+            return response()->json([
+                'data' => $waitlistedEnrollments,
+                'count' => $waitlistedEnrollments->count(),
+                'event_id' => $sportsEvent->id,
+                'event_name' => $sportsEvent->name,
+                'capacity' => $sportsEvent->capacity,
+                'registered_count' => $sportsEvent->registeredEnrollments()->count(),
+                'available_spots' => $sportsEvent->getAvailableSpots(),
+            ], Response::HTTP_OK);
+
+        } catch (\Exception $e) {
+            Log::error('Failed to fetch event waitlist', [
+                'error' => $e->getMessage(),
+                'event_id' => $sportsEvent->id,
+            ]);
+
+            return response()->json([
+                'type' => 'https://map-hms.dev/errors/internal_server_error',
+                'title' => 'Internal Server Error',
+                'status' => Response::HTTP_INTERNAL_SERVER_ERROR,
+                'detail' => 'Failed to fetch waitlist. Please try again.',
+            ], Response::HTTP_INTERNAL_SERVER_ERROR);
+        }
     }
 
     public function updateEnrollment(SportsEvent $sportsEvent, SportsEnrollment $enrollment, UpdateEnrollmentStatusRequest $request): JsonResponse

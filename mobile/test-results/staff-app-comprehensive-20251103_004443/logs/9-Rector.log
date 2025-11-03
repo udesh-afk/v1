@@ -1,0 +1,1283 @@
+--------- beginning of main
+11-03 00:45:27.735  1145  1373 D InetDiagMessage: Destroyed 0 sockets, proto=IPPROTO_TCP, family=AF_INET, states=14
+11-03 00:45:27.737  1145  1373 D InetDiagMessage: Destroyed 1 sockets, proto=IPPROTO_TCP, family=AF_INET6, states=14
+11-03 00:45:27.737  1145  1373 D InetDiagMessage: Destroyed live tcp sockets for uids={5009} in 4ms
+11-03 00:45:27.738  6979  6979 I SemDvfsHyPerManager: acquire hyper - TATouchBoost/6979@21, type = -999
+11-03 00:45:27.738   747   816 I HYPER-HAL: [RequestManager.cpp]acquire(): Acquired ID : 24503521  [6979 / 21]    HINT :      list : [TABoost / 1] [TIMEOUT / 1500] 
+11-03 00:45:27.739  1559  1559 D QuickPanelLog: NPVC | onTrackingStarted: isTracking(): false -> true
+11-03 00:45:27.739  1559  1559 D QuickPanelLog:  - com.android.systemui.shade.NotificationPanelViewController.onTrackingStarted:31
+11-03 00:45:27.739  1559  1559 D QuickPanelLog:  - com.android.systemui.shade.NotificationPanelViewController$TouchHandler.handleTouch$1:597
+11-03 00:45:27.739  1559  1559 D QuickPanelLog:  - com.android.systemui.shade.NotificationPanelViewController$TouchHandler.onTouchEvent:2253
+11-03 00:45:27.739  1559  1559 D QuickPanelLog:  - com.android.systemui.shade.NotificationPanelViewController.handleExternalTouch:7
+11-03 00:45:27.739  1559  1559 D QuickPanelLog:  - com.android.systemui.statusbar.phone.PhoneStatusBarViewController$PhoneStatusBarViewTouchHandler.onTouchEvent:124
+11-03 00:45:27.739  1559  1559 D QuickPanelLog:  - com.android.systemui.statusbar.phone.PhoneStatusBarView.onTouchEvent:59
+11-03 00:45:27.739  1559  1559 D QuickPanelLog:  - android.view.View.performOnTouchCallback:17047
+11-03 00:45:27.739  1559  1559 D QuickPanelLog:  - android.view.View.dispatchTouchEvent:17004
+11-03 00:45:27.739  1559  1559 D QuickPanelLog:  - android.view.ViewGroup.dispatchTransformedTouchEvent:3347
+11-03 00:45:27.739  1559  1559 D QuickPanelLog:  - android.view.ViewGroup.dispatchTouchEvent:3007
+11-03 00:45:27.740  1559  2000 D Tile.SoundModeTile: handleSetListening: listening true
+11-03 00:45:27.741  1559  1559 D ShadeExpansionStateManager: updateStateInternal: CLOSED -> OPENING
+11-03 00:45:27.741  1559  1559 D QuickPanelLog: SC | makeExpandedVisible: force: false
+11-03 00:45:27.741  1559  1559 D QuickPanelLog:  - com.android.systemui.shade.ShadeControllerImpl.makeExpandedVisible:80
+11-03 00:45:27.741  1559  1559 D QuickPanelLog:  - com.android.systemui.shade.NotificationPanelViewController$$ExternalSyntheticLambda25.onPanelStateChanged:114
+11-03 00:45:27.741  1559  1559 D QuickPanelLog:  - com.android.systemui.shade.ShadeExpansionStateManager.updateStateInternal:51
+11-03 00:45:27.741  1559  1559 D QuickPanelLog:  - com.android.systemui.shade.NotificationPanelViewController.updateExpansionAndVisibility:44
+11-03 00:45:27.741  1559  1559 D QuickPanelLog:  - com.android.systemui.shade.NotificationPanelViewController.onTrackingStarted:61
+11-03 00:45:27.741  1559  1559 D QuickPanelLog:  - com.android.systemui.shade.NotificationPanelViewController$TouchHandler.handleTouch$1:597
+11-03 00:45:27.741  1559  1559 D QuickPanelLog:  - com.android.systemui.shade.NotificationPanelViewController$TouchHandler.onTouchEvent:2253
+11-03 00:45:27.741  1559  1559 D QuickPanelLog:  - com.android.systemui.shade.NotificationPanelViewController.handleExternalTouch:7
+11-03 00:45:27.741  1559  1559 D QuickPanelLog:  - com.android.systemui.statusbar.phone.PhoneStatusBarViewController$PhoneStatusBarViewTouchHandler.onTouchEvent:124
+11-03 00:45:27.741  1559  1559 D QuickPanelLog:  - com.android.systemui.statusbar.phone.PhoneStatusBarView.onTouchEvent:59
+11-03 00:45:27.741  1559  1559 D KeyguardVisible: isExpanded=true
+11-03 00:45:27.741  1559  1559 D KeyguardVisible: !forceCollapsed=1, keyguard=0, panel=1, fadingAway=0, bouncer=0, headsUp=0, scrim=0, blur=0, launchingActivity=0, dozing=0, forceInvisible=0, forceVisibleForUnlockAnimation=0, coverClosed=0, coverApp=0, coverType=0
+11-03 00:45:27.742  1559  1559 I KeyguardSecPinBasedInputView: onVisibilityChanged() Visibility : 0
+11-03 00:45:27.742  1559  1559 I SemTspStateManager: setDeadZone() v2=3.33%,3.33%,0%, v3=null
+11-03 00:45:27.747  1559  1559 D KeyguardVisible: go panelState: CLOSED -> OPENING tracking=false, expanded=false, fraction=0.0
+11-03 00:45:27.747  1559  1559 D ShadeExpansionStateManager: onPanelExpansionChanged: CLOSED -> OPENING
+11-03 00:45:27.747  1559  1559 D KeyguardVisible: go panelState: OPENING -> OPENING tracking=true, expanded=true, fraction=0.0
+11-03 00:45:27.747  1559  1559 D PanelSplitOpenAnimator: onPanelExpansionChanged : 0.0 state : 0
+11-03 00:45:27.747  1559  1559 D ImmersiveScrollAnimator: clearAnimators
+11-03 00:45:27.747  1559  1559 D KeyguardVisible: shouldPanelBeVisible true / headUpVisible=false, why=-1
+11-03 00:45:27.749  1559  1559 D QuickPanelLog: NPVC | updateExpansionAndVisibility: mExpandedFraction: 0.0, mInstantExpanding: false, isPanelVisibleBecauseOfHeadsUp: false, isTracking(): true, mIsSpringBackAnimation: false, isExpanded: true, isFullyExpanded: false, isFullyCollapsed: true, mHeightAnimator is null: true
+11-03 00:45:27.749  1559  1559 D QuickPanelLog:  - com.android.systemui.shade.NotificationPanelViewController.updateExpansionAndVisibility:358
+11-03 00:45:27.749  1559  1559 D QuickPanelLog:  - com.android.systemui.shade.NotificationPanelViewController.onTrackingStarted:61
+11-03 00:45:27.749  1559  1559 D QuickPanelLog:  - com.android.systemui.shade.NotificationPanelViewController$TouchHandler.handleTouch$1:597
+11-03 00:45:27.749  1559  1559 D QuickPanelLog:  - com.android.systemui.shade.NotificationPanelViewController$TouchHandler.onTouchEvent:2253
+11-03 00:45:27.749  1559  1559 D QuickPanelLog:  - com.android.systemui.shade.NotificationPanelViewController.handleExternalTouch:7
+11-03 00:45:27.749  1559  1559 D QuickPanelLog:  - com.android.systemui.statusbar.phone.PhoneStatusBarViewController$PhoneStatusBarViewTouchHandler.onTouchEvent:124
+11-03 00:45:27.749  1559  1559 D QuickPanelLog:  - com.android.systemui.statusbar.phone.PhoneStatusBarView.onTouchEvent:59
+11-03 00:45:27.749  1559  1559 D QuickPanelLog:  - android.view.View.performOnTouchCallback:17047
+11-03 00:45:27.749  1559  1559 D QuickPanelLog:  - android.view.View.dispatchTouchEvent:17004
+11-03 00:45:27.749  1559  1559 D QuickPanelLog:  - android.view.ViewGroup.dispatchTransformedTouchEvent:3347
+11-03 00:45:27.749  1559  1559 D KeyguardVisible: cancelPendingPanelCollapse false
+11-03 00:45:27.750  1559  1559 D QSScrimViewSwitch: 0 => 8: sb: SHADE | cks: GONE | ts: FINISHED | sps: SCREEN_ON | lsse: 0.0 | lse: 0.02286973 | qe: 0.0 | sba: 0.0
+11-03 00:45:27.750  1559  1559 D QSScrimViewSwitch: set visibility[0 => 8] vis: 8 | pbs: false
+11-03 00:45:27.750  1559  1559 D ScrimController: updateScrimColor main=0xff121318 front=0x0|0.000000|0 noti=0xff121318|0.000000|8 behind=0xff000000|0.000000|8 vis=0
+11-03 00:45:27.750  1559  1559 D ScrimController: updateScrimColor main=0xff121318 front=0x0|0.000000|8 noti=0xff121318|0.000000|8 behind=0xff000000|0.000000|8 vis=0
+--------- beginning of system
+11-03 00:45:27.752  1145  1165 D WindowManager: requestTransientBars: swipeTarget=Window{1e08ea6 u0 StatusBar}, controlTarget=Window{2315c64 u0 com.linkedin.android/com.linkedin.android.authenticator.LaunchActivityDefault}, canShowTransient=false, restorePositionTypes=0x3, from=com.android.server.wm.DisplayPolicy$1.onSwipeFromTop:51 com.android.server.wm.SystemGesturesPointerEventListener.onPointerEvent:557 
+11-03 00:45:27.752  1145  1165 D InputDispatcher: transferTouchGesture is called.
+11-03 00:45:27.752  1145  1165 D InputDispatcher: Trivial transfer to same window.
+11-03 00:45:27.753  1559  1559 I {ChipAnimationController}: animateChipHide() view:ongoing_call_chip state:8 animate:false visibility:8
+11-03 00:45:27.753  1559  1559 D {ChipAnimationController}: cancelAnimation() v:ongoing_call_chip
+11-03 00:45:27.753  1559  1559 D {ChipAnimationController}: hideView() id:ongoing_call_chip state:8
+11-03 00:45:27.753  1559  1559 I {ChipAnimationController}: animateChipHide() view:ongoing_activity_capsule state:8 animate:false visibility:8
+11-03 00:45:27.753  1559  1559 D {ChipAnimationController}: cancelAnimation() v:ongoing_activity_capsule
+11-03 00:45:27.753  1559  1559 D {ChipAnimationController}: hideView() id:ongoing_activity_capsule state:8
+11-03 00:45:27.754  1559  1559 D CollapsedStatusBarFragment_StatusBarVisibilityExt: prv:StatusBarVisibilityModel(showClock=true, showNotificationIcons=true, showOngoingCallChip=false, showOngoingActivityChip=false, showSystemInfo=true)
+11-03 00:45:27.754  1559  1559 D CollapsedStatusBarFragment_StatusBarVisibilityExt: new:StatusBarVisibilityModel(showClock=false, showNotificationIcons=false, showOngoingCallChip=false, showOngoingActivityChip=false, showSystemInfo=false)
+11-03 00:45:27.754  1559  1559 I ComplicationWidgetPluginController: onShadeExpandedChanged true false
+11-03 00:45:27.754  1559  1559 I ComplicationWidgetPluginController: requestAppWidgetListening false , true false true
+11-03 00:45:27.755  1559  1559 D {OngoingActivityController}: onExpandedChanged : shade is open
+11-03 00:45:27.755  1559  1559 D SysUiState: SysUiState changed: old=0x10020000 new=0x50020000
+11-03 00:45:27.755  1559  1559 D ShadeExpansionStateManager: onPanelExpansionChanged: ShadeExpansionChangeEvent(fraction=0.02286973, expanded=true, tracking=true)
+11-03 00:45:27.755  1559  1559 D SecQpBlurController: onPanelExpansionChanged mPanelExpandedFraction: 0.02286973
+11-03 00:45:27.755  1559  1559 D PanelSplitOpenAnimator: onPanelExpansionChanged : 0.02286973 state : 0
+11-03 00:45:27.755  1559  1559 D SecPanelExpansionStateRepository: NOTIFY !!! CLOSED -> OPENING
+11-03 00:45:27.756  1559  1559 D CapturedBlurContainerController: getShadeScreenshot() SHADE WM screenshot
+11-03 00:45:27.756  1145  2207 D WindowManager: takeScreenshotToTargetWindow: display=0, target=2000, containsTarget=false, crop=Rect(0, 0 - 0, 0), w=216, h=468, useIdentityTransform=false, ignorePolicy=true, caller=com.android.server.wm.WindowManagerService.takeScreenshotToTargetWindowFromCapture:53 com.android.server.wm.WindowManagerService.takeScreenshotToTargetWindow:14 android.view.IWindowManager$Stub.onTransact:3954 
+11-03 00:45:27.757  1145  1162 I EasyMuteController: UnRegister failed. no registered
+11-03 00:45:27.757  1145  2207 D WindowManager: takeScreenshotToTargetWindow: targetSurface=Surface(name=91551a9 RecentsTransitionOverlay)/@0x9d10a79, sourceCrop=Rect(0, 0 - 0, 0)
+11-03 00:45:27.757  1145  1162 D VibratorManagerService: Canceling vibration
+11-03 00:45:27.758  2389  6722 I HoneySpace.SystemUiRepository: systemUiFlags: allow_gesture|awake|notif_visible
+11-03 00:45:27.759  2389  2532 I HoneySpace.TaskbarEventTracker: invokeEvent() called with: event = SystemUiStateChanged(stateFlags=1342308352)
+11-03 00:45:27.760  1559  2000 D Tile.WifiTile: handleUpdateState isTransient=false transientEnabling =false cb.isTransient=false state.state = 2 mStateBeforeClick.value =false enabled =true
+11-03 00:45:27.760  1559  2000 D SBluetoothTile:  handleUpdateState enabled = true connected = false connecting = false changedState =false bluetoothState = 12 enabledChanging = false state = QSTile$BooleanState[spec=Bluetooth,icon=ResourceIcon[resId=0x7f080e69],nextIcon=null,iconSupplier=null,label=Bluetooth,secondaryLabel=,contentDescription=Bluetooth,stateDescription=null,dualLabelContentDescription=null,expandedAccessibilityClassName=null,disabledByPolicy=false,dualTarget=true,isTransient=false,state=2,sideViewCustomDrawable=null,tileClassName=null,value=true,forceExpandIcon=false]
+11-03 00:45:27.761  1559  2000 D Tile.SoundModeTile: handleUpdateState: profile 2, muteAllSound false
+11-03 00:45:27.762  1559  2000 D SRotationLockTile:  mRotationLocked: false handleUpdateState: true orientation = true
+11-03 00:45:27.763  2389  2389 I HoneySpace.EdgePanel.EdgeVisibilityObserver: TrayVisibilityReceiver action : com.samsung.systemui.statusbar.ANIMATING
+11-03 00:45:27.763  1559  2000 D DeviceState: isESIM() :0 : false
+11-03 00:45:27.764  1559  2000 D NetworkController.MobileSignalController(1): isPowerOffServiceState,mCurrentState.getVoiceServiceState() = 0,mCurrentState.airplaneMode = false,mCurrentState.canCellularVoiceService() = false,mCurrentState.getMobileDataRegState() = false
+11-03 00:45:27.764  1559  2000 D Tile.AirplaneModeTile:  handleUpdateState mIsWiFiOnlyDevice false isNoSimState false isPowerOffServiceState false mSetting.getValue() 0 isSatelliteModeOn false isChinaDevice false
+11-03 00:45:27.764  2389  2389 I HoneySpace.EdgePanel.EdgeVisibilityRepository: updateStateAction: 0x200 true true
+11-03 00:45:27.764  1559  2000 D Tile.AirplaneModeTile:  handleUpdateState:  value = false, state = 1
+11-03 00:45:27.764  2389  2389 I HoneySpace.EdgePanel.EdgeVisibilityRepository: updateState: 0x201
+11-03 00:45:27.764  1559  2000 D Tile.WifiTile: handleUpdateState isTransient=false transientEnabling =false cb.isTransient=false state.state = 2 mStateBeforeClick.value =false enabled =true
+11-03 00:45:27.764  1559  2000 D SBluetoothTile:  handleUpdateState enabled = true connected = false connecting = false changedState =false bluetoothState = 12 enabledChanging = false state = QSTile$BooleanState[spec=Bluetooth,icon=ResourceIcon[resId=0x7f080e69],nextIcon=null,iconSupplier=null,label=Bluetooth,secondaryLabel=,contentDescription=Bluetooth,stateDescription=null,dualLabelContentDescription=null,expandedAccessibilityClassName=null,disabledByPolicy=false,dualTarget=true,isTransient=false,state=2,sideViewCustomDrawable=null,tileClassName=null,value=true,forceExpandIcon=false]
+11-03 00:45:27.765  1145  1145 D InputMethodManagerService: mDesktopModeManager null!
+11-03 00:45:27.767  1145  2207 D WindowManager: takeScreenshotToTargetWindow, bitmap=android.graphics.Bitmap@dfdea2f, failedReason=, caller=com.android.server.wm.WindowManagerService.takeScreenshotToTargetWindowFromCapture:53 com.android.server.wm.WindowManagerService.takeScreenshotToTargetWindow:14 android.view.IWindowManager$Stub.onTransact:3954 com.android.server.wm.WindowManagerService.onTransact:1 android.os.Binder.execTransactInternal:1541 android.os.Binder.execTransact:1480 
+11-03 00:45:27.767  1559  2000 D Tile.CustomTile: handleSetListening  true  initialized=true  isTileReady=true  getTileSpec() = custom(com.samsung.android.lool/com.samsung.android.sm.battery.ui.mode.BatteryModeTile)
+11-03 00:45:27.768  1559  2000 D Tile.CustomTile: handleSetListening  true  initialized=true  isTileReady=true  getTileSpec() = custom(com.samsung.android.mdx/.windowslink.tileservice.SeYourPhoneTileService)
+11-03 00:45:27.768  1559  2000 D Tile.CustomTile: handleSetListening  true  initialized=true  isTileReady=true  getTileSpec() = custom(com.samsung.android.app.smartcapture/com.samsung.android.app.screenrecorder.view.RecordScreenTile)
+11-03 00:45:27.769  1559  2000 D Tile.CustomTile: handleSetListening  true  initialized=true  isTileReady=true  getTileSpec() = custom(com.samsung.android.app.sharelive/.presentation.quickpanel.DeviceVisibilityTileService)
+11-03 00:45:27.772  1559  2000 D Tile.CustomTile: handleSetListening  true  initialized=true  isTileReady=true  getTileSpec() = custom(com.sec.android.app.camera/.service.QrTileService)
+11-03 00:45:27.773  1559  2000 D Tile.CustomTile: handleSetListening  true  initialized=true  isTileReady=true  getTileSpec() = custom(com.sec.unifiedwfc/.ux.quicksettings.WFCQSTileService)
+11-03 00:45:27.773  1559  2000 D Tile.CustomTile: handleSetListening  true  initialized=true  isTileReady=true  getTileSpec() = custom(com.samsung.android.inputshare/.settings.MCTileService)
+11-03 00:45:27.774  1559  2000 D Tile.CustomTile: handleSetListening  true  initialized=true  isTileReady=true  getTileSpec() = custom(com.samsung.android.mydevice/.quicksettings.MyDeviceTileService)
+11-03 00:45:27.774  1559  2000 D Tile.CustomTile: handleSetListening  true  initialized=true  isTileReady=true  getTileSpec() = custom(com.samsung.android.smartmirroring/.tile.SmartMirroringTile)
+11-03 00:45:27.775  1559  1559 D CapturedBlurContainerController: setBlurEffectOnBitmap : QUICK_PANEL
+11-03 00:45:27.775  1559  2000 D Tile.CustomTile: handleSetListening  true  initialized=true  isTileReady=true  getTileSpec() = custom(com.samsung.android.app.routines/.LifestyleModeTile)
+11-03 00:45:27.777  1145  1162 W ProcessStats: Tracking association SourceState{284f7ff com.android.systemui/10055 BFgs #904858} whose proc state 4 is better than process ProcessState{9e40e1f com.sec.android.app.camera:QrTileService/10110 pkg=com.sec.android.app.camera} proc state 5 (206 skipped)
+11-03 00:45:27.777   899  8905 I CameraService: onUidStateChanged: uid=10055, procState is changed. (0 -> 1)
+11-03 00:45:27.778  1559  2000 D DeviceState: isESIM() :0 : false
+11-03 00:45:27.778  1559  2000 D NetworkController.MobileSignalController(1): isPowerOffServiceState,mCurrentState.getVoiceServiceState() = 0,mCurrentState.airplaneMode = false,mCurrentState.canCellularVoiceService() = false,mCurrentState.getMobileDataRegState() = false
+11-03 00:45:27.778  1559  2000 D Tile.AirplaneModeTile:  handleUpdateState mIsWiFiOnlyDevice false isNoSimState false isPowerOffServiceState false mSetting.getValue() 0 isSatelliteModeOn false isChinaDevice false
+11-03 00:45:27.778  1559  2000 D Tile.AirplaneModeTile:  handleUpdateState:  value = false, state = 1
+11-03 00:45:27.779  1559  2000 D Tile.MobileDataTile: handleUpdateState : state true
+11-03 00:45:27.779  1559  2000 I HotspotTile: handleUpdateState
+11-03 00:45:27.788  1559  1559 D KeyguardVisible: visibilityChanged 4 -> 0
+11-03 00:45:27.789  1145  2207 V WindowManager: Relayout Window{e133bf6 u0 NotificationShade}: viewVisibility=0 req=1080x2340 ty=2040 d0
+11-03 00:45:27.790   799   859 I SurfaceFlinger: id=26113 createSurf, flag=44004, NotificationShade$_1559#26113
+11-03 00:45:27.790  1145  2207 D WindowManager: makeSurface duration=1 name=NotificationShade$_1559
+11-03 00:45:27.791 15035 15105 I WM-WorkerWrapper: Worker result SUCCESS for Work [ id=d87625ea-bf7e-4754-aee5-ef7da9964f55, tags={ com.linkedin.android.litrackinglib.network.SendTrackingEventWorker, send_one_batch_events_work } ]
+11-03 00:45:27.791  1145  2207 V WindowManager: Relayout hash=e133bf6, pid=1559, syncId=-1: mAttrs={(0,0)(fillxfill) gr=TOP CENTER_VERTICAL sim={adjust=pan} layoutInDisplayCutoutMode=always ty=NOTIFICATION_SHADE fmt=TRANSLUCENT
+11-03 00:45:27.791  1145  2207 V WindowManager:   fl=81840048
+11-03 00:45:27.791  1145  2207 V WindowManager:   pfl=10000200
+11-03 00:45:27.791  1145  2207 V WindowManager:   bhv=2
+11-03 00:45:27.791  1145  2207 V WindowManager:   frameRateBoostOnTouch=true
+11-03 00:45:27.791  1145  2207 V WindowManager:   dvrrWindowFrameRateHint=true naviIconColor=0
+11-03 00:45:27.791  1145  2207 V WindowManager:   sfl=60000}
+11-03 00:45:27.792  1559  1559 I BLASTBufferQueue_Java: new BLASTBufferQueue, mName= VRI[NotificationShade]@b17c78b mNativeObject= 0xb4000075ffeb4550 sc.mNativeObject= 0xb40000755fe954d0 caller= android.view.ViewRootImpl.updateBlastSurfaceIfNeeded:3397 android.view.ViewRootImpl.relayoutWindow:11361 android.view.ViewRootImpl.performTraversals:4544 android.view.ViewRootImpl.doTraversal:3708 android.view.ViewRootImpl$TraversalRunnable.run:12542 android.view.Choreographer$CallbackRecord.run:1751 android.view.Choreographer$CallbackRecord.run:1760 android.view.Choreographer.doCallbacks:1216 android.view.Choreographer.doFrame:1142 android.view.Choreographer$FrameDisplayEventReceiver.run:1707 
+11-03 00:45:27.793  1559  1559 I BLASTBufferQueue_Java: update, w= 1080 h= 2340 mName = VRI[NotificationShade]@b17c78b mNativeObject= 0xb4000075ffeb4550 sc.mNativeObject= 0xb40000755fe954d0 format= -3 caller= android.graphics.BLASTBufferQueue.<init>:88 android.view.ViewRootImpl.updateBlastSurfaceIfNeeded:3397 android.view.ViewRootImpl.relayoutWindow:11361 android.view.ViewRootImpl.performTraversals:4544 android.view.ViewRootImpl.doTraversal:3708 android.view.ViewRootImpl$TraversalRunnable.run:12542 
+11-03 00:45:27.793  1559  1559 I VRI[NotificationShade]@b17c78b: Relayout returned: old=(0,0,1080,2340) new=(0,0,1080,2340) relayoutAsync=false req=(1080,2340)0 dur=3 res=0x3 s={true 0xb40000768ff29dd0} ch=true seqId=50
+11-03 00:45:27.793  1559  1559 D VRI[NotificationShade]@b17c78b: mThreadedRenderer.initialize() mSurface={isValid=true 0xb40000768ff29dd0} hwInitialized=true
+11-03 00:45:27.795   799   799 I SurfaceFlinger: [NotificationShade$_1559#26113] attach to parent LayerHierarchy{RequestedLayerState{e133bf6 NotificationShade#82 parentId=81} 1 children}
+11-03 00:45:27.799 15035 15105 D ConnectivityManager: StackLog: [android.net.ConnectivityManager.unregisterNetworkCallback(ConnectivityManager.java:5470)] [androidx.work.impl.utils.NetworkApi21.unregisterNetworkCallbackCompat(NetworkApi21.kt:12)] [androidx.work.impl.constraints.trackers.NetworkStateTracker24.stopTracking(NetworkStateTracker.kt:18)] [androidx.work.impl.constraints.controllers.ConstraintController$track$1$1.invoke(ContraintControllers.kt:29)] [kotlinx.coroutines.channels.ProduceKt.awaitClose(Produce.kt:106)] [kotlinx.coroutines.channels.ProduceKt$awaitClose$1.invokeSuspend(Produce.kt:11)] [kotlin.coroutines.jvm.internal.BaseContinuationImpl.resumeWith(ContinuationImpl.kt:9)] [kotlinx.coroutines.DispatchedTask.run(DispatchedTask.kt:112)] [androidx.work.impl.utils.SerialExecutorImpl$Task.run(SerialExecutorImpl.java:3)] [java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)] [java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)] [java.lang.Thread.run(Thread.java:1012)]
+11-03 00:45:27.799  1559  1559 D MultiSIMPreferredSlotBar: setExpanded : true mShowing : false
+11-03 00:45:27.799  1559  1559 D SecSTQuickControlRequestReceiver: updateRemoteView newRemoteView = null, currentRemoteView = null, this = @c8fccf2
+11-03 00:45:27.800  1145  1373 D ConnectivityService:  Removing from current network [681 WIFI], leaving 168 requests.
+11-03 00:45:27.800  1559  1559 D QuickPanelLog: QSCI | setExpanded: expanded: true, getMinExpansionHeight(): 321, getMaxExpansionHeight(): 2205, mStackScrollerOverscrolling: false, mAnimatorExpand: false, mAnimating: false
+11-03 00:45:27.800  1559  1559 D QuickPanelLog:  - com.android.systemui.shade.QuickSettingsControllerImpl.setExpanded:193
+11-03 00:45:27.800  1559  1559 D QuickPanelLog:  - com.android.systemui.shade.QuickSettingsControllerImpl.setExpansionHeight:193
+11-03 00:45:27.800  1559  1559 D QuickPanelLog:  - com.android.systemui.shade.NotificationPanelViewController$ShadeLayoutChangeListener.onLayoutChange:255
+11-03 00:45:27.800  1559  1559 D QuickPanelLog:  - android.view.View.layout:26759
+11-03 00:45:27.800  1559  1559 D QuickPanelLog:  - android.view.ViewGroup.layout:6815
+11-03 00:45:27.800  1559  1559 D QuickPanelLog:  - android.widget.FrameLayout.layoutChildren:345
+11-03 00:45:27.800  1559  1559 D QuickPanelLog:  - android.widget.FrameLayout.onLayout:283
+11-03 00:45:27.800  1559  1559 D QuickPanelLog:  - android.view.View.layout:26738
+11-03 00:45:27.800  1559  1559 D QuickPanelLog:  - android.view.ViewGroup.layout:6815
+11-03 00:45:27.800  1559  1559 D QuickPanelLog:  - android.view.ViewRootImpl.performLayout:5900
+11-03 00:45:27.800  1559  1559 D KeyguardUpdateMonitor: setPanelExpandingStarted() mIsPanelExpandingStarted = false -> true
+11-03 00:45:27.800  1559  1559 D KeyguardFingerprint: shouldListenForFingerprint ( isFingerprintEnabled = false , mKeyguardIsVisible = false , mDeviceInteractive = true , mPrimaryBouncerIsOrWillBeShowing = false , mPrimaryBouncerFullyShown = false , mGoingToSleep = false , mSwitchingUser = false , mIsDreamingForBiometrics = false , mKeyguardUnlocking = false , mKeyguardGoingAway = true , mKeyguardShowing = false , mKeyguardOccluded = false , mSystemReady = true , mHasFocus = false
+11-03 00:45:27.800  1559  1559 D KeyguardFingerprint: updateFingerprintListeningState#mFingerprintRunningState=0 shouldListenForFingerprint=false isUdfpsEnrolled=false bioType : 1
+11-03 00:45:27.800  1559  1559 D ScrimController: setQsExpandedOnNightMode(false -> true)
+11-03 00:45:27.800  1559  1559 W View    : requestLayout() improperly called by com.android.systemui.qs.SecQSGradationDrawableView{a84c60c V.E...... ......ID 0,0-1080,332 #7f0a0978 app:id/qs_gradation_view} during layout: running second layout pass
+11-03 00:45:27.801  1559  1559 W View    : requestLayout() improperly called by android.widget.FrameLayout{8282b55 V.E...... ......ID 0,157-1080,2205 #7f0a0976 app:id/qs_frame} during layout: running second layout pass
+11-03 00:45:27.801  1559  1559 D VRI[NotificationShade]@b17c78b: reportNextDraw android.view.ViewRootImpl.performTraversals:5193 android.view.ViewRootImpl.doTraversal:3708 android.view.ViewRootImpl$TraversalRunnable.run:12542 android.view.Choreographer$CallbackRecord.run:1751 android.view.Choreographer$CallbackRecord.run:1760 
+11-03 00:45:27.802  1559  1559 D VRI[NotificationShade]@b17c78b: Setup new sync=wmsSync-VRI[NotificationShade]@b17c78b#34
+11-03 00:45:27.802  1559  1559 I VRI[NotificationShade]@b17c78b: Creating new active sync group VRI[NotificationShade]@b17c78b#35
+11-03 00:45:27.802  1559  1559 D VRI[NotificationShade]@b17c78b: Start draw after previous draw not visible
+11-03 00:45:27.802  1559  1559 D VRI[NotificationShade]@b17c78b: registerCallbacksForSync syncBuffer=false
+11-03 00:45:27.805  1559  2618 D VRI[NotificationShade]@b17c78b: Received frameDrawingCallback syncResult=0 frameNum=1.
+11-03 00:45:27.805  1559  2618 I VRI[NotificationShade]@b17c78b: mWNT: t=0xb40000764ffcea10 mBlastBufferQueue=0xb4000075ffeb4550 fn= 1 HdrRenderState mRenderHdrSdrRatio=1.0 caller= android.view.ViewRootImpl$11.onFrameDraw:15016 android.view.ThreadedRenderer$1.onFrameDraw:761 <bottom of call stack> 
+11-03 00:45:27.805  1559  2618 I VRI[NotificationShade]@b17c78b: Setting up sync and frameCommitCallback
+11-03 00:45:27.816  2389  2389 I HoneySpace.EdgePanel.EdgeVisibilityRepository: updateTrayVisible: State = 0x201 , visible = false , current containerState = 0 , specificMode = 0
+11-03 00:45:27.816  2389  2389 I HoneySpace.EdgePanel.DumpHelper: Tray State
+11-03 00:45:27.817  2389  2389 I HoneySpace.EdgePanel.EdgeContainerViewModel: containerState current 0 new 4
+11-03 00:45:27.817  2389  2389 I HoneySpace.EdgePanel.EdgePot: Container state 4
+11-03 00:45:27.818  1145  2207 V SystemKeyManager: requestSystemKeyEvent() is called keyCode=3 componentName=ComponentInfo{com.sec.android.app.launcher/com.samsung.app.honeyspace.edge.edgepanel.app.CocktailBarService} request=false
+11-03 00:45:27.819  1559  2027 I BLASTBufferQueue: [VRI[NotificationShade]@b17c78b#978](f:0,a:0,s:0) onFrameAvailable the first frame is available
+11-03 00:45:27.819  1145  2207 V SystemKeyManager: requestSystemKeyEvent() is called keyCode=187 componentName=ComponentInfo{com.sec.android.app.launcher/com.samsung.app.honeyspace.edge.edgepanel.app.CocktailBarService} request=false
+11-03 00:45:27.820  1559  2027 I VRI[NotificationShade]@b17c78b: Received frameCommittedCallback lastAttemptedDrawFrameNum=1 didProduceBuffer=true
+11-03 00:45:27.820  1559  1559 D VRI[NotificationShade]@b17c78b: reportDrawFinished seqId=50
+11-03 00:45:27.821   799   858 I SurfaceFlinger: [NotificationShade$_1559#26113] setTransactionState with the first frame. bufferData(ID: 6695854025649, frameNumber: 1)
+11-03 00:45:27.821  1145  3881 D WindowManager: finishDrawingWindow: Window{e133bf6 u0 NotificationShade} mDrawState=DRAW_PENDING seqId=50
+11-03 00:45:27.821  2389  2389 I HoneySpace.EdgePanel.CapturedBlur: updateBlurBackground: false false
+11-03 00:45:27.821  2389  2389 I HoneySpace.EdgePanel.EdgeWindowController: updateHideWindow
+11-03 00:45:27.821  1145  1168 V WindowManager: performShowLocked: mDrawState=HAS_DRAWN in Window{e133bf6 u0 NotificationShade}
+11-03 00:45:27.822  2389  2389 I HoneySpace.EdgePanel.EdgeWindowController: handleUpdateWindowParam
+11-03 00:45:27.822  1559  2000 D Tile.WifiTile: handleUpdateState isTransient=false transientEnabling =false cb.isTransient=false state.state = 2 mStateBeforeClick.value =false enabled =true
+11-03 00:45:27.822  1559  2000 D Tile.WifiTile: handleUpdateState isTransient=false transientEnabling =false cb.isTransient=false state.state = 2 mStateBeforeClick.value =false enabled =true
+11-03 00:45:27.822  1559  1559 D ShadeExpansionStateManager: onPanelExpansionChanged: ShadeExpansionChangeEvent(fraction=0.23155971, expanded=true, tracking=true)
+11-03 00:45:27.822  1559  1559 D SecQpBlurController: onPanelExpansionChanged mPanelExpandedFraction: 0.23155971
+11-03 00:45:27.822  1559  1559 D PanelSplitOpenAnimator: onPanelExpansionChanged : 0.23155971 state : 0
+11-03 00:45:27.822  2389  2389 I HoneySpace.EdgePanel.EdgeWindowController: updateTouchRect: dynamicInputRegion=120699533@LastEvent=t=1762110920160Rect(25, 0 - 67, 342),Rect=Rect(0, 0 - 0, 0)
+11-03 00:45:27.822  1559  2000 D SBluetoothTile:  handleUpdateState enabled = true connected = false connecting = false changedState =false bluetoothState = 12 enabledChanging = false state = QSTile$BooleanState[spec=Bluetooth,icon=ResourceIcon[resId=0x7f080e69],nextIcon=null,iconSupplier=null,label=Bluetooth,secondaryLabel=,contentDescription=Bluetooth,stateDescription=null,dualLabelContentDescription=null,expandedAccessibilityClassName=null,disabledByPolicy=false,dualTarget=true,isTransient=false,state=2,sideViewCustomDrawable=null,tileClassName=null,value=true,forceExpandIcon=false]
+11-03 00:45:27.823  1559  2000 D Tile.SoundModeTile: handleUpdateState: profile 2, muteAllSound false
+11-03 00:45:27.823  1145  1162 D TspStateManager: holeName: com.sec.android.app.launcher, direction: 0, startY: 0, endY: 0
+11-03 00:45:27.825  1559  2000 D SRotationLockTile:  mRotationLocked: false handleUpdateState: true orientation = true
+11-03 00:45:27.826  1559  1559 I HotspotTile: onDataSaverChanged: false
+11-03 00:45:27.826  1559  2000 D SRotationLockTile:  mRotationLocked: false handleUpdateState: true orientation = true
+11-03 00:45:27.826  1559  1559 D ZenModeController: Added callback class com.android.systemui.qs.tiles.DndTile$4
+11-03 00:45:27.827  1559  1559 D SBluetoothControllerImpl: handleMessage : 3
+11-03 00:45:27.827  1559  1559 D SBluetoothControllerImpl: handleMessage : 2
+11-03 00:45:27.827  1559  1559 D KeyguardUpdateMonitor: handleStatusBarState( prev:false-> next:true )
+11-03 00:45:27.827  1559  1559 D KeyguardFingerprint: shouldListenForFingerprint ( isFingerprintEnabled = false , mKeyguardIsVisible = false , mDeviceInteractive = true , mPrimaryBouncerIsOrWillBeShowing = false , mPrimaryBouncerFullyShown = false , mGoingToSleep = false , mSwitchingUser = false , mIsDreamingForBiometrics = false , mKeyguardUnlocking = false , mKeyguardGoingAway = true , mKeyguardShowing = false , mKeyguardOccluded = false , mSystemReady = true , mHasFocus = false
+11-03 00:45:27.827  1559  1559 D KeyguardFingerprint: updateFingerprintListeningState#mFingerprintRunningState=0 shouldListenForFingerprint=false isUdfpsEnrolled=false bioType : 1
+11-03 00:45:27.827  1145 11061 D SemInputDeviceManager: setProperty: (0) CMD,GRIP_DATA,0,0,0,0
+11-03 00:45:27.828  1559  1559 D KeyguardUpdateMonitor: isUserUnlocked userId:0, unlocked:true
+11-03 00:45:27.828  1559  1559 D KeyguardUpdateMonitor: isUserUnlocked userId:0, unlocked:true
+11-03 00:45:27.828  1559  1559 D KeyguardUpdateMonitor: isUserUnlocked userId:0, unlocked:true
+11-03 00:45:27.828  1559  1559 D KeyguardSecBottomAreaViewController: updateCameraVisibility isCameraDisabled:false visible:true
+11-03 00:45:27.828  1559  1559 D KeyguardSecBottomAreaViewBinder: mIndicationArea margin start : 73, end : 73, bottom : 345
+11-03 00:45:27.828  1145 11061 D TspStateManager: wrote command: cmd=0,0,0,0, type=3
+11-03 00:45:27.829  1145  1320 D SemInputDevice:TSP: SetPropertyTask: CMD,set_grip_data,0,0,0,0 [11-03 00:45:27.827]
+11-03 00:45:27.830  1559  1559 D ShadeExpansionStateManager: onPanelExpansionChanged: ShadeExpansionChangeEvent(fraction=0.26684213, expanded=true, tracking=true)
+11-03 00:45:27.830  1559  1559 D SecQpBlurController: onPanelExpansionChanged mPanelExpandedFraction: 0.26684213
+11-03 00:45:27.830  1559  1559 D PanelSplitOpenAnimator: onPanelExpansionChanged : 0.26684213 state : 0
+11-03 00:45:27.830  1559  2000 D SRotationLockTile:  mRotationLocked: false handleUpdateState: true orientation = true
+11-03 00:45:27.830  1559  1559 I BLASTBufferQueue_Java: update, w= 1080 h= 2340 mName = VRI[NotificationShade]@b17c78b mNativeObject= 0xb4000075ffeb4550 sc.mNativeObject= 0xb40000755fe954d0 format= -3 caller= android.view.ViewRootImpl.updateBlastSurfaceIfNeeded:3386 android.view.ViewRootImpl.relayoutWindow:11361 android.view.ViewRootImpl.performTraversals:4544 android.view.ViewRootImpl.doTraversal:3708 android.view.ViewRootImpl$TraversalRunnable.run:12542 android.view.Choreographer$CallbackRecord.run:1751 
+11-03 00:45:27.830  1145  1162 V WindowManager: Relayout Window{e133bf6 u0 NotificationShade}: viewVisibility=0 req=1080x2340 ty=2040 d0
+11-03 00:45:27.830  1559  1559 I VRI[NotificationShade]@b17c78b: Relayout returned: old=(0,0,1080,2340) new=(0,0,1080,2340) relayoutAsync=true req=(1080,2340)0 dur=0 res=0x0 s={true 0xb40000768ff29dd0} ch=false seqId=50
+11-03 00:45:27.831  1559  2000 D DeviceState: isESIM() :0 : false
+11-03 00:45:27.831  1559  2000 D NetworkController.MobileSignalController(1): isPowerOffServiceState,mCurrentState.getVoiceServiceState() = 0,mCurrentState.airplaneMode = false,mCurrentState.canCellularVoiceService() = false,mCurrentState.getMobileDataRegState() = false
+11-03 00:45:27.831  1559  2000 D Tile.AirplaneModeTile:  handleUpdateState mIsWiFiOnlyDevice false isNoSimState false isPowerOffServiceState false mSetting.getValue() 0 isSatelliteModeOn false isChinaDevice false
+11-03 00:45:27.831  1559  2000 D Tile.AirplaneModeTile:  handleUpdateState:  value = false, state = 1
+11-03 00:45:27.832  1559  1559 I VRI[NotificationShade]@b17c78b: registerCallbackForPendingTransactions
+11-03 00:45:27.832  1559  2619 I VRI[NotificationShade]@b17c78b: mWNT: t=0xb40000764fffcc90 mBlastBufferQueue=0xb4000075ffeb4550 fn= 3 HdrRenderState mRenderHdrSdrRatio=1.0 caller= android.view.ViewRootImpl$9.onFrameDraw:6276 android.view.ViewRootImpl$3.onFrameDraw:2440 android.view.ThreadedRenderer$1.onFrameDraw:761 
+11-03 00:45:27.832  1559  1559 I HotspotTile: onHotspotChanged: false
+11-03 00:45:27.833  1145  1162 D WindowManager: Changing focus from Window{2315c64 u0 com.linkedin.android/com.linkedin.android.authenticator.LaunchActivityDefault} to Window{e133bf6 u0 NotificationShade} displayId=0 Callers=com.android.server.wm.WindowManagerService.relayoutWindowInner:142 com.android.server.wm.WindowManagerService.relayoutWindow:6 com.android.server.wm.Session.relayout:27 com.android.server.wm.Session.relayoutAsync:26 
+11-03 00:45:27.833  1145  1162 I WindowManager: Cancelling animation restarting=true, leash=Surface(name=Surface(name=1e08ea6 StatusBar)/@0x3428d7e - animation-leash of insets_animation)/@0x60dbb2b
+11-03 00:45:27.833  1559  2000 D Tile.MobileDataTile: handleUpdateState : state true
+11-03 00:45:27.833  1145  1162 I WindowManager: Reparenting to original parent: Surface(name=WindowToken{7a9ff0b type=2000 android.os.BinderProxy@9603085})/@0x7e6d2df, destroy=false, syncState=0, syncCommitDepth=0, surface=Surface(name=1e08ea6 StatusBar)/@0x3428d7e
+11-03 00:45:27.833  1559  2000 I HotspotTile: handleUpdateState
+11-03 00:45:27.833  1145  1162 I WindowManager: Reparenting to leash, surface=Surface(name=1e08ea6 StatusBar)/@0x3428d7e, syncState=0, syncCommitDepth=0, leashParent=Surface(name=WindowToken{7a9ff0b type=2000 android.os.BinderProxy@9603085})/@0x7e6d2df
+11-03 00:45:27.833  1559  2000 I HotspotTile: handleUpdateState
+11-03 00:45:27.834   799   859 I SurfaceFlinger: id=26114 createSurf, flag=24000, Surface(name=1e08ea6 StatusBar)/@0x3428d7e - animation-leash of insets_animation#26114
+11-03 00:45:27.835  1145  2207 D SystemServerTiming: getUserSwitchability-0
+11-03 00:45:27.835  1145  2207 D SystemServerTiming: TM.isInCall
+11-03 00:45:27.835  1559  1559 D BiometricsRepositoryImpl: currentUser authFlags changed, new value: AuthenticationFlags(userId=0, flag=0)
+11-03 00:45:27.835  1145  2025 D SystemServerTiming: getUserSwitchability-0
+11-03 00:45:27.835  1145  2025 D SystemServerTiming: TM.isInCall
+11-03 00:45:27.835  1145  2207 I Telecom : SamsungTelecomServiceImpl : isInCall - callingPackage : android / callingUser : UserHandle{0} / hasCrossUserAccess : true
+11-03 00:45:27.835  1145  1162 D WindowManager: makeSurface duration=2 leash=Surface(name=Surface(name=1e08ea6 StatusBar)/@0x3428d7e - animation-leash of insets_animation)/@0x8de52d4
+11-03 00:45:27.835  1145  2025 I Telecom : SamsungTelecomServiceImpl : isInCall - callingPackage : android / callingUser : UserHandle{0} / hasCrossUserAccess : true
+11-03 00:45:27.835  1145  2207 V SystemServerTiming: TM.isInCall took to complete: 1ms
+11-03 00:45:27.835  1145  2207 D SystemServerTiming: hasUserRestriction-DISALLOW_USER_SWITCH
+11-03 00:45:27.835  1145  2207 V SystemServerTiming: hasUserRestriction-DISALLOW_USER_SWITCH took to complete: 0ms
+11-03 00:45:27.835  1145  2207 D SystemServerTiming: getInt-ALLOW_USER_SWITCHING_WHEN_SYSTEM_USER_LOCKED
+11-03 00:45:27.835  1559  1559 D BiometricsRepositoryImpl: currentUser authFlags changed, new value: AuthenticationFlags(userId=0, flag=0)
+11-03 00:45:27.835  1145  2207 V SystemServerTiming: getInt-ALLOW_USER_SWITCHING_WHEN_SYSTEM_USER_LOCKED took to complete: 0ms
+11-03 00:45:27.835  1145  2025 V SystemServerTiming: TM.isInCall took to complete: 1ms
+11-03 00:45:27.835  1145  2025 D SystemServerTiming: hasUserRestriction-DISALLOW_USER_SWITCH
+11-03 00:45:27.835  1145  2025 V SystemServerTiming: hasUserRestriction-DISALLOW_USER_SWITCH took to complete: 0ms
+11-03 00:45:27.835  1145  2025 D SystemServerTiming: getInt-ALLOW_USER_SWITCHING_WHEN_SYSTEM_USER_LOCKED
+11-03 00:45:27.835  1145  2025 V SystemServerTiming: getInt-ALLOW_USER_SWITCHING_WHEN_SYSTEM_USER_LOCKED took to complete: 0ms
+11-03 00:45:27.835  1145  2025 D SystemServerTiming: isUserUnlocked-USER_SYSTEM
+11-03 00:45:27.835  1145  2207 D SystemServerTiming: isUserUnlocked-USER_SYSTEM
+11-03 00:45:27.835  1145  2025 V SystemServerTiming: isUserUnlocked-USER_SYSTEM took to complete: 0ms
+11-03 00:45:27.835  1145  2025 V SystemServerTiming: getUserSwitchability-0 took to complete: 1ms
+11-03 00:45:27.836  1559  2000 D Tile.DndTile: handleUpdateState zen 0  state = QSTile$BooleanState[spec=Dnd,icon=ResourceIcon[resId=0x7f080e6e],nextIcon=null,iconSupplier=null,label=Do not disturb,secondaryLabel=null,contentDescription=null,stateDescription=null,dualLabelContentDescription=null,expandedAccessibilityClassName=null,disabledByPolicy=false,dualTarget=true,isTransient=false,state=1,sideViewCustomDrawable=null,tileClassName=null,value=false,forceExpandIcon=false]
+11-03 00:45:27.836  1559  2000 D Tile.SecDeviceControlsTile: handleUpdateState appName = SmartThings
+11-03 00:45:27.837  1559  2000 D SBluetoothTile:  handleUpdateState enabled = true connected = false connecting = false changedState =false bluetoothState = 12 enabledChanging = false state = QSTile$BooleanState[spec=Bluetooth,icon=ResourceIcon[resId=0x7f080e69],nextIcon=null,iconSupplier=null,label=Bluetooth,secondaryLabel=,contentDescription=Bluetooth,stateDescription=null,dualLabelContentDescription=null,expandedAccessibilityClassName=null,disabledByPolicy=false,dualTarget=true,isTransient=false,state=2,sideViewCustomDrawable=null,tileClassName=null,value=true,forceExpandIcon=false]
+11-03 00:45:27.837  1145  1162 D InsetsSourceProvider: updateControlForTarget: control=InsetsSourceControl: {5efe0000 mType=statusBars initiallyVisible mSurfacePosition=Point(0, 0) mInsetsHint=Insets{left=0, top=89, right=0, bottom=0}}, target=Window{e133bf6 u0 NotificationShade}, from=com.android.server.wm.InsetsStateController.onControlTargetChanged:81 com.android.server.wm.InsetsPolicy.updateBarControlTarget:163 com.android.server.wm.DisplayPolicy.updateSystemBarAttributes:281 com.android.server.wm.WindowManagerService.updateFocusedWindowLocked:375 com.android.server.wm.WindowManagerService.relayoutWindowInner:142 
+11-03 00:45:27.837  1559  2000 I HotspotTile: handleUpdateState
+11-03 00:45:27.837   799   799 I SurfaceFlinger: Layer [NotificationShade$_1559#26113] hidden!! flag(0)
+11-03 00:45:27.837   799   799 I SurfaceFlinger: [Surface(name=1e08ea6 StatusBar)/@0x3428d7e - animation-leash of insets_animation#26114] attach to parent LayerHierarchy{RequestedLayerState{WindowToken{7a9ff0b type=2000 android.os.BinderProxy@9603085}#83 parentId=19} 2 children}
+11-03 00:45:27.838  1559  1559 D ShadeExpansionStateManager: onPanelExpansionChanged: ShadeExpansionChangeEvent(fraction=0.30490956, expanded=true, tracking=true)
+11-03 00:45:27.838  1559  1559 D SecQpBlurController: onPanelExpansionChanged mPanelExpandedFraction: 0.30490956
+11-03 00:45:27.838  1145  1162 D InsetsSourceProvider: updateFakeControlTarget: fakeControl=InsetsSourceControl: {5efe0000 mType=statusBars mSurfacePosition=Point(0, 0) mInsetsHint=Insets{left=0, top=0, right=0, bottom=0}}, fakeTarget=Window{2315c64 u0 com.linkedin.android/com.linkedin.android.authenticator.LaunchActivityDefault}
+11-03 00:45:27.838  1559  1559 D PanelSplitOpenAnimator: onPanelExpansionChanged : 0.30490956 state : 0
+11-03 00:45:27.838  1145  2207 V SystemServerTiming: isUserUnlocked-USER_SYSTEM took to complete: 0ms
+11-03 00:45:27.838  1145  2207 V SystemServerTiming: getUserSwitchability-0 took to complete: 3ms
+11-03 00:45:27.838  1145  1162 I WindowManager: Cancelling animation restarting=true, leash=Surface(name=Surface(name=6953761 NavigationBar0)/@0x8f36fa8 - animation-leash of insets_animation)/@0x94bb921
+11-03 00:45:27.838  1145  1162 I WindowManager: Reparenting to original parent: Surface(name=WindowToken{2458ac8 type=2019 android.os.BinderProxy@f4aa4ba})/@0xf9beac1, destroy=false, syncState=0, syncCommitDepth=0, surface=Surface(name=6953761 NavigationBar0)/@0x8f36fa8
+11-03 00:45:27.839  1145  1162 I WindowManager: Reparenting to leash, surface=Surface(name=6953761 NavigationBar0)/@0x8f36fa8, syncState=0, syncCommitDepth=0, leashParent=Surface(name=WindowToken{2458ac8 type=2019 android.os.BinderProxy@f4aa4ba})/@0xf9beac1
+11-03 00:45:27.839   799   859 I SurfaceFlinger: id=26115 createSurf, flag=24000, Surface(name=6953761 NavigationBar0)/@0x8f36fa8 - animation-leash of insets_animation#26115
+11-03 00:45:27.840  1145  1162 D WindowManager: makeSurface duration=1 leash=Surface(name=Surface(name=6953761 NavigationBar0)/@0x8f36fa8 - animation-leash of insets_animation)/@0x7079772
+11-03 00:45:27.841  1145  1162 D InsetsSourceProvider: updateControlForTarget: control=InsetsSourceControl: {2d420001 mType=navigationBars initiallyVisible mSurfacePosition=Point(0, 2205) mInsetsHint=Insets{left=0, top=0, right=0, bottom=135}}, target=Window{e133bf6 u0 NotificationShade}, from=com.android.server.wm.InsetsStateController.onControlTargetChanged:81 com.android.server.wm.InsetsPolicy.updateBarControlTarget:176 com.android.server.wm.DisplayPolicy.updateSystemBarAttributes:281 com.android.server.wm.WindowManagerService.updateFocusedWindowLocked:375 com.android.server.wm.WindowManagerService.relayoutWindowInner:142 
+11-03 00:45:27.841  1145  1162 D InsetsSourceProvider: updateFakeControlTarget: fakeControl=InsetsSourceControl: {2d420001 mType=navigationBars mSurfacePosition=Point(0, 0) mInsetsHint=Insets{left=0, top=0, right=0, bottom=0}}, fakeTarget=Window{2315c64 u0 com.linkedin.android/com.linkedin.android.authenticator.LaunchActivityDefault}
+11-03 00:45:27.842  1145  1162 D WindowManager: updateSystemBarAttributes: displayId=0, focusedCanBeNavColorWin=false, win=Window{e133bf6 u0 NotificationShade}, navColorWin=Window{2315c64 u0 com.linkedin.android/com.linkedin.android.authenticator.LaunchActivityDefault}, caller=com.android.server.wm.WindowManagerService.updateFocusedWindowLocked:375 com.android.server.wm.WindowManagerService.relayoutWindowInner:142 com.android.server.wm.WindowManagerService.relayoutWindow:6 
+11-03 00:45:27.843   799   799 D SurfaceFlinger: Display 4633128672291735932 HWC layers:
+11-03 00:45:27.843   799   799 D SurfaceFlinger:        DEVICE |   0xb4000077168699d0 | 0001 | RGBA_8888    |    0.0    0.0 1080.0 2340.0 |    0    0 1080 2340 | com.linkedin.android/com.linkedin.an[...]r.LaunchActivityDefault$_15035#26110 (330)
+11-03 00:45:27.843   799   799 D SurfaceFlinger:        DEVICE |   0xb40000771685d950 | 0001 | RGBA_8888    |    0.0    0.0 1080.0   89.0 |    0    0 1080   89 | StatusBar$_1559#90 (33995)
+11-03 00:45:27.843   799   799 D SurfaceFlinger:        DEVICE |   0xb40000771681f910 | 0001 | RGBA_8888    |    0.0    0.0 1080.0 2340.0 |    0    0 1080 2340 | NotificationShade$_1559#26113 (2)
+11-03 00:45:27.843   799   799 D SurfaceFlinger:        DEVICE |   0xb400007716877810 | 0001 | RGBA_8888    |    0.0    0.0   67.0  342.0 | 1013  438 1080  780 | com.sec.android.app.launcher/com.sam[...]l.app.CocktailBarService$_2389#26101 (1)
+11-03 00:45:27.843   799   799 D SurfaceFlinger:        DEVICE |   0xb400007716832610 | 0001 | RGBA_8888    |    0.0    0.0 1080.0  135.0 |    0 2205 1080 2340 | NavigationBar0$_1559#85 (37063)
+11-03 00:45:27.843   799   799 D SurfaceFlinger: 
+11-03 00:45:27.846  1145  1162 D WindowManager: updateSystemBarAttributes, bhv=2, apr=0, statusBarAprRegions=[AppearanceRegion{LIGHT_STATUS_BARS bounds=[0,0][1080,2340]}], requestedVisibilities=-9
+11-03 00:45:27.846  1145  1162 V SystemKeyManager: updateFocusedWindow() is called, NotificationShade
+11-03 00:45:27.847  1559  1559 D ShadeExpansionStateManager: onPanelExpansionChanged: ShadeExpansionChangeEvent(fraction=0.34881198, expanded=true, tracking=true)
+11-03 00:45:27.847  1559  1559 D SecQpBlurController: onPanelExpansionChanged mPanelExpandedFraction: 0.34881198
+11-03 00:45:27.848  1559  1559 D PanelSplitOpenAnimator: onPanelExpansionChanged : 0.34881198 state : 0
+11-03 00:45:27.850  1559  1559 D NavigationBar: onSystemBarAttributesChanged() -  displayId:0, appearance:0, packageName: com.android.systemui, navbarColorManagedByIme:false
+11-03 00:45:27.850  1559  1559 D SysUiState: SysUiState changed: old=0x50020000 new=0x50000000
+11-03 00:45:27.851  1145  3881 V WindowManager: Relayout Window{6cf9c6a u0 com.sec.android.app.launcher/com.samsung.app.honeyspace.edge.edgepanel.app.CocktailBarService}: viewVisibility=8 req=0x0 ty=2226 d0
+11-03 00:45:27.851  1145  3881 E WindowManager: win=Window{6cf9c6a u0 com.sec.android.app.launcher/com.samsung.app.honeyspace.edge.edgepanel.app.CocktailBarService} destroySurfaces: appStopped=true cleanupOnResume=false win.mWindowRemovalAllowed=false win.mRemoveOnExit=false win.mViewVisibility=8 caller=com.android.server.wm.WindowManagerService.tryStartExitingAnimation:147 com.android.server.wm.WindowManagerService.relayoutWindowInner:112 com.android.server.wm.WindowManagerService.relayoutWindow:6 com.android.server.wm.Session.relayout:27 android.view.IWindowSession$Stub.onTransact:861 com.android.server.wm.Session.onTransact:1 android.os.Binder.execTransactInternal:1536 
+11-03 00:45:27.851  1145  3881 I WindowManager: Destroying surface Surface(name=com.sec.android.app.launcher/com.samsung.app.honeyspace.edge.edgepanel.app.CocktailBarService$_2389)/@0x28c67c3 called by com.android.server.wm.WindowStateAnimator.destroySurface:11 com.android.server.wm.WindowStateAnimator.destroySurfaceLocked:54 com.android.server.wm.WindowState.destroySurfaceUnchecked:5 com.android.server.wm.WindowState.destroySurface:126 com.android.server.wm.WindowManagerService.tryStartExitingAnimation:147 com.android.server.wm.WindowManagerService.relayoutWindowInner:112 com.android.server.wm.WindowManagerService.relayoutWindow:6 com.android.server.wm.Session.relayout:27 
+11-03 00:45:27.852  2389  6723 I HoneySpace.SystemUiRepository: systemUiFlags: awake|notif_visible
+11-03 00:45:27.853  1145  3881 V WindowManager: Relayout hash=6cf9c6a, pid=2389, syncId=-1: mAttrs={(0,438)(0x0) gr=TOP RIGHT CENTER sim={adjust=nothing forwardNavigation} layoutInDisplayCutoutMode=shortEdges ty=2226 fmt=TRANSPARENT
+11-03 00:45:27.853  1145  3881 V WindowManager:   fl=81800108
+11-03 00:45:27.853  1145  3881 V WindowManager:   pfl=10000070
+11-03 00:45:27.853  1145  3881 V WindowManager:   apr=10
+11-03 00:45:27.853  1145  3881 V WindowManager:   bhv=1
+11-03 00:45:27.853  1145  3881 V WindowManager:   frameRateBoostOnTouch=true
+11-03 00:45:27.853  1145  3881 V WindowManager:   dvrrWindowFrameRateHint=true
+11-03 00:45:27.853  1145  3881 V WindowManager:  dimAmount=0.0 dimDuration=0 naviIconColor=0
+11-03 00:45:27.853  1145  3881 V WindowManager:   sfl=20000}
+11-03 00:45:27.853  1145  1162 V WindowManager: Relayout hash=e133bf6, pid=0, syncId=-1: mAttrs={(0,0)(fillxfill) gr=TOP CENTER_VERTICAL sim={adjust=pan} layoutInDisplayCutoutMode=always ty=NOTIFICATION_SHADE fmt=TRANSLUCENT
+11-03 00:45:27.853  1145  1162 V WindowManager:   fl=81860040
+11-03 00:45:27.853  1145  1162 V WindowManager:   pfl=10000200
+11-03 00:45:27.853  1145  1162 V WindowManager:   bhv=2
+11-03 00:45:27.853  1145  1162 V WindowManager:   frameRateBoostOnTouch=true
+11-03 00:45:27.853  1145  1162 V WindowManager:   dvrrWindowFrameRateHint=true naviIconColor=0
+11-03 00:45:27.853  1145  1162 V WindowManager:   sfl=60000}
+11-03 00:45:27.854   799   799 I SurfaceFlinger: [LayerHierarchy{RequestedLayerState{6953761 NavigationBar0#80 parentId=26115} 1 children}] reparent to LayerHierarchy{RequestedLayerState{Surface(name=6953761 NavigationBar0)/@0x8f36fa8 - animation-leash of insets_animation#26115 parentId=79} 1 children}
+11-03 00:45:27.854   799   799 I SurfaceFlinger: [LayerHierarchy{RequestedLayerState{1e08ea6 StatusBar#84 parentId=26114} 1 children}] reparent to LayerHierarchy{RequestedLayerState{Surface(name=1e08ea6 StatusBar)/@0x3428d7e - animation-leash of insets_animation#26114 parentId=83} 1 children}
+11-03 00:45:27.854   799   799 I SurfaceFlinger: [LayerHierarchy{RequestedLayerState{Surface(name=6953761 NavigationBar0)/@0x8f36fa8 - animation-leash of insets_animation#26106} no children}] reparent to OffscreenRoot
+11-03 00:45:27.854   799   799 I SurfaceFlinger: [LayerHierarchy{RequestedLayerState{Surface(name=6953761 NavigationBar0)/@0x8f36fa8 - animation-leash of insets_animation#26106} no children}] RelativeParent to null
+11-03 00:45:27.854   799   799 I SurfaceFlinger: [LayerHierarchy{RequestedLayerState{Surface(name=1e08ea6 StatusBar)/@0x3428d7e - animation-leash of insets_animation#26105} no children}] reparent to OffscreenRoot
+11-03 00:45:27.854   799   799 I SurfaceFlinger: [LayerHierarchy{RequestedLayerState{Surface(name=1e08ea6 StatusBar)/@0x3428d7e - animation-leash of insets_animation#26105} no children}] RelativeParent to null
+11-03 00:45:27.854   799   799 I SurfaceFlinger: [LayerHierarchy{RequestedLayerState{com.sec.android.app.launcher/com.samsung.app.honeyspace.edge.edgepanel.app.CocktailBarService$_2389#26101} no children}] reparent to OffscreenRoot
+11-03 00:45:27.854   799   799 I SurfaceFlinger: [LayerHierarchy{RequestedLayerState{com.sec.android.app.launcher/com.samsung.app.honeyspace.edge.edgepanel.app.CocktailBarService$_2389#26101} no children}] RelativeParent to null
+11-03 00:45:27.854   799   799 I SurfaceFlinger: [Surface(name=6953761 NavigationBar0)/@0x8f36fa8 - animation-leash of insets_animation#26115] attach to parent LayerHierarchy{RequestedLayerState{WindowToken{2458ac8 type=2019 android.os.BinderProxy@f4aa4ba}#79 parentId=31} 1 children}
+11-03 00:45:27.854   799   799 I SurfaceFlinger: id=26106 Removed Surface(name=6953761 NavigationBar0)/@0x8f36fa8 - animation-leash of insets_animation#26106 (190)
+11-03 00:45:27.854   799   799 I SurfaceFlinger: id=26105 Removed Surface(name=1e08ea6 StatusBar)/@0x3428d7e - animation-leash of insets_animation#26105 (190)
+11-03 00:45:27.855  1559  1559 D ShadeExpansionStateManager: onPanelExpansionChanged: ShadeExpansionChangeEvent(fraction=0.38501292, expanded=true, tracking=true)
+11-03 00:45:27.855  1559  1559 D SecQpBlurController: onPanelExpansionChanged mPanelExpandedFraction: 0.38501292
+11-03 00:45:27.855  1559  1559 D PanelSplitOpenAnimator: onPanelExpansionChanged : 0.38501292 state : 0
+11-03 00:45:27.856   799   799 D SurfaceFlinger: Display 4633128672291735932 HWC layers:
+11-03 00:45:27.856   799   799 D SurfaceFlinger:        DEVICE |   0xb4000077168699d0 | 0001 | RGBA_8888    |    0.0    0.0 1080.0 2340.0 |    0    0 1080 2340 | com.linkedin.android/com.linkedin.an[...]r.LaunchActivityDefault$_15035#26110 (330)
+11-03 00:45:27.856   799   799 D SurfaceFlinger:        DEVICE |   0xb40000771685d950 | 0001 | RGBA_8888    |    0.0    0.0 1080.0   89.0 |    0    0 1080   89 | StatusBar$_1559#90 (33995)
+11-03 00:45:27.856   799   799 D SurfaceFlinger:        DEVICE |   0xb400007716807f10 | 0001 | RGBA_8888    |    0.0    0.0 1080.0 2340.0 |    0    0 1080 2340 | NotificationShade$_1559#26113 (3)
+11-03 00:45:27.856   799   799 D SurfaceFlinger:        DEVICE |   0xb400007716832610 | 0001 | RGBA_8888    |    0.0    0.0 1080.0  135.0 |    0 2205 1080 2340 | NavigationBar0$_1559#85 (37063)
+11-03 00:45:27.856   799   799 D SurfaceFlinger: 
+11-03 00:45:27.856  2389  2389 I VRI[CocktailBarService]@c07f709: Relayout returned: old=(1013,438,1080,780) new=(1013,438,1080,780) relayoutAsync=false req=(0,0)8 dur=21 res=0x2 s={false 0x0} ch=true seqId=0
+11-03 00:45:27.856   799   936 D SurfaceFlinger: [input] setFocusedWindow: e133bf6 NotificationShade
+11-03 00:45:27.856  1145  3881 D InputDispatcher: Once focus requested (0): e133bf6 NotificationShade
+11-03 00:45:27.856  1559  1559 I InsetsSourceConsumer: applyRequestedVisibilityToControl: visible=true, type=statusBars, host=NotificationShade
+11-03 00:45:27.857  1145  3881 D InputDispatcher: Focus request (0): e133bf6 NotificationShade but waiting because NOT_FOCUSABLE
+11-03 00:45:27.857  1145  3881 D InputDispatcher: Focus left window (0): 2315c64 com.linkedin.android/com.linkedin.android.authenticator.LaunchActivityDefault
+11-03 00:45:27.857  1559  1559 I InsetsSourceConsumer: applyRequestedVisibilityToControl: visible=true, type=navigationBars, host=NotificationShade
+11-03 00:45:27.857  1145  1162 D InputDispatcher: Focus entered window (0): e133bf6 NotificationShade
+11-03 00:45:27.858 15035 15035 I ImeFocusController: onPreWindowFocus: skipped hasWindowFocus=false mHasImeFocus=true
+11-03 00:45:27.859 15035 15035 I ImeFocusController: onPostWindowFocus: skipped hasWindowFocus=false mHasImeFocus=true
+11-03 00:45:27.859  2389  2532 I HoneySpace.TaskbarEventTracker: invokeEvent() called with: event = SystemUiStateChanged(stateFlags=1342177280)
+11-03 00:45:27.861   758   758 I sysinput:Touch: writeInformation:249, OK
+11-03 00:45:27.862   799   799 I SurfaceFlinger: destroyed Surface(name=6953761 NavigationBar0)/@0x8f36fa8 - animation-leash of insets_animation#26106
+11-03 00:45:27.862   799   799 I SurfaceFlinger: destroyed Surface(name=1e08ea6 StatusBar)/@0x3428d7e - animation-leash of insets_animation#26105
+11-03 00:45:27.863  1559  1559 D ShadeExpansionStateManager: onPanelExpansionChanged: ShadeExpansionChangeEvent(fraction=0.44350407, expanded=true, tracking=true)
+11-03 00:45:27.863  1145  1320 D SysinputHAL_V1_3(V1_2): runTspCmdNoRead(TSP(1)): set_grip_data,0,0,0,0 ret=0
+11-03 00:45:27.863  1559  1559 D SecQpBlurController: onPanelExpansionChanged mPanelExpandedFraction: 0.44350407
+11-03 00:45:27.863  1559  1559 D PanelSplitOpenAnimator: onPanelExpansionChanged : 0.44350407 state : 0
+11-03 00:45:27.866   799   799 I Layer   : id=26105 Destroyed Surface(name=1e08ea6 StatusBar)/@0x3428d7e - animation-leash of insets_animation#26105
+11-03 00:45:27.866   799   799 I Layer   : id=26106 Destroyed Surface(name=6953761 NavigationBar0)/@0x8f36fa8 - animation-leash of insets_animation#26106
+11-03 00:45:27.866   799   799 I SurfaceFlinger: id=26101 Removed com.sec.android.app.launcher/com.samsung.app.honeyspace.edge.edgepanel.app.CocktailBarService$_2389#26101 (188)
+11-03 00:45:27.866  1559  1559 D VRI[NotificationShade]@b17c78b: mThreadedRenderer.initializeIfNeeded()#2 mSurface={isValid=true 0xb40000768ff29dd0}
+11-03 00:45:27.866  1559  1559 I ImeFocusController: onPreWindowFocus: skipped hasWindowFocus=true mHasImeFocus=false
+11-03 00:45:27.866  1559  1559 D KeyguardUpdateMonitor: setFocusForBiometrics : false -> true, Focus window : 0 -> 1
+11-03 00:45:27.866  1559  1559 I DymLock|LockScreenStoriesContainer: onWindowFocusChanged true
+11-03 00:45:27.866  1559  1559 I DymLock|BaseLockContainer: onWindowFocusChanged true
+11-03 00:45:27.868  1559  1559 D KeyguardUpdateMonitor: setFocusForBiometrics : true -> true, Focus window : 1 -> 2
+11-03 00:45:27.868  1559  1559 I ImeFocusController: onPostWindowFocus: skipped hasWindowFocus=true mHasImeFocus=false
+11-03 00:45:27.870   799   799 I SurfaceFlinger: destroyed com.sec.android.app.launcher/com.samsung.app.honeyspace.edge.edgepanel.app.CocktailBarService$_2389#26101
+11-03 00:45:27.871   799   799 I Layer   : id=26101 Destroyed com.sec.android.app.launcher/com.samsung.app.honeyspace.edge.edgepanel.app.CocktailBarService$_2389#26101
+11-03 00:45:27.871  1559  1559 D ShadeExpansionStateManager: onPanelExpansionChanged: ShadeExpansionChangeEvent(fraction=0.49490017, expanded=true, tracking=true)
+11-03 00:45:27.871  1559  1559 D SecQpBlurController: onPanelExpansionChanged mPanelExpandedFraction: 0.49490017
+11-03 00:45:27.871  1559  1559 D PanelSplitOpenAnimator: onPanelExpansionChanged : 0.49490017 state : 0
+11-03 00:45:27.879  1559  1559 D ShadeExpansionStateManager: onPanelExpansionChanged: ShadeExpansionChangeEvent(fraction=0.54836637, expanded=true, tracking=true)
+11-03 00:45:27.879  1559  1559 D SecQpBlurController: onPanelExpansionChanged mPanelExpandedFraction: 0.54836637
+11-03 00:45:27.880  1559  1559 D PanelSplitOpenAnimator: onPanelExpansionChanged : 0.54836637 state : 0
+11-03 00:45:27.894  1559  1559 D ShadeExpansionStateManager: onPanelExpansionChanged: ShadeExpansionChangeEvent(fraction=0.6032818, expanded=true, tracking=true)
+11-03 00:45:27.894  1559  1559 D SecQpBlurController: onPanelExpansionChanged mPanelExpandedFraction: 0.6032818
+11-03 00:45:27.894  1559  1559 D PanelSplitOpenAnimator: onPanelExpansionChanged : 0.6032818 state : 0
+11-03 00:45:27.900  1559  1559 D ShadeExpansionStateManager: onPanelExpansionChanged: ShadeExpansionChangeEvent(fraction=0.65908885, expanded=true, tracking=true)
+11-03 00:45:27.900  1559  1559 D SecQpBlurController: onPanelExpansionChanged mPanelExpandedFraction: 0.65908885
+11-03 00:45:27.900  1559  1559 D PanelSplitOpenAnimator: onPanelExpansionChanged : 0.65908885 state : 0
+11-03 00:45:27.901  1145  1300 D InputReader: Btn_touch(3): value=0 when=363541.563880
+11-03 00:45:27.901  1145  1300 I InputReader: Touch event's action is 0x1 (id=6, t=0) [pCnt=1, s=] when=363541.563880
+11-03 00:45:27.902  1145  1299 I InputDispatcher: Delivering touch to (1559): action: 0x1, f=0x0, d=0, '1e08ea6', t=1 
+11-03 00:45:27.903  1145  1145 I SemDvfsHyPerManager: acquire hyper - GESTURE_DETECTED_HRR/1145@29, type = -999
+11-03 00:45:27.903  1145  1145 I SemDvfsHyPerManager: acquire hyper - GESTURE_DETECTED_HRR/1145@29, type = -999
+11-03 00:45:27.904  1145  1145 I SemDvfsHyPerManager: acquire hyper - SMOOTH_SCROLL/1145@26, type = -999
+11-03 00:45:27.904   747   816 I HYPER-HAL: [RequestManager.cpp]acquire(): Acquired ID : 689754  [1145 / 29]    HINT : GESTURE_DETECTED_HRR    list : [TIMEOUT / 2011] 
+11-03 00:45:27.905   747   816 I HYPER-HAL: [RequestManager.cpp]acquire(): Acquired ID : 689754  [1145 / 29]    HINT : GESTURE_DETECTED_HRR    list : [TIMEOUT / 2011] 
+11-03 00:45:27.907 15035 15038 I inkedin.android: JIT allocated 753KB for compiled code of com.linkedin.android.pegasus.dash.gen.voyager.dash.identity.profile.Profile com.linkedin.android.pegasus.dash.gen.voyager.dash.identity.profile.ProfileBuilder.build(com.linkedin.data.lite.DataReader)
+11-03 00:45:27.908 15035 15038 I inkedin.android: Compiler allocated 43MB to compile com.linkedin.android.pegasus.dash.gen.voyager.dash.identity.profile.Profile com.linkedin.android.pegasus.dash.gen.voyager.dash.identity.profile.ProfileBuilder.build(com.linkedin.data.lite.DataReader)
+11-03 00:45:27.908  1145  1281 I UMR     : E|Compact d_rss=-25024KB
+11-03 00:45:27.909  1559  1559 D ShadeExpansionStateManager: onPanelExpansionChanged: ShadeExpansionChangeEvent(fraction=0.67614126, expanded=true, tracking=true)
+11-03 00:45:27.909  1559  1559 D SecQpBlurController: onPanelExpansionChanged mPanelExpandedFraction: 0.67614126
+11-03 00:45:27.909  1559  1559 D PanelSplitOpenAnimator: onPanelExpansionChanged : 0.67614126 state : 0
+11-03 00:45:27.910  1559  1559 I VRI[StatusBar]@755065f: ViewPostIme pointer 1
+11-03 00:45:27.910  1559  1559 D QuickPanelLog: SBWV | dispatchTouchEvent | MotionEvent { action=ACTION_UP, actionButton=0, id[0]=0, x[0]=707.0, y[0]=828.0, toolType[0]=TOOL_TYPE_FINGER, buttonState=0, classification=NONE, metaState=0, flags=0x0, edgeFlags=0x0, pointerCount=1, historySize=0, eventTime=363541563, downTime=363541294, deviceId=6, source=0x1002, displayId=0, eventId=737630231 } |  | SHADE
+11-03 00:45:27.910  1559  1559 D QuickPanelLog: PSBV | onTouchEvent | ACTION_UP |  | SHADE
+11-03 00:45:27.910  1559  1559 D QuickPanelLog: PSBVC | onTouchEvent | ACTION_UP |  | SHADE
+11-03 00:45:27.910  1559  1559 D QuickPanelLog: NPVC | onTouchEvent | ACTION_UP |  | SHADE
+11-03 00:45:27.910  1559  1559 D NotificationPanelView: setOnStatusBarDownEvent null ? true
+11-03 00:45:27.910  1559  1559 D QuickPanelLog: QSCI | handleTouch | ACTION_UP | isFullyCollapsed: false, isShadeOrQsHeightAnimationRunning: false | SHADE
+11-03 00:45:27.910  1559  1559 D SecPanelSplitHelper: onIntercept: ACTION_UP: FINAL: return false
+11-03 00:45:27.910  1559  1559 D QuickPanelLog: NPVC | handleTouch | ACTION_UP |  | SHADE
+11-03 00:45:27.910  1559  1559 D QuickPanelLog: NPVC | flingToHeight: vel: 8615.521, expand: true, target: 1161.0, collapseSpeedUpFactor: 1.0, expandBecauseOfFalsing: false, mExpandedHeight: 785.0, mOverExpansion: 0.0, mIsFling: false
+11-03 00:45:27.910  1559  1559 D QuickPanelLog:  - com.android.systemui.shade.NotificationPanelViewController.flingToHeight:106
+11-03 00:45:27.910  1559  1559 D QuickPanelLog:  - com.android.systemui.shade.NotificationPanelViewController.fling:19
+11-03 00:45:27.910  1559  1559 D QuickPanelLog:  - com.android.systemui.shade.NotificationPanelViewController.-$$Nest$mendMotionEvent:490
+11-03 00:45:27.910  1559  1559 D QuickPanelLog:  - com.android.systemui.shade.NotificationPanelViewController$TouchHandler.handleTouch$1:742
+11-03 00:45:27.910  1559  1559 D QuickPanelLog:  - com.android.systemui.shade.NotificationPanelViewController$TouchHandler.onTouchEvent:2253
+11-03 00:45:27.910  1559  1559 D QuickPanelLog:  - com.android.systemui.shade.NotificationPanelViewController.handleExternalTouch:7
+11-03 00:45:27.910  1559  1559 D QuickPanelLog:  - com.android.systemui.statusbar.phone.PhoneStatusBarViewController$PhoneStatusBarViewTouchHandler.onTouchEvent:124
+11-03 00:45:27.910  1559  1559 D QuickPanelLog:  - com.android.systemui.statusbar.phone.PhoneStatusBarView.onTouchEvent:59
+11-03 00:45:27.910  1559  1559 D QuickPanelLog:  - android.view.View.performOnTouchCallback:17047
+11-03 00:45:27.910  1559  1559 D QuickPanelLog:  - android.view.View.dispatchTouchEvent:17004
+11-03 00:45:27.910  1559  1559 D HeadsUpTouchHelper: unpinAll because of notifyFling expand
+11-03 00:45:27.911  1559  1559 D PanelSplitOpenAnimator: onPanelExpansionChanged : 0.67614126 state : 0
+11-03 00:45:27.911  1559  1559 D NotificationPanelView: setMotionAborted
+11-03 00:45:27.911  1559  1559 D QuickPanelLog: NPVC | onTrackingStopped: expand: true, isTracking(): true -> false
+11-03 00:45:27.911  1559  1559 D QuickPanelLog:  - com.android.systemui.shade.NotificationPanelViewController.onTrackingStopped:47
+11-03 00:45:27.911  1559  1559 D QuickPanelLog:  - com.android.systemui.shade.NotificationPanelViewController.-$$Nest$mendMotionEvent:493
+11-03 00:45:27.911  1559  1559 D QuickPanelLog:  - com.android.systemui.shade.NotificationPanelViewController$TouchHandler.handleTouch$1:742
+11-03 00:45:27.911  1559  1559 D QuickPanelLog:  - com.android.systemui.shade.NotificationPanelViewController$TouchHandler.onTouchEvent:2253
+11-03 00:45:27.911  1559  1559 D QuickPanelLog:  - com.android.systemui.shade.NotificationPanelViewController.handleExternalTouch:7
+11-03 00:45:27.911  1559  1559 D QuickPanelLog:  - com.android.systemui.statusbar.phone.PhoneStatusBarViewController$PhoneStatusBarViewTouchHandler.onTouchEvent:124
+11-03 00:45:27.911  1559  1559 D QuickPanelLog:  - com.android.systemui.statusbar.phone.PhoneStatusBarView.onTouchEvent:59
+11-03 00:45:27.911  1559  1559 D QuickPanelLog:  - android.view.View.performOnTouchCallback:17047
+11-03 00:45:27.911  1559  1559 D QuickPanelLog:  - android.view.View.dispatchTouchEvent:17004
+11-03 00:45:27.911  1559  1559 D QuickPanelLog:  - android.view.ViewGroup.dispatchTransformedTouchEvent:3347
+11-03 00:45:27.911  1559  1559 D KeyguardVisible: go panelState: OPENING -> OPENING tracking=false, expanded=true, fraction=0.67614126
+11-03 00:45:27.911  1559  1559 D PanelSplitOpenAnimator: onPanelExpansionChanged : 0.67614126 state : 0
+11-03 00:45:27.911  1559  1559 D QuickPanelLog: NPVC | handleTouch | ACTION_UP | FINAL: !mGestureWaitForTouchSlop: true || isTracking(): false | SHADE
+11-03 00:45:27.911  1559  1559 D QuickPanelLog: NPVC | onTouchEvent | ACTION_UP | FINAL: !mDozing: true || handled: true | SHADE
+11-03 00:45:27.913  1559  1559 D PanelSplitOpenAnimator: onPanelExpansionChanged : 0.67614126 state : 0
+11-03 00:45:27.921  1559  1559 D PanelSplitOpenAnimator: setOverScrollAmount : 2.0
+11-03 00:45:27.921  1559  1559 D ShadeExpansionStateManager: onPanelExpansionChanged: ShadeExpansionChangeEvent(fraction=0.7214004, expanded=true, tracking=false)
+11-03 00:45:27.921  1559  1559 D SecQpBlurController: onPanelExpansionChanged mPanelExpandedFraction: 0.7214004
+11-03 00:45:27.921  1559  1559 D PanelSplitOpenAnimator: onPanelExpansionChanged : 0.7214004 state : 0
+11-03 00:45:27.929  1559  1559 D PanelSplitOpenAnimator: setOverScrollAmount : 13.0
+11-03 00:45:27.929  1559  1559 D ShadeExpansionStateManager: onPanelExpansionChanged: ShadeExpansionChangeEvent(fraction=0.7644896, expanded=true, tracking=false)
+11-03 00:45:27.929  1559  1559 D SecQpBlurController: onPanelExpansionChanged mPanelExpandedFraction: 0.7644896
+11-03 00:45:27.929  1559  1559 D PanelSplitOpenAnimator: onPanelExpansionChanged : 0.7644896 state : 0
+11-03 00:45:27.937  1559  1559 D PanelSplitOpenAnimator: setOverScrollAmount : 25.0
+11-03 00:45:27.937  1559  1559 D ShadeExpansionStateManager: onPanelExpansionChanged: ShadeExpansionChangeEvent(fraction=0.79829806, expanded=true, tracking=false)
+11-03 00:45:27.937  1559  1559 D SecQpBlurController: onPanelExpansionChanged mPanelExpandedFraction: 0.79829806
+11-03 00:45:27.937  1559  1559 D PanelSplitOpenAnimator: onPanelExpansionChanged : 0.79829806 state : 0
+11-03 00:45:27.945  1559  1559 D PanelSplitOpenAnimator: setOverScrollAmount : 32.0
+11-03 00:45:27.946  1559  1559 D ShadeExpansionStateManager: onPanelExpansionChanged: ShadeExpansionChangeEvent(fraction=0.8285007, expanded=true, tracking=false)
+11-03 00:45:27.946  1559  1559 D SecQpBlurController: onPanelExpansionChanged mPanelExpandedFraction: 0.8285007
+11-03 00:45:27.946  1559  1559 D PanelSplitOpenAnimator: onPanelExpansionChanged : 0.8285007 state : 0
+11-03 00:45:27.953  1559  1559 D PanelSplitOpenAnimator: setOverScrollAmount : 38.0
+11-03 00:45:27.954  1559  1559 D ShadeExpansionStateManager: onPanelExpansionChanged: ShadeExpansionChangeEvent(fraction=0.8587422, expanded=true, tracking=false)
+11-03 00:45:27.954  1559  1559 D SecQpBlurController: onPanelExpansionChanged mPanelExpandedFraction: 0.8587422
+11-03 00:45:27.954  1559  1559 D PanelSplitOpenAnimator: onPanelExpansionChanged : 0.8587422 state : 0
+11-03 00:45:27.962  1559  1559 D PanelSplitOpenAnimator: setOverScrollAmount : 40.0
+11-03 00:45:27.962  1559  1559 D ShadeExpansionStateManager: onPanelExpansionChanged: ShadeExpansionChangeEvent(fraction=0.8825386, expanded=true, tracking=false)
+11-03 00:45:27.962  1559  1559 D SecQpBlurController: onPanelExpansionChanged mPanelExpandedFraction: 0.8825386
+11-03 00:45:27.963  1559  1559 D PanelSplitOpenAnimator: onPanelExpansionChanged : 0.8825386 state : 0
+11-03 00:45:27.970  1559  1559 D PanelSplitOpenAnimator: setOverScrollAmount : 42.0
+11-03 00:45:27.971  1559  1559 D ShadeExpansionStateManager: onPanelExpansionChanged: ShadeExpansionChangeEvent(fraction=0.9039664, expanded=true, tracking=false)
+11-03 00:45:27.971  1559  1559 D SecQpBlurController: onPanelExpansionChanged mPanelExpandedFraction: 0.9039664
+11-03 00:45:27.971  1559  1559 D PanelSplitOpenAnimator: onPanelExpansionChanged : 0.9039664 state : 0
+11-03 00:45:27.979  1559  1559 D PanelSplitOpenAnimator: setOverScrollAmount : 43.0
+11-03 00:45:27.979  1559  1559 D ShadeExpansionStateManager: onPanelExpansionChanged: ShadeExpansionChangeEvent(fraction=0.9254266, expanded=true, tracking=false)
+11-03 00:45:27.979  1559  1559 D SecQpBlurController: onPanelExpansionChanged mPanelExpandedFraction: 0.9254266
+11-03 00:45:27.979  1559  1559 D PanelSplitOpenAnimator: onPanelExpansionChanged : 0.9254266 state : 0
+11-03 00:45:27.987  1559  1559 D PanelSplitOpenAnimator: setOverScrollAmount : 44.0
+11-03 00:45:27.988  1559  1559 D ShadeExpansionStateManager: onPanelExpansionChanged: ShadeExpansionChangeEvent(fraction=0.9411904, expanded=true, tracking=false)
+11-03 00:45:27.988  1559  1559 D SecQpBlurController: onPanelExpansionChanged mPanelExpandedFraction: 0.9411904
+11-03 00:45:27.988  1559  1559 D PanelSplitOpenAnimator: onPanelExpansionChanged : 0.9411904 state : 0
+11-03 00:45:27.995  1559  1559 D PanelSplitOpenAnimator: setOverScrollAmount : 44.0
+11-03 00:45:27.996  1559  1559 D ShadeExpansionStateManager: onPanelExpansionChanged: ShadeExpansionChangeEvent(fraction=0.9553008, expanded=true, tracking=false)
+11-03 00:45:27.996  1559  1559 D SecQpBlurController: onPanelExpansionChanged mPanelExpandedFraction: 0.9553008
+11-03 00:45:27.996  1559  1559 D PanelSplitOpenAnimator: onPanelExpansionChanged : 0.9553008 state : 0
+11-03 00:45:28.004  1559  1559 D PanelSplitOpenAnimator: setOverScrollAmount : 44.0
+11-03 00:45:28.004  1559  1559 D ShadeExpansionStateManager: onPanelExpansionChanged: ShadeExpansionChangeEvent(fraction=0.9691552, expanded=true, tracking=false)
+11-03 00:45:28.004  1559  1559 D SecQpBlurController: onPanelExpansionChanged mPanelExpandedFraction: 0.9691552
+11-03 00:45:28.004  1559  1559 D PanelSplitOpenAnimator: onPanelExpansionChanged : 0.9691552 state : 0
+11-03 00:45:28.012  1559  1559 D PanelSplitOpenAnimator: setOverScrollAmount : 44.0
+11-03 00:45:28.012  1559  1559 D ShadeExpansionStateManager: onPanelExpansionChanged: ShadeExpansionChangeEvent(fraction=0.9790207, expanded=true, tracking=false)
+11-03 00:45:28.012  1559  1559 D SecQpBlurController: onPanelExpansionChanged mPanelExpandedFraction: 0.9790207
+11-03 00:45:28.013  1559  1559 D PanelSplitOpenAnimator: onPanelExpansionChanged : 0.9790207 state : 0
+11-03 00:45:28.020  1559  1559 D PanelSplitOpenAnimator: setOverScrollAmount : 44.0
+11-03 00:45:28.021  1559  1559 D ShadeExpansionStateManager: onPanelExpansionChanged: ShadeExpansionChangeEvent(fraction=0.98679346, expanded=true, tracking=false)
+11-03 00:45:28.021  1559  1559 D SecQpBlurController: onPanelExpansionChanged mPanelExpandedFraction: 0.98679346
+11-03 00:45:28.021  1559  1559 D PanelSplitOpenAnimator: onPanelExpansionChanged : 0.98679346 state : 0
+11-03 00:45:28.029  1559  1559 D PanelSplitOpenAnimator: setOverScrollAmount : 44.0
+11-03 00:45:28.029  1559  1559 D ShadeExpansionStateManager: onPanelExpansionChanged: ShadeExpansionChangeEvent(fraction=0.99327666, expanded=true, tracking=false)
+11-03 00:45:28.029  1559  1559 D SecQpBlurController: onPanelExpansionChanged mPanelExpandedFraction: 0.99327666
+11-03 00:45:28.029  1559  1559 D PanelSplitOpenAnimator: onPanelExpansionChanged : 0.99327666 state : 0
+11-03 00:45:28.037  1559  1559 D PanelSplitOpenAnimator: setOverScrollAmount : 44.0
+11-03 00:45:28.037  1559  1559 D ShadeExpansionStateManager: onPanelExpansionChanged: ShadeExpansionChangeEvent(fraction=0.9971819, expanded=true, tracking=false)
+11-03 00:45:28.037  1559  1559 D SecQpBlurController: onPanelExpansionChanged mPanelExpandedFraction: 0.9971819
+11-03 00:45:28.038  1559  1559 D PanelSplitOpenAnimator: onPanelExpansionChanged : 0.9971819 state : 0
+11-03 00:45:28.046  1559  1559 D PanelSplitOpenAnimator: setOverScrollAmount : 44.0
+11-03 00:45:28.046  1559  1559 D ShadeExpansionStateManager: onPanelExpansionChanged: ShadeExpansionChangeEvent(fraction=0.99933225, expanded=true, tracking=false)
+11-03 00:45:28.046  1559  1559 D SecQpBlurController: onPanelExpansionChanged mPanelExpandedFraction: 0.99933225
+11-03 00:45:28.046  1559  1559 D PanelSplitOpenAnimator: onPanelExpansionChanged : 0.99933225 state : 0
+11-03 00:45:28.054  1559  1559 D PanelSplitOpenAnimator: setOverScrollAmount : 45.0
+11-03 00:45:28.055  1559  1559 D ShadeExpansionStateManager: updateStateInternal: OPENING -> OPEN
+11-03 00:45:28.055  1559  1559 D KeyguardVisible: go panelState: OPENING -> OPEN tracking=false, expanded=true, fraction=0.99933225
+11-03 00:45:28.055  1559  1559 D ShadeExpansionStateManager: onPanelExpansionChanged: OPENING -> OPEN
+11-03 00:45:28.055  1559  1559 D ShadeExpansionStateManager: onPanelExpansionChanged: ShadeExpansionChangeEvent(fraction=1.0, expanded=true, tracking=false)
+11-03 00:45:28.055  1559  1559 D SecQpBlurController: onPanelExpansionChanged mPanelExpandedFraction: 1.0
+11-03 00:45:28.055  1559  1559 D SysUiState: SysUiState changed: old=0x50000000 new=0x50000800
+11-03 00:45:28.055  1559  1559 D QSGuideDialog: isNotShade : false (0)
+11-03 00:45:28.055  1559  1559 D QSGuideDialog: isNotSplit : false
+11-03 00:45:28.055  1559  1559 D QSGuideDialog: ScreenOffAnimationPlaying : false
+11-03 00:45:28.055  1559  1559 D QSGuideDialog: isOccluded : false
+11-03 00:45:28.055  1559  1559 D QSGuideDialog: isAlreadyShown : true
+11-03 00:45:28.055  1559  1559 D PanelSplitOpenAnimator: onPanelExpansionChanged : 1.0 state : 0
+11-03 00:45:28.056  1559  1559 D SecPanelExpansionStateRepository: NOTIFY !!! OPENING -> OPEN
+11-03 00:45:28.056  1559  1559 D QuickPanelLog: NPVC | updateExpansionAndVisibility: mExpandedFraction: 1.0, mInstantExpanding: false, isPanelVisibleBecauseOfHeadsUp: false, isTracking(): false, mIsSpringBackAnimation: false, isExpanded: true, isFullyExpanded: true, isFullyCollapsed: false, mHeightAnimator is null: false
+11-03 00:45:28.056  1559  1559 D QuickPanelLog:  - com.android.systemui.shade.NotificationPanelViewController.updateExpansionAndVisibility:358
+11-03 00:45:28.056  1559  1559 D QuickPanelLog:  - com.android.systemui.shade.NotificationPanelViewController$$ExternalSyntheticLambda13.run:536
+11-03 00:45:28.056  1559  1559 D QuickPanelLog:  - com.android.systemui.shade.NotificationShadeWindowControllerImpl.batchApplyWindowLayoutParams:7
+11-03 00:45:28.056  1559  1559 D QuickPanelLog:  - com.android.systemui.shade.NotificationPanelViewController.setExpandedHeightInternal:23
+11-03 00:45:28.056  1559  1559 D QuickPanelLog:  - com.android.systemui.shade.NotificationPanelViewController$$ExternalSyntheticLambda49.onAnimationUpdate:60
+11-03 00:45:28.056  1559  1559 D QuickPanelLog:  - android.animation.Animator$AnimatorCaller.lambda$static$4:855
+11-03 00:45:28.056  1559  1559 D QuickPanelLog:  - android.animation.Animator$AnimatorCaller$$ExternalSyntheticLambda6.call:0
+11-03 00:45:28.056  1559  1559 D QuickPanelLog:  - android.animation.Animator.callOnList:666
+11-03 00:45:28.056  1559  1559 D QuickPanelLog:  - android.animation.ValueAnimator.animateValue:1645
+11-03 00:45:28.056  1559  1559 D QuickPanelLog:  - android.animation.ValueAnimator.animateBasedOnTime:1405
+11-03 00:45:28.057  2389  6722 I HoneySpace.SystemUiRepository: systemUiFlags: qs_visible|awake|notif_visible
+11-03 00:45:28.058  1145  3881 D StatusBarManagerService:   setPanelExpandStateToType : state = true, barType = 0
+11-03 00:45:28.059  1145  1145 I MdnieScenarioControlService: action  :  com.samsung.systemui.statusbar.EXPANDED
+11-03 00:45:28.059  2389  2532 I HoneySpace.TaskbarEventTracker: invokeEvent() called with: event = SystemUiStateChanged(stateFlags=1342179328)
+11-03 00:45:28.059  2389  2389 I HoneySpace.EdgePanel.EdgeVisibilityObserver: TrayVisibilityReceiver action : com.samsung.systemui.statusbar.EXPANDED
+11-03 00:45:28.063  1559  1559 D NavigationBarControllerImpl: setNavigationBarShortcut requestClass : com.android.wm.shell.controlpanel.activity.FlexPanelActivity, remoteViews : null, position : 0, priority : 11
+11-03 00:45:28.063  1559  1559 D RemoteViewPack: OnSetRemoteView RemoteViewShortcut(requestClass=com.android.wm.shell.controlpanel.activity.FlexPanelActivity, remoteViews=null, position=0, priority=11)
+11-03 00:45:28.064  1559  1559 D NavBarStateManager: NavBarStates(0) isGameMode: false
+11-03 00:45:28.064  1559  1559 D Navbar.Store: ----handleEvent(0) OnUpdateRemoteViewContainer(rotation=0, leftContainer=android.widget.LinearLayout{8b086b1 I.E...... ......ID 0,0-118,135 #7f0a0625 app:id/left_remoteview}, rightContainer=android.widget.LinearLayout{a197796 I.E...... ......I. 962,0-1080,135 #7f0a09e0 app:id/right_remoteview}, contextualButtonVisible=false, darkIntensity=0.0, displayId=0) [Module] SamsungNavigationBarView
+11-03 00:45:28.064  1559  1559 D Navbar.Store: ------[Band]REMOTE_VIEW_PACK_SET_REMOTEVIEW_CONTAINER
+11-03 00:45:28.064  1559  1559 D Navbar.Store: --------apply(0) NavBarStoreAction$UpdateRemoteViewContainer
+11-03 00:45:28.064  1559  1559 D Navbar.Store: --------apply(0) NavBarStoreAction$UpdateRemoteViewDarkIntensity
+11-03 00:45:28.070  1559  1559 D PanelSplitOpenAnimator: setOverScrollAmount : 44.0
+11-03 00:45:28.079  1559  1559 D PanelSplitOpenAnimator: setOverScrollAmount : 44.0
+11-03 00:45:28.087  1559  1559 D PanelSplitOpenAnimator: setOverScrollAmount : 43.0
+11-03 00:45:28.095  1559  1559 D PanelSplitOpenAnimator: setOverScrollAmount : 42.0
+11-03 00:45:28.103  1559  1559 D PanelSplitOpenAnimator: setOverScrollAmount : 41.0
+11-03 00:45:28.112  1559  1559 D PanelSplitOpenAnimator: setOverScrollAmount : 38.0
+11-03 00:45:28.120  1145  1416 D UsbStatsMonitor: 0 0 0 0 0 0 0 0 0 0 0 0 1 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+11-03 00:45:28.120  1559  1559 D PanelSplitOpenAnimator: setOverScrollAmount : 36.0
+11-03 00:45:28.128 11108 11186 V CpEventLog(u0): cp_state: [                 contacts = {contacts=6885, raw_contacts=7115, data=38898, account={secphone(1)=0, secphone(2)=1, sim(3)=17, google(4)=22, sim2(5)=0, agg(6)=0, samsung(7)=0, mobileservice(8)=0, duo(9)=62, com.whatsapp.w4b(10)=162, google(11)=6847}, trash=0, trash_acc={}, trash_sync=4, database=contacts2.db} ]
+11-03 00:45:28.128 11108 11186 V CpEventLog(u0): cp_state: [               aggregated = {[11,10,9]=49, [11,10]=89, [11,11]=2, [11,9]=2, [11]=6703, [2]=1, [3,10]=2, [3]=15, [4,10,9]=11, [4,10]=11} ]
+11-03 00:45:28.128 11108 11186 V CpEventLog(u0): cp_state: [                  request = {ALL(0)={avg=3, cnt=1, dur=3, ops={query=1}}, contacts(12684)={avg=3, cnt=1, dur=3, ops={query=1}}} ]
+11-03 00:45:28.128 11108 11186 V CpEventLog(u0): cp_state: [                    calls = {types={[100]=1, [300]=1, [1150]=1}, database=calllog.db} ]
+11-03 00:45:28.128 11108 11186 V CpEventLog(u0): cp_state: [                  profile = {contacts=0, raw_contacts=0, data=0, account={secphone(1)=0, google(2)=0, sim(3)=0, sim2(4)=0, agg(5)=0, samsung(6)=0, mobileservice(7)=0, duo(8)=0, com.whatsapp.w4b(9)=0, google(10)=0}, trash=0, trash_acc={}, trash_sync=0, database=profile.db} ]
+11-03 00:45:28.128 11108 11186 V CpEventLog(u0): cp_state: [               sa_profile = {contacts=1, raw_contacts=1, data=2, account={secphone(1)=1, google(2)=0, sim(3)=0, sim2(4)=0, agg(5)=0, samsung(6)=0, mobileservice(7)=0, duo(8)=0, com.whatsapp.w4b(9)=0, google(10)=0}, trash=0, trash_acc={}, trash_sync=0, database=profile_sa.db} ]
+11-03 00:45:28.128 11108 11186 V CpEventLog(u0): cp_state: [                      etc = {binders=0, country_iso=IN, version=15.4.34, db_version=1901, csc=/INS, sec_enabled=false, is_roaming=false} ]
+11-03 00:45:28.128 11108 11186 V CpEventLog(u0): cp_state: ------------------------------------------------------------------------------
+11-03 00:45:28.129  1559  1559 D PanelSplitOpenAnimator: setOverScrollAmount : 32.0
+11-03 00:45:28.137  1559  1559 D PanelSplitOpenAnimator: setOverScrollAmount : 28.0
+11-03 00:45:28.145  1559  1559 D PanelSplitOpenAnimator: setOverScrollAmount : 24.0
+11-03 00:45:28.154  1559  1559 D PanelSplitOpenAnimator: setOverScrollAmount : 20.0
+11-03 00:45:28.162  1559  1559 D PanelSplitOpenAnimator: setOverScrollAmount : 17.0
+11-03 00:45:28.170  1559  1559 D PanelSplitOpenAnimator: setOverScrollAmount : 14.0
+11-03 00:45:28.179  1559  1559 D PanelSplitOpenAnimator: setOverScrollAmount : 12.0
+11-03 00:45:28.187  1559  1559 D PanelSplitOpenAnimator: setOverScrollAmount : 10.0
+11-03 00:45:28.195  1559  1559 D PanelSplitOpenAnimator: setOverScrollAmount : 8.0
+11-03 00:45:28.204  1559  1559 D PanelSplitOpenAnimator: setOverScrollAmount : 6.0
+11-03 00:45:28.212  1559  1559 D PanelSplitOpenAnimator: setOverScrollAmount : 5.0
+11-03 00:45:28.220  1559  1559 D PanelSplitOpenAnimator: setOverScrollAmount : 4.0
+11-03 00:45:28.229  1559  1559 D PanelSplitOpenAnimator: setOverScrollAmount : 3.0
+11-03 00:45:28.237  1559  1559 D PanelSplitOpenAnimator: setOverScrollAmount : 2.0
+11-03 00:45:28.246  1559  1559 D PanelSplitOpenAnimator: setOverScrollAmount : 2.0
+11-03 00:45:28.254  1559  1559 D PanelSplitOpenAnimator: setOverScrollAmount : 1.0
+11-03 00:45:28.262  1559  1559 D PanelSplitOpenAnimator: setOverScrollAmount : 1.0
+11-03 00:45:28.270  1559  1559 D PanelSplitOpenAnimator: setOverScrollAmount : 0.0
+11-03 00:45:28.276   508   508 D io_stats: !@   8,0 r 10717283 265431073 w 8655530 120553052 d 1159535 201957000 f 527919 1663367 iot 14203028 0 th 0 0 0 pt 0 inp 0 0 363541.938
+11-03 00:45:28.279  1559  1559 D PanelSplitOpenAnimator: setOverScrollAmount : 0.0
+11-03 00:45:28.287  1559  1559 D PanelSplitOpenAnimator: setOverScrollAmount : 0.0
+11-03 00:45:28.295  1559  1559 D PanelSplitOpenAnimator: setOverScrollAmount : 0.0
+11-03 00:45:28.304  1559  1559 D PanelSplitOpenAnimator: setOverScrollAmount : 0.0
+11-03 00:45:28.312  1559  1559 D PanelSplitOpenAnimator: setOverScrollAmount : 0.0
+11-03 00:45:28.314  1559  1559 D NotificationPanelView: 0|com.google.android.googlequicksearchbox|0|-1771693217::a:snotification:[0x394,wx.f,NOTIFICATION]|10248 isReaded = true
+11-03 00:45:28.315  1559  1559 D PanelSplitOpenAnimator: onPanelExpansionChanged : 1.0 state : 0
+11-03 00:45:28.316  1559  1559 D QuickPanelLog: NPVC | updateExpansionAndVisibility: mExpandedFraction: 1.0, mInstantExpanding: false, isPanelVisibleBecauseOfHeadsUp: false, isTracking(): false, mIsSpringBackAnimation: false, isExpanded: true, isFullyExpanded: true, isFullyCollapsed: false, mHeightAnimator is null: true
+11-03 00:45:28.316  1559  1559 D QuickPanelLog:  - com.android.systemui.shade.NotificationPanelViewController.updateExpansionAndVisibility:358
+11-03 00:45:28.316  1559  1559 D QuickPanelLog:  - com.android.systemui.shade.NotificationPanelViewController.onFlingEnd:67
+11-03 00:45:28.316  1559  1559 D QuickPanelLog:  - com.android.systemui.shade.NotificationPanelViewController$14.onAnimationEnd:8
+11-03 00:45:28.316  1559  1559 D QuickPanelLog:  - android.animation.Animator$AnimatorListener.onAnimationEnd:708
+11-03 00:45:28.316  1559  1559 D QuickPanelLog:  - android.animation.Animator$AnimatorCaller$$ExternalSyntheticLambda1.call:0
+11-03 00:45:28.316  1559  1559 D QuickPanelLog:  - android.animation.Animator.callOnList:666
+11-03 00:45:28.316  1559  1559 D QuickPanelLog:  - android.animation.Animator.notifyListeners:609
+11-03 00:45:28.316  1559  1559 D QuickPanelLog:  - android.animation.Animator.notifyEndListeners:634
+11-03 00:45:28.316  1559  1559 D QuickPanelLog:  - android.animation.ValueAnimator.endAnimation:1306
+11-03 00:45:28.316  1559  1559 D QuickPanelLog:  - android.animation.ValueAnimator.doAnimationFrame:1566
+11-03 00:45:28.322  1559  1559 D SubscreenNotificationListCoordinator: onAfterRenderList() isSubScreen = false, pluginLockMode = 0, doNotShowOnCover = false
+11-03 00:45:28.324  1559  1559 I LockscreenNotificationIconsOnlyController: onNotificationInfoUpdated 0
+11-03 00:45:28.324  1559  1559 I AODNotificationManager: updateNotification() 
+11-03 00:45:28.348  1145 11066 D SemInputDeviceManager: setProperty: (0) CMD,GRIP_DATA,1,45,36,36,0
+11-03 00:45:28.348  1145 11066 D TspStateManager: wrote command: cmd=1,45,36,36,0, type=1
+11-03 00:45:28.348  1145  1320 D SemInputDevice:TSP: SetPropertyTask: CMD,set_grip_data,1,45,36,36,0 [11-03 00:45:28.348]
+11-03 00:45:28.377   758   758 I sysinput:Touch: writeInformation:249, OK
+11-03 00:45:28.378  1145  1320 D SysinputHAL_V1_3(V1_2): runTspCmdNoRead(TSP(1)): set_grip_data,1,45,36,36,0 ret=0
+11-03 00:45:28.679   799   799 I LayerHistory: NotificationShade$_1559#26113 Max (can't resolve refresh rate)
+11-03 00:45:28.680   799   799 I LayerHistory: StatusBar$_1559#90 voted NoVote (0.00 Hz)
+11-03 00:45:28.680   799   799 I LayerHistory: com.linkedin.android/com.linkedin.android.authenticator.LaunchActivityDefault$_15035#26110 Max (can't resolve refresh rate)
+11-03 00:45:28.680   799   799 I SurfaceFlinger: Idle - choose 60.00 Hz
+11-03 00:45:28.680   799   799 I HWComposer: [4633128672291735932] ActiveConfigToHWC, ID : 3
+11-03 00:45:28.682   799   906 I VSyncReactor: Current= 120, Period= 60, hwcPeriod= 120
+11-03 00:45:28.682   740   907 I display : Current VRR MODE is 3
+11-03 00:45:28.682   740   907 I display : setActiveConfigWithConstraints:: HFR match - config: 4, base: 3, try: 0
+11-03 00:45:28.682   740   907 I display : setActiveConfigWithConstraints::update 1080x2340@60phs
+11-03 00:45:28.697   799   906 I VSyncReactor: Current= 120, Period= 60, hwcPeriod= 60
+11-03 00:45:28.769  2116  2116 I EPDG -- SIM0 [SMARTWIFI]: isProfiling, hash=90230096, started=true
+11-03 00:45:28.769  2116  2116 W Settings: Setting wifi_on has moved from android.provider.Settings.System to android.provider.Settings.Secure, returning read-only value.
+11-03 00:45:28.769  2116  2116 W Settings: Setting wifi_on has moved from android.provider.Settings.Secure to android.provider.Settings.Global.
+11-03 00:45:28.769  1145  1459 I SemWifiLinkQualityMonitor: Link stat: 0 / 0 / 1.13 (208) / 130 / -72.0 || 100.0 : 130.00 / 0.5 : 0.88 / 0.55 : 0.30 / G (G) || 99d7ece05805: 0.164 / 48.663 /  / D || N N / 1 / N 2.0 / Y 0 / 363542430 0
+11-03 00:45:28.770  1145  3483 D SemWifiUsabilityStatsMonitor: onWifiUsabilityStats - seqNum 17907, isSameBssidAndFreq true
+11-03 00:45:28.770  2116  2116 I EPDG -- SIM0 [SMARTWIFI]: isWifiRssiLessOrEqualsHandoverThreshold: received rssi is: -72 handover threshold is: -100
+11-03 00:45:28.770  2116  2116 I EPDG -- SIM0 [SMARTWIFI]: isProfiling, hash=90230096, started=true
+11-03 00:45:28.770   751 27592 W C2BqBuffer: last successful dequeue was 3212197204 us ago, 0 consecutive failures
+11-03 00:45:28.772  2116  2116 I EPDG -- SIM0 [SMARTWIFI]: Rssi : -72 highrange : -101 lowrange : -100 mIsRssiInHystersis : false
+11-03 00:45:28.772  2116  2116 I EPDG -- SIM0 [SMARTWIFI]: Rssi : -72 highrange : -101 lowrange : -100 mIsRssiInHystersis : false
+11-03 00:45:28.772  2116  2116 I EPDG -- SIM0 [SMARTWIFI]: getHandoverThresholdMet: value is: false
+11-03 00:45:28.862 15035 15035 I VRI[LaunchActivityDefault]@a3b6eb7: call setFrameRateCategory for touch hint category=no preference, reason=boost timeout, vri=VRI[LaunchActivityDefault]@a3b6eb7
+11-03 00:45:28.879   799   799 I SurfaceFlinger: [com.linkedin.android/com.linkedin.android.authenticator.LaunchActivityDefault$_15035#26110] setFrameRateCategory: NoPreference
+11-03 00:45:29.172  1145  2207 I ActivityManager: Killing 8218:com.samsung.android.app.dressroom/1000 (adj 995): empty #33
+11-03 00:45:29.214  1145  1176 I libprocessgroup: Removed cgroup /sys/fs/cgroup/uid_1000/pid_8218
+11-03 00:45:29.215   721   721 I Zygote  : Process 8218 exited due to signal 9 (Killed)
+11-03 00:45:29.236  1145  1173 I ActivityManager: Changes in 10054 5 to 15, 16 to 0
+11-03 00:45:29.239   747 11057 I HYPER-HAL: [RequestManager.cpp]releaseLocked(): Released ID : 24503521
+11-03 00:45:29.310  3587  3591 W gle.android.gms: Cleared Reference was only reachable from finalizer (only reported once)
+11-03 00:45:29.311  1145  2958 D FreecessController: com.microsoft.skydrive(10107) is important[2]
+11-03 00:45:29.396  3587  3593 W gle.android.gms: ApkAssets: Deleting an ApkAssets object '<empty> and /system/system_ext/priv-app/GoogleServicesFramework/GoogleServicesFramework.apk' with 1 weak references
+11-03 00:45:29.443  1145  1458 I SemWifiServiceDetector: NSD results: [0, 1, 2, 0, 0, 1, 2, 1, 0] Traff. type 1 Thr 0
+11-03 00:45:29.483  2116  2116 I EPDG -- SIM0 [SMARTCELLULAR]: onSignalStrengthsChanged: SignalStrength:{mCdma=Invalid,mGsm=Invalid,mWcdma=Invalid,mTdscdma=Invalid,mLte=CellSignalStrengthLte: rssi=-113 rsrp=-113 rsrq=-9 rssnr=1 cqiTableIndex=1 cqi=11 ta=2147483647 level=2 parametersUseForLevel=0,mNr=Invalid,SignalBarInfo{ lteLevel=2 },rat=14,primary=CellSignalStrengthLte}
+11-03 00:45:29.484  2116  3158 I EPDG -- SIM0 [SMARTCELLULAR]: lastLteRSRP is -115 currentLteRSRP is -113 lastLteRSRQ is -8 currentLteRSRQ is -9 lastLteSNR is 7 currentLteSNR is 1
+11-03 00:45:29.917   747 11065 I HYPER-HAL: [RequestManager.cpp]releaseLocked(): Released ID : 689754
+11-03 00:45:30.150  1145  1300 D InputReader: Btn_touch(3): value=1 when=363543.811925
+11-03 00:45:30.150  1145  1300 I InputReader: Touch event's action is 0x0 (id=6, t=0) [pCnt=1, s=0.5796 ] when=363543.811925
+11-03 00:45:30.152   799   906 I VSyncReactor: Current= 60, Period= 60, hwcPeriod= 60
+11-03 00:45:30.152  1145  1299 I InputDispatcher: Delivering touch to (1559): action: 0x4, f=0x0, d=0, '6953761', t=1 
+11-03 00:45:30.152  1145  1299 I InputDispatcher: Delivering touch to (1559): action: 0x0, f=0x0, d=0, 'e133bf6', t=1 
+11-03 00:45:30.152  1145  1299 D PowerManagerService: [api] userActivityFromNative : touch displayId=0 eventTime=363543811
+11-03 00:45:30.153  1559  1559 I VRI[NotificationShade]@b17c78b: ViewPostIme pointer 0
+11-03 00:45:30.153  1145  1165 I GestureDetector: obtain mCurrentDownEvent. id: 995035921 caller: com.android.server.wm.SystemGesturesPointerEventListener.onPointerEvent:17 com.android.server.wm.PointerEventDispatcher.onInputEvent:51 android.view.InputEventReceiver.dispatchInputEvent:385 
+11-03 00:45:30.153  1559  1559 D QuickPanelLog: NPVC | onInterceptTouchEvent | ACTION_DOWN |  | SHADE
+11-03 00:45:30.153  1559  1559 D QuickPanelLog: QSCI | onInterceptTouchEvent | ACTION_DOWN |  | SHADE
+11-03 00:45:30.153  1145  1165 I GestureDetector: obtain mCurrentDownEvent. id: 995035921 caller: com.android.server.wm.SystemPerformancePointerEventListener.onPointerEvent:13 com.android.server.wm.PointerEventDispatcher.onInputEvent:51 android.view.InputEventReceiver.dispatchInputEvent:385 
+11-03 00:45:30.153  1559  1559 D KeyguardTouchAnimator: intercepted: action=0 mQsExpanded=true, mQsFullyExpanded=true
+11-03 00:45:30.154  1559  1559 E NowBarCardStackView: getTopCard topCard is null view size = 0
+11-03 00:45:30.154  1559  1559 E NowBarCardStackView: getTopCard topCard is null view size = 0
+11-03 00:45:30.154  1559  1559 D NowBarCardStackView: isInStackedViewArea: empty stack
+11-03 00:45:30.154  1559  1559 D NowBarController: isInContentsArea = false
+11-03 00:45:30.154  1559  1559 I NotificationPanelView: onInterceptTouchEvent: mLockStarEnabled=false, isInLockStarContainer(event) = false, pand = false
+11-03 00:45:30.154   799   799 I SurfaceFlinger: Touch Boost - choose 120.00 Hz
+11-03 00:45:30.154  6979  6979 I SemDvfsHyPerManager: acquire hyper - TATouchBoost/6979@21, type = -999
+11-03 00:45:30.154  1559  1559 D QuickPanelLog: QSContainerI | onInterceptTouchEvent | ACTION_DOWN |  | SHADE
+11-03 00:45:30.154  1559  1559 D QuickPanelLog: QSContainerI | onTouchEvent | ACTION_DOWN |  | SHADE
+11-03 00:45:30.154  1559  1559 D QuickPanelLog: NSSLC | onInterceptTouchEvent | ACTION_DOWN |  | SHADE
+11-03 00:45:30.155   799   799 I HWComposer: [4633128672291735932] ActiveConfigToHWC, ID : 2
+11-03 00:45:30.155   747   816 I HYPER-HAL: [RequestManager.cpp]acquire(): Acquired ID : 24503521  [6979 / 21]    HINT :      list : [TABoost / 1] [TIMEOUT / 1500] 
+11-03 00:45:30.156   740   907 I display : Current VRR MODE is 3
+11-03 00:45:30.156   740   907 I display : setActiveConfigWithConstraints:: HFR match - config: 2, base: 2, try: 1
+11-03 00:45:30.156   740   907 I display : setActiveConfigWithConstraints::update 1080x2340@120hs
+11-03 00:45:30.158  1559  1559 I GestureDetector: obtain mCurrentDownEvent. id: 995035921 caller: android.view.ScaleGestureDetector.onTouchEvent:297 com.android.systemui.ExpandHelper.onInterceptTouchEvent:16 com.android.systemui.statusbar.notification.stack.NotificationStackScrollLayoutController$TouchHandler.onInterceptTouchEvent:143 
+11-03 00:45:30.158  1145  1165 I GestureDetector: obtain mCurrentMotionEventRaw. action: 2 id: 489389056
+11-03 00:45:30.158  1145  1165 I GestureDetector: obtain mCurrentMotionEventRaw. action: 2 id: 489389056
+11-03 00:45:30.158  1559  1559 D QuickPanelLog: NSSLC | onInterceptTouchEvent | ACTION_DOWN | return: false | SHADE | swipeWantsIt: false, scrollWantsIt: false, expandWantsIt: false, longPressWantsIt: false
+11-03 00:45:30.158  1559  1559 D QuickPanelLog: NSSLC | onTouchEvent | ACTION_DOWN |  | SHADE
+11-03 00:45:30.158  1559  1559 I GestureDetector: obtain mCurrentMotionEventRaw. action: 0 id: 995035921
+11-03 00:45:30.159  1559  1559 I GestureDetector: obtain mCurrentDownEvent. id: 995035921 caller: android.view.ScaleGestureDetector.onTouchEvent:297 com.android.systemui.ExpandHelper.onTouchEvent:20 com.android.systemui.statusbar.notification.stack.NotificationStackScrollLayoutController$TouchHandler.onTouchEvent:107 
+11-03 00:45:30.159  1559  1559 D QuickPanelLog: NSSLC | onTouchEvent | ACTION_DOWN | return: false | SHADE | horizontalSwipeWantsIt: false, scrollerWantsIt: false, expandWantsIt: false, longPressWantsIt: false
+11-03 00:45:30.159  1559  1559 D QuickPanelLog: NPVC | onTouchEvent | ACTION_DOWN |  | SHADE
+11-03 00:45:30.159  1559  1559 D QuickPanelLog: QSCI | handleTouch | ACTION_DOWN | isFullyCollapsed: false, isShadeOrQsHeightAnimationRunning: false | SHADE
+11-03 00:45:30.161  1559  1559 D SecPanelSplitHelper: initiateSlide (155.0, 1861.0) displayWidthOfDivider = 756
+11-03 00:45:30.161  1559  1559 D SecPanelSplitHelper: onIntercept: ACTION_DOWN: FINAL: return false
+11-03 00:45:30.161  1559  1559 D QuickPanelLog: NPVC | handleTouch | ACTION_DOWN |  | SHADE
+11-03 00:45:30.162  1559  1559 D QuickPanelLog: NPVC | onTrackingStarted: isTracking(): false -> true
+11-03 00:45:30.162  1559  1559 D QuickPanelLog:  - com.android.systemui.shade.NotificationPanelViewController.onTrackingStarted:31
+11-03 00:45:30.162  1559  1559 D QuickPanelLog:  - com.android.systemui.shade.NotificationPanelViewController$TouchHandler.handleTouch$1:953
+11-03 00:45:30.162  1559  1559 D QuickPanelLog:  - com.android.systemui.shade.NotificationPanelViewController$TouchHandler.onTouchEvent:2253
+11-03 00:45:30.162  1559  1559 D QuickPanelLog:  - com.android.systemui.shade.NotificationPanelViewController$TouchHandler.onTouch:20
+11-03 00:45:30.162  1559  1559 D QuickPanelLog:  - android.view.View.performOnTouchCallback:17037
+11-03 00:45:30.162  1559  1559 D QuickPanelLog:  - android.view.View.dispatchTouchEvent:17004
+11-03 00:45:30.162  1559  1559 D QuickPanelLog:  - android.view.ViewGroup.dispatchTransformedTouchEvent:3347
+11-03 00:45:30.162  1559  1559 D QuickPanelLog:  - android.view.ViewGroup.dispatchTouchEvent:3007
+11-03 00:45:30.162  1559  1559 D QuickPanelLog:  - com.android.systemui.shade.NotificationPanelView.dispatchTouchEvent:1
+11-03 00:45:30.162  1559  1559 D QuickPanelLog:  - android.view.ViewGroup.dispatchTransformedTouchEvent:3353
+11-03 00:45:30.163  1559  1559 D KeyguardVisible: go panelState: OPEN -> OPEN tracking=true, expanded=true, fraction=1.0
+11-03 00:45:30.163  1559  1559 D PanelSplitOpenAnimator: onPanelExpansionChanged : 1.0 state : 0
+11-03 00:45:30.164  1559  1559 D QuickPanelLog: NPVC | updateExpansionAndVisibility: mExpandedFraction: 1.0, mInstantExpanding: false, isPanelVisibleBecauseOfHeadsUp: false, isTracking(): true, mIsSpringBackAnimation: false, isExpanded: true, isFullyExpanded: true, isFullyCollapsed: false, mHeightAnimator is null: true
+11-03 00:45:30.164  1559  1559 D QuickPanelLog:  - com.android.systemui.shade.NotificationPanelViewController.updateExpansionAndVisibility:358
+11-03 00:45:30.164  1559  1559 D QuickPanelLog:  - com.android.systemui.shade.NotificationPanelViewController.onTrackingStarted:61
+11-03 00:45:30.164  1559  1559 D QuickPanelLog:  - com.android.systemui.shade.NotificationPanelViewController$TouchHandler.handleTouch$1:953
+11-03 00:45:30.164  1559  1559 D QuickPanelLog:  - com.android.systemui.shade.NotificationPanelViewController$TouchHandler.onTouchEvent:2253
+11-03 00:45:30.164  1559  1559 D QuickPanelLog:  - com.android.systemui.shade.NotificationPanelViewController$TouchHandler.onTouch:20
+11-03 00:45:30.164  1559  1559 D QuickPanelLog:  - android.view.View.performOnTouchCallback:17037
+11-03 00:45:30.164  1559  1559 D QuickPanelLog:  - android.view.View.dispatchTouchEvent:17004
+11-03 00:45:30.164  1559  1559 D QuickPanelLog:  - android.view.ViewGroup.dispatchTransformedTouchEvent:3347
+11-03 00:45:30.164  1559  1559 D QuickPanelLog:  - android.view.ViewGroup.dispatchTouchEvent:3007
+11-03 00:45:30.164  1559  1559 D QuickPanelLog:  - com.android.systemui.shade.NotificationPanelView.dispatchTouchEvent:1
+11-03 00:45:30.164  1559  1559 D QuickPanelLog: QSCI | setExpandImmediate: true
+11-03 00:45:30.164  1559  1559 D QuickPanelLog:  - com.android.systemui.shade.QuickSettingsControllerImpl.setExpandImmediate:53
+11-03 00:45:30.164  1559  1559 D QuickPanelLog:  - com.android.systemui.shade.NotificationPanelViewController.onTrackingStarted:90
+11-03 00:45:30.164  1559  1559 D QuickPanelLog:  - com.android.systemui.shade.NotificationPanelViewController$TouchHandler.handleTouch$1:953
+11-03 00:45:30.164  1559  1559 D QuickPanelLog:  - com.android.systemui.shade.NotificationPanelViewController$TouchHandler.onTouchEvent:2253
+11-03 00:45:30.164  1559  1559 D QuickPanelLog:  - com.android.systemui.shade.NotificationPanelViewController$TouchHandler.onTouch:20
+11-03 00:45:30.164  1559  1559 D QuickPanelLog:  - android.view.View.performOnTouchCallback:17037
+11-03 00:45:30.164  1559  1559 D QuickPanelLog:  - android.view.View.dispatchTouchEvent:17004
+11-03 00:45:30.164  1559  1559 D QuickPanelLog:  - android.view.ViewGroup.dispatchTransformedTouchEvent:3347
+11-03 00:45:30.164  1559  1559 D QuickPanelLog:  - android.view.ViewGroup.dispatchTouchEvent:3007
+11-03 00:45:30.164  1559  1559 D QuickPanelLog:  - com.android.systemui.shade.NotificationPanelView.dispatchTouchEvent:1
+11-03 00:45:30.164  1559  1559 D KeyguardVisible: cancelPendingPanelCollapse false
+11-03 00:45:30.164  1559  1559 D QuickPanelLog: NPVC | handleTouch | ACTION_DOWN | FINAL: !mGestureWaitForTouchSlop: true || isTracking(): true | SHADE
+11-03 00:45:30.164  1559  1559 D QuickPanelLog: NPVC | onTouchEvent | ACTION_DOWN | FINAL: !mDozing: true || handled: true | SHADE
+11-03 00:45:30.164  1559  1559 I VRI[NotificationShade]@b17c78b: call setFrameRateCategory for touch hint category=high hint, reason=touch, vri=VRI[NotificationShade]@b17c78b
+11-03 00:45:30.169  1559  1559 D QuickPanelLog: NPVC | onTouchEvent | ACTION_MOVE |  | SHADE
+11-03 00:45:30.169  1559  1559 D QuickPanelLog: QSCI | handleTouch | ACTION_MOVE | isFullyCollapsed: false, isShadeOrQsHeightAnimationRunning: false | SHADE
+11-03 00:45:30.169  1559  1559 D QuickPanelLog: NPVC | handleTouch | ACTION_MOVE |  | SHADE
+11-03 00:45:30.170  1559  1559 D ShadeExpansionStateManager: onPanelExpansionChanged: ShadeExpansionChangeEvent(fraction=0.99789965, expanded=true, tracking=true)
+11-03 00:45:30.170  1559  1559 D SecQpBlurController: onPanelExpansionChanged mPanelExpandedFraction: 0.99789965
+11-03 00:45:30.170  1559  1559 D PanelSplitOpenAnimator: onPanelExpansionChanged : 0.99789965 state : 0
+11-03 00:45:30.171   799   906 I VSyncReactor: Current= 60, Period= 120, hwcPeriod= 120
+11-03 00:45:30.171  1559  1559 D SecPanelExpansionStateRepository: NOTIFY !!! OPEN -> OPENING
+11-03 00:45:30.172   799   799 I SurfaceFlinger: [NotificationShade$_1559#26113] setFrameRateCategory: HighHint
+11-03 00:45:30.179  1145  1145 D InputMethodManagerService: mDesktopModeManager null!
+11-03 00:45:30.180  1559  1559 D ShadeExpansionStateManager: onPanelExpansionChanged: ShadeExpansionChangeEvent(fraction=0.99303955, expanded=true, tracking=true)
+11-03 00:45:30.180  1559  1559 D SecQpBlurController: onPanelExpansionChanged mPanelExpandedFraction: 0.99303955
+11-03 00:45:30.181  1559  1559 D PanelSplitOpenAnimator: onPanelExpansionChanged : 0.99303955 state : 0
+11-03 00:45:30.182  2389  2389 I HoneySpace.EdgePanel.EdgeVisibilityObserver: TrayVisibilityReceiver action : com.samsung.systemui.statusbar.ANIMATING
+11-03 00:45:30.186  2389  2389 I HoneySpace.EdgePanel.EdgeVisibilityRepository: updateStateAction: 0x200 true true
+11-03 00:45:30.186  2389  2389 I HoneySpace.EdgePanel.EdgeVisibilityRepository: updateState: 0x201
+11-03 00:45:30.187  1559  1559 D ShadeExpansionStateManager: onPanelExpansionChanged: ShadeExpansionChangeEvent(fraction=0.9795511, expanded=true, tracking=true)
+11-03 00:45:30.188  1559  1559 D SecQpBlurController: onPanelExpansionChanged mPanelExpandedFraction: 0.9795511
+11-03 00:45:30.188  1559  1559 D PanelSplitOpenAnimator: onPanelExpansionChanged : 0.9795511 state : 0
+11-03 00:45:30.195   799   906 I VSyncReactor: Current= 120, Period= 120, hwcPeriod= 120
+11-03 00:45:30.195  1559  1559 D ShadeExpansionStateManager: onPanelExpansionChanged: ShadeExpansionChangeEvent(fraction=0.9511046, expanded=true, tracking=true)
+11-03 00:45:30.195  1559  1559 D SecQpBlurController: onPanelExpansionChanged mPanelExpandedFraction: 0.9511046
+11-03 00:45:30.195  1559  1559 D PanelSplitOpenAnimator: onPanelExpansionChanged : 0.9511046 state : 0
+11-03 00:45:30.205  1559  1559 D ShadeExpansionStateManager: onPanelExpansionChanged: ShadeExpansionChangeEvent(fraction=0.9164177, expanded=true, tracking=true)
+11-03 00:45:30.205  1559  1559 D SecQpBlurController: onPanelExpansionChanged mPanelExpandedFraction: 0.9164177
+11-03 00:45:30.206  1559  1559 D PanelSplitOpenAnimator: onPanelExpansionChanged : 0.9164177 state : 0
+11-03 00:45:30.216  1559  1559 D ShadeExpansionStateManager: onPanelExpansionChanged: ShadeExpansionChangeEvent(fraction=0.89054257, expanded=true, tracking=true)
+11-03 00:45:30.216  1559  1559 D SecQpBlurController: onPanelExpansionChanged mPanelExpandedFraction: 0.89054257
+11-03 00:45:30.217  1559  1559 D PanelSplitOpenAnimator: onPanelExpansionChanged : 0.89054257 state : 0
+11-03 00:45:30.221  1559  1559 D ShadeExpansionStateManager: onPanelExpansionChanged: ShadeExpansionChangeEvent(fraction=0.8620465, expanded=true, tracking=true)
+11-03 00:45:30.221  1559  1559 D SecQpBlurController: onPanelExpansionChanged mPanelExpandedFraction: 0.8620465
+11-03 00:45:30.221  1559  1559 D PanelSplitOpenAnimator: onPanelExpansionChanged : 0.8620465 state : 0
+11-03 00:45:30.230  1559  1559 D ShadeExpansionStateManager: onPanelExpansionChanged: ShadeExpansionChangeEvent(fraction=0.82950026, expanded=true, tracking=true)
+11-03 00:45:30.230  1559  1559 D SecQpBlurController: onPanelExpansionChanged mPanelExpandedFraction: 0.82950026
+11-03 00:45:30.231  1559  1559 D PanelSplitOpenAnimator: onPanelExpansionChanged : 0.82950026 state : 0
+11-03 00:45:30.238  1559  1559 D ShadeExpansionStateManager: onPanelExpansionChanged: ShadeExpansionChangeEvent(fraction=0.8001756, expanded=true, tracking=true)
+11-03 00:45:30.238  1559  1559 D SecQpBlurController: onPanelExpansionChanged mPanelExpandedFraction: 0.8001756
+11-03 00:45:30.239  1559  1559 D PanelSplitOpenAnimator: onPanelExpansionChanged : 0.8001756 state : 0
+11-03 00:45:30.243  2389  2389 I HoneySpace.EdgePanel.EdgeVisibilityRepository: updateTrayVisible: State = 0x201 , visible = false , current containerState = 4 , specificMode = 0
+11-03 00:45:30.243  2389  2389 I HoneySpace.EdgePanel.DumpHelper: Tray State
+11-03 00:45:30.244  2389  2389 I HoneySpace.EdgePanel.EdgeVisibilityRepository: Same container state 4
+11-03 00:45:30.246  1559  1559 D ShadeExpansionStateManager: onPanelExpansionChanged: ShadeExpansionChangeEvent(fraction=0.77562445, expanded=true, tracking=true)
+11-03 00:45:30.246   799   906 I VSyncReactor: Current= 120, Period= 120, hwcPeriod= 120
+11-03 00:45:30.246  1559  1559 D SecQpBlurController: onPanelExpansionChanged mPanelExpandedFraction: 0.77562445
+11-03 00:45:30.246  1559  1559 D PanelSplitOpenAnimator: onPanelExpansionChanged : 0.77562445 state : 0
+11-03 00:45:30.255  1559  1559 D ShadeExpansionStateManager: onPanelExpansionChanged: ShadeExpansionChangeEvent(fraction=0.7430892, expanded=true, tracking=true)
+11-03 00:45:30.255  1559  1559 D SecQpBlurController: onPanelExpansionChanged mPanelExpandedFraction: 0.7430892
+11-03 00:45:30.255  6979  6979 I SemDvfsHyPerManager: acquire hyper - TATouchBoost/6979@21, type = -999
+11-03 00:45:30.255  1559  1559 D PanelSplitOpenAnimator: onPanelExpansionChanged : 0.7430892 state : 0
+11-03 00:45:30.256   747   816 I HYPER-HAL: [RequestManager.cpp]acquire(): Acquired ID : 24503521  [6979 / 21]    HINT :      list : [TABoost / 1] [TIMEOUT / 1500] 
+11-03 00:45:30.264  1559  1559 D ShadeExpansionStateManager: onPanelExpansionChanged: ShadeExpansionChangeEvent(fraction=0.7168726, expanded=true, tracking=true)
+11-03 00:45:30.264  1559  1559 D SecQpBlurController: onPanelExpansionChanged mPanelExpandedFraction: 0.7168726
+11-03 00:45:30.265  1559  1559 D PanelSplitOpenAnimator: onPanelExpansionChanged : 0.7168726 state : 0
+11-03 00:45:30.272  1559  1559 D ShadeExpansionStateManager: onPanelExpansionChanged: ShadeExpansionChangeEvent(fraction=0.69472957, expanded=true, tracking=true)
+11-03 00:45:30.272  1559  1559 D SecQpBlurController: onPanelExpansionChanged mPanelExpandedFraction: 0.69472957
+11-03 00:45:30.272  1559  1559 D PanelSplitOpenAnimator: onPanelExpansionChanged : 0.69472957 state : 0
+11-03 00:45:30.277   508   508 D io_stats: !@   8,0 r 10717384 265442393 w 8655583 120554680 d 1159535 201957000 f 527919 1663368 iot 14203192 0 th 0 0 0 pt 0 inp 0 0 363543.940
+11-03 00:45:30.279   508   508 D io_stats: !@ Read_top(KB): inkedin.android(15035) 7800 kworker/u16:1(4432) 5776 kworker/u16:2(9283) 5136
+11-03 00:45:30.279   508   508 D io_stats: !@ Write_top(KB): kworker/u16:3(3398) 8196 kworker/u16:2(9283) 4096 kworker/u16:1(4432) 3376
+11-03 00:45:30.282  1559  1559 D ShadeExpansionStateManager: onPanelExpansionChanged: ShadeExpansionChangeEvent(fraction=0.6761707, expanded=true, tracking=true)
+11-03 00:45:30.282  1559  1559 D SecQpBlurController: onPanelExpansionChanged mPanelExpandedFraction: 0.6761707
+11-03 00:45:30.282  1559  1559 D PanelSplitOpenAnimator: onPanelExpansionChanged : 0.6761707 state : 0
+11-03 00:45:30.288  1559  1559 D ShadeExpansionStateManager: onPanelExpansionChanged: ShadeExpansionChangeEvent(fraction=0.66460925, expanded=true, tracking=true)
+11-03 00:45:30.288  1559  1559 D SecQpBlurController: onPanelExpansionChanged mPanelExpandedFraction: 0.66460925
+11-03 00:45:30.289  1559  1559 D PanelSplitOpenAnimator: onPanelExpansionChanged : 0.66460925 state : 0
+11-03 00:45:30.293  1145  1300 D InputReader: Btn_touch(3): value=0 when=363543.954940
+11-03 00:45:30.293  1145  1300 I InputReader: Touch event's action is 0x1 (id=6, t=0) [pCnt=1, s=] when=363543.954940
+11-03 00:45:30.293  1145  1299 I InputDispatcher: Delivering touch to (1559): action: 0x1, f=0x0, d=0, 'e133bf6', t=1 
+11-03 00:45:30.294  1559  1559 D ShadeExpansionStateManager: onPanelExpansionChanged: ShadeExpansionChangeEvent(fraction=0.6614987, expanded=true, tracking=true)
+11-03 00:45:30.294  1559  1559 D SecQpBlurController: onPanelExpansionChanged mPanelExpandedFraction: 0.6614987
+11-03 00:45:30.294  1559  1559 D PanelSplitOpenAnimator: onPanelExpansionChanged : 0.6614987 state : 0
+11-03 00:45:30.295  1559  1559 I VRI[NotificationShade]@b17c78b: ViewPostIme pointer 1
+11-03 00:45:30.295  1559  1559 D QuickPanelLog: NPVC | onTouchEvent | ACTION_UP |  | SHADE
+11-03 00:45:30.295  1559  1559 D NotificationPanelView: setOnStatusBarDownEvent null ? true
+11-03 00:45:30.295  1559  1559 D QuickPanelLog: QSCI | handleTouch | ACTION_UP | isFullyCollapsed: false, isShadeOrQsHeightAnimationRunning: false | SHADE
+11-03 00:45:30.295  1559  1559 D SecPanelSplitHelper: onIntercept: ACTION_UP: FINAL: return false
+11-03 00:45:30.295  1559  1559 D QuickPanelLog: NPVC | handleTouch | ACTION_UP |  | SHADE
+11-03 00:45:30.296  1559  1559 D QuickPanelLog: NPVC | flingToHeight: vel: -2431.4514, expand: false, target: 0.0, collapseSpeedUpFactor: 1.0, expandBecauseOfFalsing: false, mExpandedHeight: 768.0, mOverExpansion: 0.0, mIsFling: false
+11-03 00:45:30.296  1559  1559 D QuickPanelLog:  - com.android.systemui.shade.NotificationPanelViewController.flingToHeight:106
+11-03 00:45:30.296  1559  1559 D QuickPanelLog:  - com.android.systemui.shade.NotificationPanelViewController.fling:19
+11-03 00:45:30.296  1559  1559 D QuickPanelLog:  - com.android.systemui.shade.NotificationPanelViewController.-$$Nest$mendMotionEvent:490
+11-03 00:45:30.296  1559  1559 D QuickPanelLog:  - com.android.systemui.shade.NotificationPanelViewController$TouchHandler.handleTouch$1:742
+11-03 00:45:30.296  1559  1559 D QuickPanelLog:  - com.android.systemui.shade.NotificationPanelViewController$TouchHandler.onTouchEvent:2253
+11-03 00:45:30.296  1559  1559 D QuickPanelLog:  - com.android.systemui.shade.NotificationPanelViewController$TouchHandler.onTouch:20
+11-03 00:45:30.296  1559  1559 D QuickPanelLog:  - android.view.View.performOnTouchCallback:17037
+11-03 00:45:30.296  1559  1559 D QuickPanelLog:  - android.view.View.dispatchTouchEvent:17004
+11-03 00:45:30.296  1559  1559 D QuickPanelLog:  - android.view.ViewGroup.dispatchTransformedTouchEvent:3347
+11-03 00:45:30.296  1559  1559 D QuickPanelLog:  - android.view.ViewGroup.dispatchTouchEvent:3007
+11-03 00:45:30.296  1145  1145 I SemDvfsHyPerManager: acquire hyper - GESTURE_DETECTED_HRR/1145@29, type = -999
+11-03 00:45:30.296  1145  1145 I SemDvfsHyPerManager: acquire hyper - GESTURE_DETECTED_HRR/1145@29, type = -999
+11-03 00:45:30.297  1145  1145 I SemDvfsHyPerManager: acquire hyper - SMOOTH_SCROLL/1145@26, type = -999
+11-03 00:45:30.297  1559  1559 D PanelSplitOpenAnimator: onPanelExpansionChanged : 0.6614987 state : 0
+11-03 00:45:30.297  1559  1559 D NotificationPanelView: setMotionAborted
+11-03 00:45:30.297   747   816 I HYPER-HAL: [RequestManager.cpp]acquire(): Acquired ID : 689754  [1145 / 29]    HINT : GESTURE_DETECTED_HRR    list : [TIMEOUT / 1287] 
+11-03 00:45:30.298  1559  1559 D QuickPanelLog: NPVC | onTrackingStopped: expand: false, isTracking(): true -> false
+11-03 00:45:30.298  1559  1559 D QuickPanelLog:  - com.android.systemui.shade.NotificationPanelViewController.onTrackingStopped:47
+11-03 00:45:30.298  1559  1559 D QuickPanelLog:  - com.android.systemui.shade.NotificationPanelViewController.-$$Nest$mendMotionEvent:493
+11-03 00:45:30.298  1559  1559 D QuickPanelLog:  - com.android.systemui.shade.NotificationPanelViewController$TouchHandler.handleTouch$1:742
+11-03 00:45:30.298  1559  1559 D QuickPanelLog:  - com.android.systemui.shade.NotificationPanelViewController$TouchHandler.onTouchEvent:2253
+11-03 00:45:30.298  1559  1559 D QuickPanelLog:  - com.android.systemui.shade.NotificationPanelViewController$TouchHandler.onTouch:20
+11-03 00:45:30.298  1559  1559 D QuickPanelLog:  - android.view.View.performOnTouchCallback:17037
+11-03 00:45:30.298  1559  1559 D QuickPanelLog:  - android.view.View.dispatchTouchEvent:17004
+11-03 00:45:30.298  1559  1559 D QuickPanelLog:  - android.view.ViewGroup.dispatchTransformedTouchEvent:3347
+11-03 00:45:30.298  1559  1559 D QuickPanelLog:  - android.view.ViewGroup.dispatchTouchEvent:3007
+11-03 00:45:30.298  1559  1559 D QuickPanelLog:  - com.android.systemui.shade.NotificationPanelView.dispatchTouchEvent:1
+11-03 00:45:30.298  1559  1559 D KeyguardVisible: go panelState: OPEN -> OPEN tracking=false, expanded=true, fraction=0.6614987
+11-03 00:45:30.298  1559  1559 D PanelSplitOpenAnimator: onPanelExpansionChanged : 0.6614987 state : 0
+11-03 00:45:30.298  1559  1559 D QuickPanelLog: NPVC | handleTouch | ACTION_UP | FINAL: !mGestureWaitForTouchSlop: true || isTracking(): false | SHADE
+11-03 00:45:30.298  1559  1559 D QuickPanelLog: NPVC | onTouchEvent | ACTION_UP | FINAL: !mDozing: true || handled: true | SHADE
+11-03 00:45:30.299  1559  1559 D PanelSplitOpenAnimator: onPanelExpansionChanged : 0.6614987 state : 0
+11-03 00:45:30.300   747   816 I HYPER-HAL: [RequestManager.cpp]acquire(): Acquired ID : 689754  [1145 / 29]    HINT : GESTURE_DETECTED_HRR    list : [TIMEOUT / 1287] 
+11-03 00:45:30.304  1559  1559 D ShadeExpansionStateManager: onPanelExpansionChanged: ShadeExpansionChangeEvent(fraction=0.64390147, expanded=true, tracking=false)
+11-03 00:45:30.304  1559  1559 D SecQpBlurController: onPanelExpansionChanged mPanelExpandedFraction: 0.64390147
+11-03 00:45:30.304  1559  1559 D PanelSplitOpenAnimator: onPanelExpansionChanged : 0.64390147 state : 0
+11-03 00:45:30.312  1559  1559 D ShadeExpansionStateManager: onPanelExpansionChanged: ShadeExpansionChangeEvent(fraction=0.62493116, expanded=true, tracking=false)
+11-03 00:45:30.312  1559  1559 D SecQpBlurController: onPanelExpansionChanged mPanelExpandedFraction: 0.62493116
+11-03 00:45:30.313  1559  1559 D PanelSplitOpenAnimator: onPanelExpansionChanged : 0.62493116 state : 0
+11-03 00:45:30.320  1559  1559 D ShadeExpansionStateManager: onPanelExpansionChanged: ShadeExpansionChangeEvent(fraction=0.60227776, expanded=true, tracking=false)
+11-03 00:45:30.321  1559  1559 D SecQpBlurController: onPanelExpansionChanged mPanelExpandedFraction: 0.60227776
+11-03 00:45:30.321  1559  1559 D PanelSplitOpenAnimator: onPanelExpansionChanged : 0.60227776 state : 0
+11-03 00:45:30.329  1559  1559 D ShadeExpansionStateManager: onPanelExpansionChanged: ShadeExpansionChangeEvent(fraction=0.5812098, expanded=true, tracking=false)
+11-03 00:45:30.329  1559  1559 D SecQpBlurController: onPanelExpansionChanged mPanelExpandedFraction: 0.5812098
+11-03 00:45:30.329  1559  1559 D PanelSplitOpenAnimator: onPanelExpansionChanged : 0.5812098 state : 0
+11-03 00:45:30.338  1559  1559 D ShadeExpansionStateManager: onPanelExpansionChanged: ShadeExpansionChangeEvent(fraction=0.5595535, expanded=true, tracking=false)
+11-03 00:45:30.338  1559  1559 D SecQpBlurController: onPanelExpansionChanged mPanelExpandedFraction: 0.5595535
+11-03 00:45:30.338  1559  1559 D PanelSplitOpenAnimator: onPanelExpansionChanged : 0.5595535 state : 0
+11-03 00:45:30.346  1559  1559 D ShadeExpansionStateManager: onPanelExpansionChanged: ShadeExpansionChangeEvent(fraction=0.53441393, expanded=true, tracking=false)
+11-03 00:45:30.346  1559  1559 D SecQpBlurController: onPanelExpansionChanged mPanelExpandedFraction: 0.53441393
+11-03 00:45:30.346  1559  1559 D PanelSplitOpenAnimator: onPanelExpansionChanged : 0.53441393 state : 0
+11-03 00:45:30.355  1559  1559 D ShadeExpansionStateManager: onPanelExpansionChanged: ShadeExpansionChangeEvent(fraction=0.5119391, expanded=true, tracking=false)
+11-03 00:45:30.355  1559  1559 D SecQpBlurController: onPanelExpansionChanged mPanelExpandedFraction: 0.5119391
+11-03 00:45:30.355  1559  1559 D PanelSplitOpenAnimator: onPanelExpansionChanged : 0.5119391 state : 0
+11-03 00:45:30.362  1559  1559 D ShadeExpansionStateManager: onPanelExpansionChanged: ShadeExpansionChangeEvent(fraction=0.48890507, expanded=true, tracking=false)
+11-03 00:45:30.362  1559  1559 D SecQpBlurController: onPanelExpansionChanged mPanelExpandedFraction: 0.48890507
+11-03 00:45:30.363  1559  1559 D PanelSplitOpenAnimator: onPanelExpansionChanged : 0.48890507 state : 0
+11-03 00:45:30.372  1559  1559 D ShadeExpansionStateManager: onPanelExpansionChanged: ShadeExpansionChangeEvent(fraction=0.46615255, expanded=true, tracking=false)
+11-03 00:45:30.372  1559  1559 D SecQpBlurController: onPanelExpansionChanged mPanelExpandedFraction: 0.46615255
+11-03 00:45:30.372  1559  1559 D PanelSplitOpenAnimator: onPanelExpansionChanged : 0.46615255 state : 0
+11-03 00:45:30.380  1559  1559 D ShadeExpansionStateManager: onPanelExpansionChanged: ShadeExpansionChangeEvent(fraction=0.4401823, expanded=true, tracking=false)
+11-03 00:45:30.380  1559  1559 D SecQpBlurController: onPanelExpansionChanged mPanelExpandedFraction: 0.4401823
+11-03 00:45:30.380  1559  1559 D PanelSplitOpenAnimator: onPanelExpansionChanged : 0.4401823 state : 0
+11-03 00:45:30.387  1559  1559 D ShadeExpansionStateManager: onPanelExpansionChanged: ShadeExpansionChangeEvent(fraction=0.4173289, expanded=true, tracking=false)
+11-03 00:45:30.387  1559  1559 D SecQpBlurController: onPanelExpansionChanged mPanelExpandedFraction: 0.4173289
+11-03 00:45:30.388  1559  1559 D PanelSplitOpenAnimator: onPanelExpansionChanged : 0.4173289 state : 0
+11-03 00:45:30.396  1559  1559 D ShadeExpansionStateManager: onPanelExpansionChanged: ShadeExpansionChangeEvent(fraction=0.3947525, expanded=true, tracking=false)
+11-03 00:45:30.396  1559  1559 D SecQpBlurController: onPanelExpansionChanged mPanelExpandedFraction: 0.3947525
+11-03 00:45:30.397  1559  1559 D PanelSplitOpenAnimator: onPanelExpansionChanged : 0.3947525 state : 0
+11-03 00:45:30.404  1559  1559 D ShadeExpansionStateManager: onPanelExpansionChanged: ShadeExpansionChangeEvent(fraction=0.36928913, expanded=true, tracking=false)
+11-03 00:45:30.405  1559  1559 D SecQpBlurController: onPanelExpansionChanged mPanelExpandedFraction: 0.36928913
+11-03 00:45:30.405  1559  1559 D PanelSplitOpenAnimator: onPanelExpansionChanged : 0.36928913 state : 0
+11-03 00:45:30.413  1559  1559 D ShadeExpansionStateManager: onPanelExpansionChanged: ShadeExpansionChangeEvent(fraction=0.34726912, expanded=true, tracking=false)
+11-03 00:45:30.413  1559  1559 D SecQpBlurController: onPanelExpansionChanged mPanelExpandedFraction: 0.34726912
+11-03 00:45:30.414  1559  1559 D PanelSplitOpenAnimator: onPanelExpansionChanged : 0.34726912 state : 0
+11-03 00:45:30.421  1559  1559 D ShadeExpansionStateManager: onPanelExpansionChanged: ShadeExpansionChangeEvent(fraction=0.32548052, expanded=true, tracking=false)
+11-03 00:45:30.421  1559  1559 D SecQpBlurController: onPanelExpansionChanged mPanelExpandedFraction: 0.32548052
+11-03 00:45:30.422  1559  1559 D PanelSplitOpenAnimator: onPanelExpansionChanged : 0.32548052 state : 0
+11-03 00:45:30.430  1559  1559 D ShadeExpansionStateManager: onPanelExpansionChanged: ShadeExpansionChangeEvent(fraction=0.30152953, expanded=true, tracking=false)
+11-03 00:45:30.430  1559  1559 D SecQpBlurController: onPanelExpansionChanged mPanelExpandedFraction: 0.30152953
+11-03 00:45:30.430  1559  1559 D PanelSplitOpenAnimator: onPanelExpansionChanged : 0.30152953 state : 0
+11-03 00:45:30.434  9708  9708 I BadgeCountReceiver: onReceive: Intent { act=android.intent.action.BADGE_COUNT_UPDATE flg=0x1000010 cmp=com.sec.android.provider.badge/.BadgeCountReceiver (has extras) }
+11-03 00:45:30.435  9708  9721 I BadgeCountReceiver: UpdateTask START: PendingResult hashCode: 103209275
+11-03 00:45:30.435  9708  9721 I BadgeCountReceiver: packageName: com.linkedin.android, className: com.linkedin.android.authenticator.LaunchActivityDefault, count: 0
+11-03 00:45:30.438  1559  1559 D ShadeExpansionStateManager: onPanelExpansionChanged: ShadeExpansionChangeEvent(fraction=0.2806642, expanded=true, tracking=false)
+11-03 00:45:30.438  1559  1559 D SecQpBlurController: onPanelExpansionChanged mPanelExpandedFraction: 0.2806642
+11-03 00:45:30.438  1559  1559 D PanelSplitOpenAnimator: onPanelExpansionChanged : 0.2806642 state : 0
+11-03 00:45:30.444  1145  3871 I ActivityManager: Changes in 10054 11 to 5, 0 to 16
+11-03 00:45:30.446  1559  1559 D ShadeExpansionStateManager: onPanelExpansionChanged: ShadeExpansionChangeEvent(fraction=0.26022315, expanded=true, tracking=false)
+11-03 00:45:30.446  1559  1559 D SecQpBlurController: onPanelExpansionChanged mPanelExpandedFraction: 0.26022315
+11-03 00:45:30.447  1559  1559 D PanelSplitOpenAnimator: onPanelExpansionChanged : 0.26022315 state : 0
+11-03 00:45:30.449  9708  9721 I BadgeProvider: sendNotify [uri]: content://com.sec.badge/apps, [notify]: null
+11-03 00:45:30.450  9708  9721 I BadgeProvider: update, [calling package]: com.sec.android.provider.badge, [uri]: content://com.sec.badge/apps, [uri.query]: null, [BadgeCount]: badgecount=0, [UpdateCount]: 1
+11-03 00:45:30.450  9708  9721 I BadgeCountReceiver: UpdateTask END: PendingResult hashCode: 103209275
+11-03 00:45:30.453  9708  9718 I BadgeProvider: query, [calling package]: com.sec.android.app.launcher, [selection]: null
+11-03 00:45:30.454  1559  1559 D ShadeExpansionStateManager: onPanelExpansionChanged: ShadeExpansionChangeEvent(fraction=0.2383609, expanded=true, tracking=false)
+11-03 00:45:30.454  1559  1559 D SecQpBlurController: onPanelExpansionChanged mPanelExpandedFraction: 0.2383609
+11-03 00:45:30.455  1559  1559 D PanelSplitOpenAnimator: onPanelExpansionChanged : 0.2383609 state : 0
+11-03 00:45:30.463  1559  1559 D ShadeExpansionStateManager: onPanelExpansionChanged: ShadeExpansionChangeEvent(fraction=0.21935257, expanded=true, tracking=false)
+11-03 00:45:30.463  1559  1559 D SecQpBlurController: onPanelExpansionChanged mPanelExpandedFraction: 0.21935257
+11-03 00:45:30.463  1559  1559 D PanelSplitOpenAnimator: onPanelExpansionChanged : 0.21935257 state : 0
+11-03 00:45:30.468  9708  9718 I BadgeProvider: query, [calling package]: com.sec.android.app.launcher, [selection]: null
+11-03 00:45:30.471  1559  1559 D ShadeExpansionStateManager: onPanelExpansionChanged: ShadeExpansionChangeEvent(fraction=0.1980339, expanded=true, tracking=false)
+11-03 00:45:30.471  1559  1559 D SecQpBlurController: onPanelExpansionChanged mPanelExpandedFraction: 0.1980339
+11-03 00:45:30.472  1559  1559 D PanelSplitOpenAnimator: onPanelExpansionChanged : 0.1980339 state : 0
+11-03 00:45:30.480  1559  1559 D ShadeExpansionStateManager: onPanelExpansionChanged: ShadeExpansionChangeEvent(fraction=0.18079212, expanded=true, tracking=false)
+11-03 00:45:30.480  1559  1559 D SecQpBlurController: onPanelExpansionChanged mPanelExpandedFraction: 0.18079212
+11-03 00:45:30.480  1559  1559 D PanelSplitOpenAnimator: onPanelExpansionChanged : 0.18079212 state : 0
+11-03 00:45:30.487  1559  1559 D ShadeExpansionStateManager: onPanelExpansionChanged: ShadeExpansionChangeEvent(fraction=0.16395168, expanded=true, tracking=false)
+11-03 00:45:30.487  1559  1559 D SecQpBlurController: onPanelExpansionChanged mPanelExpandedFraction: 0.16395168
+11-03 00:45:30.488  1559  1559 D PanelSplitOpenAnimator: onPanelExpansionChanged : 0.16395168 state : 0
+11-03 00:45:30.496  1559  1559 D ShadeExpansionStateManager: onPanelExpansionChanged: ShadeExpansionChangeEvent(fraction=0.1453554, expanded=true, tracking=false)
+11-03 00:45:30.496  1559  1559 D SecQpBlurController: onPanelExpansionChanged mPanelExpandedFraction: 0.1453554
+11-03 00:45:30.496  1559  1559 D PanelSplitOpenAnimator: onPanelExpansionChanged : 0.1453554 state : 0
+11-03 00:45:30.504  1559  1559 D ShadeExpansionStateManager: onPanelExpansionChanged: ShadeExpansionChangeEvent(fraction=0.13020939, expanded=true, tracking=false)
+11-03 00:45:30.504  1559  1559 D SecQpBlurController: onPanelExpansionChanged mPanelExpandedFraction: 0.13020939
+11-03 00:45:30.505  1559  1559 D PanelSplitOpenAnimator: onPanelExpansionChanged : 0.13020939 state : 0
+11-03 00:45:30.513  1559  1559 D ShadeExpansionStateManager: onPanelExpansionChanged: ShadeExpansionChangeEvent(fraction=0.11598593, expanded=true, tracking=false)
+11-03 00:45:30.513  1559  1559 D SecQpBlurController: onPanelExpansionChanged mPanelExpandedFraction: 0.11598593
+11-03 00:45:30.513  1559  1559 D PanelSplitOpenAnimator: onPanelExpansionChanged : 0.11598593 state : 0
+11-03 00:45:30.521  1559  1559 D ShadeExpansionStateManager: onPanelExpansionChanged: ShadeExpansionChangeEvent(fraction=0.10013924, expanded=true, tracking=false)
+11-03 00:45:30.521  1559  1559 D SecQpBlurController: onPanelExpansionChanged mPanelExpandedFraction: 0.10013924
+11-03 00:45:30.521  1559  1559 D PanelSplitOpenAnimator: onPanelExpansionChanged : 0.10013924 state : 0
+11-03 00:45:30.529  1559  1559 D ShadeExpansionStateManager: onPanelExpansionChanged: ShadeExpansionChangeEvent(fraction=0.08723175, expanded=true, tracking=false)
+11-03 00:45:30.529  1559  1559 D SecQpBlurController: onPanelExpansionChanged mPanelExpandedFraction: 0.08723175
+11-03 00:45:30.530  1559  1559 D PanelSplitOpenAnimator: onPanelExpansionChanged : 0.08723175 state : 0
+11-03 00:45:30.538  1559  1559 D ShadeExpansionStateManager: onPanelExpansionChanged: ShadeExpansionChangeEvent(fraction=0.075781636, expanded=true, tracking=false)
+11-03 00:45:30.538  1559  1559 D SecQpBlurController: onPanelExpansionChanged mPanelExpandedFraction: 0.075781636
+11-03 00:45:30.538  1559  1559 D PanelSplitOpenAnimator: onPanelExpansionChanged : 0.075781636 state : 0
+11-03 00:45:30.546  1559  1559 D ShadeExpansionStateManager: onPanelExpansionChanged: ShadeExpansionChangeEvent(fraction=0.063047215, expanded=true, tracking=false)
+11-03 00:45:30.546  1559  1559 D SecQpBlurController: onPanelExpansionChanged mPanelExpandedFraction: 0.063047215
+11-03 00:45:30.546  1559  1559 D PanelSplitOpenAnimator: onPanelExpansionChanged : 0.063047215 state : 0
+11-03 00:45:30.555  1559  1559 D ShadeExpansionStateManager: onPanelExpansionChanged: ShadeExpansionChangeEvent(fraction=0.052262757, expanded=true, tracking=false)
+11-03 00:45:30.555  1559  1559 D SecQpBlurController: onPanelExpansionChanged mPanelExpandedFraction: 0.052262757
+11-03 00:45:30.555  1559  1559 D PanelSplitOpenAnimator: onPanelExpansionChanged : 0.052262757 state : 0
+11-03 00:45:30.563  1559  1559 D ShadeExpansionStateManager: onPanelExpansionChanged: ShadeExpansionChangeEvent(fraction=0.043824557, expanded=true, tracking=false)
+11-03 00:45:30.563  1559  1559 D SecQpBlurController: onPanelExpansionChanged mPanelExpandedFraction: 0.043824557
+11-03 00:45:30.563  1559  1559 D PanelSplitOpenAnimator: onPanelExpansionChanged : 0.043824557 state : 0
+11-03 00:45:30.571  1559  1559 D ShadeExpansionStateManager: onPanelExpansionChanged: ShadeExpansionChangeEvent(fraction=0.034527183, expanded=true, tracking=false)
+11-03 00:45:30.572  1559  1559 D SecQpBlurController: onPanelExpansionChanged mPanelExpandedFraction: 0.034527183
+11-03 00:45:30.572  1559  1559 D PanelSplitOpenAnimator: onPanelExpansionChanged : 0.034527183 state : 0
+11-03 00:45:30.580  1559  1559 D ShadeExpansionStateManager: onPanelExpansionChanged: ShadeExpansionChangeEvent(fraction=0.02642449, expanded=true, tracking=false)
+11-03 00:45:30.580  1559  1559 D SecQpBlurController: onPanelExpansionChanged mPanelExpandedFraction: 0.02642449
+11-03 00:45:30.580  1559  1559 D PanelSplitOpenAnimator: onPanelExpansionChanged : 0.02642449 state : 0
+11-03 00:45:30.588  1559  1559 D ShadeExpansionStateManager: onPanelExpansionChanged: ShadeExpansionChangeEvent(fraction=0.020405667, expanded=true, tracking=false)
+11-03 00:45:30.588  1559  1559 D SecQpBlurController: onPanelExpansionChanged mPanelExpandedFraction: 0.020405667
+11-03 00:45:30.589  1559  1559 D PanelSplitOpenAnimator: onPanelExpansionChanged : 0.020405667 state : 0
+11-03 00:45:30.596  1559  1559 D ShadeExpansionStateManager: onPanelExpansionChanged: ShadeExpansionChangeEvent(fraction=0.014724981, expanded=true, tracking=false)
+11-03 00:45:30.596  1559  1559 D SecQpBlurController: onPanelExpansionChanged mPanelExpandedFraction: 0.014724981
+11-03 00:45:30.597  1559  1559 D PanelSplitOpenAnimator: onPanelExpansionChanged : 0.014724981 state : 0
+11-03 00:45:30.604  1559  1559 D ShadeExpansionStateManager: onPanelExpansionChanged: ShadeExpansionChangeEvent(fraction=0.009765993, expanded=true, tracking=false)
+11-03 00:45:30.604  1559  1559 D SecQpBlurController: onPanelExpansionChanged mPanelExpandedFraction: 0.009765993
+11-03 00:45:30.605  1559  1559 D PanelSplitOpenAnimator: onPanelExpansionChanged : 0.009765993 state : 0
+11-03 00:45:30.614  1559  1559 D ShadeExpansionStateManager: onPanelExpansionChanged: ShadeExpansionChangeEvent(fraction=0.0054448512, expanded=true, tracking=false)
+11-03 00:45:30.614  1559  1559 D SecQpBlurController: onPanelExpansionChanged mPanelExpandedFraction: 0.0054448512
+11-03 00:45:30.614  1559  1559 D PanelSplitOpenAnimator: onPanelExpansionChanged : 0.0054448512 state : 0
+11-03 00:45:30.622  1559  1559 D ShadeExpansionStateManager: onPanelExpansionChanged: ShadeExpansionChangeEvent(fraction=0.0025979106, expanded=true, tracking=false)
+11-03 00:45:30.622  1559  1559 D SecQpBlurController: onPanelExpansionChanged mPanelExpandedFraction: 0.0025979106
+11-03 00:45:30.622  1559  1559 D PanelSplitOpenAnimator: onPanelExpansionChanged : 0.0025979106 state : 0
+11-03 00:45:30.629  1559  1559 D ShadeExpansionStateManager: onPanelExpansionChanged: ShadeExpansionChangeEvent(fraction=0.0010250857, expanded=true, tracking=false)
+11-03 00:45:30.629  1559  1559 D SecQpBlurController: onPanelExpansionChanged mPanelExpandedFraction: 0.0010250857
+11-03 00:45:30.630  1559  1559 D PanelSplitOpenAnimator: onPanelExpansionChanged : 0.0010250857 state : 0
+11-03 00:45:30.637  1559  1559 D QSScrimViewSwitch: 8 => 0: sb: SHADE | cks: GONE | ts: FINISHED | sps: SCREEN_ON | lsse: 0.0 | lse: 0.0 | qe: 1.0 | sba: 0.0
+11-03 00:45:30.637  1559  1559 D QSScrimViewSwitch: set visibility[8 => 0] vis: 0 | pbs: false
+11-03 00:45:30.638  1559  1559 D ScrimController: updateScrimColor main=0xff121318 front=0x0|0.000000|8 noti=0xff121318|0.000000|8 behind=0xff000000|0.000000|0 vis=0
+11-03 00:45:30.638  1559  1559 D ScrimController: updateScrimColor main=0xff121318 front=0x0|0.000000|0 noti=0xff121318|0.000000|8 behind=0xff000000|0.000000|0 vis=0
+11-03 00:45:30.640  1559  1559 I {ChipAnimationController}: animateChipHide() view:ongoing_call_chip state:8 animate:false visibility:8
+11-03 00:45:30.640  1559  1559 D {ChipAnimationController}: cancelAnimation() v:ongoing_call_chip
+11-03 00:45:30.640  1559  1559 D {ChipAnimationController}: hideView() id:ongoing_call_chip state:8
+11-03 00:45:30.640  1559  1559 I {ChipAnimationController}: animateChipHide() view:ongoing_activity_capsule state:8 animate:false visibility:8
+11-03 00:45:30.640  1559  1559 D {ChipAnimationController}: cancelAnimation() v:ongoing_activity_capsule
+11-03 00:45:30.640  1559  1559 D {ChipAnimationController}: hideView() id:ongoing_activity_capsule state:8
+11-03 00:45:30.640  1559  1559 D CollapsedStatusBarFragment_StatusBarVisibilityExt: prv:StatusBarVisibilityModel(showClock=false, showNotificationIcons=false, showOngoingCallChip=false, showOngoingActivityChip=false, showSystemInfo=false)
+11-03 00:45:30.640  1559  1559 D CollapsedStatusBarFragment_StatusBarVisibilityExt: new:StatusBarVisibilityModel(showClock=true, showNotificationIcons=true, showOngoingCallChip=false, showOngoingActivityChip=false, showSystemInfo=true)
+11-03 00:45:30.641  1559  1559 I ComplicationWidgetPluginController: onShadeExpandedChanged false false
+11-03 00:45:30.641  1559  1559 I ComplicationWidgetPluginController: requestAppWidgetListening false , false false true
+11-03 00:45:30.641  1559  1559 I TilesDataController: stopAppWidgetListening, tileType:1Isnitialized: true
+11-03 00:45:30.641  1559  1559 D TilesDataController: stopAppWidgetListening tiletype=1
+11-03 00:45:30.641  1559  1559 D {OngoingActivityController}: onExpandedChanged : shade is close
+11-03 00:45:30.641  1559  1559 D SysUiState: SysUiState changed: old=0x50000800 new=0x10000000
+11-03 00:45:30.641  1559  1559 D ShadeExpansionStateManager: onPanelExpansionChanged: ShadeExpansionChangeEvent(fraction=0.0, expanded=true, tracking=false)
+11-03 00:45:30.642  1559  1559 D SecQpBlurController: onPanelExpansionChanged mPanelExpandedFraction: 0.0
+11-03 00:45:30.642  1559  1559 D PanelSplitOpenAnimator: onPanelExpansionChanged : 0.0 state : 0
+11-03 00:45:30.642  1559  1559 D ImmersiveScrollAnimator: clearAnimators
+11-03 00:45:30.642  1559  1559 D SecPanelExpansionStateRepository: NOTIFY !!! OPENING -> CLOSED
+11-03 00:45:30.642  1559  1559 D QuickPanelLog: NPVC | updateExpansionAndVisibility: mExpandedFraction: 0.0, mInstantExpanding: false, isPanelVisibleBecauseOfHeadsUp: false, isTracking(): false, mIsSpringBackAnimation: false, isExpanded: true, isFullyExpanded: false, isFullyCollapsed: true, mHeightAnimator is null: false
+11-03 00:45:30.642  1559  1559 D QuickPanelLog:  - com.android.systemui.shade.NotificationPanelViewController.updateExpansionAndVisibility:358
+11-03 00:45:30.642  1559  1559 D QuickPanelLog:  - com.android.systemui.shade.NotificationPanelViewController$$ExternalSyntheticLambda13.run:536
+11-03 00:45:30.642  1559  1559 D QuickPanelLog:  - com.android.systemui.shade.NotificationShadeWindowControllerImpl.batchApplyWindowLayoutParams:7
+11-03 00:45:30.642  1559  1559 D QuickPanelLog:  - com.android.systemui.shade.NotificationPanelViewController.setExpandedHeightInternal:23
+11-03 00:45:30.642  1559  1559 D QuickPanelLog:  - com.android.systemui.shade.NotificationPanelViewController$$ExternalSyntheticLambda49.onAnimationUpdate:60
+11-03 00:45:30.642  1559  1559 D QuickPanelLog:  - android.animation.Animator$AnimatorCaller.lambda$static$4:855
+11-03 00:45:30.642  1559  1559 D QuickPanelLog:  - android.animation.Animator$AnimatorCaller$$ExternalSyntheticLambda6.call:0
+11-03 00:45:30.642  1559  1559 D QuickPanelLog:  - android.animation.Animator.callOnList:666
+11-03 00:45:30.642  1559  1559 D QuickPanelLog:  - android.animation.ValueAnimator.animateValue:1645
+11-03 00:45:30.642  1559  1559 D QuickPanelLog:  - android.animation.ValueAnimator.end:1213
+11-03 00:45:30.643  2389  6722 I HoneySpace.SystemUiRepository: systemUiFlags: awake
+11-03 00:45:30.644  1559  1559 D SecQSImplAnimatorManager: onPanelClosed
+11-03 00:45:30.644  1559  1559 D QsExpandAnimator: onPanelClosed 
+11-03 00:45:30.644  1559  1559 D PanelTransitionAnimator: updateAnimators
+11-03 00:45:30.644  1559  1559 D PanelTransitionAnimator: clearAnimationState SHADE_STATE
+11-03 00:45:30.644  1559  1559 D PanelSplitOpenAnimator: updateAnimators
+11-03 00:45:30.644  1559  1559 D PanelSplitOpenAnimator: clearAnimationState
+11-03 00:45:30.644  1559  1559 D ColoredBGHelper: getBGColor home 0xff3a343d
+11-03 00:45:30.645  1559  1559 D ShadeExpansionStateManager: updateStateInternal: OPEN -> CLOSED
+11-03 00:45:30.645  1559  1559 D NotificationPanelView: setOnStatusBarDownEvent null ? true
+11-03 00:45:30.646  1559  1559 D QuickPanelLog: QSCI | setExpandImmediate: false
+11-03 00:45:30.646  1559  1559 D QuickPanelLog:  - com.android.systemui.shade.QuickSettingsControllerImpl.setExpandImmediate:53
+11-03 00:45:30.646  1559  1559 D QuickPanelLog:  - com.android.systemui.shade.NotificationPanelViewController$$ExternalSyntheticLambda25.onPanelStateChanged:128
+11-03 00:45:30.646  1559  1559 D QuickPanelLog:  - com.android.systemui.shade.ShadeExpansionStateManager.updateStateInternal:51
+11-03 00:45:30.646  1559  1559 D QuickPanelLog:  - com.android.systemui.shade.NotificationPanelViewController.updateExpansionAndVisibility:75
+11-03 00:45:30.646  1559  1559 D QuickPanelLog:  - com.android.systemui.shade.NotificationPanelViewController.onFlingEnd:67
+11-03 00:45:30.646  1559  1559 D QuickPanelLog:  - com.android.systemui.shade.NotificationPanelViewController$12.onAnimationEnd:74
+11-03 00:45:30.646  1559  1559 D QuickPanelLog:  - android.animation.Animator$AnimatorListener.onAnimationEnd:708
+11-03 00:45:30.646  1559  1559 D QuickPanelLog:  - android.animation.Animator$AnimatorCaller$$ExternalSyntheticLambda1.call:0
+11-03 00:45:30.646  1559  1559 D QuickPanelLog:  - android.animation.Animator.callOnList:666
+11-03 00:45:30.646  1559  1559 D QuickPanelLog:  - android.animation.Animator.notifyListeners:609
+11-03 00:45:30.646  1559  1559 D QuickPanelLog: NPVC | onPanelStateChanged: STATE_CLOSED
+11-03 00:45:30.646  1559  1559 D QuickPanelLog:  - com.android.systemui.shade.NotificationPanelViewController$$ExternalSyntheticLambda25.onPanelStateChanged:137
+11-03 00:45:30.646  1559  1559 D QuickPanelLog:  - com.android.systemui.shade.ShadeExpansionStateManager.updateStateInternal:51
+11-03 00:45:30.646  1559  1559 D QuickPanelLog:  - com.android.systemui.shade.NotificationPanelViewController.updateExpansionAndVisibility:75
+11-03 00:45:30.646  1559  1559 D QuickPanelLog:  - com.android.systemui.shade.NotificationPanelViewController.onFlingEnd:67
+11-03 00:45:30.646  1559  1559 D QuickPanelLog:  - com.android.systemui.shade.NotificationPanelViewController$12.onAnimationEnd:74
+11-03 00:45:30.646  1559  1559 D QuickPanelLog:  - android.animation.Animator$AnimatorListener.onAnimationEnd:708
+11-03 00:45:30.646  1559  1559 D QuickPanelLog:  - android.animation.Animator$AnimatorCaller$$ExternalSyntheticLambda1.call:0
+11-03 00:45:30.646  1559  1559 D QuickPanelLog:  - android.animation.Animator.callOnList:666
+11-03 00:45:30.646  1559  1559 D QuickPanelLog:  - android.animation.Animator.notifyListeners:609
+11-03 00:45:30.646  1559  1559 D QuickPanelLog:  - android.animation.Animator.notifyEndListeners:634
+11-03 00:45:30.646  1559  1559 D KeyguardVisible: go panelState: OPEN -> CLOSED tracking=false, expanded=true, fraction=0.0
+11-03 00:45:30.646  1559  1559 D ShadeExpansionStateManager: onPanelExpansionChanged: OPEN -> CLOSED
+11-03 00:45:30.646  1559  1559 D SecPanelSplitHelper: slide ( SHADE_STATE )
+11-03 00:45:30.646  1559  1559 D SecPanelSplitHelper:  - com.android.systemui.shade.SecPanelSplitHelper.onPanelExpansionChanged:21
+11-03 00:45:30.646  1559  1559 D SecPanelSplitHelper:  - com.android.systemui.shade.NotificationPanelViewController.updateExpansionAndVisibility:204
+11-03 00:45:30.646  1559  1559 D SecPanelSplitHelper:  - com.android.systemui.shade.NotificationPanelViewController.onFlingEnd:67
+11-03 00:45:30.646  1559  1559 D SecPanelSplitHelper:  - com.android.systemui.shade.NotificationPanelViewController$12.onAnimationEnd:74
+11-03 00:45:30.646  1559  1559 D SecPanelSplitHelper:  - android.animation.Animator$AnimatorListener.onAnimationEnd:708
+11-03 00:45:30.646  1559  1559 D SecPanelSplitHelper:  - android.animation.Animator$AnimatorCaller$$ExternalSyntheticLambda1.call:0
+11-03 00:45:30.646  1559  1559 D SecPanelSplitHelper:  - android.animation.Animator.callOnList:666
+11-03 00:45:30.646  1559  1559 D SecPanelSplitHelper:  - android.animation.Animator.notifyListeners:609
+11-03 00:45:30.646  1559  1559 D SecPanelSplitHelper:  - android.animation.Animator.notifyEndListeners:634
+11-03 00:45:30.646  1559  1559 D SecPanelSplitHelper:  - android.animation.ValueAnimator.endAnimation:1306
+11-03 00:45:30.646  1559  1559 D PanelTransitionAnimator: fraction = 1.0 direction = DOWN stateToChange = SHADE_STATE StatusBar = SHADE panelTransitionState = SHADE_STATE
+11-03 00:45:30.646  1559  1559 D PanelTransitionAnimator: SHADE_STATE
+11-03 00:45:30.646  1559  1559 D PanelTransitionAnimator: clearAnimationState SHADE_STATE
+11-03 00:45:30.646  1559  1559 D KeyguardVisible: go panelState: CLOSED -> CLOSED tracking=false, expanded=false, fraction=0.0
+11-03 00:45:30.646  1559  1559 D PanelSplitOpenAnimator: onPanelExpansionChanged : 0.0 state : 0
+11-03 00:45:30.646  2389  2532 I HoneySpace.TaskbarEventTracker: invokeEvent() called with: event = SystemUiStateChanged(stateFlags=268435456)
+11-03 00:45:30.646  1559  1559 D ImmersiveScrollAnimator: clearAnimators
+11-03 00:45:30.646  1559  1559 D KeyguardVisible: shouldPanelBeVisible false / headUpVisible=false, why=0
+11-03 00:45:30.646  1145  2025 D StatusBarManagerService:   setPanelExpandStateToType : state = false, barType = 0
+11-03 00:45:30.648  1559  1559 D MultiSIMPreferredSlotBar: setExpanded : false mShowing : false
+11-03 00:45:30.648  1559  1559 D QuickPanelLog: QSCI | setExpanded: expanded: false, getMinExpansionHeight(): 321, getMaxExpansionHeight(): 2205, mStackScrollerOverscrolling: false, mAnimatorExpand: false, mAnimating: false
+11-03 00:45:30.648  1559  1559 D QuickPanelLog:  - com.android.systemui.shade.QuickSettingsControllerImpl.setExpanded:193
+11-03 00:45:30.648  1559  1559 D QuickPanelLog:  - com.android.systemui.shade.QuickSettingsControllerImpl.setExpansionHeight:193
+11-03 00:45:30.648  1559  1559 D QuickPanelLog:  - com.android.systemui.shade.NotificationPanelViewController$$ExternalSyntheticLambda13.run:442
+11-03 00:45:30.648  1559  1559 D QuickPanelLog:  - com.android.systemui.shade.NotificationShadeWindowControllerImpl.batchApplyWindowLayoutParams:7
+11-03 00:45:30.648  1559  1559 D QuickPanelLog:  - com.android.systemui.shade.NotificationPanelViewController.setExpandedHeightInternal:23
+11-03 00:45:30.648  1559  1559 D QuickPanelLog:  - com.android.systemui.shade.NotificationPanelViewController$$ExternalSyntheticLambda49.onAnimationUpdate:60
+11-03 00:45:30.648  1559  1559 D QuickPanelLog:  - android.animation.Animator$AnimatorCaller.lambda$static$4:855
+11-03 00:45:30.648  1559  1559 D QuickPanelLog:  - android.animation.Animator$AnimatorCaller$$ExternalSyntheticLambda6.call:0
+11-03 00:45:30.648  1559  1559 D QuickPanelLog:  - android.animation.Animator.callOnList:666
+11-03 00:45:30.648  1559  1559 D QuickPanelLog:  - android.animation.ValueAnimator.animateValue:1645
+11-03 00:45:30.648  1559  1559 D KeyguardUpdateMonitor: setPanelExpandingStarted() mIsPanelExpandingStarted = true -> false
+11-03 00:45:30.648  1559  1559 D KeyguardFingerprint: shouldListenForFingerprint ( isFingerprintEnabled = false , mKeyguardIsVisible = false , mDeviceInteractive = true , mPrimaryBouncerIsOrWillBeShowing = false , mPrimaryBouncerFullyShown = false , mGoingToSleep = false , mSwitchingUser = false , mIsDreamingForBiometrics = false , mKeyguardUnlocking = false , mKeyguardGoingAway = true , mKeyguardShowing = false , mKeyguardOccluded = false , mSystemReady = true , mHasFocus = true
+11-03 00:45:30.648  1559  1559 D KeyguardFingerprint: updateFingerprintListeningState#mFingerprintRunningState=0 shouldListenForFingerprint=false isUdfpsEnrolled=false bioType : 1
+11-03 00:45:30.648  1559  1559 D ScrimController: setQsExpandedOnNightMode(true -> false)
+11-03 00:45:30.649  1559  2000 D Tile.CustomTile: handleSetListening  false  initialized=true  isTileReady=true  getTileSpec() = custom(com.samsung.android.lool/com.samsung.android.sm.battery.ui.mode.BatteryModeTile)
+11-03 00:45:30.649  1559  2000 D TileLifecycleManager: onStopListening ComponentInfo{com.samsung.android.lool/com.samsung.android.sm.battery.ui.mode.BatteryModeTile}
+11-03 00:45:30.649  1559  1559 D PanelSplitOpenAnimator: onPanelExpansionChanged : 0.0 state : 0
+11-03 00:45:30.649  1559  1559 D ImmersiveScrollAnimator: clearAnimators
+11-03 00:45:30.649  1559  2000 D Tile.CustomTile: handleSetListening  false  initialized=true  isTileReady=true  getTileSpec() = custom(com.samsung.android.mdx/.windowslink.tileservice.SeYourPhoneTileService)
+11-03 00:45:30.649  1559  2000 D TileLifecycleManager: onStopListening ComponentInfo{com.samsung.android.mdx/com.samsung.android.mdx.windowslink.tileservice.SeYourPhoneTileService}
+11-03 00:45:30.650  1559  2000 D Tile.CustomTile: handleSetListening  false  initialized=true  isTileReady=true  getTileSpec() = custom(com.samsung.android.app.smartcapture/com.samsung.android.app.screenrecorder.view.RecordScreenTile)
+11-03 00:45:30.650  1559  2000 D TileLifecycleManager: onStopListening ComponentInfo{com.samsung.android.app.smartcapture/com.samsung.android.app.screenrecorder.view.RecordScreenTile}
+11-03 00:45:30.650  1559  2000 D Tile.CustomTile: handleSetListening  false  initialized=true  isTileReady=true  getTileSpec() = custom(com.samsung.android.app.sharelive/.presentation.quickpanel.DeviceVisibilityTileService)
+11-03 00:45:30.650  1559  2000 D TileLifecycleManager: onStopListening ComponentInfo{com.samsung.android.app.sharelive/com.samsung.android.app.sharelive.presentation.quickpanel.DeviceVisibilityTileService}
+11-03 00:45:30.650  1145  1145 I MdnieScenarioControlService: action  :  com.samsung.systemui.statusbar.COLLAPSED
+11-03 00:45:30.650  1145  1145 D InputMethodManagerService: mDesktopModeManager null!
+11-03 00:45:30.650  1145  1390 D MdnieScenarioControlService: currentOpr : -1, mQuickPanelState : 0
+11-03 00:45:30.652  1559  2000 D Tile.CustomTile: handleSetListening  false  initialized=true  isTileReady=true  getTileSpec() = custom(com.sec.android.app.camera/.service.QrTileService)
+11-03 00:45:30.652  1559  2000 D TileLifecycleManager: onStopListening ComponentInfo{com.sec.android.app.camera/com.sec.android.app.camera.service.QrTileService}
+11-03 00:45:30.652  1559  1559 W View    : requestLayout() improperly called by com.android.systemui.qs.SecQSGradationDrawableView{a84c60c V.E...... ......ID 0,0-1080,332 #7f0a0978 app:id/qs_gradation_view} during layout: running second layout pass
+11-03 00:45:30.652  1559  1559 W View    : requestLayout() improperly called by android.widget.FrameLayout{8282b55 V.E...... ......ID 0,157-1080,2205 #7f0a0976 app:id/qs_frame} during layout: running second layout pass
+11-03 00:45:30.652  1559  2000 D Tile.CustomTile: handleSetListening  false  initialized=true  isTileReady=true  getTileSpec() = custom(com.sec.unifiedwfc/.ux.quicksettings.WFCQSTileService)
+11-03 00:45:30.652  1559  2000 D TileLifecycleManager: onStopListening ComponentInfo{com.sec.unifiedwfc/com.sec.unifiedwfc.ux.quicksettings.WFCQSTileService}
+11-03 00:45:30.652  1559  2000 D Tile.CustomTile: handleSetListening  false  initialized=true  isTileReady=true  getTileSpec() = custom(com.samsung.android.inputshare/.settings.MCTileService)
+11-03 00:45:30.652  1559  2000 D TileLifecycleManager: onStopListening ComponentInfo{com.samsung.android.inputshare/com.samsung.android.inputshare.settings.MCTileService}
+11-03 00:45:30.654  2389  2389 I HoneySpace.EdgePanel.EdgeVisibilityObserver: TrayVisibilityReceiver action : com.samsung.systemui.statusbar.COLLAPSED
+11-03 00:45:30.654  2389  2389 I HoneySpace.EdgePanel.EdgeVisibilityRepository: updateStateAction: 0xa00 false true
+11-03 00:45:30.654  2389  2389 I HoneySpace.EdgePanel.EdgeVisibilityRepository: updateState: 0x1
+11-03 00:45:30.659  1559  1559 I BLASTBufferQueue_Java: update, w= 1080 h= 2340 mName = VRI[NotificationShade]@b17c78b mNativeObject= 0xb4000075ffeb4550 sc.mNativeObject= 0xb40000755fe954d0 format= -3 caller= android.view.ViewRootImpl.updateBlastSurfaceIfNeeded:3386 android.view.ViewRootImpl.relayoutWindow:11361 android.view.ViewRootImpl.performTraversals:4544 android.view.ViewRootImpl.doTraversal:3708 android.view.ViewRootImpl$TraversalRunnable.run:12542 android.view.Choreographer$CallbackRecord.run:1751 
+11-03 00:45:30.659  1559  1559 I VRI[NotificationShade]@b17c78b: Relayout returned: old=(0,0,1080,2340) new=(0,0,1080,2340) relayoutAsync=true req=(1080,2340)0 dur=0 res=0x0 s={true 0xb40000768ff29dd0} ch=false seqId=50
+11-03 00:45:30.659  1145  2025 V WindowManager: Relayout Window{e133bf6 u0 NotificationShade}: viewVisibility=0 req=1080x2340 ty=2040 d0
+11-03 00:45:30.660  1559  1559 I VRI[NotificationShade]@b17c78b: registerCallbackForPendingTransactions
+11-03 00:45:30.661  1559  1559 D FlexPanelStartController: not support state, mMwEnabled=true, mIsTableMode=false, mDesktopMode=false, mFlexModePanelEnabled=true, mIsImeShowing=false, mIsQuickPanelShowing=false, mIsTaskBarAppsEnabled=false, mIsGlobalActionVisible=false, mOnRecentsAnimation=false, isSupportRotation=true, mIsKeyguardVisible=false
+11-03 00:45:30.661  1559  2618 I VRI[NotificationShade]@b17c78b: mWNT: t=0xb40000764ffe7910 mBlastBufferQueue=0xb4000075ffeb4550 fn= 118 HdrRenderState mRenderHdrSdrRatio=1.0 caller= android.view.ViewRootImpl$9.onFrameDraw:6276 android.view.ViewRootImpl$3.onFrameDraw:2440 android.view.ThreadedRenderer$1.onFrameDraw:761 
+11-03 00:45:30.662  1559  1559 D ZenModeController: Removed callback class com.android.systemui.qs.tiles.DndTile$4
+11-03 00:45:30.662  1559  1559 D KeyguardUpdateMonitor: handleStatusBarState( prev:true-> next:false )
+11-03 00:45:30.662  1559  1559 D KeyguardFingerprint: shouldListenForFingerprint ( isFingerprintEnabled = false , mKeyguardIsVisible = false , mDeviceInteractive = true , mPrimaryBouncerIsOrWillBeShowing = false , mPrimaryBouncerFullyShown = false , mGoingToSleep = false , mSwitchingUser = false , mIsDreamingForBiometrics = false , mKeyguardUnlocking = false , mKeyguardGoingAway = true , mKeyguardShowing = false , mKeyguardOccluded = false , mSystemReady = true , mHasFocus = true
+11-03 00:45:30.662  1559  1559 D KeyguardFingerprint: updateFingerprintListeningState#mFingerprintRunningState=0 shouldListenForFingerprint=false isUdfpsEnrolled=false bioType : 1
+11-03 00:45:30.663  1559  1559 D QuickPanelLog: SC | makeExpandedInvisible
+11-03 00:45:30.663  1559  1559 D QuickPanelLog:  - com.android.systemui.shade.ShadeControllerImpl.makeExpandedInvisible:22
+11-03 00:45:30.663  1559  1559 D QuickPanelLog:  - com.android.systemui.statusbar.phone.CentralSurfacesImpl$$ExternalSyntheticLambda29.run:92
+11-03 00:45:30.663  1559  1559 D QuickPanelLog:  - android.os.Handler.handleCallback:959
+11-03 00:45:30.663  1559  1559 D QuickPanelLog:  - android.os.Handler.dispatchMessage:100
+11-03 00:45:30.663  1559  1559 D QuickPanelLog:  - android.os.Looper.loopOnce:257
+11-03 00:45:30.663  1559  1559 D QuickPanelLog:  - android.os.Looper.loop:342
+11-03 00:45:30.663  1559  1559 D QuickPanelLog:  - android.app.ActivityThread.main:9638
+11-03 00:45:30.663  1559  1559 D QuickPanelLog:  - java.lang.reflect.Method.invoke:-2
+11-03 00:45:30.663  1559  1559 D QuickPanelLog:  - com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run:619
+11-03 00:45:30.663  1559  1559 D QuickPanelLog:  - com.android.internal.os.ZygoteInit.main:929
+11-03 00:45:30.663  1559  1559 D KeyguardSecAffordanceView: Cancel reset keyguard not showing LeftShortcut
+11-03 00:45:30.663  1559  1559 D KeyguardSecAffordanceView: Cancel reset keyguard not showing RightShortcut
+11-03 00:45:30.663  1559  1559 D KeyguardTouchAnimator: reset unlockExecuted=false
+11-03 00:45:30.663  1559  1559 D KeyguardEditModeAnimatorController: reset false
+11-03 00:45:30.663  1559  1559 D KeyguardEditModeAnimatorController: long pressed false
+11-03 00:45:30.663  1559  1559 D KeyguardEditModeAnimatorController: resetViews
+11-03 00:45:30.663  1559  1559 D KeyguardEditModeController: cancel() true
+11-03 00:45:30.663  1559  1559 D KeyguardTouchAnimator: resetChildViewVI(): isUnlockExecuted=false scale=1.0
+11-03 00:45:30.664  1559  1559 D PanelSplitOpenAnimator: onPanelExpansionChanged : 0.0 state : 0
+11-03 00:45:30.664  1559  1559 D ImmersiveScrollAnimator: clearAnimators
+11-03 00:45:30.664  1559  1559 W WindowOnBackDispatcher: sendCancelIfRunning: isInProgress=false callback=com.android.systemui.back.domain.interactor.BackActionInteractor$callback$2@1c5fbfc
+11-03 00:45:30.664  1559  1559 D KeyguardVisible: isExpanded=false
+11-03 00:45:30.664  1559  1559 D KeyguardVisible: !forceCollapsed=1, keyguard=0, panel=0, fadingAway=0, bouncer=0, headsUp=0, scrim=0, blur=0, launchingActivity=0, dozing=0, forceInvisible=0, forceVisibleForUnlockAnimation=0, coverClosed=0, coverApp=0, coverType=0
+11-03 00:45:30.665  1559  2000 D Tile.SoundModeTile: handleSetListening: listening false
+11-03 00:45:30.665  1559  1559 I KeyguardSecPinBasedInputView: onVisibilityChanged() Visibility : 4
+11-03 00:45:30.665  1559  1559 I SemTspStateManager: clearDeadZone()
+11-03 00:45:30.665  1559  2000 D Tile.CustomTile: handleSetListening  false  initialized=true  isTileReady=true  getTileSpec() = custom(com.samsung.android.mydevice/.quicksettings.MyDeviceTileService)
+11-03 00:45:30.665  1559  2000 D TileLifecycleManager: onStopListening ComponentInfo{com.samsung.android.mydevice/com.samsung.android.mydevice.quicksettings.MyDeviceTileService}
+11-03 00:45:30.665  1559  2000 D Tile.CustomTile: handleSetListening  false  initialized=true  isTileReady=true  getTileSpec() = custom(com.samsung.android.smartmirroring/.tile.SmartMirroringTile)
+11-03 00:45:30.665  1145  2025 D WindowManager: Changing focus from Window{e133bf6 u0 NotificationShade} to Window{2315c64 u0 com.linkedin.android/com.linkedin.android.authenticator.LaunchActivityDefault} displayId=0 Callers=com.android.server.wm.WindowManagerService.relayoutWindowInner:142 com.android.server.wm.WindowManagerService.relayoutWindow:6 com.android.server.wm.Session.relayout:27 com.android.server.wm.Session.relayoutAsync:26 
+11-03 00:45:30.665  1559  2000 D TileLifecycleManager: onStopListening ComponentInfo{com.samsung.android.smartmirroring/com.samsung.android.smartmirroring.tile.SmartMirroringTile}
+11-03 00:45:30.665  1559  2000 D Tile.CustomTile: handleSetListening  false  initialized=true  isTileReady=true  getTileSpec() = custom(com.samsung.android.app.routines/.LifestyleModeTile)
+11-03 00:45:30.665  1559  2000 D TileLifecycleManager: onStopListening ComponentInfo{com.samsung.android.app.routines/com.samsung.android.app.routines.LifestyleModeTile}
+11-03 00:45:30.666  1145  2025 I WindowManager: Cancelling animation restarting=true, leash=Surface(name=Surface(name=1e08ea6 StatusBar)/@0x3428d7e - animation-leash of insets_animation)/@0x8de52d4
+11-03 00:45:30.666  1145  2025 I WindowManager: Reparenting to original parent: Surface(name=WindowToken{7a9ff0b type=2000 android.os.BinderProxy@9603085})/@0x7e6d2df, destroy=false, syncState=0, syncCommitDepth=0, surface=Surface(name=1e08ea6 StatusBar)/@0x3428d7e
+11-03 00:45:30.666  1145  2025 I WindowManager: Reparenting to leash, surface=Surface(name=1e08ea6 StatusBar)/@0x3428d7e, syncState=0, syncCommitDepth=0, leashParent=Surface(name=WindowToken{7a9ff0b type=2000 android.os.BinderProxy@9603085})/@0x7e6d2df
+11-03 00:45:30.667   799   858 I SurfaceFlinger: id=26116 createSurf, flag=24000, Surface(name=1e08ea6 StatusBar)/@0x3428d7e - animation-leash of insets_animation#26116
+11-03 00:45:30.668  1145  2025 D WindowManager: makeSurface duration=1 leash=Surface(name=Surface(name=1e08ea6 StatusBar)/@0x3428d7e - animation-leash of insets_animation)/@0x8c6c7b3
+11-03 00:45:30.668  1145  2025 D InsetsSourceProvider: updateControlForTarget: control=InsetsSourceControl: {5efe0000 mType=statusBars initiallyVisible mSurfacePosition=Point(0, 0) mInsetsHint=Insets{left=0, top=89, right=0, bottom=0}}, target=Window{2315c64 u0 com.linkedin.android/com.linkedin.android.authenticator.LaunchActivityDefault}, from=com.android.server.wm.InsetsStateController.onControlTargetChanged:81 com.android.server.wm.InsetsPolicy.updateBarControlTarget:163 com.android.server.wm.DisplayPolicy.updateSystemBarAttributes:281 com.android.server.wm.WindowManagerService.updateFocusedWindowLocked:375 com.android.server.wm.WindowManagerService.relayoutWindowInner:142 
+11-03 00:45:30.668  1145  2025 D InsetsSourceProvider: updateFakeControlTarget: fakeControl=InsetsSourceControl: {5efe0000 mType=statusBars mSurfacePosition=Point(0, 0) mInsetsHint=Insets{left=0, top=0, right=0, bottom=0}}, fakeTarget=null
+11-03 00:45:30.668  1145  2025 I WindowManager: Cancelling animation restarting=true, leash=Surface(name=Surface(name=6953761 NavigationBar0)/@0x8f36fa8 - animation-leash of insets_animation)/@0x7079772
+11-03 00:45:30.668  1145  2025 I WindowManager: Reparenting to original parent: Surface(name=WindowToken{2458ac8 type=2019 android.os.BinderProxy@f4aa4ba})/@0xf9beac1, destroy=false, syncState=0, syncCommitDepth=0, surface=Surface(name=6953761 NavigationBar0)/@0x8f36fa8
+11-03 00:45:30.668  1145  2025 I WindowManager: Reparenting to leash, surface=Surface(name=6953761 NavigationBar0)/@0x8f36fa8, syncState=0, syncCommitDepth=0, leashParent=Surface(name=WindowToken{2458ac8 type=2019 android.os.BinderProxy@f4aa4ba})/@0xf9beac1
+11-03 00:45:30.669   799   858 I SurfaceFlinger: id=26117 createSurf, flag=24000, Surface(name=6953761 NavigationBar0)/@0x8f36fa8 - animation-leash of insets_animation#26117
+11-03 00:45:30.670   799   799 I SurfaceFlinger: [Surface(name=1e08ea6 StatusBar)/@0x3428d7e - animation-leash of insets_animation#26116] attach to parent LayerHierarchy{RequestedLayerState{WindowToken{7a9ff0b type=2000 android.os.BinderProxy@9603085}#83 parentId=19} 2 children}
+11-03 00:45:30.670   799   799 I SurfaceFlinger: [Surface(name=6953761 NavigationBar0)/@0x8f36fa8 - animation-leash of insets_animation#26117] attach to parent LayerHierarchy{RequestedLayerState{WindowToken{2458ac8 type=2019 android.os.BinderProxy@f4aa4ba}#79 parentId=31} 2 children}
+11-03 00:45:30.670  1145  2025 D WindowManager: makeSurface duration=2 leash=Surface(name=Surface(name=6953761 NavigationBar0)/@0x8f36fa8 - animation-leash of insets_animation)/@0x6cbace9
+11-03 00:45:30.670  1145  2025 D InsetsSourceProvider: updateControlForTarget: control=InsetsSourceControl: {2d420001 mType=navigationBars initiallyVisible mSurfacePosition=Point(0, 2205) mInsetsHint=Insets{left=0, top=0, right=0, bottom=135}}, target=Window{2315c64 u0 com.linkedin.android/com.linkedin.android.authenticator.LaunchActivityDefault}, from=com.android.server.wm.InsetsStateController.onControlTargetChanged:81 com.android.server.wm.InsetsPolicy.updateBarControlTarget:176 com.android.server.wm.DisplayPolicy.updateSystemBarAttributes:281 com.android.server.wm.WindowManagerService.updateFocusedWindowLocked:375 com.android.server.wm.WindowManagerService.relayoutWindowInner:142 
+11-03 00:45:30.670  1145  2025 D InsetsSourceProvider: updateFakeControlTarget: fakeControl=InsetsSourceControl: {2d420001 mType=navigationBars mSurfacePosition=Point(0, 0) mInsetsHint=Insets{left=0, top=0, right=0, bottom=0}}, fakeTarget=null
+11-03 00:45:30.671  1145  2025 D WindowManager: updateSystemBarAttributes: displayId=0, focusedCanBeNavColorWin=false, win=Window{2315c64 u0 com.linkedin.android/com.linkedin.android.authenticator.LaunchActivityDefault}, navColorWin=Window{2315c64 u0 com.linkedin.android/com.linkedin.android.authenticator.LaunchActivityDefault}, caller=com.android.server.wm.WindowManagerService.updateFocusedWindowLocked:375 com.android.server.wm.WindowManagerService.relayoutWindowInner:142 com.android.server.wm.WindowManagerService.relayoutWindow:6 
+11-03 00:45:30.672  1145  2025 D WindowManager: updateSystemBarAttributes, bhv=1, apr=8, statusBarAprRegions=[AppearanceRegion{LIGHT_STATUS_BARS bounds=[0,0][1080,2340]}], requestedVisibilities=-9
+11-03 00:45:30.672  1145  2025 V SystemKeyManager: updateFocusedWindow() is called, com.linkedin.android/com.linkedin.android.authenticator.LaunchActivityDefault
+11-03 00:45:30.674  1145  2025 V WindowManager: Relayout hash=e133bf6, pid=0, syncId=-1: mAttrs={(0,0)(fillxfill) gr=TOP CENTER_VERTICAL sim={adjust=pan} layoutInDisplayCutoutMode=always ty=NOTIFICATION_SHADE fmt=TRANSLUCENT
+11-03 00:45:30.674  1145  2025 V WindowManager:   fl=81840048
+11-03 00:45:30.674  1145  2025 V WindowManager:   pfl=10000200
+11-03 00:45:30.674  1145  2025 V WindowManager:   bhv=2
+11-03 00:45:30.674  1145  2025 V WindowManager:   frameRateBoostOnTouch=true
+11-03 00:45:30.674  1145  2025 V WindowManager:   dvrrWindowFrameRateHint=true naviIconColor=0
+11-03 00:45:30.674  1145  2025 V WindowManager:   sfl=60000}
+11-03 00:45:30.675 15035 15035 I InsetsSourceConsumer: applyRequestedVisibilityToControl: visible=true, type=statusBars, host=com.linkedin.android/com.linkedin.android.authenticator.LaunchActivityDefault
+11-03 00:45:30.675  1145  2025 D CoreBackPreview: Window{e133bf6 u0 NotificationShade}: Setting back callback null
+11-03 00:45:30.676 15035 15035 I InsetsSourceConsumer: applyRequestedVisibilityToControl: visible=true, type=navigationBars, host=com.linkedin.android/com.linkedin.android.authenticator.LaunchActivityDefault
+11-03 00:45:30.676  1559  2027 D HWUI    : CacheManager::trimMemory(20)
+11-03 00:45:30.677  1559  1559 D KeyguardVisible: visibilityChanged 0 -> 4
+11-03 00:45:30.678   899  1966 I CameraService: onUidStateChanged: uid=10055, procState is changed. (1 -> 0)
+11-03 00:45:30.679   799   799 I SurfaceFlinger: [LayerHierarchy{RequestedLayerState{6953761 NavigationBar0#80 parentId=26117} 1 children}] reparent to LayerHierarchy{RequestedLayerState{Surface(name=6953761 NavigationBar0)/@0x8f36fa8 - animation-leash of insets_animation#26117 parentId=79} 1 children}
+11-03 00:45:30.679   799   799 I SurfaceFlinger: [LayerHierarchy{RequestedLayerState{1e08ea6 StatusBar#84 parentId=26116} 1 children}] reparent to LayerHierarchy{RequestedLayerState{Surface(name=1e08ea6 StatusBar)/@0x3428d7e - animation-leash of insets_animation#26116 parentId=83} 1 children}
+11-03 00:45:30.679   799   799 I SurfaceFlinger: [LayerHierarchy{RequestedLayerState{Surface(name=6953761 NavigationBar0)/@0x8f36fa8 - animation-leash of insets_animation#26115} no children}] reparent to OffscreenRoot
+11-03 00:45:30.679   799   799 I SurfaceFlinger: [LayerHierarchy{RequestedLayerState{Surface(name=6953761 NavigationBar0)/@0x8f36fa8 - animation-leash of insets_animation#26115} no children}] RelativeParent to null
+11-03 00:45:30.679   799   799 I SurfaceFlinger: [LayerHierarchy{RequestedLayerState{Surface(name=1e08ea6 StatusBar)/@0x3428d7e - animation-leash of insets_animation#26114} no children}] reparent to OffscreenRoot
+11-03 00:45:30.679   799   799 I SurfaceFlinger: [LayerHierarchy{RequestedLayerState{Surface(name=1e08ea6 StatusBar)/@0x3428d7e - animation-leash of insets_animation#26114} no children}] RelativeParent to null
+11-03 00:45:30.685  1145  2025 V WindowManager: Relayout Window{e133bf6 u0 NotificationShade}: viewVisibility=4 req=1080x2340 ty=2040 d0
+11-03 00:45:30.685  1145  2025 E WindowManager: win=Window{e133bf6 u0 NotificationShade} destroySurfaces: appStopped=true cleanupOnResume=false win.mWindowRemovalAllowed=false win.mRemoveOnExit=false win.mViewVisibility=4 caller=com.android.server.wm.WindowManagerService.tryStartExitingAnimation:147 com.android.server.wm.WindowManagerService.relayoutWindowInner:112 com.android.server.wm.WindowManagerService.relayoutWindow:6 com.android.server.wm.Session.relayout:27 android.view.IWindowSession$Stub.onTransact:861 com.android.server.wm.Session.onTransact:1 android.os.Binder.execTransactInternal:1541 
+11-03 00:45:30.685  1145  2025 I WindowManager: Destroying surface Surface(name=NotificationShade$_1559)/@0x89dcd6e called by com.android.server.wm.WindowStateAnimator.destroySurface:11 com.android.server.wm.WindowStateAnimator.destroySurfaceLocked:54 com.android.server.wm.WindowState.destroySurfaceUnchecked:5 com.android.server.wm.WindowState.destroySurface:126 com.android.server.wm.WindowManagerService.tryStartExitingAnimation:147 com.android.server.wm.WindowManagerService.relayoutWindowInner:112 com.android.server.wm.WindowManagerService.relayoutWindow:6 com.android.server.wm.Session.relayout:27 
+11-03 00:45:30.687   799   799 I SurfaceFlinger: [LayerHierarchy{RequestedLayerState{NotificationShade$_1559#26113} no children}] reparent to OffscreenRoot
+11-03 00:45:30.687   799   799 I SurfaceFlinger: [LayerHierarchy{RequestedLayerState{NotificationShade$_1559#26113} no children}] RelativeParent to null
+11-03 00:45:30.688  1145  2025 V WindowManager: Relayout hash=e133bf6, pid=1559, syncId=-1: mAttrs={(0,0)(fillxfill) gr=TOP CENTER_VERTICAL sim={adjust=pan} layoutInDisplayCutoutMode=always ty=NOTIFICATION_SHADE fmt=TRANSLUCENT
+11-03 00:45:30.688  1145  2025 V WindowManager:   fl=81840048
+11-03 00:45:30.688  1145  2025 V WindowManager:   pfl=11000200
+11-03 00:45:30.688  1145  2025 V WindowManager:   bhv=2
+11-03 00:45:30.688  1145  2025 V WindowManager:   frameRateBoostOnTouch=true
+11-03 00:45:30.688  1145  2025 V WindowManager:   dvrrWindowFrameRateHint=true naviIconColor=0
+11-03 00:45:30.688  1145  2025 V WindowManager:   sfl=60000}
+11-03 00:45:30.689  1559  1559 I VRI[NotificationShade]@b17c78b: Relayout returned: old=(0,0,1080,2340) new=(0,0,1080,2340) relayoutAsync=false req=(1080,2340)4 dur=5 res=0x2 s={false 0x0} ch=true seqId=50
+11-03 00:45:30.690   799  1509 I SurfaceFlinger: id=26114 Removed Surface(name=1e08ea6 StatusBar)/@0x3428d7e - animation-leash of insets_animation#26114 (189)
+11-03 00:45:30.690   799  1509 I SurfaceFlinger: id=26115 Removed Surface(name=6953761 NavigationBar0)/@0x8f36fa8 - animation-leash of insets_animation#26115 (189)
+11-03 00:45:30.691  1559  1559 D VRI[NotificationShade]@b17c78b: Not drawing due to not visible. Reason=View.INVISIBLE
+11-03 00:45:30.691  1559  1559 D SystemUIService: SYSUI_RAM_OPTIMIZATION onTrimMemory=20
+11-03 00:45:30.691  1559  1559 D CentralSurfaces: SYSUI_RAM_OPTIMIZATION onTrimMemory=20
+11-03 00:45:30.691  1559  2027 D HWUI    : CacheManager::trimMemory(20)
+11-03 00:45:30.691  1559  1559 D NavigationBarControllerImpl: setNavigationBarShortcut requestClass : com.android.wm.shell.controlpanel.activity.FlexPanelActivity, remoteViews : null, position : 0, priority : 11
+11-03 00:45:30.691  1559  1559 D RemoteViewPack: OnSetRemoteView RemoteViewShortcut(requestClass=com.android.wm.shell.controlpanel.activity.FlexPanelActivity, remoteViews=null, position=0, priority=11)
+11-03 00:45:30.691  1559  1559 D NavBarStateManager: NavBarStates(0) isGameMode: false
+11-03 00:45:30.691  1559  1559 D Navbar.Store: ----handleEvent(0) OnUpdateRemoteViewContainer(rotation=0, leftContainer=android.widget.LinearLayout{8b086b1 I.E...... ......ID 0,0-118,135 #7f0a0625 app:id/left_remoteview}, rightContainer=android.widget.LinearLayout{a197796 I.E...... ......I. 962,0-1080,135 #7f0a09e0 app:id/right_remoteview}, contextualButtonVisible=false, darkIntensity=0.0, displayId=0) [Module] SamsungNavigationBarView
+11-03 00:45:30.691  1559  1559 D Navbar.Store: ------[Band]REMOTE_VIEW_PACK_SET_REMOTEVIEW_CONTAINER
+11-03 00:45:30.691  1559  1559 D Navbar.Store: --------apply(0) NavBarStoreAction$UpdateRemoteViewContainer
+11-03 00:45:30.691  1559  1559 D Navbar.Store: --------apply(0) NavBarStoreAction$UpdateRemoteViewDarkIntensity
+11-03 00:45:30.692  1559  1559 D NavigationBar: onSystemBarAttributesChanged() -  displayId:0, appearance:8, packageName: com.linkedin.android (APPEARANCE_LIGHT_STATUS_BARS ), navbarColorManagedByIme:false
+11-03 00:45:30.692  1559  1559 D SysUiState: SysUiState changed: old=0x10000000 new=0x10020000
+11-03 00:45:30.696   799   799 D SurfaceFlinger: Display 4633128672291735932 HWC layers:
+11-03 00:45:30.696   799   799 D SurfaceFlinger:        DEVICE |   0xb400007716824ed0 | 0001 | RGBA_8888    |    0.0    0.0 1080.0 2340.0 |    0    0 1080 2340 | com.linkedin.android/com.linkedin.an[...]r.LaunchActivityDefault$_15035#26110 (332)
+11-03 00:45:30.696   799   799 D SurfaceFlinger:        DEVICE |   0xb40000771687dbd0 | 0001 | RGBA_8888    |    0.0    0.0 1080.0   89.0 |    0    0 1080   89 | StatusBar$_1559#90 (33996)
+11-03 00:45:30.696   799   799 D SurfaceFlinger:        DEVICE |   0xb400007716832610 | 0001 | RGBA_8888    |    0.0    0.0 1080.0  135.0 |    0 2205 1080 2340 | NavigationBar0$_1559#85 (37063)
+11-03 00:45:30.696   799   799 D SurfaceFlinger: 
+11-03 00:45:30.696  2389 10481 I HoneySpace.SystemUiRepository: systemUiFlags: allow_gesture|awake
+11-03 00:45:30.697   799   936 D SurfaceFlinger: [input] setFocusedWindow: 2315c64 com.linkedin.android/com.linkedin.android.authenticator.LaunchActivityDefault
+11-03 00:45:30.697  1145  3871 D InputDispatcher: Once focus requested (0): 2315c64 com.linkedin.android/com.linkedin.android.authenticator.LaunchActivityDefault
+11-03 00:45:30.697  1145  3871 D InputDispatcher: Focus left window (0): e133bf6 NotificationShade
+11-03 00:45:30.697  1145  3871 D InputDispatcher: Focus entered window (0): 2315c64 com.linkedin.android/com.linkedin.android.authenticator.LaunchActivityDefault
+11-03 00:45:30.697   799   799 I SurfaceFlinger: destroyed Surface(name=6953761 NavigationBar0)/@0x8f36fa8 - animation-leash of insets_animation#26115
+11-03 00:45:30.697   799   799 I SurfaceFlinger: destroyed Surface(name=1e08ea6 StatusBar)/@0x3428d7e - animation-leash of insets_animation#26114
+11-03 00:45:30.698  1559  1559 D SBluetoothControllerImpl: handleMessage : 4
+11-03 00:45:30.698 15035 15035 D VRI[LaunchActivityDefault]@a3b6eb7: mThreadedRenderer.initializeIfNeeded()#2 mSurface={isValid=true 0xb40000768ff3ae50}
+11-03 00:45:30.699  1559  1559 I ImeFocusController: onPreWindowFocus: skipped hasWindowFocus=false mHasImeFocus=false
+11-03 00:45:30.699  2389  2532 I HoneySpace.TaskbarEventTracker: invokeEvent() called with: event = SystemUiStateChanged(stateFlags=268566528)
+11-03 00:45:30.699  1559  1559 D KeyguardUpdateMonitor: setFocusForBiometrics : Cannot change focus. current Window is 2, reqWin : 1
+11-03 00:45:30.700  1559  1559 I DymLock|LockScreenStoriesContainer: onWindowFocusChanged false
+11-03 00:45:30.700  1559  1559 I DymLock|BaseLockContainer: onWindowFocusChanged false
+11-03 00:45:30.700 15035 15035 D InputMethodManagerUtils: startInputInner - Id : 0
+11-03 00:45:30.700 15035 15035 I InputMethodManager: startInputInner - IInputMethodManagerGlobalInvoker.startInputOrWindowGainedFocus
+11-03 00:45:30.700   799   799 I Layer   : id=26114 Destroyed Surface(name=1e08ea6 StatusBar)/@0x3428d7e - animation-leash of insets_animation#26114
+11-03 00:45:30.700   799   799 I Layer   : id=26115 Destroyed Surface(name=6953761 NavigationBar0)/@0x8f36fa8 - animation-leash of insets_animation#26115
+11-03 00:45:30.701   799   799 I SurfaceFlinger: id=26113 Removed NotificationShade$_1559#26113 (187)
+11-03 00:45:30.702  1559  1559 D KeyguardUpdateMonitor: setFocusForBiometrics : true -> false, Focus window : 2 -> 2
+11-03 00:45:30.702  1559  1559 I ImeFocusController: onPostWindowFocus: skipped hasWindowFocus=false mHasImeFocus=false
+11-03 00:45:30.702  1145  1324 D InputMethodManagerService: setWindowStateInner, windowToken=android.os.BinderProxy@604e5f7, state=ImeTargetWindowState{ imeToken null imeFocusChanged false hasEditorFocused false requestedImeVisible false imeDisplayId 0 softInputModeState STATE_UNSPECIFIED|ADJUST_RESIZE isStartInputByGainFocus true}
+11-03 00:45:30.702  1145  1324 V InputMethodManagerService: Same window without editor will hide input
+11-03 00:45:30.702  1145  1324 I ImeTracker: com.linkedin.android:f58deba1: onRequestHide at ORIGIN_SERVER reason HIDE_SAME_WINDOW_FOCUSED_WITHOUT_EDITOR fromUser false
+11-03 00:45:30.703  1145  1324 V InputMethodManagerService: applyImeVisibility state=5
+11-03 00:45:30.703  1145  1324 D InputMethodManagerService: setWindowStateInner, windowToken=android.os.BinderProxy@604e5f7, state=ImeTargetWindowState{ imeToken android.os.Binder@5c5849c imeFocusChanged false hasEditorFocused false requestedImeVisible false imeDisplayId 0 softInputModeState STATE_UNSPECIFIED|ADJUST_RESIZE isStartInputByGainFocus true}
+11-03 00:45:30.703  1145  1324 I ImeTracker: com.linkedin.android:f58deba1: onCancelled at PHASE_SERVER_SHOULD_HIDE
+11-03 00:45:30.703  1145  1324 V InputMethodManagerService: hideCurrentInputLocked : canceled, shouldHideSoftInput=false, mInputShown=false, mImeWindowVis=0
+11-03 00:45:30.703  1145  1324 D InputMethodManagerService: mDesktopModeManager null!
+11-03 00:45:30.703  1145  1324 V InputMethodManagerService: semComputeImeDisplayIdForTarget: displayId=0
+11-03 00:45:30.703   799   799 I SurfaceFlinger: destroyed NotificationShade$_1559#26113
+11-03 00:45:30.703  1145  1324 D InputMethodManagerService: isImeSwitcherDisabledPackage : false
+11-03 00:45:30.704   799   799 I Layer   : id=26113 Destroyed NotificationShade$_1559#26113
+11-03 00:45:30.704  1145  1324 D InputMethodManagerService: checkDisplayOfStartInputAndUpdateKeyboard: displayId=0, mFocusedDisplayId=0
+11-03 00:45:30.704  1145  1324 D InputTransport: Input channel constructed: 'ClientS', fd=1038
+11-03 00:45:30.704  1145  1324 D InputTransport: Input channel destroyed: 'ClientS', fd=1038
+11-03 00:45:30.705 15035  6024 D InputTransport: Input channel constructed: 'ClientS', fd=243
+11-03 00:45:30.706  7462  7462 I HBD     : HoneyBoardService onFinishInput 
+11-03 00:45:30.706  7462  7462 I HBD     : a IC have been unbinding,  RemoteInputConnection{idHash=#aaf3cd9}
+11-03 00:45:30.706  2389  2389 I HoneySpace.EdgePanel.EdgeVisibilityRepository: getComputedTrayVisible : keyguardState = 1
+11-03 00:45:30.706  7462  7462 I HBD     : HoneyBoardService [PF_CL][onFinishInput]  0 ms 
+11-03 00:45:30.706  2389  2389 I HoneySpace.EdgePanel.EdgeVisibilityRepository: updateTrayVisible: State = 0x1 , visible = true , current containerState = 4 , specificMode = 0
+11-03 00:45:30.706  7462  7462 I HBD     : HoneyBoardService [IMI] onStartInput - caller pid : 15035 , caller uid : 10304 
+11-03 00:45:30.706  7462  7462 I HBD     : t updateConfigs 
+11-03 00:45:30.706  2389  2389 I HoneySpace.EdgePanel.EdgeContainerViewModel: containerState current 4 new 0
+11-03 00:45:30.707  7462  7462 I HBD     : t isEnabledNightMode : true 
+11-03 00:45:30.707  7462  7462 I HBD     : a IC have been binding, RemoteInputConnection{idHash=#aaf3cd9} 
+11-03 00:45:30.707  2389  2389 I HoneySpace.EdgePanel.EdgePot: Container state 0
+11-03 00:45:30.707  7462  7462 I HBD     : g [EditorInputType]setPrivateImeOptionsToTable privateImeOptions ( null )
+11-03 00:45:30.707  7462  7462 I HBD     : b incognitoMode : false 
+11-03 00:45:30.707  7462  7462 I HBD     : b needOff = true , isForceOff = false, isNullInputClass : true 
+11-03 00:45:30.707  7462  7462 I HBD     : g getDefaultInputRange : UNKNOWN 
+11-03 00:45:30.707  7462  7462 I HBD     : g getDefaultInputRange : UNKNOWN 
+11-03 00:45:30.707  7462  7462 I HBD     : g getDefaultInputRange : UNKNOWN 
+11-03 00:45:30.708  7462  7462 I HBD     : b needOff = true , isForceOff = false, isNullInputClass : true 
+11-03 00:45:30.708  7462  7462 I HBD     : b update cached prediction status : false 
+11-03 00:45:30.708  7462  7462 I HBD     : g getDefaultInputRange : UNKNOWN 
+11-03 00:45:30.708  7462  7462 I HBD     : a currentState : 0 
+11-03 00:45:30.708  7462  7462 I HBD     : a [UpdatePolicy] [post] a: 0 cl: 65555 kit: [0/0] vt: 0 ir: 1 
+11-03 00:45:30.709  2389  2389 I HoneySpace.EdgePanel.CapturedBlur: updateBlurBackground: false false
+11-03 00:45:30.710  7462  7462 I HBD     : a [NRIC] resetNoResponseState 
+11-03 00:45:30.710  7462  7462 I HBD     : b needOff = true , isForceOff = false, isNullInputClass : true 
+11-03 00:45:30.710  7462  7462 I HBD     : b update cached prediction status : false 
+11-03 00:45:30.710  7462  7462 I HBD     : c [AiWriter] setContact : com.linkedin.android
+11-03 00:45:30.710  2389  2389 I HoneySpace.EdgePanel.EdgeWindowController: updateHandleWindow: 342 438 true
+11-03 00:45:30.710  7462  7462 I HBD     : HoneyBoardService [PF_OP][onStartInput]  4 ms 
+11-03 00:45:30.712  2389  2389 I HoneySpace.EdgePanel.EdgeWindowController: handleUpdateWindowParam
+11-03 00:45:30.713  2389  2389 I HoneySpace.EdgePanel.EdgeWindowController: updateTouchRect: dynamicInputRegion=120699533@LastEvent=t=1762110920160Rect(25, 0 - 67, 342),Rect=Rect(25, 0 - 67, 342)
+11-03 00:45:30.714  1145  3880 D TspStateManager: holeName: com.sec.android.app.launcher, direction: 2, startY: 438, endY: 780
+11-03 00:45:30.715  1145 11073 D SemInputDeviceManager: setProperty: (0) CMD,GRIP_DATA,0,2,438,780
+11-03 00:45:30.716  1145 11073 D TspStateManager: wrote command: cmd=0,2,438,780, type=3
+11-03 00:45:30.716  1145  1320 D SemInputDevice:TSP: SetPropertyTask: CMD,set_grip_data,0,2,438,780 [11-03 00:45:30.716]
+11-03 00:45:30.721  1145  3880 V WindowManager: Relayout Window{6cf9c6a u0 com.sec.android.app.launcher/com.samsung.app.honeyspace.edge.edgepanel.app.CocktailBarService}: viewVisibility=0 req=67x342 ty=2226 d0
+11-03 00:45:30.722   799  1509 I SurfaceFlinger: id=26118 createSurf, flag=44004, com.sec.android.app.launcher/com.samsung.app.honeyspace.edge.edgepanel.app.CocktailBarService$_2389#26118
+11-03 00:45:30.724  1145  3880 D WindowManager: makeSurface duration=2 name=com.sec.android.app.launcher/com.samsung.app.honeyspace.edge.edgepanel.app.CocktailBarService$_2389
+11-03 00:45:30.726  1145  3880 V WindowManager: Relayout hash=6cf9c6a, pid=2389, syncId=-1: mAttrs={(0,438)(67x342) gr=TOP RIGHT CENTER sim={adjust=nothing forwardNavigation} layoutInDisplayCutoutMode=shortEdges ty=2226 fmt=TRANSPARENT
+11-03 00:45:30.726  1145  3880 V WindowManager:   fl=81800108
+11-03 00:45:30.726  1145  3880 V WindowManager:   pfl=10000070
+11-03 00:45:30.726  1145  3880 V WindowManager:   apr=10
+11-03 00:45:30.726  1145  3880 V WindowManager:   bhv=1
+11-03 00:45:30.726  1145  3880 V WindowManager:   frameRateBoostOnTouch=true
+11-03 00:45:30.726  1145  3880 V WindowManager:   dvrrWindowFrameRateHint=true
+11-03 00:45:30.726  1145  3880 V WindowManager:  dimAmount=0.0 dimDuration=0 naviIconColor=0
+11-03 00:45:30.726  1145  3880 V WindowManager:   sfl=20000}
+11-03 00:45:30.727  2389  2389 I BLASTBufferQueue_Java: new BLASTBufferQueue, mName= VRI[CocktailBarService]@c07f709 mNativeObject= 0xb4000075ffeb80b0 sc.mNativeObject= 0xb40000755fe9f3d0 caller= android.view.ViewRootImpl.updateBlastSurfaceIfNeeded:3397 android.view.ViewRootImpl.relayoutWindow:11361 android.view.ViewRootImpl.performTraversals:4544 android.view.ViewRootImpl.doTraversal:3708 android.view.ViewRootImpl$TraversalRunnable.run:12542 android.view.Choreographer$CallbackRecord.run:1751 android.view.Choreographer$CallbackRecord.run:1760 android.view.Choreographer.doCallbacks:1216 android.view.Choreographer.doFrame:1142 android.view.Choreographer$FrameDisplayEventReceiver.run:1707 
+11-03 00:45:30.727  2389  2389 I BLASTBufferQueue_Java: update, w= 67 h= 342 mName = VRI[CocktailBarService]@c07f709 mNativeObject= 0xb4000075ffeb80b0 sc.mNativeObject= 0xb40000755fe9f3d0 format= -2 caller= android.graphics.BLASTBufferQueue.<init>:88 android.view.ViewRootImpl.updateBlastSurfaceIfNeeded:3397 android.view.ViewRootImpl.relayoutWindow:11361 android.view.ViewRootImpl.performTraversals:4544 android.view.ViewRootImpl.doTraversal:3708 android.view.ViewRootImpl$TraversalRunnable.run:12542 
+11-03 00:45:30.728  2389  2389 I VRI[CocktailBarService]@c07f709: Relayout returned: old=(1013,438,1080,780) new=(1013,438,1080,780) relayoutAsync=false req=(67,342)0 dur=6 res=0x3 s={true 0xb40000768ff10510} ch=true seqId=0
+11-03 00:45:30.729  2389  2389 I VRI[CocktailBarService]@c07f709: Creating new active sync group VRI[CocktailBarService]@c07f709#77
+11-03 00:45:30.730  2389  7441 I VRI[CocktailBarService]@c07f709: mWNT: t=0xb40000764ff4ee10 mBlastBufferQueue=0xb4000075ffeb80b0 fn= 1 HdrRenderState mRenderHdrSdrRatio=1.0 caller= android.view.ViewRootImpl$11.onFrameDraw:15016 android.view.ThreadedRenderer$1.onFrameDraw:761 <bottom of call stack> 
+11-03 00:45:30.730  2389  7441 I VRI[CocktailBarService]@c07f709: Setting up sync and frameCommitCallback
+11-03 00:45:30.733  2389  7204 I BLASTBufferQueue: [VRI[CocktailBarService]@c07f709#915](f:0,a:0,s:0) onFrameAvailable the first frame is available
+11-03 00:45:30.733  2389  7204 I VRI[CocktailBarService]@c07f709: Received frameCommittedCallback lastAttemptedDrawFrameNum=1 didProduceBuffer=true
+11-03 00:45:30.733   799  1509 I SurfaceFlinger: [com.sec.android.app.launcher/com.samsung.app.honeyspace.edge.edgepanel.app.CocktailBarService$_2389#26118] setTransactionState with the first frame. bufferData(ID: 10260676875266, frameNumber: 1)
+11-03 00:45:30.734  1145  3880 D WindowManager: finishDrawingWindow: Window{6cf9c6a u0 com.sec.android.app.launcher/com.samsung.app.honeyspace.edge.edgepanel.app.CocktailBarService} mDrawState=DRAW_PENDING seqId=0
+11-03 00:45:30.735  1145  1168 V WindowManager: performShowLocked: mDrawState=HAS_DRAWN in Window{6cf9c6a u0 com.sec.android.app.launcher/com.samsung.app.honeyspace.edge.edgepanel.app.CocktailBarService}
+11-03 00:45:30.737   799   799 I SurfaceFlinger: [com.sec.android.app.launcher/com.samsung.app.honeyspace.edge.edgepanel.app.CocktailBarService$_2389#26118] attach to parent LayerHierarchy{RequestedLayerState{6cf9c6a com.sec.android.app.launcher/com.samsung.app.honeyspace.edge.edgepanel.app.CocktailBarService#180 parentId=179} 1 children}
+11-03 00:45:30.744   799   799 I SurfaceFlinger: Layer [com.sec.android.app.launcher/com.sam[...]l.app.CocktailBarService$_2389#26118] hidden!! flag(0)
+11-03 00:45:30.745   758   758 I sysinput:Touch: writeInformation:249, OK
+11-03 00:45:30.745  1145  1320 D SysinputHAL_V1_3(V1_2): runTspCmdNoRead(TSP(1)): set_grip_data,0,2,438,780 ret=0
+11-03 00:45:30.749   799   799 D SurfaceFlinger: Display 4633128672291735932 HWC layers:
+11-03 00:45:30.749   799   799 D SurfaceFlinger:        DEVICE |   0xb40000771688f050 | 0001 | RGBA_8888    |    0.0    0.0 1080.0 2340.0 |    0    0 1080 2340 | com.linkedin.android/com.linkedin.an[...]r.LaunchActivityDefault$_15035#26110 (333)
+11-03 00:45:30.749   799   799 D SurfaceFlinger:        DEVICE |   0xb40000771687dbd0 | 0001 | RGBA_8888    |    0.0    0.0 1080.0   89.0 |    0    0 1080   89 | StatusBar$_1559#90 (33996)
+11-03 00:45:30.749   799   799 D SurfaceFlinger:        DEVICE |   0xb40000771687cc10 | 0001 | RGBA_8888    |    0.0    0.0   67.0  342.0 | 1013  438 1080  780 | com.sec.android.app.launcher/com.sam[...]l.app.CocktailBarService$_2389#26118 (1)
+11-03 00:45:30.749   799   799 D SurfaceFlinger:        DEVICE |   0xb400007716832610 | 0001 | RGBA_8888    |    0.0    0.0 1080.0  135.0 |    0 2205 1080 2340 | NavigationBar0$_1559#85 (37063)
+11-03 00:45:30.749   799   799 D SurfaceFlinger: 

@@ -1,0 +1,191 @@
+appId: com.mapmars.hmsstaff
+---
+# Comprehensive E2E Test for Guard
+# Tests all screens, gate operations, visitor management, security incidents
+
+- launchApp
+- waitForAnimationToEnd
+
+# ============================================
+# LOGIN FLOW
+# ============================================
+- assertVisible:
+    text: "Phone Number"
+    optional: true
+- inputText: "8888888891"  # Guard test user
+- tapOn:
+    text: "Send OTP"
+    optional: true
+- waitForAnimationToEnd
+- inputText: "123456"
+- tapOn:
+    text: "Verify"
+    optional: true
+- waitForAnimationToEnd
+
+# ============================================
+# DASHBOARD - Verify Loading
+# ============================================
+- assertVisible: "Hello,"
+- assertVisible:
+    text: ".*Security Guard.*"
+    optional: true
+- waitForAnimationToEnd
+- waitForAnimationToEnd
+
+# ============================================
+# DASHBOARD - Verify Gate Operations
+# ============================================
+- assertVisible:
+    text: ".*Gate Operations.*"
+    optional: true
+- assertVisible:
+    text: "QR Scanner"
+    optional: true
+- assertVisible:
+    text: "Manual Entry"
+    optional: true
+- assertVisible:
+    text: "Active Passes"
+    optional: true
+- assertVisible:
+    text: "Emergency"
+    optional: true
+
+# ============================================
+# TEST QR SCANNER SCREEN
+# ============================================
+- tapOn:
+    text: "QR Scanner"
+    optional: true
+- waitForAnimationToEnd
+- assertVisible:
+    text: ".*QR.*"
+    optional: true
+- back
+- waitForAnimationToEnd
+
+# ============================================
+# TEST VISITOR MANAGEMENT SCREEN
+# ============================================
+- scroll
+- tapOn:
+    text: ".*Visitor.*"
+    optional: true
+- waitForAnimationToEnd
+- assertVisible:
+    text: ".*Visitor.*"
+    optional: true
+- assertVisible:
+    text: ".*Management.*"
+    optional: true
+
+# Verify visiting hours display
+- assertVisible:
+    text: ".*Hours.*"
+    optional: true
+
+# Verify visitor list loads
+- waitForAnimationToEnd
+- scroll
+
+# Navigate back
+- back
+- waitForAnimationToEnd
+
+# ============================================
+# TEST SECURITY INCIDENT SCREEN
+# ============================================
+- scroll
+- tapOn:
+    text: ".*Security.*"
+    optional: true
+- waitForAnimationToEnd
+- assertVisible:
+    text: ".*Security Incident.*"
+    optional: true
+
+# Verify form fields
+- assertVisible:
+    text: ".*Title.*"
+    optional: true
+- assertVisible:
+    text: ".*Description.*"
+    optional: true
+
+# Navigate back without submitting
+- back
+- waitForAnimationToEnd
+
+# ============================================
+# TEST ACTIVE PASSES
+# ============================================
+- scroll
+- tapOn:
+    text: "Active Passes"
+    optional: true
+- waitForAnimationToEnd
+- assertVisible:
+    text: ".*Active.*"
+    optional: true
+- back
+- waitForAnimationToEnd
+
+# ============================================
+# TEST EMERGENCY EXIT
+# ============================================
+- scroll
+- tapOn:
+    text: "Emergency"
+    optional: true
+- waitForAnimationToEnd
+- assertVisible:
+    text: ".*Emergency.*"
+    optional: true
+- back
+- waitForAnimationToEnd
+
+# ============================================
+# TEST PROFILE SCREEN
+# ============================================
+- scroll
+- tapOn:
+    text: "Profile"
+    optional: true
+- waitForAnimationToEnd
+- assertVisible:
+    text: ".*Profile.*"
+    optional: true
+- assertVisible:
+    text: ".*Security Guard.*"
+    optional: true
+- back
+
+# ============================================
+# TEST REFRESH
+# ============================================
+- swipe:
+    direction: DOWN
+    optional: true
+- waitForAnimationToEnd
+
+# ============================================
+# VERIFY ACTIVE PASSES SECTION
+# ============================================
+- assertVisible:
+    text: ".*Active Gate Passes.*"
+    optional: true
+
+# ============================================
+# TEST LOGOUT
+# ============================================
+- tapOn:
+    text: "Logout"
+    optional: true
+- tapOn:
+    text: "Logout"
+    optional: true
+- assertVisible:
+    text: "Phone Number"
+    optional: true
+

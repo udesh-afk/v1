@@ -1,0 +1,9 @@
+Running on RZCY405VAPD
+ > Flow e2e-laundry-manager-comprehensive
+Launch app "com.mapmars.hmsstaff"... FAILED
+
+Unable to launch app com.mapmars.hmsstaff: null
+
+==== Debug output (logs & screenshots) ====
+
+/Users/paragmasteh/.maestro/tests/2025-11-02_235536

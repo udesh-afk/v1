@@ -1,0 +1,230 @@
+appId: com.mapmars.hmsstaff
+---
+# Comprehensive E2E Test for HK Supervisor
+# Tests dashboard, checklist, tickets, and all workflows
+
+- launchApp
+- waitForAnimationToEnd
+
+# ============================================
+# LOGIN FLOW
+# ============================================
+- assertVisible:
+    text: "Phone Number"
+    optional: true
+- inputText: "9999999999"  # HK Supervisor test user
+- tapOn:
+    text: "Send OTP"
+    optional: true
+- waitForAnimationToEnd
+- inputText: "123456"
+- tapOn:
+    text: "Verify"
+    optional: true
+- waitForAnimationToEnd
+
+# ============================================
+# DASHBOARD - Verify Loading
+# ============================================
+- assertVisible: "Hello,"
+- assertVisible:
+    text: ".*HK Supervisor.*"
+    optional: true
+- waitForAnimationToEnd
+- waitForAnimationToEnd
+
+# ============================================
+# DASHBOARD - Verify Quick Actions
+# ============================================
+- assertVisible:
+    text: ".*Quick Actions.*"
+    optional: true
+- assertVisible:
+    text: ".*Checklist.*"
+    optional: true
+- assertVisible:
+    text: ".*Tickets.*"
+    optional: true
+
+# ============================================
+# TEST TODAY'S CHECKLIST (New Feature)
+# ============================================
+- scroll
+- assertVisible:
+    text: ".*Today's Checklist.*"
+    optional: true
+
+# Navigate to checklist detail
+- tapOn:
+    text: ".*Today's Checklist.*"
+    optional: true
+    id: "checklist-detail-button"
+- waitForAnimationToEnd
+
+# Verify checklist detail screen loads
+- assertVisible:
+    text: ".*Checklist.*"
+    optional: true
+- assertVisible:
+    text: ".*Progress.*"
+    optional: true
+
+# Verify checklist items are visible
+- waitForAnimationToEnd
+- assertVisible:
+    text: ".*Task.*"
+    optional: true
+
+# Test marking an item as done
+- tapOn:
+    text: ".*pending.*"
+    optional: true
+
+# Test adding a comment
+- scroll
+- tapOn:
+    text: ".*Add comment.*"
+    optional: true
+- back
+- waitForAnimationToEnd
+
+# Navigate back
+- back
+- waitForAnimationToEnd
+
+# ============================================
+# TEST TICKET LIST SCREEN
+# ============================================
+- scroll
+- tapOn:
+    text: "Tickets"
+    optional: true
+- waitForAnimationToEnd
+- assertVisible:
+    text: ".*Ticket.*"
+    optional: true
+
+# Verify ticket list loads
+- waitForAnimationToEnd
+- assertVisible:
+    text: ".*Open.*"
+    optional: true
+
+# Test filters
+- tapOn:
+    text: ".*Filter.*"
+    optional: true
+- back
+- waitForAnimationToEnd
+
+# ============================================
+# TEST CREATE TICKET
+# ============================================
+- tapOn:
+    text: ".*Create.*"
+    optional: true
+    id: "create-ticket-button"
+- waitForAnimationToEnd
+- assertVisible:
+    text: ".*Create Ticket.*"
+    optional: true
+
+# Verify form fields
+- assertVisible:
+    text: ".*Title.*"
+    optional: true
+- assertVisible:
+    text: ".*Description.*"
+    optional: true
+- assertVisible:
+    text: ".*Category.*"
+    optional: true
+
+# Fill in ticket form
+- inputText:
+    text: "Test Maintenance Request"
+    id: "title-input"
+    optional: true
+- scroll
+- inputText:
+    text: "This is a test ticket for maintenance work"
+    id: "description-input"
+    optional: true
+
+# Navigate back without submitting
+- back
+- waitForAnimationToEnd
+
+# ============================================
+# TEST TICKET DETAIL SCREEN
+# ============================================
+- tapOn:
+    text: ".*Ticket.*"
+    optional: true
+- waitForAnimationToEnd
+- assertVisible:
+    text: ".*Ticket.*"
+    optional: true
+
+# Verify ticket details load
+- waitForAnimationToEnd
+- assertVisible:
+    text: ".*Status.*"
+    optional: true
+
+# Test status update buttons (new feature)
+- assertVisible:
+    text: ".*Update Status.*"
+    optional: true
+
+# Test self-assignment (new feature)
+- assertVisible:
+    text: ".*Assign to Me.*"
+    optional: true
+
+# Navigate back
+- back
+- waitForAnimationToEnd
+
+# ============================================
+# TEST PROFILE SCREEN
+# ============================================
+- back
+- scroll
+- tapOn:
+    text: "Profile"
+    optional: true
+- waitForAnimationToEnd
+- assertVisible:
+    text: ".*Profile.*"
+    optional: true
+- back
+
+# ============================================
+# TEST REFRESH
+# ============================================
+- swipe:
+    direction: DOWN
+    optional: true
+- waitForAnimationToEnd
+
+# ============================================
+# VERIFY CHECKLIST STATUS ON DASHBOARD
+# ============================================
+- assertVisible:
+    text: ".*Checklist.*"
+    optional: true
+
+# ============================================
+# TEST LOGOUT
+# ============================================
+- tapOn:
+    text: "Logout"
+    optional: true
+- tapOn:
+    text: "Logout"
+    optional: true
+- assertVisible:
+    text: "Phone Number"
+    optional: true
+

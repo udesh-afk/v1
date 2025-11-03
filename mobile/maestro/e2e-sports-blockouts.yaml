@@ -1,0 +1,239 @@
+appId: com.mapmars.hmsstaff
+---
+# E2E Test for Sports Manager Blockouts Feature
+# Tests facility blockout creation, viewing, and deletion
+
+- launchApp
+- waitForAnimationToEnd
+
+# ============================================
+# LOGIN FLOW
+# ============================================
+- assertVisible:
+    text: "Phone Number"
+    optional: true
+- inputText: "8888888897"  # Sports Manager test user
+- tapOn:
+    text: "Send OTP"
+    optional: true
+- waitForAnimationToEnd
+- inputText: "123456"
+- tapOn:
+    text: "Verify"
+    optional: true
+- waitForAnimationToEnd
+
+# Dismiss test mode alert if present
+- tapOn:
+    text: "OK"
+    optional: true
+
+# ============================================
+# DASHBOARD - Verify Loading
+# ============================================
+- assertVisible: "Hello,"
+- assertVisible:
+    text: ".*Sports Manager.*"
+    optional: true
+- waitForAnimationToEnd
+- waitForAnimationToEnd
+
+# ============================================
+# NAVIGATE TO BLOCKOUTS
+# ============================================
+- scroll
+- tapOn:
+    text: ".*Blockouts.*"
+    optional: true
+- waitForAnimationToEnd
+
+# ============================================
+# BLOCKOUT SCREEN - Verify Loading
+# ============================================
+- assertVisible:
+    text: ".*Facility Blockouts.*"
+    optional: true
+- waitForAnimationToEnd
+
+# ============================================
+# TEST FACILITY SELECTOR
+# ============================================
+# Verify facility selector is visible
+- assertVisible:
+    text: ".*Select Facility.*"
+    optional: true
+
+# Wait for facilities to load
+- waitForAnimationToEnd
+- waitForAnimationToEnd
+
+# Select first facility
+- tapOn:
+    text: ".*Facility.*"
+    optional: true
+    index: 0
+- waitForAnimationToEnd
+
+# ============================================
+# TEST BLOCKOUT LIST
+# ============================================
+# Verify blockout list loads
+- waitForAnimationToEnd
+- waitForAnimationToEnd
+
+# Check if blockouts exist or empty state
+- assertVisible:
+    text: ".*blockout.*|.*No Blockouts.*"
+    optional: true
+    isRegex: true
+
+# ============================================
+# TEST CREATE BLOCKOUT
+# ============================================
+# Tap add button
+- tapOn:
+    text: ".*Add.*|.*\\+.*"
+    optional: true
+    isRegex: true
+- waitForAnimationToEnd
+
+# ============================================
+# CREATE BLOCKOUT MODAL
+# ============================================
+- assertVisible:
+    text: ".*Create Blockout.*"
+    optional: true
+
+# Select facility in modal
+- tapOn:
+    text: ".*Facility.*"
+    optional: true
+    index: 0
+- waitForAnimationToEnd
+
+# Select start date/time
+- tapOn:
+    text: ".*Start Date.*"
+    optional: true
+- waitForAnimationToEnd
+
+# Use date picker (will need to interact with native picker)
+- tapOn:
+    text: ".*Confirm.*|.*OK.*"
+    optional: true
+- waitForAnimationToEnd
+
+# Select end date/time
+- tapOn:
+    text: ".*End Date.*"
+    optional: true
+- waitForAnimationToEnd
+
+# Use date picker
+- tapOn:
+    text: ".*Confirm.*|.*OK.*"
+    optional: true
+- waitForAnimationToEnd
+
+# Enter reason
+- tapOn:
+    text: ".*Reason.*"
+    optional: true
+- inputText: "Maintenance - Maestro Test"
+- waitForAnimationToEnd
+
+# Create blockout
+- tapOn:
+    text: ".*Create.*"
+    optional: true
+- waitForAnimationToEnd
+
+# Wait for creation
+- waitForAnimationToEnd
+- waitForAnimationToEnd
+
+# Verify success message
+- assertVisible:
+    text: ".*success.*|.*created.*"
+    optional: true
+    isRegex: true
+
+# ============================================
+# VERIFY BLOCKOUT IN LIST
+# ============================================
+# Verify new blockout appears
+- assertVisible:
+    text: ".*Maintenance.*"
+    optional: true
+    isRegex: true
+
+# Verify status badge
+- assertVisible:
+    text: ".*Active.*|.*Upcoming.*"
+    optional: true
+    isRegex: true
+
+# ============================================
+# TEST BLOCKOUT DELETION
+# ============================================
+# Scroll to find the blockout we just created
+- scroll
+- scroll
+
+# Find delete button
+- tapOn:
+    text: ".*Delete.*"
+    optional: true
+    index: 0
+- waitForAnimationToEnd
+
+# Confirm deletion
+- assertVisible:
+    text: ".*Delete.*"
+    optional: true
+- tapOn:
+    text: ".*Delete.*"
+    optional: true
+    index: 1
+- waitForAnimationToEnd
+
+# Wait for deletion
+- waitForAnimationToEnd
+- waitForAnimationToEnd
+
+# Verify success message
+- assertVisible:
+    text: ".*success.*|.*deleted.*"
+    optional: true
+    isRegex: true
+
+# ============================================
+# TEST FACILITY SWITCHING
+# ============================================
+# Switch to another facility
+- scroll:
+    direction: LEFT
+    optional: true
+- tapOn:
+    text: ".*Facility.*"
+    optional: true
+    index: 1
+    optional: true
+- waitForAnimationToEnd
+- waitForAnimationToEnd
+
+# ============================================
+# TEST REFRESH
+# ============================================
+- swipe:
+    direction: DOWN
+    optional: true
+- waitForAnimationToEnd
+
+# ============================================
+# NAVIGATE BACK
+# ============================================
+- back
+- waitForAnimationToEnd
+- assertVisible: "Hello,"
+

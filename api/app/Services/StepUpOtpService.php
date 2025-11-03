@@ -94,6 +94,17 @@ class StepUpOtpService
             ->where('verified_at', '>=', now()->subMinutes(self::RECENT_VERIFICATION_TTL_MINUTES))
             ->exists();
     }
+    
+    /**
+     * Check if step-up token is valid for PII reveal
+     * Used by AuditController to verify step-up authentication
+     */
+    public function isValidStepUpToken(User $user, string $token, string $action = 'reveal_pii'): bool
+    {
+        // For now, check if user has recently verified
+        // In future, can verify actual token if stored
+        return $this->isRecentlyVerified($user, $action);
+    }
 
     /**
      * Check if step-up is required for an action.

@@ -9,6 +9,7 @@ use App\Support\Feature;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Log;
 use Symfony\Component\HttpFoundation\Response;
 
 class SportsFacilityController extends Controller
@@ -136,5 +137,158 @@ class SportsFacilityController extends Controller
         $facility->delete();
 
         return response()->json(null, Response::HTTP_NO_CONTENT);
+    }
+
+    /**
+     * Get facility occupancy and monitoring data
+     * 
+     * GET /api/v1/sports/facilities/{facility}/occupancy
+     */
+    public function occupancy(Request $request, SportsFacility $facility): JsonResponse
+    {
+        abort_unless(Feature::isEnabled('sports_module'), Response::HTTP_NOT_FOUND);
+
+        $this->authorize('view', $facility);
+
+        try {
+            $now = now();
+            
+            // Get current bookings
+            $currentBookings = $facility->activeBookings()
+                ->where('start_at', '<=', $now)
+                ->where('end_at', '>=', $now)
+                ->with(['student.user'])
+                ->get();
+
+            // Get upcoming bookings
+            $upcomingBookings = $facility->upcomingBookings()
+                ->with(['student.user'])
+                ->limit(10)
+                ->get();
+
+            // Get total active bookings count
+            $totalActiveBookings = $facility->activeBookings()->count();
+
+            // Calculate occupancy percentage
+            $occupancyPercentage = $facility->capacity > 0 
+                ? min(100, ($totalActiveBookings / $facility->capacity) * 100) 
+                : 0;
+
+            // Get blockouts
+            $activeBlockouts = $facility->blockouts()
+                ->where('start_at', '<=', $now)
+                ->where('end_at', '>=', $now)
+                ->get();
+
+            return response()->json([
+                'data' => [
+                    'facility_id' => $facility->id,
+                    'facility_name' => $facility->name,
+                    'capacity' => $facility->capacity,
+                    'current_bookings_count' => $currentBookings->count(),
+                    'upcoming_bookings_count' => $upcomingBookings->count(),
+                    'total_active_bookings' => $totalActiveBookings,
+                    'occupancy_percentage' => round($occupancyPercentage, 2),
+                    'active_blockouts_count' => $activeBlockouts->count(),
+                    'current_bookings' => $currentBookings->map(function ($booking) {
+                        return [
+                            'id' => $booking->id,
+                            'student_name' => $booking->student->user->name ?? 'Unknown',
+                            'student_uid' => $booking->student->student_uid ?? null,
+                            'start_at' => $booking->start_at->toISOString(),
+                            'end_at' => $booking->end_at->toISOString(),
+                            'purpose' => $booking->purpose,
+                        ];
+                    }),
+                    'upcoming_bookings' => $upcomingBookings->map(function ($booking) {
+                        return [
+                            'id' => $booking->id,
+                            'student_name' => $booking->student->user->name ?? 'Unknown',
+                            'student_uid' => $booking->student->student_uid ?? null,
+                            'start_at' => $booking->start_at->toISOString(),
+                            'end_at' => $booking->end_at->toISOString(),
+                            'purpose' => $booking->purpose,
+                        ];
+                    }),
+                    'active_blockouts' => $activeBlockouts->map(function ($blockout) {
+                        return [
+                            'id' => $blockout->id,
+                            'start_at' => $blockout->start_at->toISOString(),
+                            'end_at' => $blockout->end_at->toISOString(),
+                            'reason' => $blockout->reason,
+                        ];
+                    }),
+                ],
+            ], Response::HTTP_OK);
+
+        } catch (\Exception $e) {
+            Log::error('Failed to fetch facility occupancy', [
+                'error' => $e->getMessage(),
+                'facility_id' => $facility->id,
+            ]);
+
+            return response()->json([
+                'type' => 'https://map-hms.dev/errors/internal_server_error',
+                'title' => 'Internal Server Error',
+                'status' => Response::HTTP_INTERNAL_SERVER_ERROR,
+                'detail' => 'Failed to fetch occupancy data. Please try again.',
+            ], Response::HTTP_INTERNAL_SERVER_ERROR);
+        }
+    }
+
+    /**
+     * Get no-show alerts for a facility
+     * 
+     * GET /api/v1/sports/facilities/{facility}/no-show-alerts
+     */
+    public function noShowAlerts(Request $request, SportsFacility $facility): JsonResponse
+    {
+        abort_unless(Feature::isEnabled('sports_module'), Response::HTTP_NOT_FOUND);
+
+        $this->authorize('view', $facility);
+
+        try {
+            $now = now();
+            $fifteenMinutesAgo = $now->copy()->subMinutes(15);
+
+            // Get bookings that should have started but haven't been checked in
+            // Bookings that started 0-15 minutes ago but status is still 'active' (not checked in)
+            $noShowAlerts = $facility->activeBookings()
+                ->where('start_at', '>=', $fifteenMinutesAgo)
+                ->where('start_at', '<=', $now)
+                ->where('status', 'active') // Still active, meaning no check-in
+                ->with(['student.user'])
+                ->orderBy('start_at', 'asc')
+                ->get()
+                ->map(function ($booking) use ($now) {
+                    $minutesLate = $now->diffInMinutes($booking->start_at);
+                    return [
+                        'id' => $booking->id,
+                        'student_name' => $booking->student->user->name ?? 'Unknown',
+                        'student_uid' => $booking->student->student_uid ?? null,
+                        'start_at' => $booking->start_at->toISOString(),
+                        'minutes_late' => $minutesLate,
+                        'status' => $minutesLate >= 15 ? 'no_show' : 'approaching',
+                    ];
+                });
+
+            return response()->json([
+                'data' => $noShowAlerts,
+                'count' => $noShowAlerts->count(),
+            ], Response::HTTP_OK);
+
+        } catch (\Exception $e) {
+            Log::error('Failed to fetch no-show alerts', [
+                'error' => $e->getMessage(),
+                'facility_id' => $facility->id,
+            ]);
+
+            return response()->json([
+                'type' => 'https://map-hms.dev/errors/internal_server_error',
+                'title' => 'Internal Server Error',
+                'status' => Response::HTTP_INTERNAL_SERVER_ERROR,
+                'detail' => 'Failed to fetch no-show alerts. Please try again.',
+            ], Response::HTTP_INTERNAL_SERVER_ERROR);
+        }
     }
 }

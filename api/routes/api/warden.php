@@ -26,5 +26,8 @@ Route::middleware(['auth:sanctum'])->prefix('warden')->group(function () {
     // Daily checklist
     Route::get('/checklist', [WardenController::class, 'checklist']);
     
+    // Unmarked students tracking (Phase 1.5)
+    Route::get('/unmarked', [WardenController::class, 'unmarkedStudents']);
+    
 });
 

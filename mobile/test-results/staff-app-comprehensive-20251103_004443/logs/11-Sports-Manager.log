@@ -1,0 +1,1041 @@
+--------- beginning of main
+11-03 00:45:39.038 22881 22881 W JobInfo : Job 'com.android.chrome/org.chromium.components.background_task_scheduler.internal.BackgroundTaskJobService#71300' has a deadline with no functional constraints. The deadline won't improve job execution latency. Consider removing the deadline.
+11-03 00:45:39.038  1145  1161 W JobInfo : Job 'com.android.chrome/org.chromium.components.background_task_scheduler.internal.BackgroundTaskJobService#71300' has a deadline with no functional constraints. The deadline won't improve job execution latency. Consider removing the deadline.
+11-03 00:45:39.043  1145  1510 D NetdEventListenerService: DNS Requested by 681, 10261(com.android.chrome), SUCCESS, 26ms
+11-03 00:45:39.050  1145  1510 D NetdEventListenerService: DNS Requested by 681, 10261(com.android.chrome), SUCCESS, 32ms
+11-03 00:45:39.051  1145  1510 D NetdEventListenerService: DNS Requested by 681, 10261(com.android.chrome), SUCCESS, 33ms
+11-03 00:45:39.056  1145 10749 D PerProcessNandswapNative: enable WriteBooster
+11-03 00:45:39.080 22881 23028 E AtomicFile: Failed to sync file output stream
+--------- beginning of system
+11-03 00:45:39.084  1145 10749 D PerProcessNandswap$NandswapHandler: nandswap end for activity com.google.android.permissioncontroller(pid 10797) ret:16957480960 adj:900
+11-03 00:45:39.087  3587  3744 I SyncManager: (REDACTED) Executing sync(type=%s%s)
+11-03 00:45:39.089  3587  3744 I SyncManager: (REDACTED) Executing sync(type=%s) finished in %s
+11-03 00:45:39.110 22881 22985 W chromium: [WARNING:net/cert/ev_root_ca_metadata.cc:117] Not implemented
+11-03 00:45:39.113 22881 22986 W chromium: [WARNING:net/cert/ev_root_ca_metadata.cc:117] Not implemented
+11-03 00:45:39.127  1145  1510 D NetdEventListenerService: DNS Requested by 681, 10261(com.android.chrome), SUCCESS, 41ms
+11-03 00:45:39.170 22881 22985 W chromium: [WARNING:net/cert/ev_root_ca_metadata.cc:117] Not implemented
+11-03 00:45:39.286   965   965 D wtasd   : Update win_num [30797] sar_value [95]
+11-03 00:45:39.287   965   965 D wtasd   : remaining_sar [143430] feasible_sar [620][74414] used_sar [4][570]
+11-03 00:45:39.287   965   965 D wtasd   : win_num [30798] ctrl_backoff [0] sar_limit [3014]
+11-03 00:45:39.372  1145  1510 D NetdEventListenerService: DNS Requested by 681, 10261(com.android.chrome), SUCCESS, 38ms
+11-03 00:45:39.374  1145  1510 D NetdEventListenerService: DNS Requested by 681, 10261(com.android.chrome), SUCCESS, 16ms
+11-03 00:45:39.381  1145  3880 I ActivityManager: Changes in 90001 3 to 17, 56 to 0
+11-03 00:45:39.425 22881 22985 W chromium: [WARNING:net/cert/ev_root_ca_metadata.cc:117] Not implemented
+11-03 00:45:39.467 22881 22985 W chromium: [WARNING:net/cert/ev_root_ca_metadata.cc:117] Not implemented
+11-03 00:45:39.537   965   965 D wtasd   : Update win_num [30798] sar_value [57]
+11-03 00:45:39.537   965   965 D wtasd   : remaining_sar [143373] feasible_sar [620][74414] used_sar [5][627]
+11-03 00:45:39.537   965   965 D wtasd   : win_num [30799] ctrl_backoff [0] sar_limit [3014]
+11-03 00:45:39.547  1145  1300 D InputReader: Btn_touch(3): value=1 when=363553.210326
+11-03 00:45:39.547  1145  1300 I InputReader: Touch event's action is 0x0 (id=6, t=0) [pCnt=1, s=0.5803 ] when=363553.210326
+11-03 00:45:39.549  1145  1299 I InputDispatcher: Delivering touch to (1559): action: 0x4, f=0x0, d=0, '6953761', t=1 
+11-03 00:45:39.549  1145  1299 I InputDispatcher: Delivering touch to (22881): action: 0x0, f=0x0, d=0, '8041b36', t=1 
+11-03 00:45:39.550 22881 22881 I VRI[Main]@a4f1fab: ViewPostIme pointer 0
+11-03 00:45:39.550  1145  1299 D PowerManagerService: [api] userActivityFromNative : touch displayId=0 eventTime=363553210
+11-03 00:45:39.550  1145  1165 I GestureDetector: obtain mCurrentDownEvent. id: 583102305 caller: com.android.server.wm.SystemGesturesPointerEventListener.onPointerEvent:17 com.android.server.wm.PointerEventDispatcher.onInputEvent:51 android.view.InputEventReceiver.dispatchInputEvent:385 
+11-03 00:45:39.551  1145  1165 I GestureDetector: obtain mCurrentDownEvent. id: 583102305 caller: com.android.server.wm.SystemPerformancePointerEventListener.onPointerEvent:13 com.android.server.wm.PointerEventDispatcher.onInputEvent:51 android.view.InputEventReceiver.dispatchInputEvent:385 
+11-03 00:45:39.553  6979  6979 I SemDvfsHyPerManager: acquire hyper - TATouchBoost/6979@21, type = -999
+11-03 00:45:39.554   799   799 I LayerHistory: com.android.chrome/ChromeChildSurface#26148 Max (can't resolve refresh rate)
+11-03 00:45:39.554   799   799 I SurfaceFlinger: Touch Boost - choose 120.00 Hz
+11-03 00:45:39.554   747   816 I HYPER-HAL: [RequestManager.cpp]acquire(): Acquired ID : 24503521  [6979 / 21]    HINT :      list : [TABoost / 1] [TIMEOUT / 1500] 
+11-03 00:45:39.555   799   799 I HWComposer: [4633128672291735932] ActiveConfigToHWC, ID : 2
+11-03 00:45:39.555  1145  2958 D MARs:ActiveTrafficFilter: filter : com.microsoft.skydrive(0)
+11-03 00:45:39.555  1145  2958 D FreecessController: com.microsoft.skydrive(10107) is important[8]
+11-03 00:45:39.555   799   906 I VSyncReactor: Current= 60, Period= 120, hwcPeriod= 60
+11-03 00:45:39.556   740   907 I display : Current VRR MODE is 3
+11-03 00:45:39.556   740   907 I display : setActiveConfigWithConstraints:: HFR match - config: 2, base: 2, try: 1
+11-03 00:45:39.556   740   907 I display : setActiveConfigWithConstraints::update 1080x2340@120hs
+11-03 00:45:39.561   799   906 I VSyncReactor: Current= 60, Period= 120, hwcPeriod= 120
+11-03 00:45:39.563  1145  1167 D LocalDisplayAdapter: updateActiveModeLocked for d=4633128672291735932, mActiveModeId=1, mActiveSfDisplayMode=DisplayMode{id=0, width=1080, height=2340, xDpi=386.366, yDpi=388.47, peakRefreshRate=120.00001, vsyncRate=120.00001, appVsyncOffsetNanos=0, presentationDeadlineNanos=9333333, supportedHdrTypes=[2, 3, 4], group=0}
+11-03 00:45:39.563  1145  1167 I DisplayDeviceRepository: Display device changed render timings: "Built-in Screen", renderFrameRate=120.00001, presentationDeadlineNanos=9333333, appVsyncOffsetNanos=0
+11-03 00:45:39.565  1145  1199 D BrightnessThermalClamper: Thermal status observer already started
+11-03 00:45:39.567  1145  3136 D LiftUpHandler: [LTW] Stopped already.
+11-03 00:45:39.568  7462  7462 I VRI[InputMethod]@a68d819: onDisplayChanged oldDisplayState=2 newDisplayState=2
+11-03 00:45:39.570  1145  1145 D SGM:GameManager: onDisplayChanged. displyId: 0, state: 2
+11-03 00:45:39.571  1145  1167 D RefreshRateModeManager: updateDefaultDisplayToken: android.os.BinderProxy@5f97e05, isChanged: false
+11-03 00:45:39.571  1145  1145 D AODManagerService: requestReCalToTSP IsSingleTouchMode = falserequestedReCalToTSP = false / previousDisplayState = ON
+11-03 00:45:39.571 22881 22881 I VRI[Main]@a4f1fab: onDisplayChanged oldDisplayState=2 newDisplayState=2
+11-03 00:45:39.571  1145  1331 D SGM:FgCheckThread: onLooperPrepared(), msg: MSG_LCD_ON
+11-03 00:45:39.571 31307 31307 I VRI[Settings]@6ea0a55: onDisplayChanged oldDisplayState=2 newDisplayState=2
+11-03 00:45:39.572 31307 31307 I VRI[SubSettings]@3c1711b: onDisplayChanged oldDisplayState=2 newDisplayState=2
+11-03 00:45:39.572 25507 25507 I VRI[BatteryActivity]@12d0361: onDisplayChanged oldDisplayState=2 newDisplayState=2
+11-03 00:45:39.572  2389  2389 I VRI[LauncherActivity]@9b54cdb: onDisplayChanged oldDisplayState=2 newDisplayState=2
+11-03 00:45:39.572  2389  2389 I VRI[RecentsTransitionOverlay]@dbb051f: onDisplayChanged oldDisplayState=2 newDisplayState=2
+11-03 00:45:39.572  2389  2389 I VRI[CocktailBarService]@c07f709: onDisplayChanged oldDisplayState=2 newDisplayState=2
+11-03 00:45:39.572  2389  2389 I VRI[RecentsActivity]@14d1a5c: onDisplayChanged oldDisplayState=2 newDisplayState=2
+11-03 00:45:39.573  2389  6720 I HoneySpace.Memory-Monitor: current state = 2, didTrim = false
+11-03 00:45:39.573  2389  6720 I HoneySpace.RefreshRateSource: singleFrameMs 8
+11-03 00:45:39.573   775  3903 D AudioFlinger: setParameters: filtered dev setParameters keyvalue screen_state=on
+11-03 00:45:39.573 15317 15317 I VRI[LauncherActivity]@7f67784: onDisplayChanged oldDisplayState=2 newDisplayState=2
+11-03 00:45:39.574  6304  6304 I VRI[AssetBrowserActivity]@4d43f18: onDisplayChanged oldDisplayState=2 newDisplayState=2
+11-03 00:45:39.574   730   783 D audio_hw_primary: device-adev_set_parameters: enter
+11-03 00:45:39.574   730   783 I audio_hw_proxy2: proxy-proxy_set_parameters: set Screen-state 1
+11-03 00:45:39.574   730   783 D audio_hw_primary: device-adev_set_parameters: param (screen_state=on)
+11-03 00:45:39.575  1559  1559 D DisplayLifecycle: updateDisplay id = 0
+11-03 00:45:39.575  1559  1956 I VRI[ShellDropTarget]@e84ecda: onDisplayChanged oldDisplayState=2 newDisplayState=2
+11-03 00:45:39.575  1145  3882 D WifiDisplayAdapter: isFitToActiveDisplayLocked : false
+11-03 00:45:39.577  1559  2000 D StackScroller: onDisplayChanged for predraw skip to 2
+11-03 00:45:39.579  1559  1559 I VRI[LockscreenShortcutBlur]@e4944db: onDisplayChanged oldDisplayState=2 newDisplayState=2
+11-03 00:45:39.580  1559  1559 I VRI[NavigationBar0]@b5fce66: onDisplayChanged oldDisplayState=2 newDisplayState=2
+11-03 00:45:39.580  1559  1559 I VRI[NotificationShade]@b17c78b: onDisplayChanged oldDisplayState=2 newDisplayState=2
+11-03 00:45:39.581  1559  1559 I VRI[StatusBar]@755065f: onDisplayChanged oldDisplayState=2 newDisplayState=2
+11-03 00:45:39.583  1559  1559 I VRI[KeyguardBiometricToastView]@42c09c6: onDisplayChanged oldDisplayState=2 newDisplayState=2
+11-03 00:45:39.585  1145  1165 I GestureDetector: obtain mCurrentMotionEventRaw. action: 2 id: 254159281
+11-03 00:45:39.585  1145  1165 I GestureDetector: obtain mCurrentMotionEventRaw. action: 2 id: 254159281
+11-03 00:45:39.609  1145  1300 D InputReader: Btn_touch(3): value=0 when=363553.271483
+11-03 00:45:39.609  1145  1300 I InputReader: Touch event's action is 0x1 (id=6, t=0) [pCnt=1, s=] when=363553.271483
+11-03 00:45:39.610  1145  1299 I InputDispatcher: Delivering touch to (22881): action: 0x1, f=0x0, d=0, '8041b36', t=1 
+11-03 00:45:39.610 22881 22881 I VRI[Main]@a4f1fab: ViewPostIme pointer 1
+11-03 00:45:39.633  1145  3878 V GrammaticalInflectionUtils: AttributionSource: AttributionSource { uid = 90002, packageName = null, attributionTag = null, token = android.os.Binder@40f01b3, deviceId = 0, next = null } does not have READ_SYSTEM_GRAMMATICAL_GENDER permission.
+11-03 00:45:39.651 22881 22881 W JobInfo : Job 'com.android.chrome/org.chromium.components.background_task_scheduler.internal.BackgroundTaskJobService#71300' has a deadline with no functional constraints. The deadline won't improve job execution latency. Consider removing the deadline.
+11-03 00:45:39.652  1145  2719 W JobInfo : Job 'com.android.chrome/org.chromium.components.background_task_scheduler.internal.BackgroundTaskJobService#71300' has a deadline with no functional constraints. The deadline won't improve job execution latency. Consider removing the deadline.
+11-03 00:45:39.653 22881 22881 I cr_omaha: Scheduled using JobService
+11-03 00:45:39.654 22881 22881 E cr_BkgrdTaskJS: Tried finishing non-current BackgroundTask.
+11-03 00:45:39.655 11215 11215 D Zygote  : Forked child process 11563
+11-03 00:45:39.660  1145  1175 I ActivityManager: Start proc 11563:com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:8/u0ai2 for  {com.android.chrome/org.chromium.content.app.SandboxedProcessService0:8}
+11-03 00:45:39.668 11563 11563 E libc    : SetHeapTaggingLevel: re-enabling tagging after it was disabled is not supported
+11-03 00:45:39.673 11563 11563 I ocessService0:8: Using CollectorTypeCMC GC.
+11-03 00:45:39.675  1145  1510 D NetdEventListenerService: DNS Requested by 681, 10261(com.android.chrome), SUCCESS, 19ms
+11-03 00:45:39.678 11563 11563 E ocessService0:8: Not starting debugger since process cannot load the jdwp agent.
+11-03 00:45:39.681 11563 11563 D nativeloader: Load libframework-connectivity-tiramisu-jni.so using APEX ns com_android_tethering for caller /apex/com.android.tethering/javalib/framework-connectivity-t.jar: ok
+11-03 00:45:39.683 11563 11563 D ActivityThread: setConscryptValidator
+11-03 00:45:39.683 11563 11563 D ActivityThread: setConscryptValidator - put
+11-03 00:45:39.694 11563 11563 D ApplicationLoaders: Returning zygote-cached class loader: /system_ext/framework/androidx.window.extensions.jar
+11-03 00:45:39.694 11563 11563 D ApplicationLoaders: Returning zygote-cached class loader: /system_ext/framework/androidx.window.sidecar.jar
+11-03 00:45:39.698 11563 11563 I LoadedApk: No resource references to update in package com.google.android.trichromelibrary
+11-03 00:45:39.700 11563 11563 I cr_SplitCompatApp: version=141.0.7390.122 (739012233) minSdkVersion=29 processName=com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:8 isIsolatedProcess=true splits=chrome,config.en,dev_ui,on_demand,stack_unwinder,test_dummy
+11-03 00:45:39.702  1145  3878 I ActivityManager: Changes in 90002 19 to 3, 0 to 56
+11-03 00:45:39.704 11563 11563 I cr_ChildProcessService: Creating new ChildProcessService pid=11563
+11-03 00:45:39.707 22881 22984 W chromium: [WARNING:net/cert/ev_root_ca_metadata.cc:117] Not implemented
+11-03 00:45:39.715 11563 11574 I cr_LibraryLoader: Successfully loaded native library
+11-03 00:45:39.718 11563 11574 I cr_CachingUmaRecorder: Flushed 3 samples from 3 histograms, 0 samples were dropped.
+11-03 00:45:39.722 11563 11574 W chromium: [WARNING:content/app/android/content_main_android.cc:82] android_setCpu already initialized
+11-03 00:45:39.786 22881 22881 I InputMethodManager: invalidateInput
+11-03 00:45:39.802  1145  3880 I ActivityManager: Changes in 90000 3 to 17, 56 to 0
+11-03 00:45:39.804 22881 22881 I BLASTBufferQueue_Java: update, w= 1080 h= 2340 mName = VRI[Main]@a4f1fab mNativeObject= 0xb4000075ffe69eb0 sc.mNativeObject= 0xb40000755fe64a50 format= -3 caller= android.view.ViewRootImpl.updateBlastSurfaceIfNeeded:3386 android.view.ViewRootImpl.relayoutWindow:11361 android.view.ViewRootImpl.performTraversals:4544 android.view.ViewRootImpl.doTraversal:3708 android.view.ViewRootImpl$TraversalRunnable.run:12542 android.view.Choreographer$CallbackRecord.run:1751 
+11-03 00:45:39.804  1145  3880 V WindowManager: Relayout Window{8041b36 u0 com.android.chrome/com.google.android.apps.chrome.Main}: viewVisibility=0 req=1080x2340 ty=1 d0
+11-03 00:45:39.804 22881 22881 I VRI[Main]@a4f1fab: Relayout returned: old=(0,0,1080,2340) new=(0,0,1080,2340) relayoutAsync=true req=(1080,2340)0 dur=0 res=0x0 s={true 0xb40000768feaa210} ch=false seqId=0
+11-03 00:45:39.804 22881 22881 I VRI[Main]@a4f1fab: updateBoundsLayer: t=android.view.SurfaceControl$Transaction@f7c5109 sc=Surface(name=Bounds for - com.android.chrome/com.google.android.apps.chrome.Main@0)/@0xe956f0e frame=246
+11-03 00:45:39.805 22881 22881 I VRI[Main]@a4f1fab: registerCallbackForPendingTransactions
+11-03 00:45:39.806  1145  3880 V WindowManager: Relayout hash=8041b36, pid=0, syncId=-1: mAttrs={(0,0)(fillxfill) sim={state=always_hidden adjust=resize} layoutInDisplayCutoutMode=always ty=BASE_APPLICATION fmt=TRANSLUCENT wanim=0x1030312
+11-03 00:45:39.806  1145  3880 V WindowManager:   fl=81810100
+11-03 00:45:39.806  1145  3880 V WindowManager:   pfl=10008840
+11-03 00:45:39.806  1145  3880 V WindowManager:   bhv=1
+11-03 00:45:39.806  1145  3880 V WindowManager:   fitSides=0
+11-03 00:45:39.806  1145  3880 V WindowManager:   frameRateBoostOnTouch=true
+11-03 00:45:39.806  1145  3880 V WindowManager:   dvrrWindowFrameRateHint=true naviIconColor=0}
+11-03 00:45:39.807 22881 11295 I VRI[Main]@a4f1fab: mWNT: t=0xb40000764ff0ead0 mBlastBufferQueue=0xb4000075ffe69eb0 fn= 246 HdrRenderState mRenderHdrSdrRatio=1.0 caller= android.view.ViewRootImpl$9.onFrameDraw:6276 android.view.ViewRootImpl$3.onFrameDraw:2440 android.view.ThreadedRenderer$1.onFrameDraw:761 
+11-03 00:45:39.819 22881 22881 I cr_E2E_DCController: setSafeAreaConstraint: false
+11-03 00:45:39.820  1145  2719 V WindowManager: Relayout Window{8041b36 u0 com.android.chrome/com.google.android.apps.chrome.Main}: viewVisibility=0 req=1080x2340 ty=1 d0
+11-03 00:45:39.820 22881 22881 I BLASTBufferQueue_Java: update, w= 1080 h= 2340 mName = VRI[Main]@a4f1fab mNativeObject= 0xb4000075ffe69eb0 sc.mNativeObject= 0xb40000755fe64a50 format= -3 caller= android.view.ViewRootImpl.updateBlastSurfaceIfNeeded:3386 android.view.ViewRootImpl.relayoutWindow:11361 android.view.ViewRootImpl.performTraversals:4544 android.view.ViewRootImpl.doTraversal:3708 android.view.ViewRootImpl$TraversalRunnable.run:12542 android.view.Choreographer$CallbackRecord.run:1751 
+11-03 00:45:39.820 22881 22881 I VRI[Main]@a4f1fab: Relayout returned: old=(0,0,1080,2340) new=(0,0,1080,2340) relayoutAsync=true req=(1080,2340)0 dur=0 res=0x0 s={true 0xb40000768feaa210} ch=false seqId=0
+11-03 00:45:39.820 22881 22881 I VRI[Main]@a4f1fab: updateBoundsLayer: t=android.view.SurfaceControl$Transaction@f7c5109 sc=Surface(name=Bounds for - com.android.chrome/com.google.android.apps.chrome.Main@0)/@0xe956f0e frame=247
+11-03 00:45:39.821 22881 22881 I VRI[Main]@a4f1fab: registerCallbackForPendingTransactions
+11-03 00:45:39.821  1145  2719 V WindowManager: Relayout hash=8041b36, pid=0, syncId=-1: mAttrs={(0,0)(fillxfill) sim={state=always_hidden adjust=resize} layoutInDisplayCutoutMode=always ty=BASE_APPLICATION fmt=TRANSLUCENT wanim=0x1030312
+11-03 00:45:39.821  1145  2719 V WindowManager:   fl=81810100
+11-03 00:45:39.821  1145  2719 V WindowManager:   pfl=10008840
+11-03 00:45:39.821  1145  2719 V WindowManager:   bhv=1
+11-03 00:45:39.821  1145  2719 V WindowManager:   fitSides=0
+11-03 00:45:39.821  1145  2719 V WindowManager:   frameRateBoostOnTouch=true
+11-03 00:45:39.821  1145  2719 V WindowManager:   dvrrWindowFrameRateHint=true naviIconColor=0}
+11-03 00:45:39.822 22881 11296 I VRI[Main]@a4f1fab: mWNT: t=0xb40000764fee5e10 mBlastBufferQueue=0xb4000075ffe69eb0 fn= 247 HdrRenderState mRenderHdrSdrRatio=1.0 caller= android.view.ViewRootImpl$9.onFrameDraw:6276 android.view.ViewRootImpl$3.onFrameDraw:2440 android.view.ThreadedRenderer$1.onFrameDraw:761 
+11-03 00:45:39.828 11563 11579 W libc    : Access denied finding property "ro.mediatek.platform"
+11-03 00:45:39.828 11563 11579 W libc    : Access denied finding property "ro.chipname"
+11-03 00:45:39.829  1145  1510 D NetdEventListenerService: DNS Requested by 681, 10261(com.android.chrome), SUCCESS, 17ms
+11-03 00:45:39.850  1145  1165 I GestureDetector: handleMessage TAP
+11-03 00:45:39.851  1145  1145 I GestureDetector: handleMessage TAP
+11-03 00:45:39.884  1145  1173 I ActivityManager: Changes in 10160 3 to 15, 16 to 0
+11-03 00:45:39.925  1145  1510 D NetdEventListenerService: DNS Requested by 681, 10261(com.android.chrome), SUCCESS, 27ms
+11-03 00:45:39.926  1145  1510 D NetdEventListenerService: DNS Requested by 681, 10261(com.android.chrome), SUCCESS, 31ms
+11-03 00:45:39.926  1145  1510 D NetdEventListenerService: DNS Requested by 681, 10261(com.android.chrome), SUCCESS, 32ms
+11-03 00:45:39.926  1145  1510 D NetdEventListenerService: DNS Requested by 681, 10261(com.android.chrome), SUCCESS, 32ms
+11-03 00:45:39.926  1145  1510 D NetdEventListenerService: DNS Requested by 681, 10261(com.android.chrome), SUCCESS, 31ms
+11-03 00:45:39.928  1145  1510 D NetdEventListenerService: DNS Requested by 681, 10261(com.android.chrome), SUCCESS, 22ms
+11-03 00:45:39.938  1145  1510 D NetdEventListenerService: DNS Requested by 681, 10261(com.android.chrome), SUCCESS, 24ms
+11-03 00:45:39.946  1145  1510 D NetdEventListenerService: DNS Requested by 681, 10261(com.android.chrome), SUCCESS, 28ms
+11-03 00:45:39.949  1145  1510 D NetdEventListenerService: DNS Requested by 681, 10261(com.android.chrome), SUCCESS, 23ms
+11-03 00:45:39.960  1145  2207 D WifiDisplayAdapter: getWifiDisplayStatusLocked: result=WifiDisplayStatus{featureState=2, scanState=0, activeDisplayState=0, activeDisplay=null, displays=[], sessionInfo=WifiDisplaySessionInfo:
+11-03 00:45:39.960  1145  2207 D WifiDisplayAdapter:     Client/Owner: Client
+11-03 00:45:39.960  1145  2207 D WifiDisplayAdapter:     GroupId: 
+11-03 00:45:39.960  1145  2207 D WifiDisplayAdapter:     Passphrase: 
+11-03 00:45:39.960  1145  2207 D WifiDisplayAdapter:     SessionId: 0
+11-03 00:45:39.960  1145  2207 D WifiDisplayAdapter:     IP Address: }
+11-03 00:45:39.965  1145  2207 D MediaRouterService: Client com.android.chrome (pid 22881): Registered
+11-03 00:45:39.966 22881 22881 V MediaRouter: Selecting route: RouteInfo{ name=Phone, description=null, status=null, category=RouteCategory{ name=System types=ROUTE_TYPE_LIVE_AUDIO ROUTE_TYPE_LIVE_VIDEO  groupable=false }, supportedTypes=ROUTE_TYPE_LIVE_AUDIO ROUTE_TYPE_LIVE_VIDEO , presentationDisplay=null }
+11-03 00:45:39.967 22881 22881 I MediaRouter: Skip setBluetoothA2dpOn(): types=8388615, isPlaybackActive()=false, BT route=null
+11-03 00:45:39.967  1145  2207 D WifiDisplayAdapter: getWifiDisplayStatusLocked: result=WifiDisplayStatus{featureState=2, scanState=0, activeDisplayState=0, activeDisplay=null, displays=[], sessionInfo=WifiDisplaySessionInfo:
+11-03 00:45:39.967  1145  2207 D WifiDisplayAdapter:     Client/Owner: Client
+11-03 00:45:39.967  1145  2207 D WifiDisplayAdapter:     GroupId: 
+11-03 00:45:39.967  1145  2207 D WifiDisplayAdapter:     Passphrase: 
+11-03 00:45:39.967  1145  2207 D WifiDisplayAdapter:     SessionId: 0
+11-03 00:45:39.967  1145  2207 D WifiDisplayAdapter:     IP Address: }
+11-03 00:45:39.971 22881 22881 I AxMediaRouter: Found default route: MediaRouter.RouteInfo{ uniqueId=DEFAULT_ROUTE, name=Phone, description=null, iconUri=null, enabled=true, isSystemRoute=true, connectionState=0, canDisconnect=false, playbackType=0, playbackStream=3, deviceType=0, volumeHandling=1, volume=7, volumeMax=15, presentationDisplayId=-1, extras=null, settingsIntent=null, providerPackageName=android }
+11-03 00:45:39.971 22881 22881 I AxMediaRouter: Unselecting the current route because it is no longer selectable: null
+11-03 00:45:39.975 22881 22986 W chromium: [WARNING:net/cert/ev_root_ca_metadata.cc:117] Not implemented
+11-03 00:45:39.986 22881 22986 W chromium: [WARNING:net/cert/ev_root_ca_metadata.cc:117] Not implemented
+11-03 00:45:39.986 22881 22986 W chromium: [WARNING:net/cert/ev_root_ca_metadata.cc:117] Not implemented
+11-03 00:45:39.987 22881 23028 W chromium: [WARNING:net/cert/ev_root_ca_metadata.cc:117] Not implemented
+11-03 00:45:39.988 22881 22881 W AxMediaRouter: Ignoring attempt to select selected route: MediaRouter.RouteInfo{ uniqueId=DEFAULT_ROUTE, name=Phone, description=null, iconUri=null, enabled=true, isSystemRoute=true, connectionState=0, canDisconnect=false, playbackType=0, playbackStream=3, deviceType=0, volumeHandling=1, volume=7, volumeMax=15, presentationDisplayId=-1, extras=null, settingsIntent=null, providerPackageName=android }
+11-03 00:45:39.988 22881 22881 V MediaRouter: Selecting route: RouteInfo{ name=Phone, description=null, status=null, category=RouteCategory{ name=System types=ROUTE_TYPE_LIVE_AUDIO ROUTE_TYPE_LIVE_VIDEO  groupable=false }, supportedTypes=ROUTE_TYPE_LIVE_AUDIO ROUTE_TYPE_LIVE_VIDEO , presentationDisplay=null }
+11-03 00:45:39.991 22881 23029 W chromium: [WARNING:net/cert/ev_root_ca_metadata.cc:117] Not implemented
+11-03 00:45:39.996 22881 23030 W chromium: [WARNING:net/cert/ev_root_ca_metadata.cc:117] Not implemented
+11-03 00:45:39.998   742   742 I SensorsHub: queueBatch: handle=1 period=16666000 timeout=0
+11-03 00:45:40.000  1145  1510 D NetdEventListenerService: DNS Requested by 681, 10261(com.android.chrome), SUCCESS, 20ms
+11-03 00:45:40.000   742   742 I SensorsHub: queueBatch: handle=4 period=10000000 timeout=0
+11-03 00:45:40.001   742   742 I SensorsHub: queueActivate: handle 1 enable 1
+11-03 00:45:40.001   742   742 I SensorsHub: type : 1, enable : 1
+11-03 00:45:40.002   742   742 I SensorsHub: queueActivate: handle 4 enable 1
+11-03 00:45:40.002   742   742 I SensorsHub: type : 4, enable : 1
+11-03 00:45:40.006 22881 22985 D SensorManager: registerListener :: 1936159343, Samsung Game Rotation Vector Sensor, 16666, 0, 
+11-03 00:45:40.037   965   965 D wtasd   : Update win_num [30800] sar_value [100]
+11-03 00:45:40.038   965   965 D wtasd   : remaining_sar [143273] feasible_sar [620][74414] used_sar [6][727]
+11-03 00:45:40.038   965   965 D wtasd   : win_num [30801] ctrl_backoff [0] sar_limit [3014]
+11-03 00:45:40.079 22881 23028 W chromium: [WARNING:net/cert/ev_root_ca_metadata.cc:117] Not implemented
+11-03 00:45:40.211  1145  1510 D NetdEventListenerService: DNS Requested by 681, 10261(com.android.chrome), SUCCESS, 15ms
+11-03 00:45:40.235 22881 22984 W chromium: [WARNING:net/cert/ev_root_ca_metadata.cc:117] Not implemented
+11-03 00:45:40.273   742   742 I SensorsHub: queueActivate: handle 1 enable 0
+11-03 00:45:40.274   742   742 I SensorsHub: type : 1, enable : 0
+11-03 00:45:40.275   742   742 I SensorsHub: queueActivate: handle 4 enable 0
+11-03 00:45:40.275   742   742 I SensorsHub: type : 4, enable : 0
+11-03 00:45:40.276 22881 22984 D SensorManager: unregisterListener
+11-03 00:45:40.285   508   508 D io_stats: !@   8,0 r 10724316 265616165 w 8657330 120571064 d 1159535 201957000 f 527995 1663544 iot 14207244 0 th 0 0 0 pt 0 inp 0 0 363553.947
+11-03 00:45:40.288   965   965 D wtasd   : Update win_num [30801] sar_value [71]
+11-03 00:45:40.288   965   965 D wtasd   : remaining_sar [143202] feasible_sar [620][74414] used_sar [6][798]
+11-03 00:45:40.288   965   965 D wtasd   : win_num [30802] ctrl_backoff [0] sar_limit [3014]
+11-03 00:45:40.334  1145  1510 D NetdEventListenerService: DNS Requested by 681, 10261(com.android.chrome), SUCCESS, 18ms
+11-03 00:45:40.361 22881 22984 W chromium: [WARNING:net/cert/ev_root_ca_metadata.cc:117] Not implemented
+11-03 00:45:40.378 22881 22985 W chromium: [WARNING:net/cert/ev_root_ca_metadata.cc:117] Not implemented
+11-03 00:45:40.417  1145  1510 D NetdEventListenerService: DNS Requested by 681, 10261(com.android.chrome), SUCCESS, 14ms
+11-03 00:45:40.470 22881 22984 W chromium: [WARNING:net/cert/ev_root_ca_metadata.cc:117] Not implemented
+11-03 00:45:40.495  1145  1510 D NetdEventListenerService: DNS Requested by 681, 10261(com.android.chrome), SUCCESS, 14ms
+11-03 00:45:40.511 22881 22984 W chromium: [WARNING:net/cert/ev_root_ca_metadata.cc:117] Not implemented
+11-03 00:45:40.536   965   965 D wtasd   : Update win_num [30802] sar_value [62]
+11-03 00:45:40.537   965   965 D wtasd   : remaining_sar [143140] feasible_sar [620][74414] used_sar [7][860]
+11-03 00:45:40.537   965   965 D wtasd   : win_num [30803] ctrl_backoff [0] sar_limit [3014]
+11-03 00:45:40.577  1145  1510 D NetdEventListenerService: DNS Requested by 681, 10261(com.android.chrome), SUCCESS, 16ms
+11-03 00:45:40.606  1145  1510 D NetdEventListenerService: DNS Requested by 681, 10261(com.android.chrome), SUCCESS, 23ms
+11-03 00:45:40.609 22881 22881 W cr_SegmentationPlatform: Signal type not found: 16
+11-03 00:45:40.623  1145  1510 D NetdEventListenerService: DNS Requested by 681, 10261(com.android.chrome), SUCCESS, 39ms
+11-03 00:45:40.627  1145  1510 D NetdEventListenerService: DNS Requested by 681, 10261(com.android.chrome), SUCCESS, 41ms
+11-03 00:45:40.633  1145  1510 D NetdEventListenerService: DNS Requested by 681, 10261(com.android.chrome), SUCCESS, 40ms
+11-03 00:45:40.634  1145  1510 D NetdEventListenerService: DNS Requested by 681, 10261(com.android.chrome), SUCCESS, 45ms
+11-03 00:45:40.634  1145  1510 D NetdEventListenerService: DNS Requested by 681, 10261(com.android.chrome), SUCCESS, 39ms
+11-03 00:45:40.656 22881 22984 W chromium: [WARNING:net/cert/ev_root_ca_metadata.cc:117] Not implemented
+11-03 00:45:40.668 22881 22984 W chromium: [WARNING:net/cert/ev_root_ca_metadata.cc:117] Not implemented
+11-03 00:45:40.690 22881 22984 W chromium: [WARNING:net/cert/ev_root_ca_metadata.cc:117] Not implemented
+11-03 00:45:40.724 22881 22984 W chromium: [WARNING:net/cert/ev_root_ca_metadata.cc:117] Not implemented
+11-03 00:45:40.744 22881 22985 W chromium: [WARNING:net/cert/ev_root_ca_metadata.cc:117] Not implemented
+11-03 00:45:40.775  1145  1510 D NetdEventListenerService: DNS Requested by 681, 10261(com.android.chrome), SUCCESS, 5ms
+11-03 00:45:40.787   965   965 D wtasd   : Update win_num [30803] sar_value [67]
+11-03 00:45:40.787   965   965 D wtasd   : remaining_sar [143073] feasible_sar [620][74414] used_sar [7][927]
+11-03 00:45:40.787   965   965 D wtasd   : win_num [30804] ctrl_backoff [0] sar_limit [3014]
+11-03 00:45:40.815  1535  2765 D PhoneInterfaceManager: setDataEnabledForReason() Reason=1 Pid=1145 App=system
+11-03 00:45:40.820  1145  1510 D NetdEventListenerService: DNS Requested by 681, 10261(com.android.chrome), SUCCESS, 18ms
+11-03 00:45:40.863 22881 22984 W chromium: [WARNING:net/cert/ev_root_ca_metadata.cc:117] Not implemented
+11-03 00:45:40.874  1145  1373 D ConnectivityService: notifyType CALLBACK_CAP_CHANGED for [681 WIFI]
+11-03 00:45:40.875  2116  2116 I EPDG -- SIM0 [SMARTWIFI]: isProfiling, hash=90230096, started=true
+11-03 00:45:40.876  2116  2116 W Settings: Setting wifi_on has moved from android.provider.Settings.System to android.provider.Settings.Secure, returning read-only value.
+11-03 00:45:40.876  2116  2116 W Settings: Setting wifi_on has moved from android.provider.Settings.Secure to android.provider.Settings.Global.
+11-03 00:45:40.876  2116  2116 I EPDG -- SIM0 [SMARTWIFI]: isWifiRssiLessOrEqualsHandoverThreshold: received rssi is: -71 handover threshold is: -100
+11-03 00:45:40.876  2116  2116 I EPDG -- SIM0 [SMARTWIFI]: isProfiling, hash=90230096, started=true
+11-03 00:45:40.876  2116  2116 I EPDG -- SIM0 [SMARTWIFI]: Rssi : -71 highrange : -101 lowrange : -100 mIsRssiInHystersis : false
+11-03 00:45:40.876  2116  2116 I EPDG -- SIM0 [SMARTWIFI]: Rssi : -71 highrange : -101 lowrange : -100 mIsRssiInHystersis : false
+11-03 00:45:40.876  2116  2116 I EPDG -- SIM0 [SMARTWIFI]: getHandoverThresholdMet: value is: false
+11-03 00:45:40.877  1145  3483 D SemWifiUsabilityStatsMonitor: onWifiUsabilityStats - seqNum 17911, isSameBssidAndFreq true
+11-03 00:45:40.877  1145  1459 I SemWifiLinkQualityMonitor: Link stat: 0 / 0 / 1.20 (1797) / 130 / -71.0 || 100.0 : 130.00 / 0.5 : 0.83 / 0.55 : 0.30 / G (G) || 99d7ece05805: 0.164 / 48.663 /  / D || N N / 1 / N 2.0 / Y 0 / 363554539 0
+11-03 00:45:40.879  1559  2147 D WifiPickerTracker: updateWifiEntries capabilities
+11-03 00:45:40.881  1559  2147 D WifiPickerTracker: update AutoHotspot Entries() : bleAccessPoints -> 0
+11-03 00:45:40.881  1559  2147 D WifiPickerTracker: handleNetworkCapabilitiesChanged
+11-03 00:45:40.882  1145  1381 D SemWifiApNsd:Client: lpInterface:wlan0
+11-03 00:45:40.882  1145  1381 D SemWifiSwitchForIndividualAppsService: stopTCPMonitoring : already stopped
+11-03 00:45:40.882  1145  1381 I WifiConnectivityMonitor.NCC: sNetworkCallback(oCC) FULL : 681(valid: true/captive: false)
+11-03 00:45:40.882  1145  1381 I WifiConnectivityMonitor.NCC: [ Transports: WIFI Capabilities: NOT_METERED&INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VPN&VALIDATED&NOT_ROAMING&FOREGROUND&NOT_CONGESTED&NOT_SUSPENDED&NOT_VCN_MANAGED&NOT_BANDWIDTH_CONSTRAINED LinkUpBandwidth>=12000Kbps LinkDnBandwidth>=60000Kbps TransportInfo: <SSID: <unknown ssid>, BSSID: 02:00:00:**:**:00, MAC: 02:00:00:**:**:00, IP: /192.***.**.21, Security type: 2, Supplicant state: COMPLETED, Wi-Fi standard: 11ac, RSSI: -71, Link speed: 130Mbps, Tx Link speed: 130Mbps, Max Supported Tx Link speed: 866Mbps, Rx Link speed: 260Mbps, Max Supported Rx Link speed: 866Mbps, Frequency: 5805MHz, Net ID: -1, Metered hint: false, score: 60, isUsable: true, CarrierMerged: false, SubscriptionId: -1, IsPrimary: 1, Trusted: true, Restricted: false, Ephemeral: false, OEM paid: false, OEM private: false, OSU AP: false, FQDN: <none>, Provider friendly name: <none>, Requesting package name: <none><none>MLO Information: , Is TID-To-Link negotiation supported by the AP: false, AP MLD Address: <none>, AP MLO Link Id: <none>, AP MLO Affiliated links: <none>, Vendor Data: <none>> SignalStrength: -71 AdminUids: [1000] SSID: "Masteh 5G" UnderlyingNetworks: Null]
+11-03 00:45:40.883  1145  1510 D NetdEventListenerService: DNS Requested by 681, 10261(com.android.chrome), SUCCESS, 12ms
+11-03 00:45:40.885  7462  8679 I HBD     : i onCapabilitiesChanged network : 681 current network state : wifi 
+11-03 00:45:40.886 11744 11841 I BugleRcsEngine: handleMessage processing message:[NOTIFY_UPTIME_IGNORE_STATE_CHANGED] with [non-null]:RcsEngineImpl reference [CONTEXT log_prefix="RcsEngineImpl[DUAL_REG]:[a9268e95-2520]>Handler" thread_id=400 ]
+11-03 00:45:40.886 11744 11802 I BugleRcsEngine: Connected state: [1], networkType: [WIFI] [CONTEXT thread_id=394 ]
+11-03 00:45:40.887  1145  1484 D WifiConnectivityMonitor: HANDLE_ON_CAPABILITIES_CHANGED
+11-03 00:45:40.887  1145  1484 I WifiConnectivityMonitor: determineMode : MODE_NON_SWITCHABLE_BY_POOR_NETWORK_DETECTION_DISABLED
+11-03 00:45:40.888  1145  1484 D OpenNetworkQos[4.00]: updateBssidNoInternet: mBssidNoInternet = false
+11-03 00:45:40.888  1145  1484 D OpenNetworkQos[4.00]: getOpenNetworkQosNoInternetStatus: false
+11-03 00:45:40.888  1145  1484 D OpenNetworkQos[4.00]: getOpenNetworkQosScores: 30 26 30 
+11-03 00:45:40.888  1145  1484 D KNOX_MDM_SettingsProvider: isChangeAllowed() : name = wifi_wcm_qos_sharing_score_summary
+11-03 00:45:40.888  1145  1484 I WifiProfileShare: network QoS data was changed (internet), updateQoSData networkType: true, qosData: false
+11-03 00:45:40.888  1145  2999 V WifiProfileShare.Caster: update wips network, size: 0
+11-03 00:45:40.888  1145  2999 D WifiProfileShare: nearby scanning settings run
+11-03 00:45:40.888  1145  2999 D WifiProfileShare: network score provider settings enabled
+11-03 00:45:40.888  1145  2999 D OpenNetworkQos[4.00]: getOpenNetworkQosScores: 30 26 30 
+11-03 00:45:40.888  1145  2999 D OpenNetworkQos[4.00]: getOpenNetworkQosNoInternetStatus: false
+11-03 00:45:40.888  1145  2999 I WifiProfileShare.Caster: current network type: 0, score: [30, 26, 30]
+11-03 00:45:40.888  1145  2999 V WifiProfileShare.Caster: captive portal configuration was set
+11-03 00:45:40.888  1145  2999 V WifiProfileShare.Cache: update network score 8c:a3:99:**:**:e0
+11-03 00:45:40.888  1145  2999 D WifiProfileShare.ScanMatcher: getMcfDataList size:1
+11-03 00:45:40.888  1145  2999 I WifiProfileShare.Caster: qos data was updated , before:type:QOS, pBssid:74:75:6c, qosData:f9 after:type:QOS, pBssid:74:75:6c, qosData:f9
+11-03 00:45:40.889  1145  2999 I [MCFSDK_android_1.2.27006]_4_McfCasterImpl: isNetworkEnabled - type : 1 ret : true
+11-03 00:45:40.889  1145  2999 D WifiProfileShare.McfCast: -ME--- mIsNetworkEnabled :true
+11-03 00:45:40.889  1145  2999 D WifiProfileShare.McfCast: updateQoSData ignored, same contents
+11-03 00:45:40.889  1145  2999 D WifiProfileShare.MCF: success update QosData !
+11-03 00:45:40.889  1145  2999 I [MCFSDK_android_1.2.27006]_4_McfCasterImpl: isNetworkEnabled - type : 1 ret : true
+11-03 00:45:40.889  1145  2999 D WifiProfileShare.McfCast: -ME--- mIsNetworkEnabled :true
+11-03 00:45:40.889  1145  2999 D WifiProfileShare.McfCast: -ME--- updatePasswordDate pwdData size:1
+11-03 00:45:40.889  4686  9307 I NullBinder: NullBinder for android.net.action.RECOMMEND_NETWORKS triggering remote TransactionTooLargeException due to Service without Chimera impl, calling uid: 1000, calling pid: 0
+11-03 00:45:40.889  4686  9307 W .gms.persistent: Large reply transaction of 1056768 bytes, interface descriptor , code 1
+11-03 00:45:40.917  1145  1510 D NetdEventListenerService: DNS Requested by 681, 10261(com.android.chrome), SUCCESS, 19ms
+11-03 00:45:40.919  1145  1510 D NetdEventListenerService: DNS Requested by 681, 10261(com.android.chrome), SUCCESS, 13ms
+11-03 00:45:40.925 22881 22984 W chromium: [WARNING:net/cert/ev_root_ca_metadata.cc:117] Not implemented
+11-03 00:45:40.925 22881 22984 W chromium: [WARNING:net/cert/ev_root_ca_metadata.cc:117] Not implemented
+11-03 00:45:40.927   799   799 I SurfaceFlinger: SFWD update time=363554590079994
+11-03 00:45:40.963  1145  1510 D NetdEventListenerService: DNS Requested by 681, 10261(com.android.chrome), SUCCESS, 12ms
+11-03 00:45:40.968  1145  1510 D NetdEventListenerService: DNS Requested by 681, 10261(com.android.chrome), SUCCESS, 14ms
+11-03 00:45:40.987  7462  7462 I HBD     : i onCapabilityChanged  setNetworkState currentNetworkState : wifi 
+11-03 00:45:41.040   965   965 D wtasd   : Update win_num [30804] sar_value [73]
+11-03 00:45:41.040   965   965 D wtasd   : remaining_sar [143000] feasible_sar [620][74414] used_sar [8][1000]
+11-03 00:45:41.040   965   965 D wtasd   : win_num [30805] ctrl_backoff [0] sar_limit [3014]
+11-03 00:45:41.052  1145  1510 D NetdEventListenerService: DNS Requested by 681, 10261(com.android.chrome), SUCCESS, 15ms
+11-03 00:45:41.055   747 11557 I HYPER-HAL: [RequestManager.cpp]releaseLocked(): Released ID : 24503521
+11-03 00:45:41.059 22881 22984 W chromium: [WARNING:net/cert/ev_root_ca_metadata.cc:117] Not implemented
+11-03 00:45:41.063 22881 22985 W chromium: [WARNING:net/cert/ev_root_ca_metadata.cc:117] Not implemented
+11-03 00:45:41.080 22881 22984 W chromium: [WARNING:net/cert/ev_root_ca_metadata.cc:117] Not implemented
+11-03 00:45:41.113  1145  1510 D NetdEventListenerService: DNS Requested by 681, 10261(com.android.chrome), SUCCESS, 1ms
+11-03 00:45:41.114  1145  1510 D NetdEventListenerService: DNS Requested by 681, 10261(com.android.chrome), SUCCESS, 3ms
+11-03 00:45:41.184 22881 22984 W chromium: [WARNING:net/cert/ev_root_ca_metadata.cc:117] Not implemented
+11-03 00:45:41.184 22881 22984 W chromium: [WARNING:net/cert/ev_root_ca_metadata.cc:117] Not implemented
+11-03 00:45:41.188  1145  1510 D NetdEventListenerService: DNS Requested by 681, 10261(com.android.chrome), SUCCESS, 12ms
+11-03 00:45:41.197   775  1134 D AudioFlinger: ro.audio.silent is ignored since no output device is set
+11-03 00:45:41.248  1145  1510 D NetdEventListenerService: DNS Requested by 681, 10261(com.android.chrome), SUCCESS, 7ms
+11-03 00:45:41.254 22881 22984 W chromium: [WARNING:net/cert/ev_root_ca_metadata.cc:117] Not implemented
+11-03 00:45:41.269  1145  1510 D NetdEventListenerService: DNS Requested by 681, 10261(com.android.chrome), SUCCESS, 12ms
+11-03 00:45:41.288   965   965 D wtasd   : Update win_num [30805] sar_value [99]
+11-03 00:45:41.288   965   965 D wtasd   : remaining_sar [142901] feasible_sar [620][74414] used_sar [9][1099]
+11-03 00:45:41.288   965   965 D wtasd   : win_num [30806] ctrl_backoff [0] sar_limit [3014]
+11-03 00:45:41.296  1145  1510 D NetdEventListenerService: DNS Requested by 681, 10261(com.android.chrome), SUCCESS, 16ms
+11-03 00:45:41.314 22881 22984 W chromium: [WARNING:net/cert/ev_root_ca_metadata.cc:117] Not implemented
+11-03 00:45:41.364 22881 22984 W chromium: [WARNING:net/cert/ev_root_ca_metadata.cc:117] Not implemented
+11-03 00:45:41.393  4686 10985 I NearbySharing: Network state changed: NetworkState(isRestricted=false, isOnline=true, isCongested=false, isMetered=false, isWifiConnected=true)
+11-03 00:45:41.401  1145  1510 D NetdEventListenerService: DNS Requested by 681, 10261(com.android.chrome), SUCCESS, 17ms
+11-03 00:45:41.420 11208 11264 I cr_MediaCodecBridge: create MediaCodec video decoder, mime video/avc, decoder name c2.exynos.h264.decoder, block_model=false
+11-03 00:45:41.434 11208 11776 I CCodec  : state->set(ALLOCATING)
+11-03 00:45:41.434 11208 11777 I CCodec  : allocate(c2.exynos.h264.decoder)
+11-03 00:45:41.445 11208 11777 I Codec2Client: Available Codec2 services: "default" "default0" "software"
+11-03 00:45:41.452 11208 11777 I CCodec  : setting up 'default' as default (vendor) store
+11-03 00:45:41.462 22881 22984 W chromium: [WARNING:net/cert/ev_root_ca_metadata.cc:117] Not implemented
+11-03 00:45:41.528 22881 22881 I BLASTBufferQueue_Java: update, w= 1080 h= 2340 mName = VRI[Main]@a4f1fab mNativeObject= 0xb4000075ffe69eb0 sc.mNativeObject= 0xb40000755fe64a50 format= -3 caller= android.view.ViewRootImpl.updateBlastSurfaceIfNeeded:3386 android.view.ViewRootImpl.relayoutWindow:11361 android.view.ViewRootImpl.performTraversals:4544 android.view.ViewRootImpl.doTraversal:3708 android.view.ViewRootImpl$TraversalRunnable.run:12542 android.view.Choreographer$CallbackRecord.run:1751 
+11-03 00:45:41.528 22881 22881 I VRI[Main]@a4f1fab: Relayout returned: old=(0,0,1080,2340) new=(0,0,1080,2340) relayoutAsync=true req=(1080,2340)0 dur=0 res=0x0 s={true 0xb40000768feaa210} ch=false seqId=0
+11-03 00:45:41.528 22881 22881 I VRI[Main]@a4f1fab: registerCallbackForPendingTransactions
+11-03 00:45:41.530  1145  2719 V WindowManager: Relayout Window{8041b36 u0 com.android.chrome/com.google.android.apps.chrome.Main}: viewVisibility=0 req=1080x2340 ty=1 d0
+11-03 00:45:41.530 22881 22984 W chromium: [WARNING:net/cert/ev_root_ca_metadata.cc:117] Not implemented
+11-03 00:45:41.531 22881 11295 I VRI[Main]@a4f1fab: mWNT: t=0xb40000764ff1d010 mBlastBufferQueue=0xb4000075ffe69eb0 fn= 260 HdrRenderState mRenderHdrSdrRatio=1.0 caller= android.view.ViewRootImpl$9.onFrameDraw:6276 android.view.ViewRootImpl$3.onFrameDraw:2440 android.view.ThreadedRenderer$1.onFrameDraw:761 
+11-03 00:45:41.535  1145  2719 V WindowManager: Relayout hash=8041b36, pid=0, syncId=-1: mAttrs={(0,0)(fillxfill) sim={state=always_hidden adjust=resize} layoutInDisplayCutoutMode=always ty=BASE_APPLICATION fmt=TRANSLUCENT wanim=0x1030312 sysuil=true
+11-03 00:45:41.535  1145  2719 V WindowManager:   fl=81810100
+11-03 00:45:41.535  1145  2719 V WindowManager:   pfl=10008840
+11-03 00:45:41.535  1145  2719 V WindowManager:   bhv=1
+11-03 00:45:41.535  1145  2719 V WindowManager:   fitSides=0
+11-03 00:45:41.535  1145  2719 V WindowManager:   frameRateBoostOnTouch=true
+11-03 00:45:41.535  1145  2719 V WindowManager:   dvrrWindowFrameRateHint=true naviIconColor=0}
+11-03 00:45:41.537   965   965 D wtasd   : Update win_num [30806] sar_value [124]
+11-03 00:45:41.537   965   965 D wtasd   : remaining_sar [142777] feasible_sar [620][74414] used_sar [10][1223]
+11-03 00:45:41.537   965   965 D wtasd   : win_num [30807] ctrl_backoff [0] sar_limit [3014]
+11-03 00:45:41.549 11208 11777 I CCodec  : Created component [c2.exynos.h264.decoder]
+11-03 00:45:41.551 11208 11777 I CCodec  : [c2.exynos.h264.decoder] state->set(ALLOCATED)
+11-03 00:45:41.552 11208 11777 D CCodecConfig: read media type: video/avc
+11-03 00:45:41.557 11208 11777 D ReflectedParamUpdater: extent() != 1 for single value type: output.subscribed-indices.values
+11-03 00:45:41.557 11208 11777 D ReflectedParamUpdater: extent() != 1 for single value type: input.buffers.allocator-ids.values
+11-03 00:45:41.557 11208 11777 D ReflectedParamUpdater: extent() != 1 for single value type: output.buffers.allocator-ids.values
+11-03 00:45:41.557 11208 11777 D ReflectedParamUpdater: extent() != 1 for single value type: output.buffers.pool-ids.values
+11-03 00:45:41.561 11208 11777 D ReflectedParamUpdater: ignored struct field coded.color-format.locations
+11-03 00:45:41.563 11208 11777 D CCodecConfig: ignoring local param raw.size (0xd2001800) as it is already supported
+11-03 00:45:41.563 11208 11777 D CCodecConfig: ignoring local param default.color (0x5200180b) as it is already supported
+11-03 00:45:41.563 11208 11777 D ReflectedParamUpdater: ignored struct field raw.hdr-static-info.mastering
+11-03 00:45:41.566 11208 11777 I CCodecConfig: query failed after returning 14 values (BAD_INDEX)
+11-03 00:45:41.566 11208 11777 D CCodecConfig: c2 config diff is Dict {
+11-03 00:45:41.566 11208 11777 D CCodecConfig:   c2::u32 algo.low-latency.value = 0
+11-03 00:45:41.566 11208 11777 D CCodecConfig:   c2::i32 algo.priority.value = 0
+11-03 00:45:41.566 11208 11777 D CCodecConfig:   c2::float algo.rate.value = 0
+11-03 00:45:41.566 11208 11777 D CCodecConfig:   c2::u32 coded.pl.level = 20496
+11-03 00:45:41.566 11208 11777 D CCodecConfig:   c2::u32 coded.pl.profile = 20481
+11-03 00:45:41.566 11208 11777 D CCodecConfig:   c2::u32 coded.vui.color.matrix = 0
+11-03 00:45:41.566 11208 11777 D CCodecConfig:   c2::u32 coded.vui.color.primaries = 0
+11-03 00:45:41.566 11208 11777 D CCodecConfig:   c2::u32 coded.vui.color.range = 0
+11-03 00:45:41.566 11208 11777 D CCodecConfig:   c2::u32 coded.vui.color.transfer = 0
+11-03 00:45:41.566 11208 11777 D CCodecConfig:   c2::u32 default.color.matrix = 0
+11-03 00:45:41.566 11208 11777 D CCodecConfig:   c2::u32 default.color.primaries = 0
+11-03 00:45:41.566 11208 11777 D CCodecConfig:   c2::u32 default.color.range = 0
+11-03 00:45:41.566 11208 11777 D CCodecConfig:   c2::u32 default.color.transfer = 0
+11-03 00:45:41.566 11208 11777 D CCodecConfig:   c2::u32 input.buffers.max-size.value = 7340032
+11-03 00:45:41.566 11208 11777 D CCodecConfig:   string input.media-type.value = "video/avc"
+11-03 00:45:41.566 11208 11777 D CCodecConfig:   c2::u32 output.delay.value = 8
+11-03 00:45:41.566 11208 11777 D CCodecConfig:   string output.media-type.value = "video/raw"
+11-03 00:45:41.566 11208 11777 D CCodecConfig:   c2::u32 raw.color.matrix = 0
+11-03 00:45:41.566 11208 11777 D CCodecConfig:   c2::u32 raw.color.primaries = 0
+11-03 00:45:41.566 11208 11777 D CCodecConfig:   c2::u32 raw.color.range = 0
+11-03 00:45:41.566 11208 11777 D CCodecConfig:   c2::u32 raw.color.transfer = 0
+11-03 00:45:41.566 11208 11777 D CCodecConfig:   c2::u32 raw.max-size.height = 240
+11-03 00:45:41.566 11208 11777 D CCodecConfig:   c2::u32 raw.max-size.width = 320
+11-03 00:45:41.566 11208 11777 D CCodecConfig:   c2::u32 raw.pixel-format.value = 34
+11-03 00:45:41.566 11208 11777 D CCodecConfig:   c2::i32 raw.rotation.flip = 0
+11-03 00:45:41.566 11208 11777 D CCodecConfig:   c2::i32 raw.rotation.value = 0
+11-03 00:45:41.566 11208 11777 D CCodecConfig:   c2::u32 raw.sar.height = 1
+11-03 00:45:41.566 11208 11777 D CCodecConfig:   c2::u32 raw.sar.width =
+11-03 00:45:41.566 11208 11777 W ColorUtils: expected specified color aspects (0:0:0:0)
+11-03 00:45:41.590 11208 11776 I MediaCodec: MediaCodec will operate in async mode
+11-03 00:45:41.594 11208 11776 D SurfaceUtils: connecting to surface 0xb40000768ff50300, reason connectToSurface
+11-03 00:45:41.594 11208 11776 I MediaCodec: [c2.exynos.h264.decoder] setting surface generation to 11476993
+11-03 00:45:41.594 11208 11776 D SurfaceUtils: disconnecting from surface 0xb40000768ff50300, reason connectToSurface(reconnect)
+11-03 00:45:41.594 11208 11776 D SurfaceUtils: connecting to surface 0xb40000768ff502f0, reason connectToSurface(reconnect-with-listener)
+11-03 00:45:41.594 11208 11777 D CCodec  : [c2.exynos.h264.decoder] buffers are bound to CCodec for this session
+11-03 00:45:41.595 11208 11777 I CCodec  : appPid(11208) width(640) height(360)
+11-03 00:45:41.595 11208 11777 D CCodecConfig: no c2 equivalents for csd-1
+11-03 00:45:41.595 11208 11777 D CCodecConfig: no c2 equivalents for native-window
+11-03 00:45:41.595 11208 11777 D CCodecConfig: no c2 equivalents for native-window-generation
+11-03 00:45:41.595 11208 11777 D CCodecConfig: no c2 equivalents for flags
+11-03 00:45:41.596 11208 11777 D CCodecConfig: c2 config diff is   c2::u32 raw.max-size.height = 360
+11-03 00:45:41.596 11208 11777 D CCodecConfig:   c2::u32 raw.max-size.width = 640
+11-03 00:45:41.596 11208 11777 D CCodecConfig:   c2::u32 raw.size.height = 360
+11-03 00:45:41.596 11208 11777 D CCodecConfig:   c2::u32 raw.size.width = 640
+11-03 00:45:41.597 11208 11777 W Codec2Client: query -- param skipped: index = 1107298332.
+11-03 00:45:41.597 11208 11777 D CCodec  : client requested max input size 176640, which is smaller than what component recommended (7340032); overriding with component recommendation.
+11-03 00:45:41.597 11208 11777 W CCodec  : This behavior is subject to change. It is recommended that app developers double check whether the requested max input size is in reasonable range.
+11-03 00:45:41.597 11208 11777 D CCodec  : encoding statistics level = 0
+11-03 00:45:41.597 11208 11777 D CCodec  : setup formats input: AMessage(what = 0x00000000) = {
+11-03 00:45:41.597 11208 11777 D CCodec  :   int32_t height = 360
+11-03 00:45:41.597 11208 11777 D CCodec  :   int32_t level = 65536
+11-03 00:45:41.597 11208 11777 D CCodec  :   int32_t max-input-size = 7340032
+11-03 00:45:41.597 11208 11777 D CCodec  :   string mime = "video/avc"
+11-03 00:45:41.597 11208 11777 D CCodec  :   int32_t priority = 0
+11-03 00:45:41.597 11208 11777 D CCodec  :   int32_t profile = 65536
+11-03 00:45:41.597 11208 11777 D CCodec  :   int32_t width = 640
+11-03 00:45:41.597 11208 11777 D CCodec  :   Rect crop(0, 0, 639, 359)
+11-03 00:45:41.597 11208 11777 D CCodec  : }
+11-03 00:45:41.597 11208 11777 D CCodec  : setup formats output: AMessage(what = 0x00000000) = {
+11-03 00:45:41.597 11208 11777 D CCodec  :   int32_t android._color-format = 2130708361
+11-03 00:45:41.597 11208 11777 D CCodec  :   int32_t android._video-scaling = 1
+11-03 00:45:41.597 11208 11777 D CCodec  :   int32_t rotation-degrees = 0
+11-03 00:45:41.597 11208 11777 D CCodec  :   int32_t color-standard = 4
+11-03 00:45:41.597 11208 11777 D CCodec  :   int32_t color-range = 2
+11-03 00:45:41.597 11208 11777 D CCodec  :   int32_t color-transfer = 3
+11-03 00:45:41.597 11208 11777 D CCodec  :   int32_t sar-height = 1
+11-03 00:45:41.597 11208 11777 D CCodec  :   int32_t sar-width = 1
+11-03 00:45:41.597 11208 11777 D CCodec  :   Rect crop(0, 0, 639, 359)
+11-03 00:45:41.597 11208 11777 D CCodec  :   int32_t width = 640
+11-03 00:45:41.597 11208 11777 D CCodec  :   int32_t height = 360
+11-03 00:45:41.597 11208 11777 D CCodec  :   int32_t max-height = 360
+11-03 00:45:41.597 11208 11777 D CCodec  :   int32_t max-width = 640
+11-03 00:45:41.597 11208 11777 D CCodec  :   string mime = "video/raw"
+11-03 00:45:41.597 11208 11777 D CCodec  :   int32_t priority = 0
+11-03 00:45:41.597 11208 11777 D CCodec  :   int32_t android._dataspace = 259
+11-03 00:45:41.597 11208 11777 D CCodec  :   int32_t color-format = 2130708361
+11-03 00:45:41.597 11208 11777 D CCodec  :   int32_t p-extraBC = 6
+11-03 00:45:41.597 11208 11777 D CCodec  : }
+11-03 00:45:41.598 11208 11777 I CCodecConfig: query failed after returning 14 values (BAD_INDEX)
+11-03 00:45:41.600  1145  2719 D SehCodecSolutionService: updateMediaStatisticsData: (action=1@1986621044;category=2@1986621044;label=1936222260@1986621044)
+11-03 00:45:41.601  1145  2719 D CodecSolution_MediaStatisticsData: MediaStatisticsData: action=1@1986621044;category=2@1986621044;label=1936222260@1986621044
+11-03 00:45:41.601  1145  2719 D CodecSolution_MediaStatisticsData: Category.valueOf: 2
+11-03 00:45:41.601  1145  2719 D CodecSolution_MediaStatisticsData: Action.valueOf: 1
+11-03 00:45:41.601  1145  2719 D CodecSolution_MediaStatisticsData: Label.valueOf: 0x73686834
+11-03 00:45:41.601  1145  2719 D CodecSolution_MediaStatisticsData: category: VDEC
+11-03 00:45:41.601  1145  2719 D CodecSolution_MediaStatisticsData: action: INSTANTIATE
+11-03 00:45:41.601  1145  2719 D CodecSolution_MediaStatisticsData: label: SEC_HW_H264
+11-03 00:45:41.602 11208 11264 D MediaCodec: keep callback message for reclaim
+11-03 00:45:41.602 11208 11776 I CCodec  : [c2.exynos.h264.decoder] state->set(STARTING)
+11-03 00:45:41.602  1145  1145 D SehCodecSolutionService: handleMessage : 900
+11-03 00:45:41.603   751 11784 I ExynosC2H264DecComponent: [onStart] resource is obtained (3)
+11-03 00:45:41.606  1145  1145 D SehCodecSolutionService: event : VDEC
+11-03 00:45:41.606  1145  1145 D CodecSolution_Logging: dma : true, feature: VDEC, extra: SEC_HW_H264, value: -1
+11-03 00:45:41.606  1145  1145 D CodecSolution_Logging: insert diagmon log
+11-03 00:45:41.606  1145  1145 D CodecSolution_Logging: permission granted
+11-03 00:45:41.607  1145  1145 W ContextImpl: Calling a method in the system process without a qualified user: android.app.ContextImpl.sendBroadcast:1314 vendor.samsung.frameworks.codecsolution.Logging.insertDiagmonLog:14 vendor.samsung.frameworks.codecsolution.Logging.insertLog:6 vendor.samsung.frameworks.codecsolution.Logging.insertLog:1 vendor.samsung.frameworks.codecsolution.SehCodecSolutionService$1.handleMessage:24 
+11-03 00:45:41.610  6880  6880 W ContextImpl: Calling a method in the system process without a qualified user: android.app.ContextImpl.startService:1993 android.content.ContextWrapper.startService:844 android.content.ContextWrapper.startService:844 com.sec.android.diagmonagent.sa.receiver.CFLogReceiver.onReceive:56 android.app.ActivityThread.handleReceiver:5381 
+11-03 00:45:41.616   751 11785 D libexynosv4l2: try node: /dev/video6
+11-03 00:45:41.617   751 11785 I libexynosv4l2: node found for device s5p-mfc-dec: /dev/video6
+11-03 00:45:41.617   751 11785 I libexynosv4l2: open video device /dev/video6
+11-03 00:45:41.626 11208 11777 W Codec2Client: query -- param skipped: index = 1073743886.
+11-03 00:45:41.626 11208 11777 W Codec2Client: query -- param skipped: index = 1610614798.
+11-03 00:45:41.626 11208 11777 W Codec2Client: query -- param skipped: index = 1610614821.
+11-03 00:45:41.627 11208 11777 W Codec2Client: query -- param skipped: index = 2684356609.
+11-03 00:45:41.627 11208 11777 D C2Store : debug.c2.use_dmabufheaps set, forcing DMABUF Heaps
+11-03 00:45:41.627 11208 11777 D C2Store : Using DMABUF Heaps
+11-03 00:45:41.628 11208 11777 D CCodecBufferChannel: [c2.exynos.h264.decoder#23] Created input block pool with allocatorID 16 => poolID 17 - OK (0)
+11-03 00:45:41.628 11208 11777 I CCodecBufferChannel: [c2.exynos.h264.decoder#23] start: max output delay 15
+11-03 00:45:41.629 11208 11777 I CCodecBufferChannel: [c2.exynos.h264.decoder#23] Created output block pool with allocatorID 18 => poolID 59 - OK
+11-03 00:45:41.630 11208 11777 D CCodecBufferChannel: [c2.exynos.h264.decoder#23] Configured output block pool ids 59 => OK
+11-03 00:45:41.630 11208 11777 D Codec2-OutputBufferQueue: C2SurfaceSyncMemory created 20(20)
+11-03 00:45:41.630 11208 11777 D Codec2-OutputBufferQueue: remote graphic buffer migration 0/0
+11-03 00:45:41.631 11208 11777 D Codec2Client: setOutputSurface -- generation=11476993 consumer usage=0x900 sync
+11-03 00:45:41.634   751   836 D C2BqBuffer: local generation change 11476993 , bqId: 48137993453568 migrated buffers # 0
+11-03 00:45:41.634 11208 11777 D Codec2Client: Surface configure completed
+11-03 00:45:41.634 11208 11777 I CCodec  : [c2.exynos.h264.decoder] state->set(RUNNING)
+11-03 00:45:41.635 11208 11777 I DMABUFHEAPS: Using DMA-BUF heap named: system
+11-03 00:45:41.636 11208 11777 I CCodecBufferChannel: [c2.exynos.h264.decoder#23] 4 initial input buffers available
+11-03 00:45:41.636   940 22543 W ResourceManagerServiceUtils: Ignoring request to add new resource entry with value <= 0
+11-03 00:45:41.637   940 22543 I ResourceManagerService: addMediaInfo pid 11208 (width 640 height 360), allocated hw codec count 3
+11-03 00:45:41.637   940 22543 I ResourceManagerService: getMediaResourceInfo (PID : 11208, clientID : -5476376643030645312, non-secure-codec/hw-video-codec:[]:1, 640x360 (fps:30) - sw codec : no, encoder : no componentName = c2.exynos.h264.decoder bitrate = 17000000)
+11-03 00:45:41.637   940 22543 I ResourceManagerService: getMediaResourceInfo (PID : 15035, clientID : -5476376643029633424, non-secure-codec/hw-video-codec:[]:1, 720x1280 (fps:30) - sw codec : no, encoder : no componentName = c2.exynos.h264.decoder bitrate = 17000000)
+11-03 00:45:41.637   940 22543 I ResourceManagerService: getMediaResourceInfo (PID : 15035, clientID : -5476376643029591952, non-secure-codec/hw-video-codec:[]:1, 648x532 (fps:30) - sw codec : no, encoder : no componentName = c2.exynos.h264.decoder bitrate = 17000000)
+11-03 00:45:41.639 11208 11264 I cr_MediaCodecBridge: create MediaCodec video decoder, mime video/avc, decoder name c2.exynos.h264.decoder, block_model=false
+11-03 00:45:41.640  1145  1353 I SemMediaResourceHelper: onAdd
+11-03 00:45:41.640  1145  1353 I DrmMediaResourceHelper: onAdd size = 3
+11-03 00:45:41.641 11208 11794 I CCodec  : state->set(ALLOCATING)
+11-03 00:45:41.641 11208 11795 I CCodec  : allocate(c2.exynos.h264.decoder)
+11-03 00:45:41.642  6979  6979 I SemMediaResourceHelper: onAdd
+11-03 00:45:41.643   747   816 I HYPER-HAL: [RequestManager.cpp]releaseLocked(): Released ID : 24496520
+11-03 00:45:41.645 11208 11795 I CCodec  : setting up 'default' as default (vendor) store
+11-03 00:45:41.647 11208 11795 I CCodec  : Created component [c2.exynos.h264.decoder]
+11-03 00:45:41.647 11208 11795 I CCodec  : [c2.exynos.h264.decoder] state->set(ALLOCATED)
+11-03 00:45:41.647 11208 11795 D CCodecConfig: read media type: video/avc
+11-03 00:45:41.648 15035 27351 D BufferPoolAccessor2.0: bufferpool2 0xb4000075eff4bd78 : 0(0 size) total buffers - 0(0 size) used buffers - 123/132 (recycle/alloc) - 6/129 (fetch/transfer)
+11-03 00:45:41.649 15035 27351 D BufferPoolAccessor2.0: Destruction - bufferpool2 0xb4000075eff4bd78 cached: 0/0M, 0/0% in use; allocs: 132, 93% recycled; transfers: 129, 95% unfetched
+11-03 00:45:41.650 11208 11795 D ReflectedParamUpdater: extent() != 1 for single value type: output.subscribed-indices.values
+11-03 00:45:41.650 11208 11795 D ReflectedParamUpdater: extent() != 1 for single value type: input.buffers.allocator-ids.values
+11-03 00:45:41.650 11208 11776 I MediaCodec: setCodecState state(0), called in 6, domain 1, 1
+11-03 00:45:41.650 11208 11795 D ReflectedParamUpdater: extent() != 1 for single value type: output.buffers.allocator-ids.values
+11-03 00:45:41.650 11208 11795 D ReflectedParamUpdater: extent() != 1 for single value type: output.buffers.pool-ids.values
+11-03 00:45:41.651  6979  6979 I SemMediaResourceHelper: onState
+11-03 00:45:41.651  6979  6979 I SemDvfsHyPerManager: acquire hyper - TABaseBoost/6979@20, type = -999
+11-03 00:45:41.652   747   816 I HYPER-HAL: [RequestManager.cpp]acquire(): Acquired ID : 24496520  [6979 / 20]    HINT :      list : [TABoost / 1] 
+11-03 00:45:41.653 11208 11795 D ReflectedParamUpdater: ignored struct field coded.color-format.locations
+11-03 00:45:41.653  1145  1353 I SemMediaResourceHelper: onState
+11-03 00:45:41.653  1145  1353 I DrmMediaResourceHelper: onStateChanged size = 3
+11-03 00:45:41.653  1145  1353 I DrmMediaResourceHelper: resource type: 2,,,isSecured :  falseIsEncoder : falsegetCodecState : 0getpid : 11208
+11-03 00:45:41.653  1145  1353 I DrmMediaResourceHelper: resource type: 2,,,isSecured :  falseIsEncoder : falsegetCodecState : 0getpid : 15035
+11-03 00:45:41.653  1145  1353 I DrmMediaResourceHelper: resource type: 2,,,isSecured :  falseIsEncoder : falsegetCodecState : 0getpid : 15035
+11-03 00:45:41.654   751 11785 D ExynosVideoCommon: MFC_setupCodecOSALBuffer: DATA with flags(0x20000000)
+11-03 00:45:41.655 11208 11795 D CCodecConfig: ignoring local param raw.size (0xd2001800) as it is already supported
+11-03 00:45:41.655 11208 11795 D CCodecConfig: ignoring local param default.color (0x5200180b) as it is already supported
+11-03 00:45:41.655 11208 11795 D ReflectedParamUpdater: ignored struct field raw.hdr-static-info.mastering
+11-03 00:45:41.655   751 11785 I ExynosVideoCodecDec-H264Dec: [commonStreamOnOff] Src : stream on
+11-03 00:45:41.656   751 11785 I ExynosVideoCodecDec-H264Dec: [updateResolution] nomal resolution info : 640 x 368 (0, 0, 640, 360) 640
+11-03 00:45:41.656   751 11785 I ExynosVideoCodecDec-H264Dec: [updateResolution] color format is changed to 0x1 from 0x15
+11-03 00:45:41.656   751 11785 I ExynosVideoCodecDec-H264Dec: [updateResolution] filled data type is changed to 0x0 from 0x100
+11-03 00:45:41.656 11208 11795 I CCodecConfig: query failed after returning 14 values (BAD_INDEX)
+11-03 00:45:41.657   751 11785 I ExynosVideoCodecDec-H264Dec: [commonStreamOnOff] Src : stream off
+11-03 00:45:41.657 11208 11795 D CCodecConfig: c2 config diff is Dict {
+11-03 00:45:41.657 11208 11795 D CCodecConfig:   c2::u32 algo.low-latency.value = 0
+11-03 00:45:41.657 11208 11795 D CCodecConfig:   c2::i32 algo.priority.value = 0
+11-03 00:45:41.657 11208 11795 D CCodecConfig:   c2::float algo.rate.value = 0
+11-03 00:45:41.657 11208 11795 D CCodecConfig:   c2::u32 coded.pl.level = 20496
+11-03 00:45:41.657 11208 11795 D CCodecConfig:   c2::u32 coded.pl.profile = 20481
+11-03 00:45:41.657 11208 11795 D CCodecConfig:   c2::u32 coded.vui.color.matrix = 0
+11-03 00:45:41.657 11208 11795 D CCodecConfig:   c2::u32 coded.vui.color.primaries = 0
+11-03 00:45:41.657 11208 11795 D CCodecConfig:   c2::u32 coded.vui.color.range = 0
+11-03 00:45:41.657 11208 11795 D CCodecConfig:   c2::u32 coded.vui.color.transfer = 0
+11-03 00:45:41.657 11208 11795 D CCodecConfig:   c2::u32 default.color.matrix = 0
+11-03 00:45:41.657 11208 11795 D CCodecConfig:   c2::u32 default.color.primaries = 0
+11-03 00:45:41.657 11208 11795 D CCodecConfig:   c2::u32 default.color.range = 0
+11-03 00:45:41.657 11208 11795 D CCodecConfig:   c2::u32 default.color.transfer = 0
+11-03 00:45:41.657 11208 11795 D CCodecConfig:   c2::u32 input.buffers.max-size.value = 7340032
+11-03 00:45:41.657 11208 11795 D CCodecConfig:   string input.media-type.value = "video/avc"
+11-03 00:45:41.657 11208 11795 D CCodecConfig:   c2::u32 output.delay.value = 8
+11-03 00:45:41.657 11208 11795 D CCodecConfig:   string output.media-type.value = "video/raw"
+11-03 00:45:41.657 11208 11795 D CCodecConfig:   c2::u32 raw.color.matrix = 0
+11-03 00:45:41.657 11208 11795 D CCodecConfig:   c2::u32 raw.color.primaries = 0
+11-03 00:45:41.657 11208 11795 D CCodecConfig:   c2::u32 raw.color.range = 0
+11-03 00:45:41.657 11208 11795 D CCodecConfig:   c2::u32 raw.color.transfer = 0
+11-03 00:45:41.657 11208 11795 D CCodecConfig:   c2::u32 raw.max-size.height = 240
+11-03 00:45:41.657 11208 11795 D CCodecConfig:   c2::u32 raw.max-size.width = 320
+11-03 00:45:41.657 11208 11795 D CCodecConfig:   c2::u32 raw.pixel-format.value = 34
+11-03 00:45:41.657 11208 11795 D CCodecConfig:   c2::i32 raw.rotation.flip = 0
+11-03 00:45:41.657 11208 11795 D CCodecConfig:   c2::i32 raw.rotation.value = 0
+11-03 00:45:41.657 11208 11795 D CCodecConfig:   c2::u32 raw.sar.height = 1
+11-03 00:45:41.657 11208 11795 D CCodecConfig:   c2::u32 raw.sar.width =
+11-03 00:45:41.657 11208 11795 W ColorUtils: expected specified color aspects (0:0:0:0)
+11-03 00:45:41.658   751 11784 I updateC2Config: [updateC2Config_OutputDelay] output delay(11)
+11-03 00:45:41.658   751 11784 I updateC2Config: [updateC2Config_OutputDelay] reorder key(0)
+11-03 00:45:41.658   751 11784 I ExynosC2DecComponent: [processCSDInfo] update configurations on c2work(0xb400007889181ca0)
+11-03 00:45:41.658   751 11790 D ExynosVideoCommon: MFC_setupCodecOSALBuffer: DATA with flags(0x20000000)
+11-03 00:45:41.658   751 11790 I ExynosVideoCodecDec-H264Dec: [commonStreamOnOff] Src : stream on
+11-03 00:45:41.658   751 11790 D ExynosVideoCommon: MFC_setupCodecOSALBuffer: DATA with flags(0x20000000)
+11-03 00:45:41.660 11208 11777 D CCodecConfig: c2 config diff is   c2::u32 output.delay.value = 11
+11-03 00:45:41.660 11208 11777 I CCodecBufferChannel: [c2.exynos.h264.decoder#23] updating max output delay 18
+11-03 00:45:41.660 11208 11777 D Codec2-OutputBufferQueue: set max dequeue count 18 from update
+11-03 00:45:41.662   751 11790 I ExynosVideoCodecDec-H264Dec: [commonStreamOnOff] Dst : stream on
+11-03 00:45:41.665   751 11784 I updateC2Config: [updateC2Config_OutputDelay] output delay(11)
+11-03 00:45:41.665   751 11784 I updateC2Config: [updateC2Config_OutputDelay] reorder key(0)
+11-03 00:45:41.665 11208 11781 D CCodecBufferChannel: [c2.exynos.h264.decoder#23] Ignoring stale input buffer done callback: last flush index = 0, frameIndex = 0
+11-03 00:45:41.666   751 11784 I updateC2Config: [updateC2Config_OutputDelay] output delay(11)
+11-03 00:45:41.666   751 11784 I updateC2Config: [updateC2Config_OutputDelay] reorder key(0)
+11-03 00:45:41.666 11208 11777 I CCodecBufferChannel: [c2.exynos.h264.decoder#23] updating max output delay 18
+11-03 00:45:41.667 11208 11777 D Codec2-OutputBufferQueue: set max dequeue count 18 from update
+11-03 00:45:41.667 11208 11794 I MediaCodec: MediaCodec will operate in async mode
+11-03 00:45:41.667 11208 11777 I CCodecBufferChannel: [c2.exynos.h264.decoder#23] updating max output delay 18
+11-03 00:45:41.668 11208 11777 D Codec2-OutputBufferQueue: set max dequeue count 18 from update
+11-03 00:45:41.669 11208 11794 D SurfaceUtils: connecting to surface 0xb40000768ff54720, reason connectToSurface
+11-03 00:45:41.669 11208 11794 I MediaCodec: [c2.exynos.h264.decoder] setting surface generation to 11476994
+11-03 00:45:41.669 11208 11794 D SurfaceUtils: disconnecting from surface 0xb40000768ff54720, reason connectToSurface(reconnect)
+11-03 00:45:41.669 11208 11794 D SurfaceUtils: connecting to surface 0xb40000768ff54710, reason connectToSurface(reconnect-with-listener)
+11-03 00:45:41.669 11208 11795 D CCodec  : [c2.exynos.h264.decoder] buffers are bound to CCodec for this session
+11-03 00:45:41.670 11208 11795 I CCodec  : appPid(11208) width(640) height(360)
+11-03 00:45:41.670 11208 11795 D CCodecConfig: no c2 equivalents for csd-1
+11-03 00:45:41.670 11208 11795 D CCodecConfig: no c2 equivalents for native-window
+11-03 00:45:41.670 11208 11795 D CCodecConfig: no c2 equivalents for native-window-generation
+11-03 00:45:41.670 11208 11795 D CCodecConfig: no c2 equivalents for flags
+11-03 00:45:41.671 11208 11795 D CCodecConfig: c2 config diff is   c2::u32 raw.max-size.height = 360
+11-03 00:45:41.671 11208 11795 D CCodecConfig:   c2::u32 raw.max-size.width = 640
+11-03 00:45:41.671 11208 11795 D CCodecConfig:   c2::u32 raw.size.height = 360
+11-03 00:45:41.671 11208 11795 D CCodecConfig:   c2::u32 raw.size.width = 640
+11-03 00:45:41.672 11208 11795 W Codec2Client: query -- param skipped: index = 1107298332.
+11-03 00:45:41.672 11208 11795 D CCodec  : client requested max input size 176640, which is smaller than what component recommended (7340032); overriding with component recommendation.
+11-03 00:45:41.672 11208 11795 W CCodec  : This behavior is subject to change. It is recommended that app developers double check whether the requested max input size is in reasonable range.
+11-03 00:45:41.672 11208 11795 D CCodec  : encoding statistics level = 0
+11-03 00:45:41.672 11208 11795 D CCodec  : setup formats input: AMessage(what = 0x00000000) = {
+11-03 00:45:41.672 11208 11795 D CCodec  :   int32_t height = 360
+11-03 00:45:41.672 11208 11795 D CCodec  :   int32_t level = 65536
+11-03 00:45:41.672 11208 11795 D CCodec  :   int32_t max-input-size = 7340032
+11-03 00:45:41.672 11208 11795 D CCodec  :   string mime = "video/avc"
+11-03 00:45:41.672 11208 11795 D CCodec  :   int32_t priority = 0
+11-03 00:45:41.672 11208 11795 D CCodec  :   int32_t profile = 65536
+11-03 00:45:41.672 11208 11795 D CCodec  :   int32_t width = 640
+11-03 00:45:41.672 11208 11795 D CCodec  :   Rect crop(0, 0, 639, 359)
+11-03 00:45:41.672 11208 11795 D CCodec  : }
+11-03 00:45:41.672 11208 11795 D CCodec  : setup formats output: AMessage(what = 0x00000000) = {
+11-03 00:45:41.672 11208 11795 D CCodec  :   int32_t android._color-format = 2130708361
+11-03 00:45:41.672 11208 11795 D CCodec  :   int32_t android._video-scaling = 1
+11-03 00:45:41.672 11208 11795 D CCodec  :   int32_t rotation-degrees = 0
+11-03 00:45:41.672 11208 11795 D CCodec  :   int32_t color-standard = 4
+11-03 00:45:41.672 11208 11795 D CCodec  :   int32_t color-range = 2
+11-03 00:45:41.672 11208 11795 D CCodec  :   int32_t color-transfer = 3
+11-03 00:45:41.672 11208 11795 D CCodec  :   int32_t sar-height = 1
+11-03 00:45:41.672 11208 11795 D CCodec  :   int32_t sar-width = 1
+11-03 00:45:41.672 11208 11795 D CCodec  :   Rect crop(0, 0, 639, 359)
+11-03 00:45:41.672 11208 11795 D CCodec  :   int32_t width = 640
+11-03 00:45:41.672 11208 11795 D CCodec  :   int32_t height = 360
+11-03 00:45:41.672 11208 11795 D CCodec  :   int32_t max-height = 360
+11-03 00:45:41.672 11208 11795 D CCodec  :   int32_t max-width = 640
+11-03 00:45:41.672 11208 11795 D CCodec  :   string mime = "video/raw"
+11-03 00:45:41.672 11208 11795 D CCodec  :   int32_t priority = 0
+11-03 00:45:41.672 11208 11795 D CCodec  :   int32_t android._dataspace = 259
+11-03 00:45:41.672 11208 11795 D CCodec  :   int32_t color-format = 2130708361
+11-03 00:45:41.672 11208 11795 D CCodec  :   int32_t p-extraBC = 6
+11-03 00:45:41.672 11208 11795 D CCodec  : }
+11-03 00:45:41.672 11208 11795 I CCodecConfig: query failed after returning 14 values (BAD_INDEX)
+11-03 00:45:41.673  1145  3878 D SehCodecSolutionService: updateMediaStatisticsData: (action=1@1986621044;category=2@1986621044;label=1936222260@1986621044)
+11-03 00:45:41.673  1145  3878 D CodecSolution_MediaStatisticsData: MediaStatisticsData: action=1@1986621044;category=2@1986621044;label=1936222260@1986621044
+11-03 00:45:41.673  1145  3878 D CodecSolution_MediaStatisticsData: Category.valueOf: 2
+11-03 00:45:41.673  1145  3878 D CodecSolution_MediaStatisticsData: Action.valueOf: 1
+11-03 00:45:41.673  1145  3878 D CodecSolution_MediaStatisticsData: Label.valueOf: 0x73686834
+11-03 00:45:41.673  1145  3878 D CodecSolution_MediaStatisticsData: category: VDEC
+11-03 00:45:41.673  1145  3878 D CodecSolution_MediaStatisticsData: action: INSTANTIATE
+11-03 00:45:41.673  1145  3878 D CodecSolution_MediaStatisticsData: label: SEC_HW_H264
+11-03 00:45:41.674  1145  1510 D NetdEventListenerService: DNS Requested by 681, 10261(com.android.chrome), SUCCESS, 16ms
+11-03 00:45:41.674  1145  1145 D SehCodecSolutionService: handleMessage : 900
+11-03 00:45:41.675  1145  1145 D SehCodecSolutionService: event : VDEC
+11-03 00:45:41.675  1145  1145 D CodecSolution_Logging: dma : true, feature: VDEC, extra: SEC_HW_H264, value: -1
+11-03 00:45:41.675  1145  1145 D CodecSolution_Logging: insert diagmon log
+11-03 00:45:41.675  1145  1145 D CodecSolution_Logging: permission granted
+11-03 00:45:41.676  1145  1145 W ContextImpl: Calling a method in the system process without a qualified user: android.app.ContextImpl.sendBroadcast:1314 vendor.samsung.frameworks.codecsolution.Logging.insertDiagmonLog:14 vendor.samsung.frameworks.codecsolution.Logging.insertLog:6 vendor.samsung.frameworks.codecsolution.Logging.insertLog:1 vendor.samsung.frameworks.codecsolution.SehCodecSolutionService$1.handleMessage:24 
+11-03 00:45:41.676 11208 11264 D MediaCodec: keep callback message for reclaim
+11-03 00:45:41.680 11208 11794 I CCodec  : [c2.exynos.h264.decoder] state->set(STARTING)
+11-03 00:45:41.683   751 11796 I ExynosC2H264DecComponent: [onStart] resource is obtained (4)
+11-03 00:45:41.683   751 11784 I updateC2Config: [updateC2Config_StreamSize] picture(640 x 360) vs frame(640 x 368)
+11-03 00:45:41.683   751 11784 I updateC2Config: [updateC2Config_MaxStreamSize] update to max picture(640 x 368)
+11-03 00:45:41.686  1145  1510 D NetdEventListenerService: DNS Requested by 681, 10261(com.android.chrome), SUCCESS, 29ms
+11-03 00:45:41.686 11208 11777 D CCodecConfig: c2 config diff is   c2::u32 raw.crop.height = 360
+11-03 00:45:41.686 11208 11777 D CCodecConfig:   c2::u32 raw.crop.left = 0
+11-03 00:45:41.686 11208 11777 D CCodecConfig:   c2::u32 raw.crop.top = 0
+11-03 00:45:41.686 11208 11777 D CCodecConfig:   c2::u32 raw.crop.width = 640
+11-03 00:45:41.686 11208 11777 D CCodecConfig:   c2::u32 raw.max-size.height = 368
+11-03 00:45:41.686 11208 11777 D CCodecConfig:   c2::u32 raw.size.height = 368
+11-03 00:45:41.686 11208 11777 D CCodecBuffers: [c2.exynos.h264.decoder#23:2D-Output] popFromStashAndRegister: at 0us, output format changed to AMessage(what = 0x00000000) = {
+11-03 00:45:41.686 11208 11777 D CCodecBuffers:   int32_t android._color-format = 2130708361
+11-03 00:45:41.686 11208 11777 D CCodecBuffers:   int32_t android._video-scaling = 1
+11-03 00:45:41.686 11208 11777 D CCodecBuffers:   int32_t rotation-degrees = 0
+11-03 00:45:41.686 11208 11777 D CCodecBuffers:   int32_t color-standard = 4
+11-03 00:45:41.686 11208 11777 D CCodecBuffers:   int32_t color-range = 2
+11-03 00:45:41.686 11208 11777 D CCodecBuffers:   int32_t color-transfer = 3
+11-03 00:45:41.686 11208 11777 D CCodecBuffers:   int32_t sar-height = 1
+11-03 00:45:41.686 11208 11777 D CCodecBuffers:   int32_t sar-width = 1
+11-03 00:45:41.686 11208 11777 D CCodecBuffers:   Rect crop(0, 0, 639, 359)
+11-03 00:45:41.686 11208 11777 D CCodecBuffers:   int32_t width = 640
+11-03 00:45:41.686 11208 11777 D CCodecBuffers:   int32_t height = 368
+11-03 00:45:41.686 11208 11777 D CCodecBuffers:   int32_t max-height = 368
+11-03 00:45:41.686 11208 11777 D CCodecBuffers:   int32_t max-width = 640
+11-03 00:45:41.686 11208 11777 D CCodecBuffers:   string mime = "video/raw"
+11-03 00:45:41.686 11208 11777 D CCodecBuffers:   int32_t priority = 0
+11-03 00:45:41.686 11208 11777 D CCodecBuffers:   int32_t android._dataspace = 259
+11-03 00:45:41.686 11208 11777 D CCodecBuffers:   int32_t color-format = 2130708361
+11-03 00:45:41.686 11208 11777 D CCodecBuffers:   int32_t p-extraBC = 6
+11-03 00:45:41.686 11208 11777 D CCodecBuffers: }
+11-03 00:45:41.687  1145  1510 D NetdEventListenerService: DNS Requested by 681, 10261(com.android.chrome), SUCCESS, 20ms
+11-03 00:45:41.690  6880  6880 W ContextImpl: Calling a method in the system process without a qualified user: android.app.ContextImpl.startService:1993 android.content.ContextWrapper.startService:844 android.content.ContextWrapper.startService:844 com.sec.android.diagmonagent.sa.receiver.CFLogReceiver.onReceive:56 android.app.ActivityThread.handleReceiver:5381 
+11-03 00:45:41.691 11208 11776 I MediaCodec: setCodecState state(1), called in 6, domain 1, 1
+11-03 00:45:41.691   751 11797 D libexynosv4l2: try node: /dev/video6
+11-03 00:45:41.692   751 11797 I libexynosv4l2: node found for device s5p-mfc-dec: /dev/video6
+11-03 00:45:41.692   751 11797 I libexynosv4l2: open video device /dev/video6
+11-03 00:45:41.693  1145  1353 I SemMediaResourceHelper: onState
+11-03 00:45:41.693  1145  1353 I DrmMediaResourceHelper: onStateChanged size = 3
+11-03 00:45:41.693  1145  1353 I DrmMediaResourceHelper: resource type: 2,,,isSecured :  falseIsEncoder : falsegetCodecState : 1getpid : 11208
+11-03 00:45:41.693  1145  1353 I DrmMediaResourceHelper: resource type: 2,,,isSecured :  falseIsEncoder : falsegetCodecState : 0getpid : 15035
+11-03 00:45:41.694 11208 11795 W Codec2Client: query -- param skipped: index = 1073743886.
+11-03 00:45:41.694 11208 11795 W Codec2Client: query -- param skipped: index = 1610614798.
+11-03 00:45:41.694 11208 11795 W Codec2Client: query -- param skipped: index = 1610614821.
+11-03 00:45:41.699 11208 11795 W Codec2Client: query -- param skipped: index = 2684356609.
+11-03 00:45:41.699  6979  6979 I SemMediaResourceHelper: onState
+11-03 00:45:41.699 11208 11795 D CCodecBufferChannel: [c2.exynos.h264.decoder#58] Created input block pool with allocatorID 16 => poolID 18 - OK (0)
+11-03 00:45:41.699 11208 11795 I CCodecBufferChannel: [c2.exynos.h264.decoder#58] start: max output delay 15
+11-03 00:45:41.700 11208 11795 I CCodecBufferChannel: [c2.exynos.h264.decoder#58] Created output block pool with allocatorID 18 => poolID 60 - OK
+11-03 00:45:41.700 11208 11795 D CCodecBufferChannel: [c2.exynos.h264.decoder#58] Configured output block pool ids 60 => OK
+11-03 00:45:41.693  1145  1353 I DrmMediaResourceHelper: resource type: 2,,,isSecured :  falseIsEncoder : falsegetCodecState : 0getpid : 15035
+11-03 00:45:41.700 11208 11795 D Codec2-OutputBufferQueue: C2SurfaceSyncMemory created 20(20)
+11-03 00:45:41.700 11208 11795 D Codec2-OutputBufferQueue: remote graphic buffer migration 0/0
+11-03 00:45:41.701 11208 11795 D Codec2Client: setOutputSurface -- generation=11476994 consumer usage=0x900 sync
+11-03 00:45:41.701   751   751 D C2BqBuffer: local generation change 11476994 , bqId: 48137993453569 migrated buffers # 0
+11-03 00:45:41.701 11208 11795 D Codec2Client: Surface configure completed
+11-03 00:45:41.701 11208 11795 I CCodec  : [c2.exynos.h264.decoder] state->set(RUNNING)
+11-03 00:45:41.704   747   816 I HYPER-HAL: [RequestManager.cpp]releaseLocked(): Released ID : 24496520
+11-03 00:45:41.722 11208 11795 I CCodecBufferChannel: [c2.exynos.h264.decoder#58] 4 initial input buffers available
+11-03 00:45:41.723   940 22543 W ResourceManagerServiceUtils: Ignoring request to add new resource entry with value <= 0
+11-03 00:45:41.724   940 22543 I ResourceManagerService: addMediaInfo pid 11208 (width 640 height 360), allocated hw codec count 4
+11-03 00:45:41.724   940 22543 I ResourceManagerService: getMediaResourceInfo (PID : 11208, clientID : -5476376643030645312, non-secure-codec/hw-video-codec:[]:1, 640x360 (fps:30) - sw codec : no, encoder : no componentName = c2.exynos.h264.decoder bitrate = 17000000)
+11-03 00:45:41.724   940 22543 I ResourceManagerService: getMediaResourceInfo (PID : 11208, clientID : -5476376643030576192, non-secure-codec/hw-video-codec:[]:1, 640x360 (fps:30) - sw codec : no, encoder : no componentName = c2.exynos.h264.decoder bitrate = 17000000)
+11-03 00:45:41.724   940 22543 I ResourceManagerService: getMediaResourceInfo (PID : 15035, clientID : -5476376643029633424, non-secure-codec/hw-video-codec:[]:1, 720x1280 (fps:30) - sw codec : no, encoder : no componentName = c2.exynos.h264.decoder bitrate = 17000000)
+11-03 00:45:41.724   940 22543 I ResourceManagerService: getMediaResourceInfo (PID : 15035, clientID : -5476376643029591952, non-secure-codec/hw-video-codec:[]:1, 648x532 (fps:30) - sw codec : no, encoder : no componentName = c2.exynos.h264.decoder bitrate = 17000000)
+11-03 00:45:41.725  1145  1353 I SemMediaResourceHelper: onAdd
+11-03 00:45:41.725  1145  1353 I DrmMediaResourceHelper: onAdd size = 4
+11-03 00:45:41.725  6979  6979 I SemMediaResourceHelper: onAdd
+11-03 00:45:41.727 11208 11264 I cr_MediaCodecBridge: create MediaCodec video decoder, mime video/avc, decoder name c2.exynos.h264.decoder, block_model=false
+11-03 00:45:41.732 11208 11794 I MediaCodec: setCodecState state(0), called in 6, domain 1, 1
+11-03 00:45:41.734   751 11797 D ExynosVideoCommon: MFC_setupCodecOSALBuffer: DATA with flags(0x20000000)
+11-03 00:45:41.734 11208 11821 I CCodec  : state->set(ALLOCATING)
+11-03 00:45:41.735  6979  6979 I SemMediaResourceHelper: onState
+11-03 00:45:41.735 11208 11822 I CCodec  : allocate(c2.exynos.h264.decoder)
+11-03 00:45:41.735  1145  1353 I SemMediaResourceHelper: onState
+11-03 00:45:41.735  1145  1353 I DrmMediaResourceHelper: onStateChanged size = 4
+11-03 00:45:41.735   751 11797 I ExynosVideoCodecDec-H264Dec: [commonStreamOnOff] Src : stream on
+11-03 00:45:41.736  1145  1353 I DrmMediaResourceHelper: resource type: 2,,,isSecured :  falseIsEncoder : falsegetCodecState : 1getpid : 11208
+11-03 00:45:41.736  1145  1353 I DrmMediaResourceHelper: resource type: 2,,,isSecured :  falseIsEncoder : falsegetCodecState : 0getpid : 11208
+11-03 00:45:41.736  1145  1353 I DrmMediaResourceHelper: resource type: 2,,,isSecured :  falseIsEncoder : falsegetCodecState : 0getpid : 15035
+11-03 00:45:41.736  1145  1353 I DrmMediaResourceHelper: resource type: 2,,,isSecured :  falseIsEncoder : falsegetCodecState : 0getpid : 15035
+11-03 00:45:41.739   751 11797 I ExynosVideoCodecDec-H264Dec: [updateResolution] nomal resolution info : 640 x 368 (0, 0, 640, 360) 640
+11-03 00:45:41.739   751 11797 I ExynosVideoCodecDec-H264Dec: [updateResolution] color format is changed to 0x1 from 0x15
+11-03 00:45:41.739   751 11797 I ExynosVideoCodecDec-H264Dec: [updateResolution] filled data type is changed to 0x0 from 0x100
+11-03 00:45:41.739   751 11797 I ExynosVideoCodecDec-H264Dec: [commonStreamOnOff] Src : stream off
+11-03 00:45:41.740   751 11796 I updateC2Config: [updateC2Config_OutputDelay] output delay(11)
+11-03 00:45:41.740   751 11796 I updateC2Config: [updateC2Config_OutputDelay] reorder key(0)
+11-03 00:45:41.740   751 11796 I ExynosC2DecComponent: [processCSDInfo] update configurations on c2work(0xb4000078891795e0)
+11-03 00:45:41.741 11208 11822 I CCodec  : setting up 'default' as default (vendor) store
+11-03 00:45:41.741   751 11816 D ExynosVideoCommon: MFC_setupCodecOSALBuffer: DATA with flags(0x20000000)
+11-03 00:45:41.741   751 11816 I ExynosVideoCodecDec-H264Dec: [commonStreamOnOff] Src : stream on
+11-03 00:45:41.742   751 11816 D ExynosVideoCommon: MFC_setupCodecOSALBuffer: DATA with flags(0x20000000)
+11-03 00:45:41.743 22881 22984 W chromium: [WARNING:net/cert/ev_root_ca_metadata.cc:117] Not implemented
+11-03 00:45:41.747 11208 11822 I CCodec  : Created component [c2.exynos.h264.decoder]
+11-03 00:45:41.747 11208 11822 I CCodec  : [c2.exynos.h264.decoder] state->set(ALLOCATED)
+11-03 00:45:41.747 11208 11822 D CCodecConfig: read media type: video/avc
+11-03 00:45:41.750   751 11816 I ExynosVideoCodecDec-H264Dec: [commonStreamOnOff] Dst : stream on
+11-03 00:45:41.750 11208 11822 D ReflectedParamUpdater: extent() != 1 for single value type: output.subscribed-indices.values
+11-03 00:45:41.750 11208 11822 D ReflectedParamUpdater: extent() != 1 for single value type: input.buffers.allocator-ids.values
+11-03 00:45:41.750 11208 11822 D ReflectedParamUpdater: extent() != 1 for single value type: output.buffers.allocator-ids.values
+11-03 00:45:41.750 11208 11795 D CCodecConfig: c2 config diff is   c2::u32 output.delay.value = 11
+11-03 00:45:41.750 11208 11822 D ReflectedParamUpdater: extent() != 1 for single value type: output.buffers.pool-ids.values
+11-03 00:45:41.751 11208 11795 I CCodecBufferChannel: [c2.exynos.h264.decoder#58] updating max output delay 18
+11-03 00:45:41.751 11208 11795 D Codec2-OutputBufferQueue: set max dequeue count 18 from update
+11-03 00:45:41.751 22881 22984 W chromium: [WARNING:net/cert/ev_root_ca_metadata.cc:117] Not implemented
+11-03 00:45:41.753   751 11796 I updateC2Config: [updateC2Config_OutputDelay] output delay(11)
+11-03 00:45:41.753 11208 11781 D CCodecBufferChannel: [c2.exynos.h264.decoder#58] Ignoring stale input buffer done callback: last flush index = 0, frameIndex = 0
+11-03 00:45:41.754   751 11796 I updateC2Config: [updateC2Config_OutputDelay] reorder key(0)
+11-03 00:45:41.754   751 11796 I updateC2Config: [updateC2Config_OutputDelay] output delay(11)
+11-03 00:45:41.754   751 11796 I updateC2Config: [updateC2Config_OutputDelay] reorder key(0)
+11-03 00:45:41.754 11208 11822 D ReflectedParamUpdater: ignored struct field coded.color-format.locations
+11-03 00:45:41.755 11208 11795 I CCodecBufferChannel: [c2.exynos.h264.decoder#58] updating max output delay 18
+11-03 00:45:41.755 11208 11795 D Codec2-OutputBufferQueue: set max dequeue count 18 from update
+11-03 00:45:41.755 11208 11795 I CCodecBufferChannel: [c2.exynos.h264.decoder#58] updating max output delay 18
+11-03 00:45:41.755 11208 11795 D Codec2-OutputBufferQueue: set max dequeue count 18 from update
+11-03 00:45:41.757 11208 11822 D CCodecConfig: ignoring local param raw.size (0xd2001800) as it is already supported
+11-03 00:45:41.757 11208 11822 D CCodecConfig: ignoring local param default.color (0x5200180b) as it is already supported
+11-03 00:45:41.757 11208 11822 D ReflectedParamUpdater: ignored struct field raw.hdr-static-info.mastering
+11-03 00:45:41.759 11208 11822 I CCodecConfig: query failed after returning 14 values (BAD_INDEX)
+11-03 00:45:41.759 11208 11822 D CCodecConfig: c2 config diff is Dict {
+11-03 00:45:41.759 11208 11822 D CCodecConfig:   c2::u32 algo.low-latency.value = 0
+11-03 00:45:41.759 11208 11822 D CCodecConfig:   c2::i32 algo.priority.value = 0
+11-03 00:45:41.759 11208 11822 D CCodecConfig:   c2::float algo.rate.value = 0
+11-03 00:45:41.759 11208 11822 D CCodecConfig:   c2::u32 coded.pl.level = 20496
+11-03 00:45:41.759 11208 11822 D CCodecConfig:   c2::u32 coded.pl.profile = 20481
+11-03 00:45:41.759 11208 11822 D CCodecConfig:   c2::u32 coded.vui.color.matrix = 0
+11-03 00:45:41.759 11208 11822 D CCodecConfig:   c2::u32 coded.vui.color.primaries = 0
+11-03 00:45:41.759 11208 11822 D CCodecConfig:   c2::u32 coded.vui.color.range = 0
+11-03 00:45:41.759 11208 11822 D CCodecConfig:   c2::u32 coded.vui.color.transfer = 0
+11-03 00:45:41.759 11208 11822 D CCodecConfig:   c2::u32 default.color.matrix = 0
+11-03 00:45:41.759 11208 11822 D CCodecConfig:   c2::u32 default.color.primaries = 0
+11-03 00:45:41.759 11208 11822 D CCodecConfig:   c2::u32 default.color.range = 0
+11-03 00:45:41.759 11208 11822 D CCodecConfig:   c2::u32 default.color.transfer = 0
+11-03 00:45:41.759 11208 11822 D CCodecConfig:   c2::u32 input.buffers.max-size.value = 7340032
+11-03 00:45:41.759 11208 11822 D CCodecConfig:   string input.media-type.value = "video/avc"
+11-03 00:45:41.759 11208 11822 D CCodecConfig:   c2::u32 output.delay.value = 8
+11-03 00:45:41.759 11208 11822 D CCodecConfig:   string output.media-type.value = "video/raw"
+11-03 00:45:41.759 11208 11822 D CCodecConfig:   c2::u32 raw.color.matrix = 0
+11-03 00:45:41.759 11208 11822 D CCodecConfig:   c2::u32 raw.color.primaries = 0
+11-03 00:45:41.759 11208 11822 D CCodecConfig:   c2::u32 raw.color.range = 0
+11-03 00:45:41.759 11208 11822 D CCodecConfig:   c2::u32 raw.color.transfer = 0
+11-03 00:45:41.759 11208 11822 D CCodecConfig:   c2::u32 raw.max-size.height = 240
+11-03 00:45:41.759 11208 11822 D CCodecConfig:   c2::u32 raw.max-size.width = 320
+11-03 00:45:41.759 11208 11822 D CCodecConfig:   c2::u32 raw.pixel-format.value = 34
+11-03 00:45:41.759 11208 11822 D CCodecConfig:   c2::i32 raw.rotation.flip = 0
+11-03 00:45:41.759 11208 11822 D CCodecConfig:   c2::i32 raw.rotation.value = 0
+11-03 00:45:41.759 11208 11822 D CCodecConfig:   c2::u32 raw.sar.height = 1
+11-03 00:45:41.759 11208 11822 D CCodecConfig:   c2::u32 raw.sar.width =
+11-03 00:45:41.759 11208 11822 W ColorUtils: expected specified color aspects (0:0:0:0)
+11-03 00:45:41.762 22881 22984 W chromium: [WARNING:net/cert/ev_root_ca_metadata.cc:117] Not implemented
+11-03 00:45:41.764   751 11796 I updateC2Config: [updateC2Config_StreamSize] picture(640 x 360) vs frame(640 x 368)
+11-03 00:45:41.764   751 11796 I updateC2Config: [updateC2Config_MaxStreamSize] update to max picture(640 x 368)
+11-03 00:45:41.766   751 11796 I updateC2Config: [updateC2Buffer_ColorAspects] HDR :: color aspects(r:2, p:0x1, t:0x3, m:0x1)
+11-03 00:45:41.768 11208 11795 D CCodecConfig: c2 config diff is   c2::u32 raw.color.matrix = 1
+11-03 00:45:41.768 11208 11795 D CCodecConfig:   c2::u32 raw.color.primaries = 1
+11-03 00:45:41.768 11208 11795 D CCodecConfig:   c2::u32 raw.color.range = 2
+11-03 00:45:41.768 11208 11795 D CCodecConfig:   c2::u32 raw.color.transfer = 3
+11-03 00:45:41.768 11208 11795 D CCodecConfig:   c2::u32 raw.crop.height = 360
+11-03 00:45:41.768 11208 11795 D CCodecConfig:   c2::u32 raw.crop.left = 0
+11-03 00:45:41.768 11208 11795 D CCodecConfig:   c2::u32 raw.crop.top = 0
+11-03 00:45:41.768 11208 11795 D CCodecConfig:   c2::u32 raw.crop.width = 640
+11-03 00:45:41.768 11208 11795 D CCodecConfig:   c2::u32 raw.max-size.height = 368
+11-03 00:45:41.768 11208 11795 D CCodecConfig:   c2::u32 raw.size.height = 368
+11-03 00:45:41.768 11208 11795 D CCodecBuffers: [c2.exynos.h264.decoder#58:2D-Output] popFromStashAndRegister: at 0us, output format changed to AMessage(what = 0x00000000) = {
+11-03 00:45:41.768 11208 11795 D CCodecBuffers:   int32_t android._color-format = 2130708361
+11-03 00:45:41.768 11208 11795 D CCodecBuffers:   int32_t android._video-scaling = 1
+11-03 00:45:41.768 11208 11795 D CCodecBuffers:   int32_t rotation-degrees = 0
+11-03 00:45:41.768 11208 11795 D CCodecBuffers:   int32_t color-standard = 1
+11-03 00:45:41.768 11208 11795 D CCodecBuffers:   int32_t color-range = 2
+11-03 00:45:41.768 11208 11795 D CCodecBuffers:   int32_t color-transfer = 3
+11-03 00:45:41.768 11208 11795 D CCodecBuffers:   int32_t sar-height = 1
+11-03 00:45:41.768 11208 11795 D CCodecBuffers:   int32_t sar-width = 1
+11-03 00:45:41.768 11208 11795 D CCodecBuffers:   Rect crop(0, 0, 639, 359)
+11-03 00:45:41.768 11208 11795 D CCodecBuffers:   int32_t width = 640
+11-03 00:45:41.768 11208 11795 D CCodecBuffers:   int32_t height = 368
+11-03 00:45:41.768 11208 11795 D CCodecBuffers:   int32_t max-height = 368
+11-03 00:45:41.768 11208 11795 D CCodecBuffers:   int32_t max-width = 640
+11-03 00:45:41.768 11208 11795 D CCodecBuffers:   string mime = "video/raw"
+11-03 00:45:41.768 11208 11795 D CCodecBuffers:   int32_t priority = 0
+11-03 00:45:41.768 11208 11795 D CCodecBuffers:   int32_t android._dataspace = 260
+11-03 00:45:41.768 11208 11795 D CCodecBuffers:   int32_t color-format = 2130708361
+11-03 00:45:41.768 11208 11795 D CCodecBuffers:   int32_t p-extraBC = 6
+11-03 00:45:41.768 11208 11795 D CCodecBuffers: }
+11-03 00:45:41.770 11208 11821 I MediaCodec: MediaCodec will operate in async mode
+11-03 00:45:41.771 11208 11794 I MediaCodec: setCodecState state(1), called in 6, domain 1, 1
+11-03 00:45:41.772 11208 11821 D SurfaceUtils: connecting to surface 0xb40000768ff52510, reason connectToSurface
+11-03 00:45:41.772 11208 11821 I MediaCodec: [c2.exynos.h264.decoder] setting surface generation to 11476995
+11-03 00:45:41.772 11208 11821 D SurfaceUtils: disconnecting from surface 0xb40000768ff52510, reason connectToSurface(reconnect)
+11-03 00:45:41.772 11208 11821 D SurfaceUtils: connecting to surface 0xb40000768ff52500, reason connectToSurface(reconnect-with-listener)
+11-03 00:45:41.772 11208 11822 D CCodec  : [c2.exynos.h264.decoder] buffers are bound to CCodec for this session
+11-03 00:45:41.772 11208 11822 I CCodec  : appPid(11208) width(640) height(360)
+11-03 00:45:41.772 11208 11822 D CCodecConfig: no c2 equivalents for csd-1
+11-03 00:45:41.772 11208 11822 D CCodecConfig: no c2 equivalents for native-window
+11-03 00:45:41.772 11208 11822 D CCodecConfig: no c2 equivalents for native-window-generation
+11-03 00:45:41.772 11208 11822 D CCodecConfig: no c2 equivalents for flags
+11-03 00:45:41.772  1145  1353 I SemMediaResourceHelper: onState
+11-03 00:45:41.772  1145  1353 I DrmMediaResourceHelper: onStateChanged size = 4
+11-03 00:45:41.772  1145  1353 I DrmMediaResourceHelper: resource type: 2,,,isSecured :  falseIsEncoder : falsegetCodecState : 1getpid : 11208
+11-03 00:45:41.773  1145  1353 I DrmMediaResourceHelper: resource type: 2,,,isSecured :  falseIsEncoder : falsegetCodecState : 1getpid : 11208
+11-03 00:45:41.773  1145  1353 I DrmMediaResourceHelper: resource type: 2,,,isSecured :  falseIsEncoder : falsegetCodecState : 0getpid : 15035
+11-03 00:45:41.773  1145  1353 I DrmMediaResourceHelper: resource type: 2,,,isSecured :  falseIsEncoder : falsegetCodecState : 0getpid : 15035
+11-03 00:45:41.773  6979  6979 I SemMediaResourceHelper: onState
+11-03 00:45:41.773 11208 11822 D CCodecConfig: c2 config diff is   c2::u32 raw.max-size.height = 360
+11-03 00:45:41.773 11208 11822 D CCodecConfig:   c2::u32 raw.max-size.width = 640
+11-03 00:45:41.773 11208 11822 D CCodecConfig:   c2::u32 raw.size.height = 360
+11-03 00:45:41.773 11208 11822 D CCodecConfig:   c2::u32 raw.size.width = 640
+11-03 00:45:41.773 11208 11822 W Codec2Client: query -- param skipped: index = 1107298332.
+11-03 00:45:41.774 11208 11822 D CCodec  : client requested max input size 176640, which is smaller than what component recommended (7340032); overriding with component recommendation.
+11-03 00:45:41.774 11208 11822 W CCodec  : This behavior is subject to change. It is recommended that app developers double check whether the requested max input size is in reasonable range.
+11-03 00:45:41.774 11208 11822 D CCodec  : encoding statistics level = 0
+11-03 00:45:41.774 11208 11822 D CCodec  : setup formats input: AMessage(what = 0x00000000) = {
+11-03 00:45:41.774 11208 11822 D CCodec  :   int32_t height = 360
+11-03 00:45:41.774 11208 11822 D CCodec  :   int32_t level = 65536
+11-03 00:45:41.774 11208 11822 D CCodec  :   int32_t max-input-size = 7340032
+11-03 00:45:41.774 11208 11822 D CCodec  :   string mime = "video/avc"
+11-03 00:45:41.774 11208 11822 D CCodec  :   int32_t priority = 0
+11-03 00:45:41.774 11208 11822 D CCodec  :   int32_t profile = 65536
+11-03 00:45:41.774 11208 11822 D CCodec  :   int32_t width = 640
+11-03 00:45:41.774 11208 11822 D CCodec  :   Rect crop(0, 0, 639, 359)
+11-03 00:45:41.774 11208 11822 D CCodec  : }
+11-03 00:45:41.774 11208 11822 D CCodec  : setup formats output: AMessage(what = 0x00000000) = {
+11-03 00:45:41.774 11208 11822 D CCodec  :   int32_t android._color-format = 2130708361
+11-03 00:45:41.774 11208 11822 D CCodec  :   int32_t android._video-scaling = 1
+11-03 00:45:41.774 11208 11822 D CCodec  :   int32_t rotation-degrees = 0
+11-03 00:45:41.774 11208 11822 D CCodec  :   int32_t color-standard = 4
+11-03 00:45:41.774 11208 11822 D CCodec  :   int32_t color-range = 2
+11-03 00:45:41.774 11208 11822 D CCodec  :   int32_t color-transfer = 3
+11-03 00:45:41.774 11208 11822 D CCodec  :   int32_t sar-height = 1
+11-03 00:45:41.774 11208 11822 D CCodec  :   int32_t sar-width = 1
+11-03 00:45:41.774 11208 11822 D CCodec  :   Rect crop(0, 0, 639, 359)
+11-03 00:45:41.774 11208 11822 D CCodec  :   int32_t width = 640
+11-03 00:45:41.774 11208 11822 D CCodec  :   int32_t height = 360
+11-03 00:45:41.774 11208 11822 D CCodec  :   int32_t max-height = 360
+11-03 00:45:41.774 11208 11822 D CCodec  :   int32_t max-width = 640
+11-03 00:45:41.774 11208 11822 D CCodec  :   string mime = "video/raw"
+11-03 00:45:41.774 11208 11822 D CCodec  :   int32_t priority = 0
+11-03 00:45:41.774 11208 11822 D CCodec  :   int32_t android._dataspace = 259
+11-03 00:45:41.774 11208 11822 D CCodec  :   int32_t color-format = 2130708361
+11-03 00:45:41.774 11208 11822 D CCodec  :   int32_t p-extraBC = 6
+11-03 00:45:41.774 11208 11822 D CCodec  : }
+11-03 00:45:41.774 11208 11822 I CCodecConfig: query failed after returning 14 values (BAD_INDEX)
+11-03 00:45:41.776 22881 22984 W chromium: [WARNING:net/cert/ev_root_ca_metadata.cc:117] Not implemented
+11-03 00:45:41.776  1145  3878 D SehCodecSolutionService: updateMediaStatisticsData: (action=1@1986621044;category=2@1986621044;label=1936222260@1986621044)
+11-03 00:45:41.776  1145  3878 D CodecSolution_MediaStatisticsData: MediaStatisticsData: action=1@1986621044;category=2@1986621044;label=1936222260@1986621044
+11-03 00:45:41.776  1145  3878 D CodecSolution_MediaStatisticsData: Category.valueOf: 2
+11-03 00:45:41.776  1145  3878 D CodecSolution_MediaStatisticsData: Action.valueOf: 1
+11-03 00:45:41.776  1145  3878 D CodecSolution_MediaStatisticsData: Label.valueOf: 0x73686834
+11-03 00:45:41.777  1145  3878 D CodecSolution_MediaStatisticsData: category: VDEC
+11-03 00:45:41.777  1145  3878 D CodecSolution_MediaStatisticsData: action: INSTANTIATE
+11-03 00:45:41.777  1145  3878 D CodecSolution_MediaStatisticsData: label: SEC_HW_H264
+11-03 00:45:41.777  1145  1145 D SehCodecSolutionService: handleMessage : 900
+11-03 00:45:41.777 11208 11264 D MediaCodec: keep callback message for reclaim
+11-03 00:45:41.777 11208 11821 I CCodec  : [c2.exynos.h264.decoder] state->set(STARTING)
+11-03 00:45:41.778  1145  1145 D SehCodecSolutionService: event : VDEC
+11-03 00:45:41.778  1145  1145 D CodecSolution_Logging: dma : true, feature: VDEC, extra: SEC_HW_H264, value: -1
+11-03 00:45:41.778  1145  1145 D CodecSolution_Logging: insert diagmon log
+11-03 00:45:41.778  1145  1145 D CodecSolution_Logging: permission granted
+11-03 00:45:41.778   751 11823 I ExynosC2H264DecComponent: [onStart] resource is obtained (5)
+11-03 00:45:41.778  1145  1145 W ContextImpl: Calling a method in the system process without a qualified user: android.app.ContextImpl.sendBroadcast:1314 vendor.samsung.frameworks.codecsolution.Logging.insertDiagmonLog:14 vendor.samsung.frameworks.codecsolution.Logging.insertLog:6 vendor.samsung.frameworks.codecsolution.Logging.insertLog:1 vendor.samsung.frameworks.codecsolution.SehCodecSolutionService$1.handleMessage:24 
+11-03 00:45:41.782   751 11824 D libexynosv4l2: try node: /dev/video6
+11-03 00:45:41.783   751 11824 I libexynosv4l2: node found for device s5p-mfc-dec: /dev/video6
+11-03 00:45:41.784  6880  6880 W ContextImpl: Calling a method in the system process without a qualified user: android.app.ContextImpl.startService:1993 android.content.ContextWrapper.startService:844 android.content.ContextWrapper.startService:844 com.sec.android.diagmonagent.sa.receiver.CFLogReceiver.onReceive:56 android.app.ActivityThread.handleReceiver:5381 
+11-03 00:45:41.784   751 11824 I libexynosv4l2: open video device /dev/video6
+11-03 00:45:41.789   965   965 D wtasd   : Update win_num [30807] sar_value [51]
+11-03 00:45:41.789   965   965 D wtasd   : remaining_sar [142726] feasible_sar [620][74414] used_sar [10][1274]
+11-03 00:45:41.789   965   965 D wtasd   : win_num [30808] ctrl_backoff [0] sar_limit [3014]
+11-03 00:45:41.790 11208 11822 W Codec2Client: query -- param skipped: index = 1073743886.
+11-03 00:45:41.790 11208 11822 W Codec2Client: query -- param skipped: index = 1610614798.
+11-03 00:45:41.790 11208 11822 W Codec2Client: query -- param skipped: index = 1610614821.
+11-03 00:45:41.791 11208 11822 W Codec2Client: query -- param skipped: index = 2684356609.
+11-03 00:45:41.791 11208 11822 D CCodecBufferChannel: [c2.exynos.h264.decoder#817] Created input block pool with allocatorID 16 => poolID 19 - OK (0)
+11-03 00:45:41.791 11208 11822 I CCodecBufferChannel: [c2.exynos.h264.decoder#817] start: max output delay 15
+11-03 00:45:41.792 11208 11822 I CCodecBufferChannel: [c2.exynos.h264.decoder#817] Created output block pool with allocatorID 18 => poolID 61 - OK
+11-03 00:45:41.792 11208 11822 D CCodecBufferChannel: [c2.exynos.h264.decoder#817] Configured output block pool ids 61 => OK
+11-03 00:45:41.792 11208 11822 D Codec2-OutputBufferQueue: C2SurfaceSyncMemory created 20(20)
+11-03 00:45:41.792 11208 11822 D Codec2-OutputBufferQueue: remote graphic buffer migration 0/0
+11-03 00:45:41.793 11208 11822 D Codec2Client: setOutputSurface -- generation=11476995 consumer usage=0x900 sync
+11-03 00:45:41.794   751   836 D C2BqBuffer: local generation change 11476995 , bqId: 48137993453570 migrated buffers # 0
+11-03 00:45:41.794 11208 11822 D Codec2Client: Surface configure completed
+11-03 00:45:41.794 11208 11822 I CCodec  : [c2.exynos.h264.decoder] state->set(RUNNING)
+11-03 00:45:41.815 11208 11822 I CCodecBufferChannel: [c2.exynos.h264.decoder#817] 4 initial input buffers available
+11-03 00:45:41.815   940 22543 W ResourceManagerServiceUtils: Ignoring request to add new resource entry with value <= 0
+11-03 00:45:41.816   940 22543 I ResourceManagerService: addMediaInfo pid 11208 (width 640 height 360), allocated hw codec count 5
+11-03 00:45:41.817   940 22543 I ResourceManagerService: getMediaResourceInfo (PID : 11208, clientID : -5476376643030645312, non-secure-codec/hw-video-codec:[]:1, 640x360 (fps:30) - sw codec : no, encoder : no componentName = c2.exynos.h264.decoder bitrate = 17000000)
+11-03 00:45:41.817   940 22543 I ResourceManagerService: getMediaResourceInfo (PID : 11208, clientID : -5476376643030576192, non-secure-codec/hw-video-codec:[]:1, 640x360 (fps:30) - sw codec : no, encoder : no componentName = c2.exynos.h264.decoder bitrate = 17000000)
+11-03 00:45:41.817   940 22543 I ResourceManagerService: getMediaResourceInfo (PID : 11208, clientID : -5476376643030555312, non-secure-codec/hw-video-codec:[]:1, 640x360 (fps:30) - sw codec : no, encoder : no componentName = c2.exynos.h264.decoder bitrate = 17000000)
+11-03 00:45:41.817   940 22543 I ResourceManagerService: getMediaResourceInfo (PID : 15035, clientID : -5476376643029633424, non-secure-codec/hw-video-codec:[]:1, 720x1280 (fps:30) - sw codec : no, encoder : no componentName = c2.exynos.h264.decoder bitrate = 17000000)
+11-03 00:45:41.817   940 22543 I ResourceManagerService: getMediaResourceInfo (PID : 15035, clientID : -5476376643029591952, non-secure-codec/hw-video-codec:[]:1, 648x532 (fps:30) - sw codec : no, encoder : no componentName = c2.exynos.h264.decoder bitrate = 17000000)
+11-03 00:45:41.818  1145  1353 I SemMediaResourceHelper: onAdd
+11-03 00:45:41.818  1145  1353 I DrmMediaResourceHelper: onAdd size = 5
+11-03 00:45:41.818  6979  6979 I SemMediaResourceHelper: onAdd
+11-03 00:45:41.819   751 27641 W C2BqBuffer: last successful dequeue was 3222290524 us ago, 0 consecutive failures
+11-03 00:45:41.825 11208 11821 I MediaCodec: setCodecState state(0), called in 6, domain 1, 1
+11-03 00:45:41.825  1145  1353 I SemMediaResourceHelper: onState
+11-03 00:45:41.825  1145  1353 I DrmMediaResourceHelper: onStateChanged size = 5
+11-03 00:45:41.825  1145  1353 I DrmMediaResourceHelper: resource type: 2,,,isSecured :  falseIsEncoder : falsegetCodecState : 1getpid : 11208
+11-03 00:45:41.825  1145  1353 I DrmMediaResourceHelper: resource type: 2,,,isSecured :  falseIsEncoder : falsegetCodecState : 1getpid : 11208
+11-03 00:45:41.825  1145  1353 I DrmMediaResourceHelper: resource type: 2,,,isSecured :  falseIsEncoder : falsegetCodecState : 0getpid : 11208
+11-03 00:45:41.826  1145  1353 I DrmMediaResourceHelper: resource type: 2,,,isSecured :  falseIsEncoder : falsegetCodecState : 0getpid : 15035
+11-03 00:45:41.826  1145  1353 I DrmMediaResourceHelper: resource type: 2,,,isSecured :  falseIsEncoder : falsegetCodecState : 0getpid : 15035
+11-03 00:45:41.826   751 11824 D ExynosVideoCommon: MFC_setupCodecOSALBuffer: DATA with flags(0x20000000)
+11-03 00:45:41.826  6979  6979 I SemMediaResourceHelper: onState
+11-03 00:45:41.828   751 11824 I ExynosVideoCodecDec-H264Dec: [commonStreamOnOff] Src : stream on
+11-03 00:45:41.829   751 11824 I ExynosVideoCodecDec-H264Dec: [updateResolution] nomal resolution info : 640 x 368 (0, 0, 640, 360) 640
+11-03 00:45:41.829   751 11824 I ExynosVideoCodecDec-H264Dec: [updateResolution] color format is changed to 0x1 from 0x15
+11-03 00:45:41.829   751 11824 I ExynosVideoCodecDec-H264Dec: [updateResolution] filled data type is changed to 0x0 from 0x100
+11-03 00:45:41.830   751 11824 I ExynosVideoCodecDec-H264Dec: [commonStreamOnOff] Src : stream off
+11-03 00:45:41.832   751 11823 I updateC2Config: [updateC2Config_OutputDelay] output delay(11)
+11-03 00:45:41.832   751 11823 I updateC2Config: [updateC2Config_OutputDelay] reorder key(0)
+11-03 00:45:41.832   751 11823 I ExynosC2DecComponent: [processCSDInfo] update configurations on c2work(0xb400007889183ae0)
+11-03 00:45:41.832   751 11827 D ExynosVideoCommon: MFC_setupCodecOSALBuffer: DATA with flags(0x20000000)
+11-03 00:45:41.833   751 11827 I ExynosVideoCodecDec-H264Dec: [commonStreamOnOff] Src : stream on
+11-03 00:45:41.833   751 11827 D ExynosVideoCommon: MFC_setupCodecOSALBuffer: DATA with flags(0x20000000)
+11-03 00:45:41.835 11208 11822 D CCodecConfig: c2 config diff is   c2::u32 output.delay.value = 11
+11-03 00:45:41.836 11208 11822 I CCodecBufferChannel: [c2.exynos.h264.decoder#817] updating max output delay 18
+11-03 00:45:41.836 11208 11822 D Codec2-OutputBufferQueue: set max dequeue count 18 from update
+11-03 00:45:41.838   751 11827 I ExynosVideoCodecDec-H264Dec: [commonStreamOnOff] Dst : stream on
+11-03 00:45:41.841   751 11823 I updateC2Config: [updateC2Config_OutputDelay] output delay(11)
+11-03 00:45:41.841   751 11823 I updateC2Config: [updateC2Config_OutputDelay] reorder key(0)
+11-03 00:45:41.841 11208 11781 D CCodecBufferChannel: [c2.exynos.h264.decoder#817] Ignoring stale input buffer done callback: last flush index = 0, frameIndex = 0
+11-03 00:45:41.841 11208 11822 I CCodecBufferChannel: [c2.exynos.h264.decoder#817] updating max output delay 18
+11-03 00:45:41.841 11208 11822 D Codec2-OutputBufferQueue: set max dequeue count 18 from update
+11-03 00:45:41.842   751 11823 I updateC2Config: [updateC2Config_OutputDelay] output delay(11)
+11-03 00:45:41.842   751 11823 I updateC2Config: [updateC2Config_OutputDelay] reorder key(0)
+11-03 00:45:41.842 11208 11822 I CCodecBufferChannel: [c2.exynos.h264.decoder#817] updating max output delay 18
+11-03 00:45:41.842 11208 11822 D Codec2-OutputBufferQueue: set max dequeue count 18 from update
+11-03 00:45:41.850   751 11823 I updateC2Config: [updateC2Config_StreamSize] picture(640 x 360) vs frame(640 x 368)
+11-03 00:45:41.850   751 11823 I updateC2Config: [updateC2Config_MaxStreamSize] update to max picture(640 x 368)
+11-03 00:45:41.850 11208 11822 D CCodecConfig: c2 config diff is   c2::u32 raw.crop.height = 360
+11-03 00:45:41.850 11208 11822 D CCodecConfig:   c2::u32 raw.crop.left = 0
+11-03 00:45:41.850 11208 11822 D CCodecConfig:   c2::u32 raw.crop.top = 0
+11-03 00:45:41.850 11208 11822 D CCodecConfig:   c2::u32 raw.crop.width = 640
+11-03 00:45:41.850 11208 11822 D CCodecConfig:   c2::u32 raw.max-size.height = 368
+11-03 00:45:41.850 11208 11822 D CCodecConfig:   c2::u32 raw.size.height = 368
+11-03 00:45:41.851 11208 11822 D CCodecBuffers: [c2.exynos.h264.decoder#817:2D-Output] popFromStashAndRegister: at 0us, output format changed to AMessage(what = 0x00000000) = {
+11-03 00:45:41.851 11208 11822 D CCodecBuffers:   int32_t android._color-format = 2130708361
+11-03 00:45:41.851 11208 11822 D CCodecBuffers:   int32_t android._video-scaling = 1
+11-03 00:45:41.851 11208 11822 D CCodecBuffers:   int32_t rotation-degrees = 0
+11-03 00:45:41.851 11208 11822 D CCodecBuffers:   int32_t color-standard = 4
+11-03 00:45:41.851 11208 11822 D CCodecBuffers:   int32_t color-range = 2
+11-03 00:45:41.851 11208 11822 D CCodecBuffers:   int32_t color-transfer = 3
+11-03 00:45:41.851 11208 11822 D CCodecBuffers:   int32_t sar-height = 1
+11-03 00:45:41.851 11208 11822 D CCodecBuffers:   int32_t sar-width = 1
+11-03 00:45:41.851 11208 11822 D CCodecBuffers:   Rect crop(0, 0, 639, 359)
+11-03 00:45:41.851 11208 11822 D CCodecBuffers:   int32_t width = 640
+11-03 00:45:41.851 11208 11822 D CCodecBuffers:   int32_t height = 368
+11-03 00:45:41.851 11208 11822 D CCodecBuffers:   int32_t max-height = 368
+11-03 00:45:41.851 11208 11822 D CCodecBuffers:   int32_t max-width = 640
+11-03 00:45:41.851 11208 11822 D CCodecBuffers:   string mime = "video/raw"
+11-03 00:45:41.851 11208 11822 D CCodecBuffers:   int32_t priority = 0
+11-03 00:45:41.851 11208 11822 D CCodecBuffers:   int32_t android._dataspace = 259
+11-03 00:45:41.851 11208 11822 D CCodecBuffers:   int32_t color-format = 2130708361
+11-03 00:45:41.851 11208 11822 D CCodecBuffers:   int32_t p-extraBC = 6
+11-03 00:45:41.851 11208 11822 D CCodecBuffers: }
+11-03 00:45:41.857 11208 11821 I MediaCodec: setCodecState state(1), called in 6, domain 1, 1
+11-03 00:45:41.858  6979  6979 I SemMediaResourceHelper: onState
+11-03 00:45:41.859  1145  1353 I SemMediaResourceHelper: onState
+11-03 00:45:41.859  1145  1353 I DrmMediaResourceHelper: onStateChanged size = 5
+11-03 00:45:41.859  1145  1353 I DrmMediaResourceHelper: resource type: 2,,,isSecured :  falseIsEncoder : falsegetCodecState : 1getpid : 11208
+11-03 00:45:41.859  1145  1353 I DrmMediaResourceHelper: resource type: 2,,,isSecured :  falseIsEncoder : falsegetCodecState : 1getpid : 11208
+11-03 00:45:41.859  1145  1353 I DrmMediaResourceHelper: resource type: 2,,,isSecured :  falseIsEncoder : falsegetCodecState : 1getpid : 11208
+11-03 00:45:41.859  1145  1353 I DrmMediaResourceHelper: resource type: 2,,,isSecured :  falseIsEncoder : falsegetCodecState : 0getpid : 15035
+11-03 00:45:41.859  1145  1353 I DrmMediaResourceHelper: resource type: 2,,,isSecured :  falseIsEncoder : falsegetCodecState : 0getpid : 15035
+11-03 00:45:41.929 10320 10320 I wpa_supplicant: Heartbeat 5098
+11-03 00:45:41.960  1145  3878 V GrammaticalInflectionUtils: AttributionSource: AttributionSource { uid = 90003, packageName = null, attributionTag = null, token = android.os.Binder@40f01b3, deviceId = 0, next = null } does not have READ_SYSTEM_GRAMMATICAL_GENDER permission.
+11-03 00:45:41.977 11215 11215 D Zygote  : Forked child process 11833
+11-03 00:45:41.981  1145  1175 I ActivityManager: Start proc 11833:com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:9/u0ai3 for  {com.android.chrome/org.chromium.content.app.SandboxedProcessService0:9}
+11-03 00:45:41.987 11833 11833 E libc    : SetHeapTaggingLevel: re-enabling tagging after it was disabled is not supported
+11-03 00:45:42.005 11833 11833 I ocessService0:9: Using CollectorTypeCMC GC.
+11-03 00:45:42.010 11833 11833 E ocessService0:9: Not starting debugger since process cannot load the jdwp agent.
+11-03 00:45:42.016 11833 11833 D nativeloader: Load libframework-connectivity-tiramisu-jni.so using APEX ns com_android_tethering for caller /apex/com.android.tethering/javalib/framework-connectivity-t.jar: ok
+11-03 00:45:42.023 11833 11833 D ActivityThread: setConscryptValidator
+11-03 00:45:42.023 11833 11833 D ActivityThread: setConscryptValidator - put
+11-03 00:45:42.054 11833 11833 D ApplicationLoaders: Returning zygote-cached class loader: /system_ext/framework/androidx.window.extensions.jar
+11-03 00:45:42.054 11833 11833 D ApplicationLoaders: Returning zygote-cached class loader: /system_ext/framework/androidx.window.sidecar.jar
+11-03 00:45:42.060 11833 11833 I LoadedApk: No resource references to update in package com.google.android.trichromelibrary
+11-03 00:45:42.064 11833 11833 I cr_SplitCompatApp: version=141.0.7390.122 (739012233) minSdkVersion=29 processName=com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:9 isIsolatedProcess=true splits=chrome,config.en,dev_ui,on_demand,stack_unwinder,test_dummy
+11-03 00:45:42.067  1145  3878 I ActivityManager: Changes in 90003 19 to 3, 0 to 56
+11-03 00:45:42.071 11833 11833 I cr_ChildProcessService: Creating new ChildProcessService pid=11833
+11-03 00:45:42.081 11833 11844 I cr_LibraryLoader: Successfully loaded native library
+11-03 00:45:42.083 11833 11844 I cr_CachingUmaRecorder: Flushed 3 samples from 3 histograms, 0 samples were dropped.
+11-03 00:45:42.087 11833 11844 W chromium: [WARNING:content/app/android/content_main_android.cc:82] android_setCpu already initialized
+11-03 00:45:42.104  1145  1510 D NetdEventListenerService: DNS Requested by 681, 10261(com.android.chrome), SUCCESS, 3ms
+11-03 00:45:42.145 12383 12510 E adservices: Unauthorized caller. Permission not requested.
+11-03 00:45:42.147 22881 11879 W adservices: To enable debug api, include ACCESS_ADSERVICES_AD_ID permission and enable advertising ID under device settings
+11-03 00:45:42.152 12383 11890 W adservices: Skip logging because Cobalt logger is null
+11-03 00:45:42.152 12383 11891 W adservices: Skip logging because Cobalt is disabled.
+11-03 00:45:42.153  1145  1510 D NetdEventListenerService: DNS Requested by 681, 10261(com.android.chrome), SUCCESS, 16ms
+11-03 00:45:42.155  1145  1510 D NetdEventListenerService: DNS Requested by 681, 10261(com.android.chrome), SUCCESS, 6ms
+11-03 00:45:42.193  1145  1510 D NetdEventListenerService: DNS Requested by 681, 10261(com.android.chrome), SUCCESS, 56ms
+11-03 00:45:42.195  1145  1510 D NetdEventListenerService: DNS Requested by 681, 10261(com.android.chrome), SUCCESS, 53ms
+11-03 00:45:42.209 12383 11890 W adservices: Skip logging because Cobalt is disabled.
+11-03 00:45:42.209 12383 11891 W adservices: Skip logging because Cobalt logger is null
+11-03 00:45:42.221 22881 11622 W chromium: [WARNING:net/cert/ev_root_ca_metadata.cc:117] Not implemented
+11-03 00:45:42.235 22881 11930 W chromium: [WARNING:net/cert/ev_root_ca_metadata.cc:117] Not implemented
+11-03 00:45:42.244  1145  1510 D NetdEventListenerService: DNS Requested by 681, 10261(com.android.chrome), SUCCESS, 101ms
+11-03 00:45:42.244  1145  1510 D NetdEventListenerService: DNS Requested by 681, 10261(com.android.chrome), SUCCESS, 97ms
+11-03 00:45:42.260  1145  1510 D NetdEventListenerService: DNS Requested by 681, 10261(com.android.chrome), SUCCESS, 110ms
+11-03 00:45:42.262  1145  1510 D NetdEventListenerService: DNS Requested by 681, 10261(com.android.chrome), SUCCESS, 119ms
+11-03 00:45:42.265  1145  1510 D NetdEventListenerService: DNS Requested by 681, 10261(com.android.chrome), SUCCESS, 97ms
+11-03 00:45:42.267 22881 22984 W chromium: [WARNING:net/cert/ev_root_ca_metadata.cc:117] Not implemented
+11-03 00:45:42.267 22881 22984 W chromium: [WARNING:net/cert/ev_root_ca_metadata.cc:117] Not implemented
+11-03 00:45:42.268  6979  6979 I SDHMS:LOAD: type: LoadsFreqs, value: 0:144:17:2089359:2400000:533000:2089359:2400000:533000:235:455:0
+11-03 00:45:42.282 22881 22984 W chromium: [WARNING:net/cert/ev_root_ca_metadata.cc:117] Not implemented
+11-03 00:45:42.286   508   508 D io_stats: !@   8,0 r 10724973 265625169 w 8657486 120574736 d 1159535 201957000 f 527999 1663551 iot 14207984 0 th 0 0 0 pt 0 inp 0 0 363555.949
+11-03 00:45:42.287   508   508 D io_stats: !@ Read_top(KB): .android.chrome(22881) 5772 ocessService0:8(11563) 2308 samsung.hardwar(751) 1916
+11-03 00:45:42.287   508   508 D io_stats: !@ Write_top(KB): kworker/u16:0(16867) 6564 kworker/u16:3(3398) 2816 .android.chrome(22881) 600
+11-03 00:45:42.288   965   965 D wtasd   : Update win_num [30809] sar_value [72]
+11-03 00:45:42.288   965   965 D wtasd   : remaining_sar [142654] feasible_sar [620][74414] used_sar [11][1346]
+11-03 00:45:42.288   965   965 D wtasd   : win_num [30810] ctrl_backoff [0] sar_limit [3014]
+11-03 00:45:42.288  1145  1510 D NetdEventListenerService: DNS Requested by 681, 10261(com.android.chrome), SUCCESS, 97ms
+11-03 00:45:42.288  1145  1510 D NetdEventListenerService: DNS Requested by 681, 10261(com.android.chrome), SUCCESS, 95ms
+11-03 00:45:42.311 22881 22984 W chromium: [WARNING:net/cert/ev_root_ca_metadata.cc:117] Not implemented
+11-03 00:45:42.311 22881 22984 W chromium: [WARNING:net/cert/ev_root_ca_metadata.cc:117] Not implemented
+11-03 00:45:42.340 22881 22984 W chromium: [WARNING:net/cert/ev_root_ca_metadata.cc:117] Not implemented
+11-03 00:45:42.345  1145  1510 D NetdEventListenerService: DNS Requested by 681, 10261(com.android.chrome), SUCCESS, 143ms
+11-03 00:45:42.367 22881 22985 W chromium: [WARNING:net/cert/ev_root_ca_metadata.cc:117] Not implemented

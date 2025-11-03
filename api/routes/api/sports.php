@@ -16,6 +16,7 @@ Route::prefix('sports')->middleware(['auth:sanctum'])->group(function () {
     Route::post('/events/{sportsEvent}/enrollments', [SportsEventController::class, 'enroll']);
     Route::get('/events/{sportsEvent}/enrollments/{enrollment}', [SportsEventController::class, 'showEnrollment']);
     Route::put('/events/{sportsEvent}/enrollments/{enrollment}', [SportsEventController::class, 'updateEnrollment']);
+    Route::get('/events/{sportsEvent}/waitlist', [SportsEventController::class, 'waitlist']);
     
     // Sports Facilities
     Route::get('/facilities', [SportsFacilityController::class, 'index']);
@@ -26,6 +27,8 @@ Route::prefix('sports')->middleware(['auth:sanctum'])->group(function () {
 
     // Facility Availability
     Route::get('/facilities/{facility}/availability', [SportsFacilityController::class, 'availability']);
+    Route::get('/facilities/{facility}/occupancy', [SportsFacilityController::class, 'occupancy']);
+    Route::get('/facilities/{facility}/no-show-alerts', [SportsFacilityController::class, 'noShowAlerts']);
 
     // Facility Bookings
     Route::get('/facility-bookings', [FacilityBookingController::class, 'index']);
@@ -33,5 +36,10 @@ Route::prefix('sports')->middleware(['auth:sanctum'])->group(function () {
     Route::get('/facility-bookings/{booking}', [FacilityBookingController::class, 'show']);
     Route::put('/facility-bookings/{booking}', [FacilityBookingController::class, 'update']);
     Route::delete('/facility-bookings/{booking}', [FacilityBookingController::class, 'destroy']);
+
+    // Facility Blockouts (Sports Manager only)
+    Route::get('/facilities/{facility}/blockouts', [App\Http\Controllers\Api\V1\SportsBlockoutController::class, 'index']);
+    Route::post('/facilities/{facility}/blockouts', [App\Http\Controllers\Api\V1\SportsBlockoutController::class, 'store']);
+    Route::delete('/blockouts/{blockout}', [App\Http\Controllers\Api\V1\SportsBlockoutController::class, 'destroy']);
     Route::post('/facility-bookings/{booking}/cancel', [FacilityBookingController::class, 'cancel']);
 });

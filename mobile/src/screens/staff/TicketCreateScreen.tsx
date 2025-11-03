@@ -20,6 +20,7 @@ import Ionicons from 'react-native-vector-icons/Ionicons';
 import { useAuthStore } from '../../store/auth.store';
 import { useOfflineQueue } from '../../hooks/useOfflineQueue';
 import { OfflineIndicator } from '../../components/shared/OfflineIndicator';
+import { apiService } from '../../services/api.service';
 import { colors } from '../../theme/colors';
 
 interface TicketForm {
@@ -30,6 +31,7 @@ interface TicketForm {
   location: string;
   due_date: string;
   tags: string[];
+  parts_cost?: string; // For RM Supervisor only
 }
 
 const CATEGORIES = [
@@ -81,6 +83,7 @@ export const TicketCreateScreen = ({ navigation }: any) => {
     location: '',
     due_date: '',
     tags: [],
+    parts_cost: '',
   });
 
   const handleSubmit = async () => {
@@ -115,7 +118,7 @@ export const TicketCreateScreen = ({ navigation }: any) => {
     setSubmitting(true);
 
     try {
-      const payload = {
+      const payload: any = {
         title: form.title.trim(),
         description: form.description.trim(),
         category: form.category,
@@ -125,6 +128,14 @@ export const TicketCreateScreen = ({ navigation }: any) => {
         tags: form.tags,
         created_by: user?.id,
       };
+
+      // Add parts_cost for RM Supervisor
+      if (user?.role === 'rm_supervisor' && form.parts_cost?.trim()) {
+        const cost = parseFloat(form.parts_cost.trim());
+        if (!isNaN(cost) && cost >= 0) {
+          payload.parts_cost = cost;
+        }
+      }
 
       if (isOnline) {
         // Try online submission
@@ -298,6 +309,28 @@ export const TicketCreateScreen = ({ navigation }: any) => {
             keyboardType="numeric"
           />
         </View>
+
+        {/* Parts Cost (RM Supervisor only) */}
+        {user?.role === 'rm_supervisor' && (
+          <View style={styles.section}>
+            <Text style={styles.label}>Parts Cost (Optional)</Text>
+            <View style={styles.partsCostContainer}>
+              <Text style={styles.currencySymbol}>₹</Text>
+              <TextInput
+                style={[styles.input, styles.partsCostInput]}
+                placeholder="0.00"
+                value={form.parts_cost}
+                onChangeText={(text) => {
+                  // Only allow numbers and decimal point
+                  const cleaned = text.replace(/[^0-9.]/g, '');
+                  setForm(prev => ({ ...prev, parts_cost: cleaned }));
+                }}
+                keyboardType="decimal-pad"
+              />
+            </View>
+            <Text style={styles.helperText}>Enter the estimated cost of parts for this maintenance ticket</Text>
+          </View>
+        )}
 
         {/* Tags */}
         <View style={styles.section}>
@@ -524,5 +557,33 @@ const styles = StyleSheet.create({
     fontSize: 16,
     fontWeight: '600',
     marginLeft: 8,
+  },
+  partsCostContainer: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    borderWidth: 1,
+    borderColor: colors.border,
+    borderRadius: 8,
+    backgroundColor: colors.white,
+    overflow: 'hidden',
+  },
+  currencySymbol: {
+    fontSize: 16,
+    fontWeight: '600',
+    color: colors.text,
+    paddingHorizontal: 12,
+    backgroundColor: colors.background,
+    paddingVertical: 12,
+  },
+  partsCostInput: {
+    flex: 1,
+    borderWidth: 0,
+    margin: 0,
+  },
+  helperText: {
+    fontSize: 12,
+    color: colors.gray,
+    marginTop: 4,
+    fontStyle: 'italic',
   },
 });

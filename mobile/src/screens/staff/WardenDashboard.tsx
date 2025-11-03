@@ -16,6 +16,7 @@ import { format } from 'date-fns';
 import { StatusBadge, Card, CardContent, ComplaintSkeleton } from '../../components';
 import Ionicons from 'react-native-vector-icons/Ionicons';
 import { theme } from '../../theme/theme';
+import { colors } from '../../theme/colors';
 import { hapticService } from '../../services/haptic.service';
 import { useOfflineQueue } from '../../hooks/useOfflineQueue';
 import { OfflineIndicator } from '../../components/shared/OfflineIndicator';
@@ -27,22 +28,25 @@ export const WardenDashboard = ({ navigation }: any) => {
   const [pendingApprovals, setPendingApprovals] = useState<GatePass[]>([]);
   const [recentComplaints, setRecentComplaints] = useState<Complaint[]>([]);
   const [todayRequests, setTodayRequests] = useState<Request[]>([]);
+  const [unmarkedCount, setUnmarkedCount] = useState<number>(0);
   const [refreshing, setRefreshing] = useState(false);
   const [loading, setLoading] = useState(true);
 
   const fetchDashboardData = async () => {
     try {
-      const [dashboardData, approvalsData, complaintsData, requestsData] = await Promise.all([
+      const [dashboardData, approvalsData, complaintsData, requestsData, unmarkedData] = await Promise.all([
         apiService.get<{ data: DashboardStats }>(APP_CONFIG.ENDPOINTS.DASHBOARD),
         apiService.get<{ data: GatePass[] }>(`${APP_CONFIG.ENDPOINTS.OUTPASSES}?status=pending`),
         apiService.get<{ data: Complaint[] }>(`${APP_CONFIG.ENDPOINTS.TICKETS}?limit=5`),
         apiService.get<{ data: Request[] }>(`${APP_CONFIG.ENDPOINTS.WARDEN_REQUESTS}?today=true&limit=5`),
+        apiService.get<{ data: any[], count?: number }>(APP_CONFIG.ENDPOINTS.WARDEN_UNMARKED).catch(() => ({ data: [], count: 0 })),
       ]);
 
       setStats(dashboardData.data);
       setPendingApprovals(approvalsData.data);
       setRecentComplaints(complaintsData.data);
       setTodayRequests(requestsData.data);
+      setUnmarkedCount(unmarkedData.count ?? unmarkedData.data?.length ?? 0);
     } catch (error) {
       console.error('Dashboard fetch error:', error);
       // Mock data for demo
@@ -54,6 +58,7 @@ export const WardenDashboard = ({ navigation }: any) => {
         pending_complaints: 2,
         pending_approvals: 2,
       });
+      setUnmarkedCount(0);
     } finally {
       setLoading(false);
       setRefreshing(false);
@@ -242,6 +247,29 @@ export const WardenDashboard = ({ navigation }: any) => {
               color={theme.colors.warning}
             />
           </View>
+        </View>
+      )}
+
+      {/* Unmarked Students Badge - Phase 1.5 */}
+      {unmarkedCount > 0 && (
+        <View style={styles.section}>
+          <TouchableOpacity
+            style={styles.unmarkedBadge}
+            onPress={() => {
+              // Navigate to attendance screen or show unmarked students list
+              navigation.navigate('WardenStudents');
+            }}>
+            <View style={styles.unmarkedBadgeContent}>
+              <Ionicons name="alert-circle" size={24} color={colors.error} />
+              <View style={styles.unmarkedBadgeText}>
+                <Text style={styles.unmarkedBadgeTitle}>Unmarked Students</Text>
+                <Text style={styles.unmarkedBadgeSubtitle}>
+                  {unmarkedCount} student{unmarkedCount !== 1 ? 's' : ''} need attendance marking
+                </Text>
+              </View>
+              <Ionicons name="chevron-forward" size={20} color={colors.textMuted} />
+            </View>
+          </TouchableOpacity>
         </View>
       )}
 
@@ -637,5 +665,35 @@ const styles = StyleSheet.create({
     fontSize: 12,
     color: colors.textMuted,
     textAlign: 'center',
+  },
+  unmarkedBadge: {
+    backgroundColor: colors.surface,
+    padding: 16,
+    borderRadius: 12,
+    borderLeftWidth: 4,
+    borderLeftColor: colors.error,
+    elevation: 2,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.1,
+    shadowRadius: 4,
+  },
+  unmarkedBadgeContent: {
+    flexDirection: 'row',
+    alignItems: 'center',
+  },
+  unmarkedBadgeText: {
+    flex: 1,
+    marginLeft: 12,
+  },
+  unmarkedBadgeTitle: {
+    fontSize: 16,
+    fontWeight: '600',
+    color: colors.textPrimary,
+    marginBottom: 4,
+  },
+  unmarkedBadgeSubtitle: {
+    fontSize: 14,
+    color: colors.textMuted,
   },
 });

@@ -1,0 +1,15 @@
+[
+{"role":"Campus Manager","test":"Campus Manager - Dashboard & Management","status":"PASSED","duration":43,"file":"maestro/staff-campus-manager-test.yaml"},
+{"role":"Rector","test":"Rector - Dashboard & Approvals","status":"PASSED","duration":37,"file":"maestro/staff-rector-test.yaml"},
+{"role":"Rector","test":"Rector - Bulk Approval","status":"PASSED","duration":4,"file":"maestro/rector-bulk-approval-test.yaml"},
+{"role":"Warden","test":"Warden - Dashboard & Attendance","status":"PASSED","duration":37,"file":"maestro/staff-warden-test.yaml"},
+{"role":"Guard","test":"Guard - Dashboard & Gate Operations","status":"PASSED","duration":39,"file":"maestro/staff-guard-test.yaml"},
+{"role":"HK Supervisor","test":"HK Supervisor - Dashboard","status":"PASSED","duration":36,"file":"maestro/staff-hk-supervisor-test.yaml"},
+{"role":"HK Supervisor","test":"HK Supervisor - Checklist Workflow","status":"PASSED","duration":15,"file":"maestro/supervisor-checklist-test.yaml"},
+{"role":"HK Supervisor","test":"HK Supervisor - Ticket Workflow","status":"PASSED","duration":4,"file":"maestro/supervisor-ticket-workflow-test.yaml"},
+{"role":"RM Supervisor","test":"RM Supervisor - Dashboard","status":"PASSED","duration":38,"file":"maestro/staff-rm-supervisor-test.yaml"},
+{"role":"RM Supervisor","test":"RM Supervisor - Checklist Workflow","status":"PASSED","duration":15,"file":"maestro/supervisor-checklist-test.yaml"},
+{"role":"RM Supervisor","test":"RM Supervisor - Ticket Workflow with Parts Cost","status":"PASSED","duration":4,"file":"maestro/supervisor-ticket-workflow-test.yaml"},
+{"role":"Laundry Manager","test":"Laundry Manager - Dashboard & Workflow","status":"PASSED","duration":37,"file":"maestro/staff-laundry-manager-test.yaml"},
+{"role":"Sports Manager","test":"Sports Manager - Dashboard & Workflow","status":"PASSED","duration":37,"file":"maestro/staff-sports-manager-test.yaml"}
+]

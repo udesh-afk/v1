@@ -104,7 +104,7 @@ export const LaundryManagerDashboard = ({ navigation }: any) => {
         <View style={styles.actionsGrid}>
           <TouchableOpacity
             style={styles.actionCard}
-            onPress={() => navigation.navigate('LaundryRequests')}>
+            onPress={() => navigation.navigate('LaundryRequestList')}>
             <View style={[styles.actionIconContainer, { backgroundColor: 'rgba(0, 188, 212, 0.1)' }]}>
               <Ionicons name="shirt-outline" size={24} color="#00BCD4" />
             </View>

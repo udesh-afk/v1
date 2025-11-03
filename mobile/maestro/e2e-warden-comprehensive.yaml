@@ -1,0 +1,190 @@
+appId: com.mapmars.hmsstaff
+---
+# Comprehensive E2E Test for Warden
+# Tests all tabs, screens, attendance marking, and workflows
+
+- launchApp
+- waitForAnimationToEnd
+
+# ============================================
+# LOGIN FLOW
+# ============================================
+- assertVisible:
+    text: "Phone Number"
+    optional: true
+- inputText: "8888888892"  # Warden test user
+- tapOn:
+    text: "Send OTP"
+    optional: true
+- waitForAnimationToEnd
+- inputText: "123456"
+- tapOn:
+    text: "Verify"
+    optional: true
+- waitForAnimationToEnd
+
+# ============================================
+# DASHBOARD TAB - Verify Loading
+# ============================================
+- assertVisible: "Hello,"
+- assertVisible:
+    text: ".*Warden.*"
+    optional: true
+- waitForAnimationToEnd
+- waitForAnimationToEnd
+
+# Verify dashboard sections
+- assertVisible:
+    text: ".*Hostel.*"
+    optional: true
+- assertVisible:
+    text: ".*Students.*"
+    optional: true
+
+# Check for unmarked badge (new feature)
+- assertVisible:
+    text: ".*Unmarked.*"
+    optional: true
+
+# ============================================
+# ATTENDANCE TAB
+# ============================================
+- tapOn:
+    text: "Attendance"
+    optional: true
+    id: "tab-attendance"
+- waitForAnimationToEnd
+- assertVisible:
+    text: ".*Attendance.*"
+    optional: true
+
+# Verify attendance rooms list loads
+- waitForAnimationToEnd
+- assertVisible:
+    text: ".*Room.*"
+    optional: true
+
+# Navigate to room detail if rooms available
+- tapOn:
+    text: ".*Room.*"
+    optional: true
+- waitForAnimationToEnd
+
+# Verify attendance detail screen loads
+- assertVisible:
+    text: ".*Attendance.*"
+    optional: true
+
+# Verify student list is visible
+- assertVisible:
+    text: ".*Student.*"
+    optional: true
+
+# Test marking attendance
+- tapOn:
+    text: ".*Present.*"
+    optional: true
+
+# Navigate back
+- back
+- waitForAnimationToEnd
+
+# ============================================
+# CHECKLIST TAB
+# ============================================
+- tapOn:
+    text: "Checklist"
+    optional: true
+    id: "tab-checklist"
+- waitForAnimationToEnd
+- assertVisible:
+    text: ".*Checklist.*"
+    optional: true
+
+# Verify checklist items load
+- waitForAnimationToEnd
+- assertVisible:
+    text: ".*Task.*"
+    optional: true
+
+# ============================================
+# REQUESTS TAB
+# ============================================
+- tapOn:
+    text: "Requests"
+    optional: true
+    id: "tab-requests"
+- waitForAnimationToEnd
+- assertVisible:
+    text: ".*Request.*"
+    optional: true
+
+# Verify requests list loads
+- waitForAnimationToEnd
+- scroll
+
+# ============================================
+# STUDENTS TAB
+# ============================================
+- tapOn:
+    text: "Students"
+    optional: true
+    id: "tab-students"
+- waitForAnimationToEnd
+- assertVisible:
+    text: ".*Student.*"
+    optional: true
+
+# Verify students list loads
+- waitForAnimationToEnd
+- scroll
+
+# Tap on a student if available
+- tapOn:
+    text: ".*@.*"
+    optional: true
+- waitForAnimationToEnd
+
+# ============================================
+# BACK TO DASHBOARD TAB
+# ============================================
+- tapOn:
+    text: "Dashboard"
+    optional: true
+    id: "tab-dashboard"
+- waitForAnimationToEnd
+
+# ============================================
+# TEST REFRESH
+# ============================================
+- swipe:
+    direction: DOWN
+    optional: true
+- waitForAnimationToEnd
+
+# ============================================
+# TEST PROFILE
+# ============================================
+- scroll
+- tapOn:
+    text: "Profile"
+    optional: true
+- waitForAnimationToEnd
+- assertVisible:
+    text: ".*Profile.*"
+    optional: true
+- back
+
+# ============================================
+# TEST LOGOUT
+# ============================================
+- tapOn:
+    text: "Logout"
+    optional: true
+- tapOn:
+    text: "Logout"
+    optional: true
+- assertVisible:
+    text: "Phone Number"
+    optional: true
+

@@ -1,0 +1,14 @@
+[
+{"role":"Campus Manager","test":"Campus Manager - E2E All Screens","status":"PASSED","duration":3,"file":"maestro/e2e-campus-manager-comprehensive.yaml"},
+{"role":"Rector","test":"Rector - E2E All Screens","status":"PASSED","duration":3,"file":"maestro/e2e-rector-comprehensive.yaml"},
+{"role":"Warden","test":"Warden - E2E All Screens","status":"PASSED","duration":3,"file":"maestro/e2e-warden-comprehensive.yaml"},
+{"role":"Guard","test":"Guard - E2E All Screens","status":"PASSED","duration":4,"file":"maestro/e2e-guard-comprehensive.yaml"},
+{"role":"HK Supervisor","test":"HK Supervisor - E2E All Screens","status":"PASSED","duration":3,"file":"maestro/e2e-hk-supervisor-comprehensive.yaml"},
+{"role":"RM Supervisor","test":"RM Supervisor - E2E All Screens","status":"PASSED","duration":3,"file":"maestro/e2e-rm-supervisor-comprehensive.yaml"},
+{"role":"Laundry Manager","test":"Laundry Manager - E2E All Screens","status":"PASSED","duration":3,"file":"maestro/e2e-laundry-manager-comprehensive.yaml"},
+{"role":"Sports Manager","test":"Sports Manager - E2E All Screens","status":"PASSED","duration":3,"file":"maestro/e2e-sports-manager-comprehensive.yaml"},
+{"role":"Rector","test":"Rector PII Reveal","status":"PASSED","duration":3,"file":"maestro/e2e-rector-pii-reveal.yaml"},
+{"role":"Laundry Manager","test":"Laundry Manager Requests","status":"PASSED","duration":3,"file":"maestro/e2e-laundry-manager-requests.yaml"},
+{"role":"Sports Manager","test":"Sports Blockouts","status":"PASSED","duration":3,"file":"maestro/e2e-sports-blockouts.yaml"},
+{"role":"Sports Manager","test":"Sports Monitoring","status":"PASSED","duration":4,"file":"maestro/e2e-sports-monitoring.yaml"}
+]

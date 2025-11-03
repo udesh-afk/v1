@@ -20,9 +20,12 @@ import { theme } from '../../theme/theme';
 export const GatePassApprovalScreen = ({ navigation }: any) => {
   const { user } = useAuthStore();
   const [pendingPasses, setPendingPasses] = useState<GatePass[]>([]);
+  const [selectedPassIds, setSelectedPassIds] = useState<Set<number>>(new Set());
+  const [isSelectAll, setIsSelectAll] = useState(false);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
   const [processingId, setProcessingId] = useState<number | null>(null);
+  const [isBulkProcessing, setIsBulkProcessing] = useState(false);
 
   const fetchPendingPasses = async () => {
     try {
@@ -96,6 +99,109 @@ export const GatePassApprovalScreen = ({ navigation }: any) => {
     } finally {
       setProcessingId(null);
     }
+  };
+
+  const handleToggleSelect = (passId: number) => {
+    const newSelected = new Set(selectedPassIds);
+    if (newSelected.has(passId)) {
+      newSelected.delete(passId);
+    } else {
+      newSelected.add(passId);
+    }
+    setSelectedPassIds(newSelected);
+    setIsSelectAll(newSelected.size === pendingPasses.length);
+  };
+
+  const handleSelectAll = () => {
+    if (isSelectAll) {
+      setSelectedPassIds(new Set());
+      setIsSelectAll(false);
+    } else {
+      const allIds = new Set(pendingPasses.map(pass => pass.id));
+      setSelectedPassIds(allIds);
+      setIsSelectAll(true);
+    }
+  };
+
+  const handleBulkApprove = async () => {
+    if (selectedPassIds.size === 0) {
+      Alert.alert('No Selection', 'Please select at least one gate pass to approve');
+      return;
+    }
+
+    const selectedPasses = pendingPasses.filter(pass => selectedPassIds.has(pass.id));
+    
+    Alert.alert(
+      'Bulk Approve',
+      `Are you sure you want to approve ${selectedPassIds.size} gate pass${selectedPassIds.size > 1 ? 'es' : ''}?`,
+      [
+        { text: 'Cancel', style: 'cancel' },
+        {
+          text: 'Approve',
+          style: 'default',
+          onPress: async () => {
+            try {
+              setIsBulkProcessing(true);
+              
+              // Execute with step-up OTP (single OTP for entire batch)
+              await stepUpOtpService.executeSensitiveAction(
+                {
+                  action: 'bulk_approve_gate_passes',
+                  resource_type: 'gate_pass',
+                  resource_id: Array.from(selectedPassIds),
+                  metadata: {
+                    count: selectedPassIds.size,
+                    student_names: selectedPasses.map(p => p.student_name),
+                  },
+                },
+                async () => {
+                  // Get step-up session token
+                  const sessionToken = stepUpOtpService.getSessionToken();
+
+                  // Call bulk approval API
+                  const response = await apiService.post<{
+                    approved: number;
+                    failed: number;
+                    errors: string[];
+                  }>(
+                    '/rector/approvals/bulk',
+                    {
+                      outpass_ids: Array.from(selectedPassIds),
+                    },
+                    {
+                      headers: {
+                        'X-Step-Up-Token': sessionToken,
+                      },
+                    }
+                  );
+
+                  return response;
+                }
+              );
+
+              Alert.alert(
+                'Success',
+                `${selectedPassIds.size} gate pass${selectedPassIds.size > 1 ? 'es' : ''} approved successfully`
+              );
+              
+              // Clear selection and refresh
+              setSelectedPassIds(new Set());
+              setIsSelectAll(false);
+              fetchPendingPasses();
+            } catch (error: any) {
+              if (error.message === 'User cancelled verification') {
+                Alert.alert('Cancelled', 'Bulk approval cancelled by user');
+              } else {
+                console.error('Bulk approval error:', error);
+                Alert.alert('Error', `Failed to approve gate passes: ${error.message || 'Unknown error'}`);
+              }
+            } finally {
+              setIsBulkProcessing(false);
+            }
+          },
+        },
+      ]
+    );
   };
 
   const handleReject = async (pass: GatePass) => {
@@ -189,9 +295,45 @@ export const GatePassApprovalScreen = ({ navigation }: any) => {
           onPress={() => navigation.goBack()}>
           <Text style={styles.backButtonText}>← Back</Text>
         </TouchableOpacity>
-        <Text style={styles.headerTitle}>Gate Pass Approvals</Text>
-        <View style={styles.placeholder} />
+        <Text style={styles.headerTitle} numberOfLines={1} ellipsizeMode="tail">
+          Gate Pass Approvals
+        </Text>
+        {pendingPasses.length > 0 && (
+          <TouchableOpacity
+            style={styles.selectAllButton}
+            onPress={handleSelectAll}
+          >
+            <Text style={styles.selectAllText} numberOfLines={1}>
+              {isSelectAll ? 'Deselect' : 'Select All'}
+            </Text>
+          </TouchableOpacity>
+        )}
       </View>
+
+      {/* Bulk Approve Button */}
+      {selectedPassIds.size > 0 && (
+        <View style={styles.bulkActionBar}>
+          <Text style={styles.bulkActionText}>
+            {selectedPassIds.size} selected
+          </Text>
+          <TouchableOpacity
+            style={[styles.bulkApproveButton, isBulkProcessing && styles.disabledButton]}
+            onPress={handleBulkApprove}
+            disabled={isBulkProcessing}
+          >
+            {isBulkProcessing ? (
+              <ActivityIndicator size="small" color="#fff" />
+            ) : (
+              <>
+                <Ionicons name="checkmark-circle-outline" size={20} color="#fff" style={{ marginRight: 6 }} />
+                <Text style={styles.bulkApproveButtonText}>
+                  Approve Selected ({selectedPassIds.size})
+                </Text>
+              </>
+            )}
+          </TouchableOpacity>
+        </View>
+      )}
 
       {/* Pending Gate Passes */}
       <ScrollView
@@ -216,10 +358,21 @@ export const GatePassApprovalScreen = ({ navigation }: any) => {
             </View>
 
             {pendingPasses.map((pass) => (
-              <View key={pass.id} style={styles.passCard}>
-                {/* Student Info */}
+              <View key={pass.id} style={[styles.passCard, selectedPassIds.has(pass.id) && styles.selectedCard]}>
+                {/* Checkbox and Student Info */}
                 <View style={styles.passHeader}>
-                  <View>
+                  <TouchableOpacity
+                    style={styles.checkbox}
+                    onPress={() => handleToggleSelect(pass.id)}
+                    hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
+                  >
+                    <Ionicons
+                      name={selectedPassIds.has(pass.id) ? 'checkbox' : 'checkbox-outline'}
+                      size={24}
+                      color={selectedPassIds.has(pass.id) ? theme.colors.primary : theme.colors.textSecondary}
+                    />
+                  </TouchableOpacity>
+                  <View style={styles.passHeaderContent}>
                     <Text style={styles.passStudent}>{pass.student_name}</Text>
                     <Text style={styles.passHostel}>
                       {pass.hostel_name} • Student ID: {pass.student_id}
@@ -268,43 +421,45 @@ export const GatePassApprovalScreen = ({ navigation }: any) => {
                 </View>
 
                 {/* Action Buttons */}
-                <View style={styles.actionButtons}>
-                  <TouchableOpacity
-                    style={[
-                      styles.actionButton,
-                      styles.rejectButton,
-                      isProcessing(pass.id) && styles.disabledButton,
-                    ]}
-                    onPress={() => handleReject(pass)}
-                    disabled={isProcessing(pass.id)}>
-                    {isProcessing(pass.id) ? (
-                      <ActivityIndicator size="small" color="#fff" />
-                    ) : (
-                      <>
-                        <Ionicons name="close-circle-outline" size={20} color="#fff" style={{ marginRight: 6 }} />
-                        <Text style={styles.actionButtonText}>Reject</Text>
-                      </>
-                    )}
-                  </TouchableOpacity>
+                {selectedPassIds.size === 0 && (
+                  <View style={styles.actionButtons}>
+                    <TouchableOpacity
+                      style={[
+                        styles.actionButton,
+                        styles.rejectButton,
+                        isProcessing(pass.id) && styles.disabledButton,
+                      ]}
+                      onPress={() => handleReject(pass)}
+                      disabled={isProcessing(pass.id)}>
+                      {isProcessing(pass.id) ? (
+                        <ActivityIndicator size="small" color="#fff" />
+                      ) : (
+                        <>
+                          <Ionicons name="close-circle-outline" size={20} color="#fff" style={{ marginRight: 6 }} />
+                          <Text style={styles.actionButtonText}>Reject</Text>
+                        </>
+                      )}
+                    </TouchableOpacity>
 
-                  <TouchableOpacity
-                    style={[
-                      styles.actionButton,
-                      styles.approveButton,
-                      isProcessing(pass.id) && styles.disabledButton,
-                    ]}
-                    onPress={() => handleApprove(pass)}
-                    disabled={isProcessing(pass.id)}>
-                    {isProcessing(pass.id) ? (
-                      <ActivityIndicator size="small" color="#fff" />
-                    ) : (
-                      <>
-                        <Ionicons name="checkmark-circle-outline" size={20} color="#fff" style={{ marginRight: 6 }} />
-                        <Text style={styles.actionButtonText}>Approve</Text>
-                      </>
-                    )}
-                  </TouchableOpacity>
-                </View>
+                    <TouchableOpacity
+                      style={[
+                        styles.actionButton,
+                        styles.approveButton,
+                        isProcessing(pass.id) && styles.disabledButton,
+                      ]}
+                      onPress={() => handleApprove(pass)}
+                      disabled={isProcessing(pass.id)}>
+                      {isProcessing(pass.id) ? (
+                        <ActivityIndicator size="small" color="#fff" />
+                      ) : (
+                        <>
+                          <Ionicons name="checkmark-circle-outline" size={20} color="#fff" style={{ marginRight: 6 }} />
+                          <Text style={styles.actionButtonText}>Approve</Text>
+                        </>
+                      )}
+                    </TouchableOpacity>
+                  </View>
+                )}
               </View>
             ))}
           </>
@@ -353,6 +508,53 @@ const styles = StyleSheet.create({
   },
   placeholder: {
     width: 60,
+  },
+  selectAllButton: {
+    padding: 8,
+  },
+  selectAllText: {
+    color: '#fff',
+    fontSize: 14,
+    fontWeight: '600',
+  },
+  bulkActionBar: {
+    backgroundColor: theme.colors.primary,
+    padding: 12,
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    paddingHorizontal: 16,
+  },
+  bulkActionText: {
+    color: '#fff',
+    fontSize: 14,
+    fontWeight: '600',
+  },
+  bulkApproveButton: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: theme.colors.success,
+    paddingHorizontal: 16,
+    paddingVertical: 10,
+    borderRadius: 8,
+  },
+  bulkApproveButtonText: {
+    color: '#fff',
+    fontSize: 14,
+    fontWeight: '600',
+  },
+  checkbox: {
+    marginRight: 12,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  passHeaderContent: {
+    flex: 1,
+  },
+  selectedCard: {
+    borderWidth: 2,
+    borderColor: theme.colors.primary,
+    backgroundColor: '#F3F4F6',
   },
   content: {
     flex: 1,

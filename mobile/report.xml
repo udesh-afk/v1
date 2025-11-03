@@ -1,0 +1,8 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<testsuites>
+  <testsuite name="Test Suite" device="RZCY405VAPD" tests="1" failures="1" time="24.0">
+    <testcase id="student-app-smoke-test" name="student-app-smoke-test" classname="student-app-smoke-test" time="24.0" status="ERROR">
+      <failure>Assertion is false: "Phone Number" is visible</failure>
+    </testcase>
+  </testsuite>
+</testsuites>
