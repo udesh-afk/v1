@@ -22,6 +22,7 @@ use Illuminate\View\Middleware\ShareErrorsFromSession;
 use Stancl\Tenancy\Middleware\InitializeTenancyByDomain;
 use App\Http\Middleware\DevInitializeTenancyFromSession;
 use App\Http\Middleware\DevExposeException;
+use Illuminate\Support\Facades\Storage;
 
 class RectorPanelProvider extends PanelProvider
 {
@@ -34,9 +35,21 @@ class RectorPanelProvider extends PanelProvider
             ->authGuard('web')
             ->login(OtpLogin::class)
             ->brandName(fn () => tenant() ? tenant()->name . ' - MAP HMS (Rector)' : 'MAP - HMS (Rector)')
-            ->brandLogo(asset('images/map-logo.svg'))
+            ->brandLogo(function () {
+                $tenant = tenant();
+                if ($tenant && data_get($tenant, 'settings.branding.logo_path')) {
+                    return \Illuminate\Support\Facades\Storage::url($tenant->settings['branding']['logo_path']);
+                }
+                return asset('images/map-logo.svg');  // Default MAP logo
+            })
             ->brandLogoHeight('3rem')
-            ->favicon(asset('images/map-logo.svg'))
+            ->favicon(function () {
+                $tenant = tenant();
+                if ($tenant && data_get($tenant, 'settings.branding.logo_path')) {
+                    return \Illuminate\Support\Facades\Storage::url($tenant->settings['branding']['logo_path']);
+                }
+                return asset('images/map-logo.svg');  // Default MAP logo
+            })
             ->sidebarCollapsibleOnDesktop()
             ->colors([
                 'primary' => Color::hex('#1E56D9'),

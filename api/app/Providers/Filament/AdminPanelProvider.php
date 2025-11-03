@@ -28,7 +28,11 @@ class AdminPanelProvider extends PanelProvider
             ->id('admin')
             ->path('admin')
             ->authGuard('web')
-            ->login(\Filament\Pages\Auth\Login::class)
+            ->login(\App\Filament\Admin\Pages\Auth\Login::class)
+            ->brandName('MAP - HMS')
+            ->brandLogo(asset('images/map-logo.svg'))
+            ->brandLogoHeight('3rem')
+            ->favicon(asset('images/map-logo.svg'))
             ->colors([
                 'primary' => Color::hex('#1E56D9'),
             ])
