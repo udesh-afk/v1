@@ -16,7 +16,7 @@ class RedirectAdminRootToLogin
     public function handle(Request $request, Closure $next): Response
     {
         // Only handle root path on admin domain
-        if ($request->is('/') && $request->method() === 'GET') {
+        if ($request->is('/') || $request->path() === '') {
             $host = $request->getHost();
             
             // Check if admin domain
@@ -24,8 +24,8 @@ class RedirectAdminRootToLogin
                              (app()->environment('local') && str_contains($host, 'admin'));
             
             if ($isAdminDomain) {
-                // Redirect to admin login
-                return redirect('/admin/login');
+                // Redirect to admin login - use absolute URL
+                return redirect(url('/admin/login'));
             }
         }
         
