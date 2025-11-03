@@ -16,28 +16,33 @@ class RedirectAdminRootToLogin
      */
     public function handle(Request $request, Closure $next): Response
     {
-        // Get host from various sources
-        $host = $request->getHost() ?: $request->header('Host') ?: $request->server('HTTP_HOST');
-        $path = trim($request->getPathInfo(), '/');
-        $uri = $request->getRequestUri();
-        
-        // Check if admin domain - multiple checks for reliability
-        $isAdminDomain = false;
-        if ($host) {
-            $isAdminDomain = in_array($host, ['admin.mapservices.in', 'admin.localhost']) || 
-                             (app()->environment('local') && str_contains($host, 'admin')) ||
-                             str_contains($host, 'admin.mapservices.in') ||
-                             str_contains($host, 'admin.localhost');
+        // Get host - try multiple methods (global middleware may not have all Laravel helpers)
+        $host = $request->getHost();
+        if (!$host || $host === '') {
+            $host = $request->header('Host') ?: $_SERVER['HTTP_HOST'] ?? '';
         }
         
-        // Check if root path - multiple conditions
-        $isRoot = ($path === '' || $path === '/' || $uri === '/' || $uri === '' || 
-                   $request->is('/') || $request->path() === '') && 
-                  $request->method() === 'GET';
+        // Get path - use raw path info
+        $path = $request->getPathInfo();
+        $uri = $request->getRequestUri();
         
-        // Redirect admin domain root to login
+        // Check if admin domain
+        $isAdminDomain = false;
+        if ($host) {
+            $hostLower = strtolower($host);
+            $isAdminDomain = str_contains($hostLower, 'admin.mapservices.in') || 
+                             str_contains($hostLower, 'admin.localhost') ||
+                             (app()->environment('local') && str_contains($hostLower, 'admin'));
+        }
+        
+        // Check if root path - use strict path checking
+        $isRoot = ($path === '/' || $path === '' || $uri === '/' || $uri === '') && 
+                  strtoupper($request->method()) === 'GET';
+        
+        // Redirect admin domain root to login immediately
         if ($isAdminDomain && $isRoot) {
-            return redirect('/admin/login', 302);
+            // Use response()->redirectTo() for guaranteed redirect
+            return response()->redirectTo('/admin/login', 302);
         }
         
         return $next($request);
