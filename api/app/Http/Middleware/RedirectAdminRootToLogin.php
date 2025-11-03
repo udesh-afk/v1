@@ -28,18 +28,17 @@ class RedirectAdminRootToLogin
         $uri = $request->getRequestUri();
         $method = strtoupper($request->method());
         
-        // Debug logging in production
-        if (app()->environment('production')) {
-            Log::info('RedirectAdminRootToLogin middleware', [
-                'host' => $host,
-                'path' => $path,
-                'uri' => $uri,
-                'method' => $method,
-                'getHost' => $request->getHost(),
-                'headerHost' => $request->header('Host'),
-                'serverHost' => $_SERVER['HTTP_HOST'] ?? null,
-            ]);
-        }
+        // Debug logging - always log
+        Log::info('RedirectAdminRootToLogin middleware', [
+            'host' => $host,
+            'path' => $path,
+            'uri' => $uri,
+            'method' => $method,
+            'getHost' => $request->getHost(),
+            'headerHost' => $request->header('Host'),
+            'serverHost' => $_SERVER['HTTP_HOST'] ?? null,
+            'env' => app()->environment(),
+        ]);
         
         // Check if admin domain
         $isAdminDomain = false;
@@ -55,19 +54,15 @@ class RedirectAdminRootToLogin
         $isRoot = ($path === '/' || $path === '') && $method === 'GET';
         
         // Debug
-        if (app()->environment('production')) {
-            Log::info('RedirectAdminRootToLogin check', [
-                'isAdminDomain' => $isAdminDomain,
-                'isRoot' => $isRoot,
-                'shouldRedirect' => $isAdminDomain && $isRoot,
-            ]);
-        }
+        Log::info('RedirectAdminRootToLogin check', [
+            'isAdminDomain' => $isAdminDomain,
+            'isRoot' => $isRoot,
+            'shouldRedirect' => $isAdminDomain && $isRoot,
+        ]);
         
         // Redirect admin domain root to login immediately
         if ($isAdminDomain && $isRoot) {
-            if (app()->environment('production')) {
-                Log::info('Redirecting admin root to /admin/login');
-            }
+            Log::info('Redirecting admin root to /admin/login');
             // Use redirect helper
             return redirect('/admin/login', 302);
         }
