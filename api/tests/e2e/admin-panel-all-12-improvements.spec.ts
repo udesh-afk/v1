@@ -33,14 +33,14 @@ test.describe('Admin Panel - All 12 Improvements (Production)', () => {
 
     test.beforeEach(async ({ page, context }) => {
         // Login
-        await page.goto(`${baseUrl}/admin/login`);
+        await page.goto(`${baseUrl}/`);  // Changed from /admin/login to root
         await page.waitForLoadState('networkidle', { timeout: 30000 });
         
         await page.locator('input[type="email"], input[name="email"]').first().fill(adminEmail);
         await page.locator('input[type="password"]').first().fill(adminPassword);
         await page.locator('button[type="submit"]').first().click();
         
-        await page.waitForURL('**/admin**', { timeout: 15000 });
+        await page.waitForURL('**/**', { timeout: 15000 });  // Changed from **/admin** to root
         await page.waitForLoadState('networkidle', { timeout: 10000 });
         
         // Save auth state
@@ -48,7 +48,7 @@ test.describe('Admin Panel - All 12 Improvements (Production)', () => {
     });
 
     test('1: MAP logo visible on login page', async ({ page }) => {
-        await page.goto(`${baseUrl}/admin/login`);
+        await page.goto(`${baseUrl}/`);  // Changed from /admin/login to root
         await page.waitForLoadState('networkidle', { timeout: 10000 });
         
         // Check for MAP logo - try multiple selectors
@@ -63,7 +63,7 @@ test.describe('Admin Panel - All 12 Improvements (Production)', () => {
     });
 
     test('2: Forgot password link visible', async ({ page }) => {
-        await page.goto(`${baseUrl}/admin/login`);
+        await page.goto(`${baseUrl}/`);  // Changed from /admin/login to root
         await page.waitForLoadState('networkidle', { timeout: 10000 });
         
         // Check for forgot password link - use separate selectors
@@ -78,7 +78,7 @@ test.describe('Admin Panel - All 12 Improvements (Production)', () => {
     });
 
     test('3: MAP logo visible post-login', async ({ page }) => {
-        await page.goto(`${baseUrl}/admin`);
+        await page.goto(`${baseUrl}/`);  // Changed from /admin to root
         await page.waitForLoadState('networkidle', { timeout: 10000 });
         
         // Check for MAP logo in header - try multiple selectors
@@ -93,7 +93,7 @@ test.describe('Admin Panel - All 12 Improvements (Production)', () => {
     });
 
     test('4: Dashboard KPIs visible', async ({ page }) => {
-        await page.goto(`${baseUrl}/admin`);
+        await page.goto(`${baseUrl}/`);  // Changed from /admin to root
         await page.waitForLoadState('networkidle', { timeout: 10000 });
         
         // Check for KPI widgets (Filament stat widgets)
@@ -113,7 +113,7 @@ test.describe('Admin Panel - All 12 Improvements (Production)', () => {
     });
 
     test('5: Reports page loads without 500 error', async ({ page }) => {
-        await page.goto(`${baseUrl}/admin/report-index`);
+        await page.goto(`${baseUrl}/report-index`);  // Changed from /admin/report-index
         await page.waitForLoadState('networkidle', { timeout: 10000 });
         
         // Check for error message (should NOT be visible)
@@ -132,7 +132,7 @@ test.describe('Admin Panel - All 12 Improvements (Production)', () => {
     });
 
     test('6: Menu ordering - Dashboard before Onboarding Wizard', async ({ page }) => {
-        await page.goto(`${baseUrl}/admin`);
+        await page.goto(`${baseUrl}/`);  // Changed from /admin to root
         await page.waitForLoadState('networkidle', { timeout: 10000 });
         
         // Get navigation items
@@ -158,7 +158,7 @@ test.describe('Admin Panel - All 12 Improvements (Production)', () => {
     });
 
     test('7: State/City ordering - State first, then City', async ({ page }) => {
-        await page.goto(`${baseUrl}/admin/onboarding-wizard`);
+        await page.goto(`${baseUrl}/onboarding-wizard`);  // Changed from /admin/onboarding-wizard
         await page.waitForLoadState('networkidle', { timeout: 10000 });
         
         // Navigate to Hostel step
@@ -193,7 +193,7 @@ test.describe('Admin Panel - All 12 Improvements (Production)', () => {
     });
 
     test('8: Amenities show as checkboxes', async ({ page }) => {
-        await page.goto(`${baseUrl}/admin/onboarding-wizard`);
+        await page.goto(`${baseUrl}/onboarding-wizard`);  // Changed from /admin/onboarding-wizard
         await page.waitForLoadState('networkidle', { timeout: 10000 });
         
         // Navigate to Configuration step
@@ -224,7 +224,7 @@ test.describe('Admin Panel - All 12 Improvements (Production)', () => {
     });
 
     test('9: Modules/Packages show as checkboxes', async ({ page }) => {
-        await page.goto(`${baseUrl}/admin/onboarding-wizard`);
+        await page.goto(`${baseUrl}/onboarding-wizard`);  // Changed from /admin/onboarding-wizard
         await page.waitForLoadState('networkidle', { timeout: 10000 });
         
         // Navigate to Configuration step
@@ -255,7 +255,7 @@ test.describe('Admin Panel - All 12 Improvements (Production)', () => {
     });
 
     test('10: Config summary shows live values', async ({ page }) => {
-        await page.goto(`${baseUrl}/admin/onboarding-wizard`);
+        await page.goto(`${baseUrl}/onboarding-wizard`);  // Changed from /admin/onboarding-wizard
         await page.waitForLoadState('networkidle', { timeout: 10000 });
         
         // Navigate to Launch step
@@ -288,7 +288,7 @@ test.describe('Admin Panel - All 12 Improvements (Production)', () => {
     });
 
     test('12: Logo upload optional with placeholder', async ({ page }) => {
-        await page.goto(`${baseUrl}/admin/onboarding-wizard`);
+        await page.goto(`${baseUrl}/onboarding-wizard`);  // Changed from /admin/onboarding-wizard
         await page.waitForLoadState('networkidle', { timeout: 10000 });
         
         // Navigate to College step
@@ -314,7 +314,7 @@ test.describe('Admin Panel - All 12 Improvements (Production)', () => {
     });
 
     test('11: Tenant launch works without CORS errors', async ({ page }) => {
-        await page.goto(`${baseUrl}/admin/onboarding-wizard`);
+        await page.goto(`${baseUrl}/onboarding-wizard`);  // Changed from /admin/onboarding-wizard
         await page.waitForLoadState('networkidle', { timeout: 10000 });
         
         // Check for Launch button

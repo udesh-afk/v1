@@ -26,7 +26,7 @@ class AdminPanelProvider extends PanelProvider
     {
         return $panel
             ->id('admin')
-            ->path('admin')
+            ->path('')  // Changed from 'admin' - makes panel accessible at root
             ->authGuard('web')
             ->login(\App\Filament\Admin\Pages\Auth\Login::class)
             ->brandName('MAP - HMS')

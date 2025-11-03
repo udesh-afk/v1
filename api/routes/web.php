@@ -7,6 +7,26 @@ use Stancl\Tenancy\Middleware\InitializeTenancyByDomain;
 use Stancl\Tenancy\Middleware\PreventAccessFromCentralDomains;
 
 Route::get('/', function () {
+    // Check if we're on the admin domain
+    $host = request()->getHost();
+    
+    // Check for admin domain (production, localhost, or local environment)
+    if (in_array($host, ['admin.mapservices.in', 'admin.localhost']) || 
+        (app()->environment('local') && str_contains($host, 'admin'))) {
+        
+        // If authenticated and is super-admin, redirect to dashboard
+        if (auth()->check() && auth()->user()->hasRole('super-admin')) {
+            return redirect()->route('filament.admin.pages.dashboard');
+        }
+        
+        // If not authenticated, redirect to login (Filament will handle)
+        // When path is empty, Filament login route is '/login'
+        if (!auth()->check()) {
+            return redirect()->route('filament.admin.auth.login');
+        }
+    }
+    
+    // For other domains, show welcome page
     return view('welcome');
 });
 
