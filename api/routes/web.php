@@ -8,22 +8,26 @@ use Stancl\Tenancy\Middleware\PreventAccessFromCentralDomains;
 
 // Root route - only for non-admin domains
 // Admin domain root is handled by Filament panel with empty path
-Route::get('/', function () {
-    $host = request()->getHost();
-    
-    // Check if NOT admin domain
-    $isAdminDomain = in_array($host, ['admin.mapservices.in', 'admin.localhost']) || 
-                     (app()->environment('local') && str_contains($host, 'admin'));
-    
-    if (!$isAdminDomain) {
+Route::middleware('web')->group(function () {
+    Route::get('/', function () {
+        $host = request()->getHost();
+        
+        // Check if NOT admin domain
+        $isAdminDomain = in_array($host, ['admin.mapservices.in', 'admin.localhost']) || 
+                         (app()->environment('local') && str_contains($host, 'admin'));
+        
+        // For admin domain, do NOT register a route - let Filament handle it
+        // Filament routes are registered via PanelProvider and should take precedence
+        if ($isAdminDomain) {
+            // This should never be reached if Filament is working correctly
+            // But if it is, it means Filament routes aren't registered
+            abort(404, 'Filament routes not registered. Please check AdminPanelProvider configuration.');
+        }
+        
+        // For non-admin domains, show welcome page
         return view('welcome');
-    }
-    
-    // For admin domain, Filament panel (path = '') should handle this
-    // If we reach here, Filament routes aren't registered yet or there's an issue
-    // Fallback: redirect to login
-    return redirect('/login');
-})->middleware('web');
+    });
+});
 
 Route::middleware([
     InitializeTenancyByDomain::class,
