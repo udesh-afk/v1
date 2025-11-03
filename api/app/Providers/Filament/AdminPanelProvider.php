@@ -26,7 +26,7 @@ class AdminPanelProvider extends PanelProvider
     {
         return $panel
             ->id('admin')
-            ->path('')  // Empty path makes panel accessible at root
+            ->path('admin')  // Revert to 'admin' path - will handle root via redirect
             ->authGuard('web')
             ->login(\App\Filament\Admin\Pages\Auth\Login::class)
             ->homeUrl(fn () => route('filament.admin.pages.dashboard'))  // Set home URL to dashboard
