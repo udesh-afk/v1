@@ -81,8 +81,8 @@ class ProcessStudentImportJob implements ShouldQueue
                 $phone = $normalized['phone'] ?? null;
 
                 // Check if student already exists by student_uid (primary identifier)
+                // NOTE: tenant_id removed - we're in tenant context, no tenant_id column in tenant DB
                 $existingStudent = Student::query()
-                    ->where('tenant_id', $job->tenant_id)
                     ->where('student_uid', $studentUid)
                     ->with('user')
                     ->first();
@@ -105,8 +105,8 @@ class ProcessStudentImportJob implements ShouldQueue
                 }
 
                 // Check if student exists by map_student_id (secondary identifier)
+                // NOTE: tenant_id removed - we're in tenant context, no tenant_id column in tenant DB
                 $existingByMapId = Student::query()
-                    ->where('tenant_id', $job->tenant_id)
                     ->where('map_student_id', $mapId)
                     ->with('user')
                     ->first();
@@ -129,6 +129,7 @@ class ProcessStudentImportJob implements ShouldQueue
                 }
 
                 // Create new student
+                // NOTE: tenant_id for User is still required (central DB), but Student doesn't need it (tenant DB)
                 $user = User::factory()->create([
                     'tenant_id' => $job->tenant_id,
                     'name' => $name,
@@ -136,8 +137,8 @@ class ProcessStudentImportJob implements ShouldQueue
                     'kind' => 'student',
                 ]);
 
+                // NOTE: tenant_id removed - we're in tenant context, no tenant_id column in tenant DB
                 $student = Student::query()->create([
-                    'tenant_id' => $job->tenant_id,
                     'user_id' => $user->id,
                     'student_uid' => $studentUid,
                     'map_student_id' => $mapId,

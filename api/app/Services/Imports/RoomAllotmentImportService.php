@@ -111,8 +111,8 @@ class RoomAllotmentImportService
             $student = null;
 
             if ($studentUid !== null) {
+                // NOTE: tenant_id removed - we're in tenant context, no tenant_id column in tenant DB
                 $student = Student::query()
-                    ->where('tenant_id', $job->tenant_id)
                     ->where('student_uid', $studentUid)
                     ->first();
 
@@ -141,9 +141,9 @@ class RoomAllotmentImportService
             $bed = null;
 
             if ($bedCode && $roomNo && $hostelCode) {
+                // NOTE: tenant_id removed - we're in tenant context, no tenant_id column in tenant DB
                 $bed = RoomBed::query()
                     ->with(['blockedPeriods'])
-                    ->where('tenant_id', $job->tenant_id)
                     ->where('code', $bedCode)
                     ->whereHas('room', function ($query) use ($roomNo, $hostelCode): void {
                         $query->where('number', $roomNo)
@@ -211,8 +211,8 @@ class RoomAllotmentImportService
             if ($student && ! isset($seenStudents[$student->id])) {
                 $seenStudents[$student->id] = $rowIndex;
 
+                // NOTE: tenant_id removed - we're in tenant context, no tenant_id column in tenant DB
                 if (RoomAllocation::query()
-                    ->where('tenant_id', $job->tenant_id)
                     ->where('student_id', $student->id)
                     ->where('is_active', true)
                     ->exists()) {

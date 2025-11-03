@@ -20,14 +20,102 @@ class RectorDashboardController extends Controller
         private readonly StepUpOtpService $stepUpOtpService
     ) {}
 
-    public function dashboard(Request $request)
+    public function dashboard(Request $request): JsonResponse
     {
-        return response()->json(['ok' => true, 'section' => 'dashboard']);
+        $user = Auth::user();
+        
+        // Verify Rector role
+        if (!$user->hasRole('Rector') && $user->kind !== 'rector') {
+            return response()->json([
+                'type' => 'https://map-hms.dev/errors/forbidden',
+                'title' => 'Forbidden',
+                'status' => Response::HTTP_FORBIDDEN,
+                'detail' => 'Only Rectors can access this dashboard.',
+            ], Response::HTTP_FORBIDDEN);
+        }
+        
+        // Pending approvals (recent - last 7 days)
+        $pendingApprovals = OutPass::where('status', OutPassStatus::PENDING)
+            ->where('created_at', '>=', now()->subDays(7))
+            ->count();
+        
+        // Approvals last 7 days
+        $approvalsLast7d = OutPass::where('status', OutPassStatus::APPROVED)
+            ->where('decided_at', '>=', now()->subDays(7))
+            ->count();
+        
+        // Late returns
+        $lateReturns = OutPass::where('status', OutPassStatus::APPROVED)
+            ->where('expected_in_date', '<', now())
+            ->whereNull('actual_in_date')
+            ->count();
+        
+        // Recent incidents (last 7 days)
+        $incidentsLast7d = \App\Models\Incident::where('opened_at', '>=', now()->subDays(7))->count();
+        
+        return response()->json([
+            'data' => [
+                'pending_approvals' => $pendingApprovals,
+                'approvals_last_7d' => $approvalsLast7d,
+                'late_returns' => $lateReturns,
+                'incidents_last_7d' => $incidentsLast7d,
+                'updated_at' => now()->toIso8601String(),
+            ],
+        ]);
     }
 
-    public function approvals(Request $request)
+    public function approvals(Request $request): JsonResponse
     {
-        return response()->json(['ok' => true, 'items' => []]);
+        $user = Auth::user();
+        
+        // Verify Rector role
+        if (!$user->hasRole('Rector') && $user->kind !== 'rector') {
+            return response()->json([
+                'type' => 'https://map-hms.dev/errors/forbidden',
+                'title' => 'Forbidden',
+                'status' => Response::HTTP_FORBIDDEN,
+                'detail' => 'Only Rectors can access approvals.',
+            ], Response::HTTP_FORBIDDEN);
+        }
+        
+        // Build query for pending out-passes
+        $query = OutPass::with(['student.user', 'hostel'])
+            ->where('status', OutPassStatus::PENDING)
+            ->orderBy('created_at', 'desc');
+        
+        // Filters
+        if ($request->has('hostel_id')) {
+            $query->where('hostel_id', $request->hostel_id);
+        }
+        
+        if ($request->has('emergency')) {
+            // Note: OutPass doesn't have is_emergency, check if overnight or reason matches
+            // For now, filter by overnight status
+            if ($request->boolean('emergency')) {
+                $query->where('overnight', true);
+            }
+        }
+        
+        if ($request->has('from_date')) {
+            $query->where('created_at', '>=', $request->date('from_date'));
+        }
+        
+        if ($request->has('to_date')) {
+            $query->where('created_at', '<=', $request->date('to_date'));
+        }
+        
+        $perPage = min($request->get('per_page', 20), 100); // Max 100 per page
+        $outPasses = $query->paginate($perPage);
+        
+        return response()->json([
+            'data' => $outPasses->items(),
+            'meta' => [
+                'current_page' => $outPasses->currentPage(),
+                'total' => $outPasses->total(),
+                'per_page' => $outPasses->perPage(),
+                'last_page' => $outPasses->lastPage(),
+            ],
+        ]);
     }
 
     /**
@@ -95,7 +183,6 @@ class RectorDashboardController extends Controller
 
         $outpassIds = $request->input('outpass_ids');
         $note = $request->input('note', 'Bulk approved by Rector');
-        $tenantId = $user->tenant_id;
 
         $results = [
             'approved' => 0,
@@ -107,9 +194,8 @@ class RectorDashboardController extends Controller
         DB::beginTransaction();
 
         try {
-            // Load all out-passes for this tenant
-            $outPasses = OutPass::where('tenant_id', $tenantId)
-                ->whereIn('id', $outpassIds)
+            // Load all out-passes (we're in tenant context, no tenant_id needed)
+            $outPasses = OutPass::whereIn('id', $outpassIds)
                 ->where('status', OutPassStatus::PENDING)
                 ->lockForUpdate() // Lock rows for update to prevent race conditions
                 ->get();

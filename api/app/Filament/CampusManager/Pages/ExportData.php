@@ -155,27 +155,53 @@ class ExportData extends Page
         }
 
         try {
-            // Create export job (implement based on your export queue system)
-            // For now, we'll just show a success message
+            // Get tenant ID (ExportJob is in central DB)
+            $tenant = tenancy()->tenant;
+            if (!$tenant) {
+                throw new \Exception('No tenant context available');
+            }
             
-            Notification::make()
-                ->success()
-                ->title('Export Queued')
-                ->body('Your export has been queued and will be processed shortly. You will receive a notification with the download link.')
-                ->send();
-
-            // Log the export request
-            Log::info('Export requested', [
+            // Create export job in central database
+            $exportJob = \App\Models\ExportJob::create([
+                'tenant_id' => $tenant->id,
                 'user_id' => Auth::id(),
-                'export_type' => $data['export_type'],
+                'type' => $data['export_type'],
                 'filters' => array_filter([
                     'start_date' => $data['start_date'] ?? null,
                     'end_date' => $data['end_date'] ?? null,
                     'hostel_id' => $data['hostel_id'] ?? null,
                     'status' => $data['status'] ?? null,
+                    'format' => $data['format'] ?? 'csv',
+                    'include_deleted' => $data['include_deleted'] ?? false,
                 ]),
-                'format' => $data['format'],
+                'status' => 'Queued',
             ]);
+            
+            // Dispatch job for processing
+            \App\Jobs\GenerateExportJob::dispatch($exportJob);
+            
+            Notification::make()
+                ->success()
+                ->title('Export Queued')
+                ->body("Export job #{$exportJob->id} has been queued. You'll receive a notification when ready.")
+                ->send();
+
+            // Log the export request
+            Log::info('Export requested', [
+                'export_job_id' => $exportJob->id,
+                'user_id' => Auth::id(),
+                'tenant_id' => $tenant->id,
+                'export_type' => $data['export_type'],
+                'filters' => $exportJob->filters,
+            ]);
+            
+            // Optional: Log to audit
+            if (class_exists(\App\Services\AuditLogger::class)) {
+                app(\App\Services\AuditLogger::class)->logEvent(
+                    'export.queued',
+                    ['export_id' => $exportJob->id, 'type' => $data['export_type']]
+                );
+            }
 
         } catch (\Exception $e) {
             Notification::make()
@@ -183,6 +209,12 @@ class ExportData extends Page
                 ->title('Export Failed')
                 ->body('An error occurred while creating the export: ' . $e->getMessage())
                 ->send();
+            
+            Log::error('Export creation failed', [
+                'user_id' => Auth::id(),
+                'error' => $e->getMessage(),
+                'trace' => $e->getTraceAsString(),
+            ]);
         }
     }
 

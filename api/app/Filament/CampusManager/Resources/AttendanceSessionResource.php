@@ -114,16 +114,15 @@ class AttendanceSessionResource extends Resource
                     ->relationship('hostel', 'name')
                     ->options(function () {
                         $user = auth()->user();
+                        // NOTE: tenant_id removed - hostels are in tenant DB, no tenant_id column
                         if ($user->hasRole('Super Admin') || $user->hasRole('Campus Manager')) {
-                            return \App\Models\Hostel::where('tenant_id', $user->tenant_id)
-                                ->pluck('name', 'id');
+                            return \App\Models\Hostel::pluck('name', 'id');
                         }
                         
-        if ($user->hasRole('Warden')) {
-            // For now, show all hostels in tenant (warden assignment logic can be added later)
-            return \App\Models\Hostel::where('tenant_id', $user->tenant_id)
-                ->pluck('name', 'id');
-        }
+                        if ($user->hasRole('Warden')) {
+                            // For now, show all hostels in tenant (warden assignment logic can be added later)
+                            return \App\Models\Hostel::pluck('name', 'id');
+                        }
                         
                         return [];
                     }),
@@ -165,14 +164,14 @@ class AttendanceSessionResource extends Resource
     public static function getEloquentQuery(): Builder
     {
         $user = auth()->user();
+        // NOTE: tenant_id removed - attendance_sessions are in tenant DB, no tenant_id column
         $query = parent::getEloquentQuery()
-            ->where('tenant_id', $user->tenant_id)
             ->whereDate('scheduled_at', Carbon::now('Asia/Kolkata')->toDateString());
 
         // Filter by hostel for Wardens (for now, show all hostels in tenant)
         if ($user->hasRole('Warden')) {
-            $hostelIds = \App\Models\Hostel::where('tenant_id', $user->tenant_id)
-                ->pluck('id');
+            // NOTE: tenant_id removed - hostels are in tenant DB, no tenant_id column
+            $hostelIds = \App\Models\Hostel::pluck('id');
                 
             $query->whereIn('hostel_id', $hostelIds);
         }

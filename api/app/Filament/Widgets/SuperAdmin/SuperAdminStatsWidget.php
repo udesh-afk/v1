@@ -29,16 +29,10 @@ class SuperAdminStatsWidget extends BaseWidget
         
         return Cache::remember($cacheKey, 300, function () {
             try {
-                $tenants = \App\Models\Tenant::count();
+                $tenants = \App\Models\Tenant::where('status', 'active')->count();
             } catch (\Exception $e) {
                 $tenants = 0;
             }
-            
-            // NOTE: In database-per-tenant architecture, these tables are in tenant databases
-            // We can only query central database tables here
-            $campuses = 0;  // Would need to aggregate across all tenant databases
-            $hostels = 0;   // Would need to aggregate across all tenant databases  
-            $students = 0;  // Would need to aggregate across all tenant databases
             
             try {
                 // Staff are in central database
@@ -47,15 +41,49 @@ class SuperAdminStatsWidget extends BaseWidget
                 $staff = 0;
             }
             
-            // Room beds and allocations are in tenant databases
-            $totalBeds = 0;  // Would need to aggregate across all tenant databases
+            // Aggregate across all tenant databases
+            $campuses = 0;
+            $hostels = 0;
+            $students = 0;
+            $totalBeds = 0;
             $occupiedBeds = 0;
-            $utilization = 0;
+            $outpassesToday = 0;
+            $activeDevices = 0;
+            $totalDevices = 0;
             
-            // OutPasses and devices are also in tenant databases
-            $outpassesToday = 0;  // Would need to aggregate across all tenant databases
-            $activeDevices = 0;   // Would need to aggregate across all tenant databases
-            $totalDevices = 0;    // Would need to aggregate across all tenant databases
+            try {
+                \Stancl\Tenancy\Facades\Tenancy::runForMultiple(
+                    \App\Models\Tenant::where('status', 'active')->get(),
+                    function ($tenant) use (&$campuses, &$hostels, &$students, &$totalBeds, &$occupiedBeds, &$outpassesToday, &$activeDevices, &$totalDevices) {
+                        // Aggregate tenant data
+                        $campuses += \App\Models\Campus::count();
+                        $hostels += \App\Models\Hostel::count();
+                        $students += \App\Models\Student::count();
+                        
+                        // Beds
+                        $totalBeds += \App\Models\RoomBed::count();
+                        $occupiedBeds += \App\Models\RoomAllocation::where('is_active', true)->count();
+                        
+                        // OutPasses today
+                        $today = now()->startOfDay();
+                        $tomorrow = now()->addDay()->startOfDay();
+                        $outpassesToday += \App\Models\Domain\OutPass\OutPass::whereBetween('created_at', [$today, $tomorrow])->count();
+                        
+                        // Devices (if addon enabled)
+                        if (class_exists(\App\Domain\Gate\Models\GateDevice::class)) {
+                            $totalDevices += \App\Domain\Gate\Models\GateDevice::count();
+                            $tenMinutesAgo = now()->subMinutes(10);
+                            $activeDevices += \App\Domain\Gate\Models\GateDevice::where('is_active', true)
+                                ->where('last_seen_at', '>=', $tenMinutesAgo)
+                                ->count();
+                        }
+                    }
+                );
+            } catch (\Exception $e) {
+                // Silently fail aggregation - show 0s
+            }
+            
+            $utilization = $totalBeds > 0 ? round(($occupiedBeds / $totalBeds) * 100, 1) : 0;
             
             return [
                 // 1. Total Tenants
