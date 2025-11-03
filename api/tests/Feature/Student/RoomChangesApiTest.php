@@ -23,8 +23,7 @@ class RoomChangesApiTest extends TestCase
         $this->student = Student::factory()->create(['user_id' => $this->studentUser->id]);
     }
 
-    /** @test */
-    public function student_can_list_their_room_changes()
+    public function test_student_can_list_their_room_changes()
     {
         RoomChange::factory()->count(3)->create(['student_id' => $this->student->id]);
 
@@ -47,8 +46,7 @@ class RoomChangesApiTest extends TestCase
         $this->assertCount(3, $response->json('data'));
     }
 
-    /** @test */
-    public function student_can_create_room_change_request()
+    public function test_student_can_create_room_change_request()
     {
         $data = [
             'description' => 'Need to move to a different room',
@@ -74,8 +72,7 @@ class RoomChangesApiTest extends TestCase
         $this->assertStringStartsWith('RMC-', $roomChange->unique_id);
     }
 
-    /** @test */
-    public function room_change_creation_validates_sharing_preference()
+    public function test_room_change_creation_validates_sharing_preference()
     {
         $data = [
             'description' => 'Test',
@@ -89,8 +86,7 @@ class RoomChangesApiTest extends TestCase
             ->assertJsonValidationErrors(['sharing_preference']);
     }
 
-    /** @test */
-    public function room_change_creation_allows_optional_fields()
+    public function test_room_change_creation_allows_optional_fields()
     {
         $data = [
             'description' => 'Test description',

@@ -23,8 +23,7 @@ class SickLeavesApiTest extends TestCase
         $this->student = Student::factory()->create(['user_id' => $this->studentUser->id]);
     }
 
-    /** @test */
-    public function student_can_list_their_sick_leaves()
+    public function test_student_can_list_their_sick_leaves()
     {
         SickLeave::factory()->count(3)->create(['student_id' => $this->student->id]);
 
@@ -49,8 +48,7 @@ class SickLeavesApiTest extends TestCase
         $this->assertCount(3, $response->json('data'));
     }
 
-    /** @test */
-    public function student_can_create_sick_leave_request()
+    public function test_student_can_create_sick_leave_request()
     {
         $data = [
             'title' => 'Fever and Cold',
@@ -77,8 +75,7 @@ class SickLeavesApiTest extends TestCase
         $this->assertStringStartsWith('SLK-', $sickLeave->unique_id);
     }
 
-    /** @test */
-    public function sick_leave_creation_validates_required_fields()
+    public function test_sick_leave_creation_validates_required_fields()
     {
         $response = $this->actingAs($this->studentUser, 'sanctum')
             ->postJson('/api/v1/student/sick-leaves', []);
@@ -87,8 +84,7 @@ class SickLeavesApiTest extends TestCase
             ->assertJsonValidationErrors(['title', 'illness', 'illness_details', 'need_medical_attention', 'contact_parents']);
     }
 
-    /** @test */
-    public function sick_leave_creation_validates_boolean_fields()
+    public function test_sick_leave_creation_validates_boolean_fields()
     {
         $data = [
             'title' => 'Test',

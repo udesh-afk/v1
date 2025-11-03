@@ -23,8 +23,7 @@ class GuestEntriesApiTest extends TestCase
         $this->student = Student::factory()->create(['user_id' => $this->studentUser->id]);
     }
 
-    /** @test */
-    public function student_can_create_guest_entry_with_single_guest()
+    public function test_student_can_create_guest_entry_with_single_guest()
     {
         $data = [
             'guests' => [
@@ -59,8 +58,7 @@ class GuestEntriesApiTest extends TestCase
         $this->assertCount(1, $guestEntry->guests);
     }
 
-    /** @test */
-    public function student_can_create_guest_entry_with_multiple_guests()
+    public function test_student_can_create_guest_entry_with_multiple_guests()
     {
         $data = [
             'guests' => [
@@ -84,8 +82,7 @@ class GuestEntriesApiTest extends TestCase
         $this->assertCount(3, $guestEntry->guests);
     }
 
-    /** @test */
-    public function guest_entry_creation_validates_max_4_guests()
+    public function test_guest_entry_creation_validates_max_4_guests()
     {
         $data = [
             'guests' => [
@@ -109,8 +106,7 @@ class GuestEntriesApiTest extends TestCase
             ->assertJsonValidationErrors(['guests']);
     }
 
-    /** @test */
-    public function guest_entry_creation_validates_time_logic()
+    public function test_guest_entry_creation_validates_time_logic()
     {
         $data = [
             'guests' => [
@@ -130,8 +126,7 @@ class GuestEntriesApiTest extends TestCase
             ->assertJsonValidationErrors(['check_out_time']);
     }
 
-    /** @test */
-    public function guest_entry_creation_validates_id_type()
+    public function test_guest_entry_creation_validates_id_type()
     {
         $data = [
             'guests' => [

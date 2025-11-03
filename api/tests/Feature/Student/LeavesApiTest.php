@@ -25,8 +25,7 @@ class LeavesApiTest extends TestCase
         $this->student = Student::factory()->create(['user_id' => $this->studentUser->id]);
     }
 
-    /** @test */
-    public function student_can_list_their_leaves()
+    public function test_student_can_list_their_leaves()
     {
         Leave::factory()->count(3)->create(['student_id' => $this->student->id]);
         Leave::factory()->count(2)->create(); // Other student's leaves
@@ -54,8 +53,7 @@ class LeavesApiTest extends TestCase
         $this->assertCount(3, $response->json('data'));
     }
 
-    /** @test */
-    public function student_can_create_leave_request()
+    public function test_student_can_create_leave_request()
     {
         $data = [
             'title' => 'Family Emergency',
@@ -88,8 +86,7 @@ class LeavesApiTest extends TestCase
         $this->assertEquals(8, strlen(substr($leave->unique_id, 4))); // 8 chars after LEV-
     }
 
-    /** @test */
-    public function leave_creation_validates_required_fields()
+    public function test_leave_creation_validates_required_fields()
     {
         $response = $this->actingAs($this->studentUser, 'sanctum')
             ->postJson('/api/v1/student/leaves', []);
@@ -98,8 +95,7 @@ class LeavesApiTest extends TestCase
             ->assertJsonValidationErrors(['title', 'reason_for_leave', 'from_date', 'to_date']);
     }
 
-    /** @test */
-    public function leave_creation_validates_date_logic()
+    public function test_leave_creation_validates_date_logic()
     {
         $data = [
             'title' => 'Test Leave',
@@ -115,8 +111,7 @@ class LeavesApiTest extends TestCase
             ->assertJsonValidationErrors(['to_date']);
     }
 
-    /** @test */
-    public function student_can_view_their_leave_details()
+    public function test_student_can_view_their_leave_details()
     {
         $leave = Leave::factory()->create(['student_id' => $this->student->id]);
 
@@ -132,8 +127,7 @@ class LeavesApiTest extends TestCase
             ]);
     }
 
-    /** @test */
-    public function student_cannot_view_other_students_leaves()
+    public function test_student_cannot_view_other_students_leaves()
     {
         $otherStudent = Student::factory()->create();
         $leave = Leave::factory()->create(['student_id' => $otherStudent->id]);
@@ -144,8 +138,7 @@ class LeavesApiTest extends TestCase
         $response->assertStatus(404);
     }
 
-    /** @test */
-    public function idempotency_key_prevents_duplicates()
+    public function test_idempotency_key_prevents_duplicates()
     {
         $data = [
             'title' => 'Test Leave',
