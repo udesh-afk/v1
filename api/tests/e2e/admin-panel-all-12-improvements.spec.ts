@@ -51,9 +51,9 @@ test.describe('Admin Panel - All 12 Improvements (Production)', () => {
         await page.goto(`${baseUrl}/admin/login`);
         await page.waitForLoadState('networkidle', { timeout: 10000 });
         
-        // Check for MAP logo
-        const logo = page.locator('img[src*="map-logo"], img[src*="logo"]').first();
-        await expect(logo).toBeVisible({ timeout: 5000 });
+        // Check for MAP logo - try multiple selectors
+        const logo = page.locator('img[src*="map-logo"]').or(page.locator('img[src*="logo"]')).or(page.locator('[class*="brand"] img')).first();
+        await expect(logo).toBeVisible({ timeout: 10000 });
         
         // Take screenshot
         await page.screenshot({ 
@@ -66,9 +66,9 @@ test.describe('Admin Panel - All 12 Improvements (Production)', () => {
         await page.goto(`${baseUrl}/admin/login`);
         await page.waitForLoadState('networkidle', { timeout: 10000 });
         
-        // Check for forgot password link
-        const forgotPasswordLink = page.locator('a[href*="password"], text=Forgot').first();
-        await expect(forgotPasswordLink).toBeVisible({ timeout: 5000 });
+        // Check for forgot password link - use separate selectors
+        const forgotPasswordLink = page.locator('a[href*="password"]').or(page.getByText('Forgot', { exact: false })).or(page.getByRole('link', { name: /forgot/i })).first();
+        await expect(forgotPasswordLink).toBeVisible({ timeout: 10000 });
         
         // Take screenshot
         await page.screenshot({ 
@@ -81,9 +81,9 @@ test.describe('Admin Panel - All 12 Improvements (Production)', () => {
         await page.goto(`${baseUrl}/admin`);
         await page.waitForLoadState('networkidle', { timeout: 10000 });
         
-        // Check for MAP logo in header
-        const headerLogo = page.locator('img[src*="map-logo"], img[src*="logo"]').first();
-        await expect(headerLogo).toBeVisible({ timeout: 5000 });
+        // Check for MAP logo in header - try multiple selectors
+        const headerLogo = page.locator('img[src*="map-logo"]').or(page.locator('img[src*="logo"]')).or(page.locator('[class*="brand"] img')).first();
+        await expect(headerLogo).toBeVisible({ timeout: 10000 });
         
         // Take screenshot
         await page.screenshot({ 

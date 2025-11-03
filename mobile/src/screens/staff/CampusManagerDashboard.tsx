@@ -206,7 +206,7 @@ export const CampusManagerDashboard = ({ navigation }: any) => {
             style={styles.actionCard}
             onPress={() => {
               hapticService.onButtonPress();
-              navigation.navigate('StudentManagement');
+              Alert.alert('Coming Soon', 'Student Management feature will be available soon.');
             }}>
             <View style={[styles.actionIconContainer, { backgroundColor: 'rgba(76, 175, 80, 0.1)' }]}>
               <Ionicons name="people-outline" size={24} color={theme.colors.success} />
@@ -219,20 +219,20 @@ export const CampusManagerDashboard = ({ navigation }: any) => {
             style={styles.actionCard}
             onPress={() => {
               hapticService.onButtonPress();
-              navigation.navigate('ComplaintManagement');
+              navigation.navigate('TicketList');
             }}>
             <View style={[styles.actionIconContainer, { backgroundColor: 'rgba(244, 67, 54, 0.1)' }]}>
               <Ionicons name="chatbubble-ellipses-outline" size={24} color={theme.colors.error} />
             </View>
             <Text style={styles.actionText}>Complaints</Text>
-            <Text style={styles.actionSubtext}>Management</Text>
+            <Text style={styles.actionSubtext}>Tickets</Text>
           </TouchableOpacity>
 
           <TouchableOpacity
             style={styles.actionCard}
             onPress={() => {
               hapticService.onButtonPress();
-              navigation.navigate('Reports');
+              Alert.alert('Coming Soon', 'Reports & Analytics feature will be available soon.');
             }}>
             <View style={[styles.actionIconContainer, { backgroundColor: 'rgba(255, 152, 0, 0.1)' }]}>
               <Ionicons name="analytics-outline" size={24} color={theme.colors.warning} />
@@ -245,7 +245,7 @@ export const CampusManagerDashboard = ({ navigation }: any) => {
             style={styles.actionCard}
             onPress={() => {
               hapticService.onButtonPress();
-              navigation.navigate('NoticeManagement');
+              Alert.alert('Coming Soon', 'Notice Management feature will be available soon.');
             }}>
             <View style={[styles.actionIconContainer, { backgroundColor: 'rgba(156, 39, 176, 0.1)' }]}>
               <Ionicons name="megaphone-outline" size={24} color="#9C27B0" />
@@ -363,7 +363,7 @@ export const CampusManagerDashboard = ({ navigation }: any) => {
               style={styles.viewAllButton}
               onPress={() => {
                 hapticService.onButtonPress();
-                navigation.navigate('GatePassApproval');
+                navigation.navigate('GatePassApprovals');
               }}>
               <Ionicons name="arrow-forward" size={16} color={theme.colors.primary} />
               <Text style={styles.viewAllText}>View All ({pendingApprovals.length})</Text>

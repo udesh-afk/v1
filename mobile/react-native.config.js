@@ -1,11 +1,7 @@
 module.exports = {
   dependencies: {
     // Disable problematic packages that we don't need for testing
-    '@react-native-community/netinfo': {
-      platforms: {
-        android: null,
-      },
-    },
+    // Note: NetInfo is now enabled for offline queue functionality
     'react-native-keychain': {
       platforms: {
         android: null,

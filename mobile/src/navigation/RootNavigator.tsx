@@ -6,8 +6,10 @@ import { StorageService } from '../services/storage.service';
 import { LoginScreen } from '../screens/auth/LoginScreen';
 import { TenantSelectionScreen } from '../screens/auth/TenantSelectionScreen';
 import { StudentTabsNavigator } from './student.tabs';
+import { GatePassScreen } from '../screens/student/GatePassScreen';
 import { ComplaintsScreen } from '../screens/student/ComplaintsScreen';
 import { TicketsScreen } from '../screens/student/TicketsScreen';
+import { TicketDetailScreen } from '../screens/student/TicketDetailScreen';
 import { PaymentStatusScreen } from '../screens/student/PaymentStatusScreen';
 import { SportsBookingScreen } from '../screens/student/SportsBookingScreen';
 import { LaundryRequestScreen } from '../screens/student/LaundryRequestScreen';
@@ -152,6 +154,17 @@ export const RootNavigator = () => {
                 />
                 {/* Modal/Detail screens */}
                 <Stack.Screen
+                  name="GatePass"
+                  component={GatePassScreen}
+                  options={{ 
+                    title: 'Gate Pass',
+                    presentation: 'card',
+                    headerStyle: { backgroundColor: '#FF6B35' },
+                    headerTintColor: '#fff',
+                    headerTitleStyle: { fontWeight: 'bold' },
+                  }}
+                />
+                <Stack.Screen
                   name="Complaints"
                   component={ComplaintsScreen}
                   options={{ 
@@ -166,7 +179,18 @@ export const RootNavigator = () => {
                   name="Tickets"
                   component={TicketsScreen}
                   options={{ 
-                    title: 'Support Tickets',
+                    title: 'Tickets',
+                    presentation: 'card',
+                    headerStyle: { backgroundColor: '#FF6B35' },
+                    headerTintColor: '#fff',
+                    headerTitleStyle: { fontWeight: 'bold' },
+                  }}
+                />
+                <Stack.Screen
+                  name="TicketDetail"
+                  component={TicketDetailScreen}
+                  options={{ 
+                    title: 'Ticket Details',
                     presentation: 'card',
                     headerStyle: { backgroundColor: '#FF6B35' },
                     headerTintColor: '#fff',

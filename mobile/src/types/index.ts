@@ -94,12 +94,16 @@ export interface Ticket {
   id: number;
   student_id: number;
   student_name: string;
+  student_room?: string;
   title: string;
   description: string;
+  request_type?: 'repair_maintenance' | 'housekeeping';
   category: string;
-  priority: 'low' | 'medium' | 'high' | 'urgent';
-  status: 'open' | 'in_progress' | 'resolved' | 'closed';
-  assigned_to?: string;
+  status: 'pending' | 'done' | 'in_progress' | 'resolved' | 'closed';
+  submitted_date_time?: string;
+  time_elapsed?: string;
+  department?: string;
+  photos?: string[];
   created_at: string;
   updated_at: string;
 }
