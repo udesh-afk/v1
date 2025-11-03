@@ -29,6 +29,7 @@ class AdminPanelProvider extends PanelProvider
             ->path('admin')  // Revert to 'admin' path - will handle root via redirect
             ->authGuard('web')
             ->login(\App\Filament\Admin\Pages\Auth\Login::class)
+            ->passwordReset()
             ->homeUrl(fn () => route('filament.admin.pages.dashboard'))  // Set home URL to dashboard
             ->brandName('MAP - HMS')
             ->brandLogo(asset('images/map-logo.svg'))
