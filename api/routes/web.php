@@ -6,8 +6,20 @@ use App\Http\Controllers\TestController;
 use Stancl\Tenancy\Middleware\InitializeTenancyByDomain;
 use Stancl\Tenancy\Middleware\PreventAccessFromCentralDomains;
 
-// Root route for welcome page (non-admin domains)
+// Root route - handle admin domain redirect here
 Route::middleware('web')->get('/', function () {
+    $host = request()->getHost();
+    
+    // Check if admin domain - redirect immediately
+    $isAdminDomain = in_array($host, ['admin.mapservices.in', 'admin.localhost']) || 
+                     (app()->environment('local') && str_contains($host, 'admin'));
+    
+    if ($isAdminDomain) {
+        // Redirect to admin login
+        return redirect('/admin/login', 302);
+    }
+    
+    // For non-admin domains, show welcome page
     return view('welcome');
 });
 
