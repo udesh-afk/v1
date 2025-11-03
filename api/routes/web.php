@@ -15,15 +15,20 @@ Route::get('/', function () {
         (app()->environment('local') && str_contains($host, 'admin'))) {
         
         // If authenticated and is super-admin, redirect to dashboard
-        if (auth()->check() && auth()->user()->hasRole('super-admin')) {
-            return redirect()->route('filament.admin.pages.dashboard');
+        if (auth()->check()) {
+            try {
+                if (auth()->user()->hasRole('super-admin')) {
+                    return redirect()->route('filament.admin.pages.dashboard');
+                }
+            } catch (\Exception $e) {
+                // If route doesn't exist yet, redirect to /login
+                return redirect('/login');
+            }
         }
         
-        // If not authenticated, redirect to login (Filament will handle)
-        // When path is empty, Filament login route is '/login'
-        if (!auth()->check()) {
-            return redirect()->route('filament.admin.auth.login');
-        }
+        // If not authenticated, redirect to login
+        // When path is empty, Filament login route should be at /login
+        return redirect('/login');
     }
     
     // For other domains, show welcome page
