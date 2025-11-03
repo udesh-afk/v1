@@ -37,10 +37,11 @@ class AdminPanelProvider extends PanelProvider
             ->pages([
                 Pages\Dashboard::class,
             ])
-            ->discoverWidgets(in: app_path('Filament/Admin/Widgets'), for: 'App\\Filament\\Admin\\Widgets')
+            ->discoverWidgets(in: app_path('Filament/Widgets/SuperAdmin'), for: 'App\\Filament\\Widgets\\SuperAdmin')
             ->widgets([
                 Widgets\AccountWidget::class,
                 Widgets\FilamentInfoWidget::class,
+                \App\Filament\Widgets\SuperAdmin\SuperAdminStatsWidget::class,
             ])
             ->tenant(null)
             ->middleware([

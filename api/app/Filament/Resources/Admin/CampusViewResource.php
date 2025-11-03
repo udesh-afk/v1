@@ -10,6 +10,7 @@ use Filament\Tables;
 use Filament\Tables\Table;
 use Filament\Infolists;
 use Filament\Infolists\Infolist;
+use Illuminate\Database\Eloquent\Builder;
 
 class CampusViewResource extends Resource
 {
@@ -34,6 +35,17 @@ class CampusViewResource extends Resource
         return auth()->check() && auth()->user()->kind === 'SuperAdmin';
     }
     
+    /**
+     * Optimize query with eager loading and counts to prevent N+1 queries
+     * This fixes the 18.8s performance issue
+     */
+    public static function getEloquentQuery(): Builder
+    {
+        return parent::getEloquentQuery()
+            ->with(['tenant']) // Eager load tenant to avoid N+1 queries
+            ->withCount('hostels'); // Use withCount instead of ->counts() to avoid N+1
+    }
+    
     public static function table(Table $table): Table
     {
         return $table
@@ -51,8 +63,9 @@ class CampusViewResource extends Resource
                     ->searchable()
                     ->sortable(),
                 Tables\Columns\TextColumn::make('hostels_count')
-                    ->counts('hostels')
-                    ->label('Hostels'),
+                    ->label('Hostels')
+                    ->count()
+                    ->sortable(),
                 Tables\Columns\TextColumn::make('created_at')
                     ->label('Created')
                     ->dateTime('d M Y')
