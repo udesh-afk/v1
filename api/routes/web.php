@@ -10,12 +10,24 @@ use Stancl\Tenancy\Middleware\PreventAccessFromCentralDomains;
 Route::middleware('web')->get('/', function () {
     $host = request()->getHost();
     
+    // DEBUG: Log the request
+    \Log::info('Root route hit', [
+        'host' => $host,
+        'env' => app()->environment(),
+    ]);
+    
     // Check if admin domain - redirect immediately
     $isAdminDomain = in_array($host, ['admin.mapservices.in', 'admin.localhost']) || 
                      (app()->environment('local') && str_contains($host, 'admin'));
     
+    \Log::info('Root route decision', [
+        'isAdminDomain' => $isAdminDomain,
+        'willRedirect' => $isAdminDomain,
+    ]);
+    
     if ($isAdminDomain) {
         // Redirect to admin login
+        \Log::info('Redirecting to /admin/login');
         return redirect('/admin/login', 302);
     }
     
