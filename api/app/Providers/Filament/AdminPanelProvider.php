@@ -26,9 +26,10 @@ class AdminPanelProvider extends PanelProvider
     {
         return $panel
             ->id('admin')
-            ->path('')  // Changed from 'admin' - makes panel accessible at root
+            ->path('')  // Empty path makes panel accessible at root
             ->authGuard('web')
             ->login(\App\Filament\Admin\Pages\Auth\Login::class)
+            ->homeUrl(fn () => route('filament.admin.pages.dashboard'))  // Set home URL to dashboard
             ->brandName('MAP - HMS')
             ->brandLogo(asset('images/map-logo.svg'))
             ->brandLogoHeight('3rem')

@@ -6,34 +6,24 @@ use App\Http\Controllers\TestController;
 use Stancl\Tenancy\Middleware\InitializeTenancyByDomain;
 use Stancl\Tenancy\Middleware\PreventAccessFromCentralDomains;
 
+// Root route - only for non-admin domains
+// Admin domain root is handled by Filament panel with empty path
 Route::get('/', function () {
-    // Check if we're on the admin domain
     $host = request()->getHost();
     
-    // Check for admin domain (production, localhost, or local environment)
-    if (in_array($host, ['admin.mapservices.in', 'admin.localhost']) || 
-        (app()->environment('local') && str_contains($host, 'admin'))) {
-        
-        // If authenticated and is super-admin, redirect to dashboard
-        if (auth()->check()) {
-            try {
-                if (auth()->user()->hasRole('super-admin')) {
-                    return redirect()->route('filament.admin.pages.dashboard');
-                }
-            } catch (\Exception $e) {
-                // If route doesn't exist yet, redirect to /login
-                return redirect('/login');
-            }
-        }
-        
-        // If not authenticated, redirect to login
-        // When path is empty, Filament login route should be at /login
-        return redirect('/login');
+    // Check if NOT admin domain
+    $isAdminDomain = in_array($host, ['admin.mapservices.in', 'admin.localhost']) || 
+                     (app()->environment('local') && str_contains($host, 'admin'));
+    
+    if (!$isAdminDomain) {
+        return view('welcome');
     }
     
-    // For other domains, show welcome page
-    return view('welcome');
-});
+    // For admin domain, Filament panel (path = '') should handle this
+    // If we reach here, Filament routes aren't registered yet or there's an issue
+    // Fallback: redirect to login
+    return redirect('/login');
+})->middleware('web');
 
 Route::middleware([
     InitializeTenancyByDomain::class,
