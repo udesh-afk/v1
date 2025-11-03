@@ -6,24 +6,23 @@ use App\Http\Controllers\TestController;
 use Stancl\Tenancy\Middleware\InitializeTenancyByDomain;
 use Stancl\Tenancy\Middleware\PreventAccessFromCentralDomains;
 
-// Root route - redirect admin domain to /admin/login
-Route::middleware('web')->group(function () {
-    Route::get('/', function () {
-        $host = request()->getHost();
-        
-        // Check if admin domain
-        $isAdminDomain = in_array($host, ['admin.mapservices.in', 'admin.localhost']) || 
-                         (app()->environment('local') && str_contains($host, 'admin'));
-        
-        if ($isAdminDomain) {
-            // Redirect to admin login
-            return redirect('/admin/login');
-        }
-        
-        // For non-admin domains, show welcome page
-        return view('welcome');
-    });
-});
+// Root route - MUST be first to ensure it's registered before Filament routes
+// Redirect admin domain to /admin/login
+Route::get('/', function () {
+    $host = request()->getHost();
+    
+    // Check if admin domain
+    $isAdminDomain = in_array($host, ['admin.mapservices.in', 'admin.localhost']) || 
+                     (app()->environment('local') && str_contains($host, 'admin'));
+    
+    if ($isAdminDomain) {
+        // Redirect to admin login
+        return redirect('/admin/login');
+    }
+    
+    // For non-admin domains, show welcome page
+    return view('welcome');
+})->middleware('web');
 
 Route::middleware([
     InitializeTenancyByDomain::class,
