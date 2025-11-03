@@ -33,16 +33,23 @@ class DashboardController extends Controller
 
     private function getSportsManagerDashboard($user): JsonResponse
     {
-        $tenantId = $user->tenant_id;
-
+        // NOTE: tenant_id removed - we're in tenant context, no tenant_id column in tenant DB
+        
         $totalFacilities = SportsFacility::where('is_active', true)->count();
         $activeBookings = FacilityBooking::where('status', 'active')->count();
+
+        // Real checklist backlog query
+        $pendingChecklists = 0;
+        if (class_exists(\App\Domain\Checklists\Models\ChecklistInstance::class)) {
+            $pendingChecklists = \App\Domain\Checklists\Models\ChecklistInstance::where('status', 'pending')->count();
+        }
 
         $metrics = [
             'total_facilities' => $totalFacilities,
             'active_bookings' => $activeBookings,
             'available_facilities' => max(0, $totalFacilities - $activeBookings),
-            'pending_checklists' => 1, // This would need to be implemented based on checklist system
+            'pending_checklists' => $pendingChecklists,
+            'updated_at' => now()->toIso8601String(),
         ];
 
         return response()->json(['data' => $metrics]);
@@ -50,19 +57,39 @@ class DashboardController extends Controller
 
     private function getCampusManagerDashboard($user): JsonResponse
     {
-        $tenantId = $user->tenant_id;
+        // NOTE: tenant_id removed - we're in tenant context, no tenant_id column in tenant DB
+        
+        // Real queries instead of mocked data
+        $totalStudents = \App\Models\Student::count();
+        
+        // Present today - actual query
+        $presentToday = \App\Models\AttendanceLog::whereDate('attendance_date', today())
+            ->where('status', 'present')
+            ->distinct('student_id')
+            ->count('student_id');
+        
+        // Absent today - real calculation
+        $absentToday = $totalStudents - $presentToday;
+        
+        // Active gate passes - real query
+        $activeGatePasses = OutPass::where('status', \App\Enums\OutPassStatus::APPROVED)
+            ->where('valid_until', '>', now())
+            ->count();
+        
+        // Pending complaints/tickets - real query
+        $pendingComplaints = Ticket::whereIn('status', ['open', 'in_progress'])->count();
+        
+        // Pending approvals - real query
+        $pendingApprovals = OutPass::where('status', \App\Enums\OutPassStatus::PENDING)->count();
 
         $metrics = [
-            'total_students' => \App\Models\Student::count(),
-            'present_today' => \App\Models\AttendanceLog::whereDate('created_at', now()->toDateString())
-                ->where('status', 'present')
-                ->distinct('student_id')
-                ->count(),
-            'absent_today' => \App\Models\Student::count() - $this->getPresentTodayCount($tenantId),
-            'active_gate_passes' => OutPass::where('status', 'approved')
-                ->where('valid_until', '>', now())
-                ->count(),
-            'pending_complaints' => Ticket::where('status', 'open')->count(),
+            'total_students' => $totalStudents,
+            'present_today' => $presentToday,
+            'absent_today' => $absentToday,
+            'active_gate_passes' => $activeGatePasses,
+            'pending_complaints' => $pendingComplaints,
+            'pending_approvals' => $pendingApprovals,
+            'updated_at' => now()->toIso8601String(),
         ];
 
         return response()->json(['data' => $metrics]);
@@ -93,17 +120,41 @@ class DashboardController extends Controller
 
     private function getGeneralDashboard($user): JsonResponse
     {
-        return response()->json(['data' => [
-            'total_students' => \App\Models\Student::count(),
-            'active_gate_passes' => OutPass::where('status', 'approved')
-                ->where('valid_until', '>', now())
-                ->count(),
-        ]]);
-    }
-
-    private function getPresentTodayCount($tenantId): int
-    {
-        // This would need to be implemented based on actual attendance system
-        return \App\Models\Student::count() * 0.85; // Mock 85% attendance
+        // NOTE: tenant_id removed - we're in tenant context, no tenant_id column in tenant DB
+        
+        // Real queries
+        $totalStudents = \App\Models\Student::count();
+        $activeGatePasses = OutPass::where('status', \App\Enums\OutPassStatus::APPROVED)
+            ->where('valid_until', '>', now())
+            ->count();
+        
+        $presentToday = \App\Models\AttendanceLog::whereDate('attendance_date', today())
+            ->where('status', 'present')
+            ->distinct('student_id')
+            ->count('student_id');
+        
+        $absentToday = max(0, $totalStudents - $presentToday);
+        
+        $pendingComplaints = Ticket::whereIn('status', ['open', 'in_progress'])->count();
+        $pendingApprovals = OutPass::where('status', \App\Enums\OutPassStatus::PENDING)->count();
+        
+        // Checklist backlog (if applicable)
+        $checklistBacklog = 0;
+        if (class_exists(\App\Domain\Checklists\Models\ChecklistInstance::class)) {
+            $checklistBacklog = \App\Domain\Checklists\Models\ChecklistInstance::where('status', 'pending')->count();
+        }
+        
+        return response()->json([
+            'data' => [
+                'total_students' => $totalStudents,
+                'present_today' => $presentToday,
+                'absent_today' => $absentToday,
+                'active_gate_passes' => $activeGatePasses,
+                'pending_complaints' => $pendingComplaints,
+                'pending_approvals' => $pendingApprovals,
+                'checklist_backlog' => $checklistBacklog,
+                'updated_at' => now()->toIso8601String(),
+            ],
+        ]);
     }
 }

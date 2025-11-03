@@ -18,20 +18,42 @@ class AttendanceSession extends Model
     public const STATUS_CLOSED = 'closed';
 
     protected $fillable = [
-        'tenant_id',
+        // 'tenant_id', // REMOVED - automatic isolation by database
         'campus_id',
         'hostel_id',
         'name',
         'kind',
         'scheduled_at',
+        'session_date', // Support legacy columns for backward compatibility
+        'session_time', // Support legacy columns for backward compatibility
         'status',
         'metadata',
     ];
 
     protected $casts = [
         'scheduled_at' => 'datetime',
+        'session_date' => 'date',
+        'session_time' => 'datetime', // Will be cast as time
         'metadata' => 'array',
     ];
+    
+    /**
+     * Get scheduled_at from session_date + session_time if not set
+     */
+    public function getScheduledAtAttribute($value)
+    {
+        if ($value) {
+            return $value;
+        }
+        
+        // Compute from session_date + session_time for backward compatibility
+        if ($this->session_date && $this->session_time) {
+            return Carbon::parse($this->session_date)
+                ->setTimeFromTimeString($this->session_time->format('H:i:s'));
+        }
+        
+        return null;
+    }
 
     public function hostel(): BelongsTo
     {

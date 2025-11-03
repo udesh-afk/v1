@@ -11,8 +11,8 @@ class ExportJob extends Model
     use HasFactory;
 
     protected $fillable = [
-        // 'tenant_id', // REMOVED - automatic isolation
-'user_id',
+        'tenant_id', // Required - ExportJob is in central database
+        'user_id',
         'type',
         'filters',
         'status',

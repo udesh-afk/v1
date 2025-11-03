@@ -139,13 +139,12 @@ class StudentImportService
             }
 
             if ($uid !== null && Student::query()
-                ->where('tenant_id', $job->tenant_id)
                 ->where('student_uid', $uid)
                 ->exists()) {
                 $job->errors()->create([
                     'row_number' => $rowIndex,
                     'code' => 'existing_student_uid',
-                    'message' => sprintf('Student UID %s already exists for this tenant.', $uid),
+                    'message' => sprintf('Student UID %s already exists.', $uid),
                     'row_snapshot' => $snapshot,
                 ]);
             }

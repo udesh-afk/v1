@@ -95,13 +95,13 @@ class ProcessRoomAllotmentImportJob implements ShouldQueue
                 $effectiveTo = Arr::get($normalized, 'effective_to');
                 $note = Arr::get($normalized, 'note');
 
+                // NOTE: tenant_id removed - we're in tenant context, no tenant_id column in tenant DB
                 $student = Student::query()
-                    ->where('tenant_id', $job->tenant_id)
                     ->where('student_uid', $studentUid)
                     ->first();
 
+                // NOTE: tenant_id removed - we're in tenant context, no tenant_id column in tenant DB
                 $bed = RoomBed::query()
-                    ->where('tenant_id', $job->tenant_id)
                     ->where('code', $bedCode)
                     ->whereHas('room', function ($query) use ($roomNo, $hostelCode): void {
                         $query->where('number', $roomNo)
@@ -117,8 +117,8 @@ class ProcessRoomAllotmentImportJob implements ShouldQueue
                 $fromAt = $effectiveFrom ? Carbon::parse($effectiveFrom) : now();
                 $toAt = $effectiveTo ? Carbon::parse($effectiveTo) : null;
 
+                // NOTE: tenant_id removed - we're in tenant context, no tenant_id column in tenant DB
                 $previousAllocations = RoomAllocation::query()
-                    ->where('tenant_id', $job->tenant_id)
                     ->where('student_id', $student->id)
                     ->where('is_active', true)
                     ->lockForUpdate()
@@ -136,8 +136,8 @@ class ProcessRoomAllotmentImportJob implements ShouldQueue
                     ])->save();
                 }
 
+                // NOTE: tenant_id removed - we're in tenant context, no tenant_id column in tenant DB
                 $existingAllocation = RoomAllocation::query()
-                    ->where('tenant_id', $job->tenant_id)
                     ->where('room_bed_id', $bed->id)
                     ->where('is_active', true)
                     ->lockForUpdate()
@@ -155,8 +155,8 @@ class ProcessRoomAllotmentImportJob implements ShouldQueue
                     ])->save();
                 }
 
+                // NOTE: tenant_id removed - we're in tenant context, no tenant_id column in tenant DB
                 $allocation = RoomAllocation::query()->create([
-                    'tenant_id' => $job->tenant_id,
                     'student_id' => $student->id,
                     'room_bed_id' => $bed->id,
                     'hostel_id' => $bed->hostel_id,

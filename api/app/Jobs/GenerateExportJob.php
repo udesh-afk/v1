@@ -33,28 +33,43 @@ class GenerateExportJob implements ShouldQueue
     public function handle(): void
     {
         try {
-            $this->exportJob->update(['status' => 'running']);
+            // Initialize tenant context (job runs in tenant context)
+            $tenant = \App\Models\Tenant::find($this->exportJob->tenant_id);
+            if (!$tenant) {
+                throw new \Exception("Tenant {$this->exportJob->tenant_id} not found");
+            }
+            
+            \Stancl\Tenancy\Facades\Tenancy::initialize($tenant);
+            
+            try {
+                $this->exportJob->update(['status' => 'Running']);
 
-            // Generate export based on type
-            $data = $this->fetchData();
-            $csv = $this->generateCsv($data);
+                // Generate export based on type (now in tenant context)
+                $data = $this->fetchData();
+                $csv = $this->generateCsv($data);
+                $totalRows = count($data);
 
-            // Upload to S3
-            $filename = "exports/{$this->exportJob->tenant_id}/{$this->exportJob->type}_{$this->exportJob->id}_" . now()->format('Y-m-d_His') . ".csv";
-            Storage::disk('s3')->put($filename, $csv);
+                // Upload to S3
+                $filename = "exports/{$this->exportJob->tenant_id}/{$this->exportJob->type}_{$this->exportJob->id}_" . now()->format('Y-m-d_His') . ".csv";
+                Storage::disk('s3')->put($filename, $csv);
 
-            // Update export job
-            $this->exportJob->update([
-                'status' => 'ready',
-                'file_url' => $filename,
-            ]);
+                // Update export job
+                $this->exportJob->markComplete($filename, $filename, $totalRows);
+                
+                Log::info("Export job {$this->exportJob->id} completed successfully", [
+                    'type' => $this->exportJob->type,
+                    'total_rows' => $totalRows,
+                ]);
 
-            Log::info("Export job {$this->exportJob->id} completed successfully");
-
-            // TODO: Send notification to user (push/email)
+                // TODO: Send notification to user (push/email)
+            } finally {
+                \Stancl\Tenancy\Facades\Tenancy::end();
+            }
         } catch (\Exception $e) {
-            $this->exportJob->update(['status' => 'failed']);
+            $this->exportJob->markFailed($e->getMessage());
             Log::error("Export job {$this->exportJob->id} failed", [
+                'tenant_id' => $this->exportJob->tenant_id,
+                'type' => $this->exportJob->type,
                 'error' => $e->getMessage(),
                 'trace' => $e->getTraceAsString(),
             ]);
@@ -84,8 +99,8 @@ class GenerateExportJob implements ShouldQueue
 
     private function fetchStudents(array $filters): array
     {
+        // NOTE: tenant_id removed - we're in tenant context, no tenant_id column in tenant DB
         $query = Student::query()
-            ->where('tenant_id', $this->exportJob->tenant_id)
             ->with(['user', 'hostel', 'room']);
 
         if (isset($filters['hostel_id'])) {
@@ -108,8 +123,8 @@ class GenerateExportJob implements ShouldQueue
 
     private function fetchOutPasses(array $filters): array
     {
+        // NOTE: tenant_id removed - we're in tenant context, no tenant_id column in tenant DB
         $query = OutPass::query()
-            ->where('tenant_id', $this->exportJob->tenant_id)
             ->with(['student.user', 'hostel']);
 
         if (isset($filters['hostel_id'])) {
@@ -143,8 +158,8 @@ class GenerateExportJob implements ShouldQueue
 
     private function fetchAttendance(array $filters): array
     {
+        // NOTE: tenant_id removed - we're in tenant context, no tenant_id column in tenant DB
         $query = AttendanceSession::query()
-            ->where('tenant_id', $this->exportJob->tenant_id)
             ->with(['hostel', 'attendanceLogs.student.user']);
 
         if (isset($filters['hostel_id'])) {
@@ -177,8 +192,8 @@ class GenerateExportJob implements ShouldQueue
 
     private function fetchPayments(array $filters): array
     {
+        // NOTE: tenant_id removed - we're in tenant context, no tenant_id column in tenant DB
         $query = Payment::query()
-            ->where('tenant_id', $this->exportJob->tenant_id)
             ->with(['student.user']);
 
         if (isset($filters['from_date'])) {
@@ -207,8 +222,8 @@ class GenerateExportJob implements ShouldQueue
 
     private function fetchTickets(array $filters): array
     {
+        // NOTE: tenant_id removed - we're in tenant context, no tenant_id column in tenant DB
         $query = Ticket::query()
-            ->where('tenant_id', $this->exportJob->tenant_id)
             ->with(['student.user', 'hostel']);
 
         if (isset($filters['hostel_id'])) {
@@ -234,8 +249,8 @@ class GenerateExportJob implements ShouldQueue
 
     private function fetchLaundry(array $filters): array
     {
+        // NOTE: tenant_id removed - we're in tenant context, no tenant_id column in tenant DB
         $query = LaundryRequest::query()
-            ->where('tenant_id', $this->exportJob->tenant_id)
             ->with(['student.user', 'hostel']);
 
         if (isset($filters['hostel_id'])) {
@@ -254,8 +269,8 @@ class GenerateExportJob implements ShouldQueue
 
     private function fetchSports(array $filters): array
     {
+        // NOTE: tenant_id removed - we're in tenant context, no tenant_id column in tenant DB
         $query = Booking::query()
-            ->where('tenant_id', $this->exportJob->tenant_id)
             ->with(['student.user']);
 
         return $query->get()->map(fn ($booking) => [
@@ -270,8 +285,8 @@ class GenerateExportJob implements ShouldQueue
 
     private function fetchVisitors(array $filters): array
     {
+        // NOTE: tenant_id removed - we're in tenant context, no tenant_id column in tenant DB
         $query = VisitorLog::query()
-            ->where('tenant_id', $this->exportJob->tenant_id)
             ->with(['hostel', 'guard']);
 
         if (isset($filters['hostel_id'])) {
