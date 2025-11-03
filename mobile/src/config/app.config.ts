@@ -102,7 +102,7 @@ export const APP_CONFIG = {
     LEAVES: '/leaves',
     SICK_LEAVES: '/sick-leaves',
     GUEST_ENTRIES: '/guest-entries',
-    ROOM_CHANGE: '/room-change',
+    ROOM_CHANGES: '/room-changes',
   },
   
   // Storage Keys

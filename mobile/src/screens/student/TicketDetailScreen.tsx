@@ -6,6 +6,7 @@ import {
   TouchableOpacity,
   StyleSheet,
   Image,
+  Dimensions,
 } from 'react-native';
 import Ionicons from 'react-native-vector-icons/Ionicons';
 import { useAuthStore } from '../../store/auth.store';
@@ -14,6 +15,8 @@ import { Ticket } from '../../types';
 import { APP_CONFIG } from '../../config/app.config';
 import { format } from 'date-fns';
 import { theme } from '../../theme/theme';
+
+const { width } = Dimensions.get('window');
 
 export const TicketDetailScreen = ({ navigation, route }: any) => {
   const { user } = useAuthStore();
@@ -33,23 +36,23 @@ export const TicketDetailScreen = ({ navigation, route }: any) => {
       setTicket(response.data);
     } catch (error) {
       console.error('Error fetching ticket:', error);
-      // Mock data for demo
+      // Mock data
       setTicket({
         id: ticketId,
         student_id: user?.id || 1,
-        student_name: user?.name || 'John Doe',
-        student_room: 'A-101',
-        title: 'AC Not Working',
-        description: 'Air conditioner in room not functioning properly. The AC unit is making strange noises and not cooling effectively.',
+        student_name: user?.name || 'Student',
+        student_room: '205',
+        title: 'AC not working',
+        description: 'The AC in my room is not working properly. It makes noise and doesn\'t cool.',
         request_type: 'repair_maintenance',
-        category: 'repair_maintenance',
+        category: 'repair',
         status: 'pending',
-        submitted_date_time: '2025-10-15T10:30:00Z',
-        time_elapsed: '2 days',
+        submitted_date_time: '2025-11-03T10:30:00Z',
+        time_elapsed: '2 hours ago',
         department: 'Maintenance',
         photos: [],
-        created_at: '2025-10-15T10:30:00Z',
-        updated_at: '2025-10-15T10:30:00Z',
+        created_at: '2025-11-03T10:30:00Z',
+        updated_at: '2025-11-03T10:30:00Z',
       });
     } finally {
       setLoading(false);
@@ -63,40 +66,33 @@ export const TicketDetailScreen = ({ navigation, route }: any) => {
       case 'pending':
         return theme.colors.warning;
       case 'in_progress':
-        return '#FF9800';
+        return theme.colors.info;
+      case 'resolved':
+      case 'closed':
+        return theme.colors.textMuted;
       default:
         return theme.colors.textMuted;
     }
   };
 
   const getStatusLabel = (status: string) => {
-    switch (status) {
-      case 'done':
-        return 'DONE';
-      case 'pending':
-        return 'PENDING';
-      case 'in_progress':
-        return 'IN PROGRESS';
-      default:
-        return status.toUpperCase();
-    }
+    const labels: Record<string, string> = {
+      pending: 'Pending',
+      done: 'Done',
+      in_progress: 'In Progress',
+      resolved: 'Resolved',
+      closed: 'Closed',
+    };
+    return labels[status] || status.toUpperCase();
   };
 
-  const calculateTimeElapsed = (createdAt: string) => {
-    const now = new Date();
-    const created = new Date(createdAt);
-    const diffInMs = now.getTime() - created.getTime();
-    const diffInHours = Math.floor(diffInMs / (1000 * 60 * 60));
-    const diffInDays = Math.floor(diffInHours / 24);
-    
-    if (diffInDays > 0) {
-      return `${diffInDays} day${diffInDays > 1 ? 's' : ''}`;
-    } else if (diffInHours > 0) {
-      return `${diffInHours} hour${diffInHours > 1 ? 's' : ''}`;
-    } else {
-      const diffInMinutes = Math.floor(diffInMs / (1000 * 60));
-      return `${diffInMinutes} minute${diffInMinutes > 1 ? 's' : ''}`;
-    }
+  const getRequestTypeLabel = (type?: string) => {
+    if (!type) return 'N/A';
+    const labels: Record<string, string> = {
+      repair_maintenance: 'Repair & Maintenance',
+      housekeeping: 'House Keeping',
+    };
+    return labels[type] || type;
   };
 
   if (loading || !ticket) {
@@ -112,45 +108,18 @@ export const TicketDetailScreen = ({ navigation, route }: any) => {
       {/* Header */}
       <View style={styles.header}>
         <TouchableOpacity
-          style={styles.backButton}
+          style={styles.closeButton}
           onPress={() => navigation.goBack()}>
-          <Ionicons name="arrow-back" size={20} color={theme.colors.white} />
-          <Text style={styles.backButtonText}>Back</Text>
+          <Ionicons name="close" size={24} color={theme.colors.white} />
         </TouchableOpacity>
         <Text style={styles.headerTitle}>Ticket Details</Text>
-        <View style={{ width: 60 }} />
+        <View style={{ width: 24 }} />
       </View>
 
       <ScrollView style={styles.content}>
-        {/* Request Type */}
-        <View style={styles.section}>
-          <Text style={styles.label}>Request Type</Text>
-          <Text style={styles.value}>
-            {ticket.request_type === 'repair_maintenance' 
-              ? 'Repair Maintenance' 
-              : 'House Keeping'}
-          </Text>
-        </View>
-
-        {/* Submitted Date and Time */}
-        <View style={styles.section}>
-          <Text style={styles.label}>Submitted Date and Time</Text>
-          <Text style={styles.value}>
-            {format(new Date(ticket.created_at), 'MMM dd, yyyy HH:mm')}
-          </Text>
-        </View>
-
-        {/* Time Elapsed */}
-        <View style={styles.section}>
-          <Text style={styles.label}>Time Elapsed</Text>
-          <Text style={styles.value}>
-            {ticket.time_elapsed || calculateTimeElapsed(ticket.created_at)}
-          </Text>
-        </View>
-
-        {/* Status */}
-        <View style={styles.section}>
-          <Text style={styles.label}>Status</Text>
+        {/* Title and Status (right side) */}
+        <View style={styles.statusRow}>
+          <Text style={styles.titleText}>{ticket.title}</Text>
           <View
             style={[
               styles.statusBadge,
@@ -162,17 +131,43 @@ export const TicketDetailScreen = ({ navigation, route }: any) => {
           </View>
         </View>
 
-        {/* Request Description */}
+        {/* Student Name and Room */}
         <View style={styles.section}>
-          <Text style={styles.label}>Request Description</Text>
+          <View style={styles.studentInfo}>
+            <Text style={styles.studentName}>{ticket.student_name || user?.name}</Text>
+            {ticket.student_room && (
+              <Text style={styles.roomText}>Room: {ticket.student_room}</Text>
+            )}
+          </View>
+        </View>
+
+        {/* Request Type */}
+        {ticket.request_type && (
+          <View style={styles.section}>
+            <Text style={styles.label}>Request Type</Text>
+            <Text style={styles.value}>{getRequestTypeLabel(ticket.request_type)}</Text>
+          </View>
+        )}
+
+        {/* Department */}
+        {ticket.department && (
+          <View style={styles.section}>
+            <Text style={styles.label}>Department</Text>
+            <Text style={styles.value}>{ticket.department}</Text>
+          </View>
+        )}
+
+        {/* Description */}
+        <View style={styles.section}>
+          <Text style={styles.label}>Description</Text>
           <Text style={styles.descriptionText}>{ticket.description}</Text>
         </View>
 
-        {/* Attachments (Photos) - Optional */}
+        {/* Photos */}
         {ticket.photos && ticket.photos.length > 0 && (
           <View style={styles.section}>
-            <Text style={styles.label}>Attachments</Text>
-            <View style={styles.photosContainer}>
+            <Text style={styles.label}>Attachments ({ticket.photos.length})</Text>
+            <ScrollView horizontal showsHorizontalScrollIndicator={false}>
               {ticket.photos.map((photo, index) => (
                 <Image
                   key={index}
@@ -181,17 +176,28 @@ export const TicketDetailScreen = ({ navigation, route }: any) => {
                   resizeMode="cover"
                 />
               ))}
-            </View>
+            </ScrollView>
           </View>
         )}
 
-        {/* Submitted Date (again, as per requirement) */}
+        {/* Ticket Raised Time */}
         <View style={styles.section}>
-          <Text style={styles.label}>Submitted Date</Text>
-          <Text style={styles.value}>
-            {format(new Date(ticket.created_at), 'MMM dd, yyyy')}
-          </Text>
+          <View style={styles.timeRow}>
+            <Ionicons name="time-outline" size={16} color={theme.colors.textSecondary} />
+            <Text style={styles.timeText}>
+              Raised: {format(new Date(ticket.created_at), 'MMM dd, yyyy HH:mm')}
+              {ticket.time_elapsed && ` (${ticket.time_elapsed} ago)`}
+            </Text>
+          </View>
         </View>
+
+        {/* Unique ID if available */}
+        {ticket.id && (
+          <View style={styles.section}>
+            <Text style={styles.label}>Ticket ID</Text>
+            <Text style={styles.value}>#{ticket.id}</Text>
+          </View>
+        )}
       </ScrollView>
     </View>
   );
@@ -210,15 +216,8 @@ const styles = StyleSheet.create({
     padding: theme.spacing.lg,
     paddingTop: theme.spacing.xl * 2,
   },
-  backButton: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: theme.spacing.xs,
-  },
-  backButtonText: {
-    color: theme.colors.white,
-    fontSize: theme.fontSize.md,
-    fontWeight: theme.fontWeight.medium,
+  closeButton: {
+    padding: theme.spacing.xs,
   },
   headerTitle: {
     color: theme.colors.white,
@@ -234,8 +233,49 @@ const styles = StyleSheet.create({
     flex: 1,
     padding: theme.spacing.lg,
   },
+  statusRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'flex-start',
+    marginBottom: theme.spacing.lg,
+    gap: theme.spacing.md,
+  },
+  titleText: {
+    flex: 1,
+    fontSize: theme.fontSize.xl,
+    fontWeight: theme.fontWeight.bold,
+    color: theme.colors.text,
+  },
+  statusBadge: {
+    paddingHorizontal: theme.spacing.md,
+    paddingVertical: theme.spacing.sm,
+    borderRadius: theme.borderRadius.xl,
+    alignSelf: 'flex-start',
+  },
+  statusText: {
+    color: theme.colors.white,
+    fontSize: theme.fontSize.sm,
+    fontWeight: theme.fontWeight.semibold,
+  },
   section: {
     marginBottom: theme.spacing.lg,
+  },
+  studentInfo: {
+    backgroundColor: theme.colors.surface,
+    padding: theme.spacing.md,
+    borderRadius: theme.borderRadius.md,
+    borderWidth: 1,
+    borderColor: theme.colors.border,
+  },
+  studentName: {
+    fontSize: theme.fontSize.md,
+    fontWeight: theme.fontWeight.semibold,
+    color: theme.colors.text,
+    marginBottom: theme.spacing.xs,
+  },
+  roomText: {
+    fontSize: theme.fontSize.sm,
+    color: theme.colors.textSecondary,
   },
   label: {
     fontSize: theme.fontSize.sm,
@@ -248,33 +288,28 @@ const styles = StyleSheet.create({
     color: theme.colors.text,
     fontWeight: theme.fontWeight.semibold,
   },
-  statusBadge: {
-    alignSelf: 'flex-start',
-    paddingHorizontal: theme.spacing.md,
-    paddingVertical: theme.spacing.sm,
-    borderRadius: theme.borderRadius.xl,
-  },
-  statusText: {
-    color: theme.colors.white,
-    fontSize: theme.fontSize.sm,
-    fontWeight: theme.fontWeight.semibold,
-  },
   descriptionText: {
     fontSize: theme.fontSize.md,
     color: theme.colors.textSecondary,
     lineHeight: 22,
-  },
-  photosContainer: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    gap: theme.spacing.md,
-    marginTop: theme.spacing.sm,
+    backgroundColor: theme.colors.surface,
+    padding: theme.spacing.md,
+    borderRadius: theme.borderRadius.md,
   },
   photo: {
-    width: 100,
-    height: 100,
+    width: width * 0.6,
+    height: 200,
     borderRadius: theme.borderRadius.md,
+    marginRight: theme.spacing.md,
     backgroundColor: theme.colors.surface,
   },
+  timeRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: theme.spacing.xs,
+  },
+  timeText: {
+    fontSize: theme.fontSize.sm,
+    color: theme.colors.textSecondary,
+  },
 });
-

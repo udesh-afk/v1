@@ -7,6 +7,7 @@ use App\Http\Controllers\Api\V1\Student\ProfileController;
 use App\Http\Controllers\Api\V1\Student\LeaveController;
 use App\Http\Controllers\Api\V1\Student\SickLeaveController;
 use App\Http\Controllers\Api\V1\Student\GuestEntryController;
+use App\Http\Controllers\Api\V1\Student\RoomChangeController;
 
 /*
 |--------------------------------------------------------------------------
@@ -61,6 +62,13 @@ Route::middleware(['auth:sanctum'])->group(function () {
         Route::get('/', [GuestEntryController::class, 'index']);
         Route::post('/', [GuestEntryController::class, 'store']);
         Route::get('/{id}', [GuestEntryController::class, 'show']);
+    });
+    
+    // Room Changes
+    Route::prefix('room-changes')->group(function () {
+        Route::get('/', [RoomChangeController::class, 'index']);
+        Route::post('/', [RoomChangeController::class, 'store']);
+        Route::get('/{id}', [RoomChangeController::class, 'show']);
     });
     
 });

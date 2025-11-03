@@ -26,7 +26,6 @@ class AdminPanelProvider extends PanelProvider
     {
         return $panel
             ->id('admin')
-            ->domain(app()->environment('local') ? 'admin.localhost' : 'admin.mapservices.in')  // Specify domain for this panel
             ->path('')  // Empty path makes panel accessible at root
             ->authGuard('web')
             ->login(\App\Filament\Admin\Pages\Auth\Login::class)

@@ -37,8 +37,8 @@ class GuestEntry extends Model
     protected $casts = [
         'guests' => 'array',
         'visit_date' => 'date',
-        'check_in_time' => 'datetime',
-        'check_out_time' => 'datetime',
+        'check_in_time' => 'string', // Stored as time string (HH:mm)
+        'check_out_time' => 'string', // Stored as time string (HH:mm)
         'approved_at' => 'datetime',
         'submitted_at' => 'datetime',
     ];

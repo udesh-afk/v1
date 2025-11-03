@@ -175,3 +175,73 @@ export interface Request {
   resolved_at?: string;
 }
 
+export interface Leave {
+  id: number;
+  unique_id: string;
+  title: string;
+  description: string;
+  reason_for_leave: string;
+  from_date: string;
+  to_date: string;
+  emergency_contact?: string;
+  status: 'pending' | 'approved' | 'rejected';
+  rejection_reason?: string;
+  submitted_date: string;
+  created_at: string;
+}
+
+export interface SickLeave {
+  id: number;
+  unique_id: string;
+  title: string;
+  description: string;
+  illness: string;
+  illness_details: string;
+  need_medical_attention: boolean;
+  contact_parents: boolean;
+  status: 'pending' | 'approved' | 'rejected';
+  rejection_reason?: string;
+  submitted_date: string;
+  created_at: string;
+}
+
+export interface GuestEntryGuest {
+  name: string;
+  phone?: string;
+  relationship: string;
+  id_type: 'aadhar_card' | 'driving_license' | 'passport' | 'voter_id';
+  id_number: string;
+}
+
+export interface GuestEntry {
+  id: number;
+  unique_id: string;
+  title: string;
+  description: string;
+  guests: GuestEntryGuest[];
+  primary_contact_mobile: string;
+  visit_date: string;
+  check_in_time: string;
+  check_out_time: string;
+  purpose_to_visit: string;
+  status: 'pending' | 'approved' | 'rejected';
+  rejection_reason?: string;
+  submitted_date: string;
+  created_at: string;
+}
+
+export interface RoomChange {
+  id: number;
+  unique_id: string;
+  title: string;
+  description: string;
+  preferred_room_number?: string;
+  preferred_floor?: string;
+  sharing_preference?: 'single' | 'double' | 'triple' | 'quad';
+  date_required?: string;
+  status: 'pending' | 'approved' | 'rejected';
+  rejection_reason?: string;
+  submitted_date: string;
+  created_at: string;
+}
+
