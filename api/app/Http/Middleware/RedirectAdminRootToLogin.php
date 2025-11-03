@@ -17,53 +17,33 @@ class RedirectAdminRootToLogin
      */
     public function handle(Request $request, Closure $next): Response
     {
-        // Get host - try multiple methods
-        $host = $request->getHost();
-        if (!$host || $host === '') {
-            $host = $request->header('Host') ?: ($_SERVER['HTTP_HOST'] ?? '');
-        }
-        
-        // Get path - use raw path info
+        // Get host - check all possible sources
+        $host = $request->getHost() ?: $request->header('Host') ?: ($_SERVER['HTTP_HOST'] ?? '');
         $path = $request->getPathInfo();
-        $uri = $request->getRequestUri();
-        $method = strtoupper($request->method());
+        $method = $request->method();
         
-        // Debug logging - always log
-        Log::info('RedirectAdminRootToLogin middleware', [
+        // Log every request for debugging
+        Log::info('RedirectAdminRootToLogin - Request', [
             'host' => $host,
             'path' => $path,
-            'uri' => $uri,
             'method' => $method,
-            'getHost' => $request->getHost(),
-            'headerHost' => $request->header('Host'),
-            'serverHost' => $_SERVER['HTTP_HOST'] ?? null,
-            'env' => app()->environment(),
+            'uri' => $request->getRequestUri(),
         ]);
         
-        // Check if admin domain
-        $isAdminDomain = false;
-        if ($host) {
-            $hostLower = strtolower(trim($host));
-            $isAdminDomain = str_contains($hostLower, 'admin.mapservices.in') || 
-                             str_contains($hostLower, 'admin.localhost') ||
-                             $hostLower === 'admin.mapservices.in' ||
-                             $hostLower === 'admin.localhost';
-        }
+        // SIMPLE CHECK: If host contains admin.mapservices.in AND path is root, redirect
+        $hostLower = strtolower(trim($host));
+        $isAdminDomain = str_contains($hostLower, 'admin.mapservices.in');
+        $isRoot = ($path === '/' || $path === '');
         
-        // Check if root path
-        $isRoot = ($path === '/' || $path === '') && $method === 'GET';
-        
-        // Debug
-        Log::info('RedirectAdminRootToLogin check', [
+        Log::info('RedirectAdminRootToLogin - Decision', [
             'isAdminDomain' => $isAdminDomain,
             'isRoot' => $isRoot,
             'shouldRedirect' => $isAdminDomain && $isRoot,
         ]);
         
-        // Redirect admin domain root to login immediately
-        if ($isAdminDomain && $isRoot) {
-            Log::info('Redirecting admin root to /admin/login');
-            // Use redirect helper
+        // ALWAYS redirect admin domain root - no exceptions
+        if ($isAdminDomain && $isRoot && strtoupper($method) === 'GET') {
+            Log::info('RedirectAdminRootToLogin - REDIRECTING to /admin/login');
             return redirect('/admin/login', 302);
         }
         
