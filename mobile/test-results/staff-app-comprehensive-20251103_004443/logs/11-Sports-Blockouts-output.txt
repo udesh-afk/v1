@@ -1,2 +1,0 @@
-Unknown option: '--debug'
-Possible solutions: --debug-output

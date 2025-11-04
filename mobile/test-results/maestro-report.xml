@@ -1,8 +1,0 @@
-<?xml version='1.0' encoding='UTF-8'?>
-<testsuites>
-  <testsuite name="Test Suite" device="pixel_api_33" tests="1" failures="1" time="1.0">
-    <testcase id="ios-screenshot-test" name="ios-screenshot-test" classname="ios-screenshot-test" time="1.0" status="ERROR">
-      <failure>Unable to launch app org.reactjs.native.example.rn082template: Package org.reactjs.native.example.rn082template is not installed</failure>
-    </testcase>
-  </testsuite>
-</testsuites>
