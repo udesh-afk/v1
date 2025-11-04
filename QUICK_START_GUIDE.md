@@ -1,88 +1,142 @@
-# MAP HMS - Quick Start Guide (403/500 Error Fixes)
+# Quick Start Guide - Single Database Migration
 
-## 🚀 Deploy in 5 Minutes
+## ✅ Implementation Complete
 
-### Step 1: Deploy Fixes (3-5 minutes)
+All code changes are complete and ready for deployment. This guide provides quick steps to get started.
+
+## Prerequisites
+
+- PostgreSQL database access
+- Laravel application deployed
+- Backup of existing databases (if applicable)
+
+## Quick Deployment Steps
+
+### 1. Deploy Code Changes
+
 ```bash
-cd /Users/paragmasteh/Downloads/MAP
-./fix-403-errors-deploy.sh
+# Pull latest code
+git pull origin main
+
+# Verify changes are present
+git log --oneline -5
 ```
 
-### Step 2: Verify (1-2 minutes)
+### 2. Run Migrations
+
 ```bash
-./verify-403-fixes.sh
+# Run migrations on central database
+php artisan migrate
+
+# Verify migrations completed
+php artisan migrate:status
 ```
 
-### Step 3: Test Login
-1. Go to: https://admin.mapservices.in/admin/login
-2. Check `ADMIN_CREDENTIALS.md` for login details
-3. Login should work without 403 errors ✅
+**Expected:** RLS migration should run: `2025_11_04_162353_enable_postgresql_rls_policies`
 
----
+### 3. Consolidate Existing Data (If Applicable)
 
-## 🔧 What Was Fixed
+If you have existing tenant databases:
 
-| Issue | File | Fix |
-|-------|------|-----|
-| Role model used SQLite on AWS | `Role.php` | Changed to use default connection |
-| Permission model used SQLite | `Permission.php` | Changed to use default connection |
-| Admin paths not recognized | `ValidateTenantAccess.php` | Removed leading slashes from paths |
-
----
-
-## 📊 Architecture Summary
-
-### Central Database (PostgreSQL)
-- Users (all)
-- Roles & Permissions
-- Tenants
-- Domains
-
-### Tenant Databases (One per institution)
-- Campuses
-- Hostels
-- Students
-- Tickets
-- Notices
-
-**Key:** Users/Roles are shared (central), operational data is isolated (tenant).
-
----
-
-## ✅ Success Checklist
-
-- [ ] Deployment script completed without errors
-- [ ] Verification script shows all tests passing
-- [ ] Admin panel login works
-- [ ] Dashboard loads without 403 errors
-- [ ] All admin resources accessible
-
----
-
-## 🆘 If Something Fails
-
-**Check logs:**
 ```bash
-ssh -i map-hms-key.pem ec2-user@13.60.92.37
-sudo docker exec map-hms-app tail -100 /var/www/html/storage/logs/laravel.log
+# Dry run first - see what would be migrated
+php artisan tenants:consolidate --dry-run
+
+# Review output, then run actual consolidation
+php artisan tenants:consolidate --force
 ```
 
-**Test database:**
+### 4. Run Tests
+
 ```bash
-sudo docker exec map-hms-app php artisan tinker
->>> config('database.default')  // Should be 'pgsql'
->>> \App\Models\Role::count()   // Should be > 0
+# Run tenant isolation tests
+php artisan test --filter=SingleDatabaseTenantIsolationTest
+
+# Or run all tests
+php artisan test
 ```
 
-**Re-seed data:**
-```bash
-sudo docker exec map-hms-app php artisan db:seed --class=RolesAndPermissionsSeeder
-sudo docker exec map-hms-app php artisan db:seed --class=DemoTenantSeeder
+### 5. Verify Functionality
+
+**Test Tenant Isolation:**
+1. Login as tenant user
+2. Verify only their tenant's data is visible
+3. Try to access another tenant's data (should fail)
+4. Login as Super Admin
+5. Verify all tenants' data is visible
+
+**Test Onboarding:**
+1. Create new tenant via onboarding wizard
+2. Verify data created with correct tenant_id
+3. Verify ready checks work
+4. Verify tenant can login
+
+## Key Changes Summary
+
+### Architecture
+- **Before:** Database-per-tenant (one database per tenant)
+- **After:** Single shared database with tenant_id scoping
+
+### Isolation
+- **Application Level:** TenantScope global scope
+- **Database Level:** PostgreSQL RLS policies
+
+### Models Updated
+- `Campus`, `Hostel`, `Student`, `Room` - Added TenantScoped trait
+- `User` - Already has tenant_id (no trait needed)
+
+### Services Updated
+- `ReadyCheckService` - Queries central DB directly
+- `OnboardingWizardService` - Removed database creation
+- `StaffProvisioner` - Sets tenant_id on all records
+
+## Troubleshooting
+
+### Issue: Queries returning wrong tenant data
+
+**Solution:** Verify TenantScope is applied:
+```php
+// Check query includes tenant_id filter
+$query = Campus::query();
+$sql = $query->toSql();
+// Should include WHERE campuses.tenant_id = ?
 ```
 
----
+### Issue: RLS policies blocking queries
 
-## 📚 Full Documentation
+**Solution:** Check PostgreSQL session variable:
+```sql
+SHOW app.current_tenant_id;
+```
 
-See `CRITICAL_FIXES_APPLIED.md` for complete details.
+### Issue: Performance issues
 
+**Solution:** Verify indexes on tenant_id:
+```sql
+\d+ campuses
+-- Should show index on tenant_id
+```
+
+## Documentation
+
+- **Full Migration Guide:** `SINGLE_DATABASE_MIGRATION_GUIDE.md`
+- **Deployment Checklist:** `DEPLOYMENT_CHECKLIST.md`
+- **Implementation Summary:** `SINGLE_DATABASE_IMPLEMENTATION_SUMMARY.md`
+- **Verification Summary:** `VERIFICATION_SUMMARY.md`
+
+## Support
+
+If you encounter issues:
+1. Check logs: `storage/logs/laravel.log`
+2. Check PostgreSQL logs
+3. Review migration guide
+4. Run diagnostic queries
+
+## Next Steps
+
+After successful deployment:
+1. Monitor for issues (first 24 hours)
+2. Verify tenant isolation
+3. Check query performance
+4. Update monitoring/alerts
+5. Train team on new architecture

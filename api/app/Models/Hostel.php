@@ -7,12 +7,19 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
+/**
+ * Hostel Model (Single Shared Database)
+ * 
+ * Stored in central database with tenant_id scoping.
+ * Tenant isolation is enforced via TenantScope global scope and PostgreSQL RLS.
+ */
 class Hostel extends Model
 {
     use HasFactory;
+    use Traits\TenantScoped;
 
     protected $fillable = [
-        // 'tenant_id', // REMOVED - automatic isolation
+        'tenant_id',
         'campus_id',
         'code',
         'name',
@@ -34,18 +41,9 @@ class Hostel extends Model
 
     /**
      * Get the tenant this hostel belongs to.
-     * 
-     * Note: This relationship works in CENTRAL database context (Super Admin panel).
-     * In tenant database context, tenant is implicit.
      */
     public function tenant()
     {
-        // If we're in tenant context, return the current tenant
-        if (tenancy()->initialized) {
-            return tenancy()->tenant;
-        }
-        
-        // Otherwise, use Eloquent relationship (central database)
         return $this->belongsTo(Tenant::class, 'tenant_id', 'id');
     }
 

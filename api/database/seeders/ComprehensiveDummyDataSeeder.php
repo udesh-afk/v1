@@ -183,21 +183,20 @@ class ComprehensiveDummyDataSeeder extends Seeder
         }
         
         // Run tenant migrations
-        Artisan::call('tenants:migrate', [
-            '--tenants' => [$tenant->id],
-            '--force' => true,
-        ]);
+        // Migrations are now run once on central database - no need for per-tenant migrations
+        // All tenant data is in single shared database with tenant_id
 
-        // Initialize tenancy to work in tenant database
+        // Set tenant context for filesystem/queue/cache isolation (no DB switching needed)
         tenancy()->initialize($tenant);
 
         try {
-            // Seed amenities in tenant database
+            // Seed amenities in central database (all data is in single shared database)
             $this->seedAmenities();
 
-            // Create campuses and hostels
+            // Create campuses and hostels - all data is in central database with tenant_id
             foreach ($data['campuses'] as $campusData) {
                 $campus = Campus::create([
+                    'tenant_id' => $tenant->id, // Explicitly set tenant_id
                     'name' => $campusData['name'],
                     'code' => $campusData['code'],
                     'address' => [
@@ -284,6 +283,7 @@ class ComprehensiveDummyDataSeeder extends Seeder
     private function createHostel(Tenant $tenant, Campus $campus, array $data): Hostel
     {
         return Hostel::create([
+            'tenant_id' => $tenant->id, // Explicitly set tenant_id
             'campus_id' => $campus->id,
             'name' => $data['name'],
             'code' => $data['code'],
@@ -306,6 +306,7 @@ class ComprehensiveDummyDataSeeder extends Seeder
 
             for ($room = 1; $room <= $roomsPerFloor; $room++) {
                 Room::create([
+                    'tenant_id' => $tenant->id, // Explicitly set tenant_id
                     'campus_id' => $campus->id,
                     'hostel_id' => $hostel->id,
                     'floor_code' => (string)$floor,
@@ -337,6 +338,7 @@ class ComprehensiveDummyDataSeeder extends Seeder
             $phone = '91' . str_pad((string)($basePhone + $index), 8, '0', STR_PAD_LEFT);
             
             $user = User::create([
+                'tenant_id' => $tenant->id, // Explicitly set tenant_id
                 'name' => $staff['name'],
                 'phone' => $phone,
                 'email' => strtolower(str_replace(' ', '.', $staff['name'])) . '@' . $tenant->code . '.local',
@@ -373,6 +375,7 @@ class ComprehensiveDummyDataSeeder extends Seeder
                 $phone = '9' . str_pad((string)(300000000 + $uniqueId), 9, '0', STR_PAD_LEFT);
                 
                 $user = User::create([
+                    'tenant_id' => $tenant->id, // Explicitly set tenant_id
                     'name' => "{$tenant->code} Student {$studentCount}",
                     'phone' => $phone,
                     'email' => "student{$uniqueId}@{$tenant->code}.local",
@@ -381,6 +384,7 @@ class ComprehensiveDummyDataSeeder extends Seeder
                 ]);
 
                 Student::create([
+                    'tenant_id' => $tenant->id, // Explicitly set tenant_id
                     'user_id' => $user->id,
                     'hostel_id' => $hostel->id,
                     'map_student_id' => 'STD-' . $tenant->code . '-' . str_pad((string)$studentCount, 4, '0', STR_PAD_LEFT),

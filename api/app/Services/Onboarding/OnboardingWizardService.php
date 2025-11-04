@@ -49,26 +49,12 @@ class OnboardingWizardService
         $rawPayload = $wizard->payload ?? [];
         $payload = $rawPayload['wizard'] ?? $rawPayload;
 
-        // Step 1: Create tenant (PostgreSQL: CREATE DATABASE cannot run inside transaction)
+        // Step 1: Create tenant (no database creation needed - using single shared database)
         $tenant = $this->createTenant($payload['tenant'] ?? []);
         
-        // Step 2: Create tenant database (must be outside transaction for PostgreSQL)
-        try {
-            $tenant->database()->manager()->createDatabase($tenant);
-            
-            // Run tenant migrations
-            \Artisan::call('tenants:migrate', [
-                '--tenants' => [$tenant->id],
-                '--force' => true,
-            ]);
-        } catch (\Exception $e) {
-            // Database might already exist from previous failed attempt
-            if (!str_contains($e->getMessage(), 'already exists')) {
-                throw $e;
-            }
-        }
-
-        // Step 3: Initialize tenancy and provision inside tenant database
+        // Step 2: Provision tenant data in central database
+        // All data is in single shared database - no need to switch databases
+        // Set tenant context for filesystem/queue/cache isolation
         try {
             tenancy()->initialize($tenant);
             
@@ -82,7 +68,10 @@ class OnboardingWizardService
             }
 
             // Create default Rector and Campus Manager if not provided
-            $this->createDefaultStaff($tenant, $campus, $hostel);
+            // Use phone numbers from wizard payload if available
+            $rectorPhone = data_get($payload, 'tenant.rector_phone');
+            $campusManagerPhone = data_get($payload, 'tenant.campus_manager_phone');
+            $this->createDefaultStaff($tenant, $campus, $hostel, $rectorPhone, $campusManagerPhone);
 
             // Create rooms based on hostel configuration
             $floors = data_get($payload, 'hostel_config.floors', []);
@@ -93,7 +82,7 @@ class OnboardingWizardService
 
                 for ($i = 1; $i <= $count; $i++) {
                     \App\Models\Room::query()->create([
-                        // tenant_id removed - we're inside tenant context, no tenant_id column in tenant DB
+                        'tenant_id' => $tenant->id, // Required for cross-tenant queries and ready checks
                         'campus_id' => $campus->id,
                         'hostel_id' => $hostel->id,
                         'block_code' => null,
@@ -110,11 +99,10 @@ class OnboardingWizardService
                 }
             }
 
-            // Assign amenities (must be done in tenant context)
+            // Assign amenities
             $amenities = data_get($payload, 'hostel_config.amenities', []);
             if (!empty($amenities)) {
                 // amenities are passed as keys (wifi, gym, etc), not IDs
-                // We're already inside tenant context, so we can query Amenity directly
                 $ids = \App\Models\Amenity::query()->whereIn('key', $amenities)->pluck('id')->all();
                 \DB::table('hostel_amenities')->where('hostel_id', $hostel->id)->delete();
                 foreach ($ids as $aid) {
@@ -141,7 +129,7 @@ class OnboardingWizardService
                 }
             }
             
-            // Capture data for summary before ending tenancy
+            // Capture data for summary
             $campusId = $campus->id;
             $campusName = $campus->name;
             $campusCode = $campus->code;
@@ -240,8 +228,9 @@ class OnboardingWizardService
         $name = $data['name'] ?? 'Main Campus';
         $code = $this->generateCodeFromName($name, 6);
         
-        // Note: tenant_id removed - we're inside tenant context, no tenant_id column in tenant DB
+        // tenant_id is required for cross-tenant queries and ready checks
         return Campus::query()->create([
+            'tenant_id' => $tenant->id,
             'name' => $name,
             'code' => $code,
             'address' => $data['address'] ?? null,
@@ -275,8 +264,9 @@ class OnboardingWizardService
             ];
         }
         
-        // Note: tenant_id removed - we're inside tenant context, no tenant_id column in tenant DB
+        // tenant_id is required for cross-tenant queries and ready checks
         return Hostel::query()->create([
+            'tenant_id' => $tenant->id,
             'campus_id' => $campus->id,
             'name' => $name,
             'code' => $code,
@@ -290,16 +280,18 @@ class OnboardingWizardService
         ]);
     }
 
-    private function createDefaultStaff(Tenant $tenant, Campus $campus, Hostel $hostel): void
+    private function createDefaultStaff(Tenant $tenant, Campus $campus, Hostel $hostel, ?string $rectorPhone = null, ?string $campusManagerPhone = null): void
     {
-        // Create default Rector if none exists (already in tenant context, no tenant_id needed)
+        // Create default Rector if none exists
+        // Use phone number from wizard payload if provided
         if (! User::whereHas('roles', fn ($q) => $q->where('name', 'Rector'))->exists()) {
-            $this->createUser($tenant, 'Rector', null);
+            $this->createUser($tenant, 'Rector', $rectorPhone);
         }
 
         // Create default Campus Manager if none exists
+        // Use phone number from wizard payload if provided
         if (! User::whereHas('roles', fn ($q) => $q->where('name', 'Campus Manager'))->exists()) {
-            $this->createUser($tenant, 'Campus Manager', null);
+            $this->createUser($tenant, 'Campus Manager', $campusManagerPhone);
         }
 
         // Create default College Management if none exists
@@ -319,9 +311,13 @@ class OnboardingWizardService
 
         Role::findOrCreate($roleName);
 
-        // Already in tenant context, no tenant_id column in tenant database
+        // tenant_id is required for cross-tenant queries, policies, and ready checks
+        // Use provided phone or generate a unique one if not provided
+        $phone = $phone ?? '+91' . str_pad((string) random_int(1000000000, 9999999999), 10, '0');
+        
         $user = User::query()->create([
-            'phone' => $phone ?? Str::random(10),
+            'tenant_id' => $tenant->id,
+            'phone' => $phone,
             'name' => $roleName.' '.Str::random(4),
             'kind' => Str::of($roleName)->replace(' ', '')->toString(),
             'email' => strtolower($roleName).'@'.$tenant->code.'.local',

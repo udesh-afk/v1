@@ -12,6 +12,8 @@ class ReadyCheckService
     public function flags(OnboardingWizard $wizard): array
     {
         $staffPlanned = (bool) count(data_get($wizard->payload, 'wizard.staff', []));
+        
+        // Query central database directly - all data is in single shared database
         $staffProvisioned = $wizard->tenant_id ? User::query()
             ->where('tenant_id', $wizard->tenant_id)
             ->where('kind', 'staff')
@@ -43,6 +45,7 @@ class ReadyCheckService
             return false;
         }
 
+        // Query central database directly - filter by tenant_id
         return User::query()
             ->where('tenant_id', $wizard->tenant_id)
             ->whereHas('roles', function ($query) {
@@ -57,6 +60,7 @@ class ReadyCheckService
             return false;
         }
 
+        // Query central database directly - filter by tenant_id
         return User::query()
             ->where('tenant_id', $wizard->tenant_id)
             ->whereHas('roles', function ($query) {
@@ -71,6 +75,7 @@ class ReadyCheckService
             return false;
         }
 
+        // Query central database directly - filter by tenant_id
         return DB::table('hostels')
             ->where('tenant_id', $wizard->tenant_id)
             ->exists();
@@ -92,6 +97,7 @@ class ReadyCheckService
             return false;
         }
 
+        // Query central database directly - filter by tenant_id
         return DB::table('rooms')
             ->where('tenant_id', $wizard->tenant_id)
             ->count() >= $totalRooms;
@@ -108,6 +114,7 @@ class ReadyCheckService
             return true; // No amenities selected is still valid
         }
 
+        // Query central database directly - filter by tenant_id
         $hostel = DB::table('hostels')
             ->where('tenant_id', $wizard->tenant_id)
             ->first();
@@ -134,6 +141,7 @@ class ReadyCheckService
             return true; // No modules selected is still valid
         }
 
+        // Query central database directly - filter by tenant_id
         $hostel = DB::table('hostels')
             ->where('tenant_id', $wizard->tenant_id)
             ->first();
