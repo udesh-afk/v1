@@ -6,6 +6,7 @@ import {
   TouchableOpacity,
   StyleSheet,
   RefreshControl,
+  Image,
 } from 'react-native';
 import Ionicons from 'react-native-vector-icons/Ionicons';
 import { useAuthStore } from '../../store/auth.store';
@@ -13,6 +14,7 @@ import { apiService } from '../../services/api.service';
 import { DashboardStats, GatePass, Notice } from '../../types';
 import { APP_CONFIG } from '../../config/app.config';
 import { theme } from '../../theme/theme';
+import { getGreeting } from '../../utils/greeting.util';
 
 export const StudentDashboardScreen = ({ navigation }: any) => {
   const { user } = useAuthStore();
@@ -20,18 +22,25 @@ export const StudentDashboardScreen = ({ navigation }: any) => {
   const [recentGatePass, setRecentGatePass] = useState<GatePass | null>(null);
   const [notices, setNotices] = useState<Notice[]>([]);
   const [refreshing, setRefreshing] = useState(false);
+  const [tenantLogoUrl, setTenantLogoUrl] = useState<string | null>(null);
 
   const fetchDashboardData = async () => {
     try {
-      const [dashboardData, gatePasses, noticesData] = await Promise.all([
-        apiService.get<{ data: DashboardStats }>(APP_CONFIG.ENDPOINTS.DASHBOARD),
-        apiService.get<{ data: GatePass[] }>(`${APP_CONFIG.ENDPOINTS.GATE_PASSES}?limit=1`),
-        apiService.get<{ data: Notice[] }>(`${APP_CONFIG.ENDPOINTS.NOTICES}?limit=3`),
+      const [dashboardData, gatePasses, noticesData, profileData] = await Promise.all([
+        apiService.get<{ data: DashboardStats }>(APP_CONFIG.ENDPOINTS.DASHBOARD).catch(() => ({ data: null })),
+        apiService.get<{ data: GatePass[] }>(`${APP_CONFIG.ENDPOINTS.GATE_PASSES}?limit=1`).catch(() => ({ data: [] })),
+        apiService.get<{ data: Notice[] }>(`${APP_CONFIG.ENDPOINTS.NOTICES}?limit=3`).catch(() => ({ data: [] })),
+        apiService.get<{ data: any }>(APP_CONFIG.ENDPOINTS.PROFILE).catch(() => ({ data: null })),
       ]);
 
       setStats(dashboardData.data);
       setRecentGatePass(gatePasses.data[0] || null);
       setNotices(noticesData.data);
+      
+      // Extract tenant logo URL from profile
+      if (profileData.data?.tenant_logo_url) {
+        setTenantLogoUrl(profileData.data.tenant_logo_url);
+      }
     } catch (error) {
       console.error('Dashboard fetch error:', error);
     } finally {
@@ -70,9 +79,27 @@ export const StudentDashboardScreen = ({ navigation }: any) => {
       }>
       {/* Header */}
       <View style={styles.header}>
-        <View>
-          <Text style={styles.greeting}>Welcome back,</Text>
-          <Text style={styles.userName}>{user?.name || 'Student'}</Text>
+        {/* Logo Row - MAP Logo + Tenant Logo */}
+        <View style={styles.logoRow}>
+          <Image
+            source={require('../../assets/map-logo.png')}
+            style={styles.logoImage}
+            resizeMode="contain"
+          />
+          {tenantLogoUrl && (
+            <Image
+              source={{ uri: tenantLogoUrl }}
+              style={styles.logoImage}
+              resizeMode="contain"
+            />
+          )}
+        </View>
+        
+        {/* Greeting */}
+        <View style={styles.greetingContainer}>
+          <Text style={styles.greeting}>
+            {getGreeting()}, {user?.name || 'Student'}
+          </Text>
         </View>
       </View>
 
@@ -80,42 +107,59 @@ export const StudentDashboardScreen = ({ navigation }: any) => {
       <View style={styles.section}>
         <Text style={styles.sectionTitle}>Additional Services</Text>
         <View style={styles.servicesGrid}>
+          {/* 1. Gate Pass */}
           <TouchableOpacity
             style={styles.serviceCard}
-            onPress={() => navigation.navigate('Complaints')}>
+            onPress={() => navigation.navigate('GatePass')}>
             <Ionicons
-              name="document-text-outline"
+              name="log-out-outline"
               size={28}
               color={theme.colors.primary}
               style={styles.serviceIcon}
             />
-            <Text style={styles.serviceLabel}>Complaints</Text>
+            <Text style={styles.serviceLabel}>Gate Pass</Text>
           </TouchableOpacity>
 
+          {/* 2. House Keeping */}
           <TouchableOpacity
             style={styles.serviceCard}
-            onPress={() => navigation.navigate('Tickets')}>
+            onPress={() => navigation.navigate('Tickets', { category: 'housekeeping' })}>
             <Ionicons
-              name="ticket-outline"
+              name="home-outline"
               size={28}
               color={theme.colors.primary}
               style={styles.serviceIcon}
             />
-            <Text style={styles.serviceLabel}>Tickets</Text>
+            <Text style={styles.serviceLabel}>House Keeping</Text>
           </TouchableOpacity>
 
+          {/* 3. Repair and Maintenance */}
           <TouchableOpacity
             style={styles.serviceCard}
-            onPress={() => navigation.navigate('PaymentStatus')}>
+            onPress={() => navigation.navigate('Tickets', { category: 'repair_maintenance' })}>
             <Ionicons
-              name="wallet-outline"
+              name="construct-outline"
               size={28}
               color={theme.colors.primary}
               style={styles.serviceIcon}
             />
-            <Text style={styles.serviceLabel}>Payment</Text>
+            <Text style={styles.serviceLabel}>Repair and Maintenance</Text>
           </TouchableOpacity>
 
+          {/* 4. Laundry */}
+          <TouchableOpacity
+            style={styles.serviceCard}
+            onPress={() => navigation.navigate('LaundryRequest')}>
+            <Ionicons
+              name="shirt-outline"
+              size={28}
+              color={theme.colors.primary}
+              style={styles.serviceIcon}
+            />
+            <Text style={styles.serviceLabel}>Laundry</Text>
+          </TouchableOpacity>
+
+          {/* 5. Sports */}
           <TouchableOpacity
             style={styles.serviceCard}
             onPress={() => navigation.navigate('SportsBooking')}>
@@ -128,16 +172,82 @@ export const StudentDashboardScreen = ({ navigation }: any) => {
             <Text style={styles.serviceLabel}>Sports</Text>
           </TouchableOpacity>
 
+          {/* 6. Sick Leave Token */}
           <TouchableOpacity
             style={styles.serviceCard}
-            onPress={() => navigation.navigate('LaundryRequest')}>
+            onPress={() => navigation.navigate('SickLeavePreview')}>
             <Ionicons
-              name="shirt-outline"
+              name="medical-outline"
               size={28}
               color={theme.colors.primary}
               style={styles.serviceIcon}
             />
-            <Text style={styles.serviceLabel}>Laundry</Text>
+            <Text style={styles.serviceLabel}>Sick Leave Token</Text>
+          </TouchableOpacity>
+
+          {/* 7. Leaves */}
+          <TouchableOpacity
+            style={styles.serviceCard}
+            onPress={() => navigation.navigate('LeavePreview')}>
+            <Ionicons
+              name="calendar-outline"
+              size={28}
+              color={theme.colors.primary}
+              style={styles.serviceIcon}
+            />
+            <Text style={styles.serviceLabel}>Leaves</Text>
+          </TouchableOpacity>
+
+          {/* 8. Guest Entry */}
+          <TouchableOpacity
+            style={styles.serviceCard}
+            onPress={() => navigation.navigate('GuestEntryPreview')}>
+            <Ionicons
+              name="people-outline"
+              size={28}
+              color={theme.colors.primary}
+              style={styles.serviceIcon}
+            />
+            <Text style={styles.serviceLabel}>Guest Entry</Text>
+          </TouchableOpacity>
+
+          {/* 9. Room Change */}
+          <TouchableOpacity
+            style={styles.serviceCard}
+            onPress={() => navigation.navigate('RoomChangePreview')}>
+            <Ionicons
+              name="swap-horizontal-outline"
+              size={28}
+              color={theme.colors.primary}
+              style={styles.serviceIcon}
+            />
+            <Text style={styles.serviceLabel}>Room Change</Text>
+          </TouchableOpacity>
+
+          {/* 10. Payment */}
+          <TouchableOpacity
+            style={styles.serviceCard}
+            onPress={() => navigation.navigate('PaymentStatus')}>
+            <Ionicons
+              name="wallet-outline"
+              size={28}
+              color={theme.colors.primary}
+              style={styles.serviceIcon}
+            />
+            <Text style={styles.serviceLabel}>Payment</Text>
+          </TouchableOpacity>
+
+          {/* 11. Feedback */}
+          <TouchableOpacity
+            style={styles.serviceCard}
+            onPress={() => navigation.navigate('Feedback')}>
+            <Ionicons
+              name="chatbubble-outline"
+              size={28}
+              color={theme.colors.primary}
+              style={styles.serviceIcon}
+            />
+            <Text style={styles.serviceLabel}>Feedback</Text>
           </TouchableOpacity>
         </View>
       </View>
@@ -202,15 +312,24 @@ const styles = StyleSheet.create({
     borderBottomWidth: 1,
     borderBottomColor: theme.colors.border,
   },
-  greeting: {
-    color: theme.colors.textSecondary,
-    fontSize: theme.fontSize.md,
-    marginBottom: theme.spacing.xs,
+  logoRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'flex-start',
+    gap: theme.spacing.md,
+    marginBottom: theme.spacing.md,
   },
-  userName: {
+  logoImage: {
+    width: 60,
+    height: 60,
+  },
+  greetingContainer: {
+    marginTop: theme.spacing.xs,
+  },
+  greeting: {
     color: theme.colors.text,
-    fontSize: theme.fontSize.xxl,
-    fontWeight: theme.fontWeight.bold,
+    fontSize: theme.fontSize.lg,
+    fontWeight: theme.fontWeight.semibold,
   },
   section: {
     padding: theme.spacing.lg,

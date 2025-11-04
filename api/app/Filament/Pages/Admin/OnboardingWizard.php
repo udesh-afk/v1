@@ -14,6 +14,7 @@ use Filament\Forms\Components\KeyValue;
 use Filament\Forms\Components\Placeholder;
 use Filament\Forms\Components\Repeater;
 use Filament\Forms\Components\Section;
+use Filament\Forms\Components\CheckboxList;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Textarea;
@@ -39,7 +40,7 @@ class OnboardingWizard extends Page
 
     protected static ?string $navigationGroup = 'Onboarding';
 
-    protected static ?int $navigationSort = 1;
+    protected static ?int $navigationSort = 2;
 
     protected static ?string $navigationLabel = 'Onboarding Wizard';
 
@@ -286,7 +287,10 @@ class OnboardingWizard extends Page
                                         ->maxSize(2048)
                                         ->acceptedFileTypes(['image/png', 'image/jpeg', 'image/jpg'])
                                         ->disabled($this->isCompleted())
-                                        ->helperText('Recommended: Square image, 400x400px minimum, PNG or JPEG, max 2MB'),
+                                        ->helperText('Optional: If not uploaded, default MAP logo will be used for all tenant-based panels.')
+                                        ->imagePreviewHeight('150px')
+                                        ->visibility('public')
+                                        ->deletable(true),
                                 ]),
                             Section::make('Rector Information')
                                 ->schema([
@@ -377,16 +381,48 @@ class OnboardingWizard extends Page
                                         ->suffixIconColor(fn ($state) => filled($state) ? 'success' : 'gray')
                                         ->disabled($this->isCompleted()),
                                     Grid::make(3)->schema([
-                                        TextInput::make('wizard.hostel.address.city')
-                                            ->label('City')
+                                        Select::make('wizard.hostel.address.state')
+                                            ->label('State')
+                                            ->options([
+                                                'Andhra Pradesh' => 'Andhra Pradesh',
+                                                'Arunachal Pradesh' => 'Arunachal Pradesh',
+                                                'Assam' => 'Assam',
+                                                'Bihar' => 'Bihar',
+                                                'Chhattisgarh' => 'Chhattisgarh',
+                                                'Goa' => 'Goa',
+                                                'Gujarat' => 'Gujarat',
+                                                'Haryana' => 'Haryana',
+                                                'Himachal Pradesh' => 'Himachal Pradesh',
+                                                'Jharkhand' => 'Jharkhand',
+                                                'Karnataka' => 'Karnataka',
+                                                'Kerala' => 'Kerala',
+                                                'Madhya Pradesh' => 'Madhya Pradesh',
+                                                'Maharashtra' => 'Maharashtra',
+                                                'Manipur' => 'Manipur',
+                                                'Meghalaya' => 'Meghalaya',
+                                                'Mizoram' => 'Mizoram',
+                                                'Nagaland' => 'Nagaland',
+                                                'Odisha' => 'Odisha',
+                                                'Punjab' => 'Punjab',
+                                                'Rajasthan' => 'Rajasthan',
+                                                'Sikkim' => 'Sikkim',
+                                                'Tamil Nadu' => 'Tamil Nadu',
+                                                'Telangana' => 'Telangana',
+                                                'Tripura' => 'Tripura',
+                                                'Uttar Pradesh' => 'Uttar Pradesh',
+                                                'Uttarakhand' => 'Uttarakhand',
+                                                'West Bengal' => 'West Bengal',
+                                                'Delhi' => 'Delhi',
+                                                'Puducherry' => 'Puducherry',
+                                            ])
                                             ->required()
-                                            ->maxLength(100)
+                                            ->searchable()
                                             ->live(onBlur: true)
                                             ->suffixIcon(fn ($state) => filled($state) ? 'heroicon-o-check-circle' : 'heroicon-o-x-circle')
                                             ->suffixIconColor(fn ($state) => filled($state) ? 'success' : 'gray')
                                             ->disabled($this->isCompleted()),
-                                        TextInput::make('wizard.hostel.address.state')
-                                            ->label('State')
+                                        TextInput::make('wizard.hostel.address.city')
+                                            ->label('City')
                                             ->required()
                                             ->maxLength(100)
                                             ->live(onBlur: true)
@@ -462,7 +498,7 @@ class OnboardingWizard extends Page
                                 ]),
                             Section::make('Amenities Selection')
                                 ->schema([
-                                    Select::make('wizard.hostel_config.amenities')
+                                    CheckboxList::make('wizard.hostel_config.amenities')
                                         ->label('Select Amenities')
                                         ->options([
                                             'wifi' => 'WiFi',
@@ -474,13 +510,15 @@ class OnboardingWizard extends Page
                                             'common_room' => 'Common Room',
                                             'security' => '24/7 Security',
                                         ])
-                                        ->multiple()
-                            ->disabled($this->isCompleted()),
-                    ]),
+                                        ->columns(2)
+                                        ->gridDirection('row')
+                                        ->helperText('Select all amenities available in this hostel')
+                                        ->disabled($this->isCompleted()),
+                                ]),
                             Section::make('Modules/Packages Selection')
                                 ->schema([
-                                    Select::make('wizard.hostel_config.modules')
-                                        ->label('Select Modules')
+                                    CheckboxList::make('wizard.hostel_config.modules')
+                                        ->label('Select Modules/Packages')
                                         ->options([
                                             'attendance_module' => 'Attendance Module',
                                             'gate_module' => 'Gate Management',
@@ -489,7 +527,8 @@ class OnboardingWizard extends Page
                                             'payments_module' => 'Payments Module',
                                             'notices_module' => 'Notices Module',
                                         ])
-                                        ->multiple()
+                                        ->columns(2)
+                                        ->helperText('Select all modules to enable for this hostel')
                                         ->disabled($this->isCompleted()),
                                 ]),
                         ]),
@@ -541,9 +580,47 @@ class OnboardingWizard extends Page
                                             $modules = $this->wizard['hostel_config']['modules'] ?? [];
                                             $staff = $this->wizard['staff'] ?? [];
                                             
+                                            // Get actual amenity names
+                                            $amenityNames = [];
+                                            if (!empty($amenities)) {
+                                                $amenityMap = [
+                                                    'wifi' => 'WiFi',
+                                                    'gym' => 'Gym',
+                                                    'laundry' => 'Laundry',
+                                                    'ac' => 'Air Conditioning',
+                                                    'mess' => 'Mess/Canteen',
+                                                    'study_room' => 'Study Room',
+                                                    'common_room' => 'Common Room',
+                                                    'security' => '24/7 Security',
+                                                ];
+                                                $amenityNames = array_map(fn($key) => $amenityMap[$key] ?? $key, $amenities);
+                                            }
+                                            
+                                            // Get actual module names
+                                            $moduleNames = [];
+                                            if (!empty($modules)) {
+                                                $moduleMap = [
+                                                    'attendance_module' => 'Attendance Module',
+                                                    'gate_module' => 'Gate Management',
+                                                    'laundry_module' => 'Laundry Management',
+                                                    'sports_module' => 'Sports Management',
+                                                    'payments_module' => 'Payments Module',
+                                                    'notices_module' => 'Notices Module',
+                                                ];
+                                                $moduleNames = array_map(fn($key) => $moduleMap[$key] ?? $key, $modules);
+                                            }
+                                            
                                             $floorsList = collect($floors)->map(function ($floor) {
                                                 return "Floor {$floor['number']}: {$floor['rooms']} {$floor['room_type']} rooms";
                                             })->implode('<br>');
+                                            
+                                            $amenitiesList = !empty($amenityNames) 
+                                                ? implode(', ', $amenityNames) 
+                                                : '<span class="text-gray-400">None selected</span>';
+                                            
+                                            $modulesList = !empty($moduleNames) 
+                                                ? implode(', ', $moduleNames) 
+                                                : '<span class="text-gray-400">None selected</span>';
                                             
                                             return new HtmlString("
                                                 <div class='space-y-4 text-sm bg-gray-50 p-4 rounded-lg border border-gray-200'>
@@ -552,8 +629,8 @@ class OnboardingWizard extends Page
                                                         <div class='space-y-1 text-gray-600'>
                                                             <p>• <strong>Floors:</strong> " . count($floors) . "</p>
                                                             <p>• <strong>Total Rooms:</strong> {$totalRooms}</p>
-                                                            <p>• <strong>Amenities Selected:</strong> " . count($amenities) . "</p>
-                                                            <p>• <strong>Modules Enabled:</strong> " . count($modules) . "</p>
+                                                            <p>• <strong>Amenities Selected:</strong> " . count($amenities) . " - {$amenitiesList}</p>
+                                                            <p>• <strong>Modules Enabled:</strong> " . count($modules) . " - {$modulesList}</p>
                                                             <p>• <strong>Staff Members:</strong> " . count($staff) . "</p>
                                                         </div>
                                                     </div>
@@ -561,7 +638,7 @@ class OnboardingWizard extends Page
                                                     <div class='border-t border-gray-300 pt-3'>
                                                         <p class='font-semibold text-gray-700 mb-2'>🏢 Floor Configuration</p>
                                                         <div class='text-gray-600 text-xs space-y-1'>
-                                                            {$floorsList}
+                                                            " . ($floorsList ?: '<span class="text-gray-400">No floors configured</span>') . "
                                                         </div>
                                                     </div>
                                                 </div>
@@ -570,7 +647,8 @@ class OnboardingWizard extends Page
                                 ]),
                         ]),
                 ])
-                ->skippable(true),  // Allow users to skip steps and save partial data
+                ->skippable(true)  // Allow users to skip steps and save partial data
+                ->live(),  // Make form reactive for live summary updates
             ])
             ->statePath('wizard');
     }

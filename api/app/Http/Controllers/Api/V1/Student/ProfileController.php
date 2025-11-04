@@ -29,6 +29,32 @@ class ProfileController extends Controller
         }
 
         try {
+            $tenant = tenancy()->tenant;
+            $logoUrl = null;
+            
+            // Get tenant logo from settings
+            if ($tenant && $tenant->settings) {
+                $logoPath = data_get($tenant->settings, 'branding.logo_path');
+                if ($logoPath) {
+                    // If stored in S3, generate presigned URL, otherwise use public URL
+                    if (config('filesystems.default') === 's3') {
+                        try {
+                            $logoUrl = \Illuminate\Support\Facades\Storage::disk('s3')->temporaryUrl(
+                                $logoPath,
+                                now()->addHours(24)
+                            );
+                        } catch (\Exception $e) {
+                            \Illuminate\Support\Facades\Log::warning('Failed to generate tenant logo URL', [
+                                'error' => $e->getMessage(),
+                                'logo_path' => $logoPath,
+                            ]);
+                        }
+                    } else {
+                        $logoUrl = \Illuminate\Support\Facades\Storage::url($logoPath);
+                    }
+                }
+            }
+
             $response = [
                 'id' => (string) $user->id,
                 'name' => $user->name,
@@ -36,6 +62,7 @@ class ProfileController extends Controller
                 'phone' => $user->phone,
                 'kind' => $user->kind,
                 'tenant_id' => (string) $user->tenant_id,
+                'tenant_logo_url' => $logoUrl,
             ];
 
             // Add student-specific data

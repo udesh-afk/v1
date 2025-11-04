@@ -17,6 +17,7 @@ class Kernel extends HttpKernel
         // \App\Http\Middleware\TrustHosts::class,
         \App\Http\Middleware\TrustProxies::class,
         \Illuminate\Http\Middleware\HandleCors::class,
+        \App\Http\Middleware\RedirectAdminRootToLogin::class,  // Redirect admin root FIRST - before routing
         \App\Http\Middleware\PreventRequestsDuringMaintenance::class,
         \Illuminate\Foundation\Http\Middleware\ValidatePostSize::class,
         \App\Http\Middleware\TrimStrings::class,
@@ -36,8 +37,6 @@ class Kernel extends HttpKernel
             \Illuminate\View\Middleware\ShareErrorsFromSession::class,
             \App\Http\Middleware\VerifyCsrfToken::class,
             \Illuminate\Routing\Middleware\SubstituteBindings::class,
-            // Add Admin403Tracer middleware when DEBUG_403 is enabled
-            ...(env('DEBUG_403') ? [\App\Http\Middleware\Admin403Tracer::class] : []),
         ],
 
         'api' => [
@@ -72,6 +71,19 @@ class Kernel extends HttpKernel
     /**
      * Configure the rate limiters for the application.
      */
+    /**
+     * Bootstrap the application's services.
+     */
+    public function boot(): void
+    {
+        parent::boot();
+        
+        // Add Admin403Tracer middleware when DEBUG_403 is enabled
+        if (env('DEBUG_403')) {
+            $this->middlewareGroups['web'][] = \App\Http\Middleware\Admin403Tracer::class;
+        }
+    }
+
     protected function configureRateLimiting(): void
     {
         \Illuminate\Support\Facades\RateLimiter::for('api', function (\Illuminate\Http\Request $request) {

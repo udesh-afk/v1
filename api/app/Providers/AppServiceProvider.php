@@ -22,6 +22,23 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        // Register root route early for admin domain redirect
+        // This must be before Filament routes are registered
+        \Illuminate\Support\Facades\Route::middleware('web')->get('/', function () {
+            $host = request()->getHost();
+            
+            // Check if admin domain
+            $isAdminDomain = in_array($host, ['admin.mapservices.in', 'admin.localhost']) || 
+                             (app()->environment('local') && str_contains($host, 'admin'));
+            
+            if ($isAdminDomain) {
+                // Redirect to admin login
+                return redirect('/admin/login');
+            }
+            
+            // For non-admin domains, show welcome page
+            return view('welcome');
+        });
         // Add PII redaction processor to all log channels
         $this->app->make('log')->getLogger()->pushProcessor(new \App\Logging\RedactSensitiveDataProcessor());
         

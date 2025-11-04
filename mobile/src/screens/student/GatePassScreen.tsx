@@ -156,8 +156,18 @@ export const GatePassScreen = ({ navigation }: any) => {
           gatePasses.map((pass) => (
             <Card key={pass.id} style={styles.passCard} variant="default">
               <CardContent>
+                {/* Title/Purpose */}
+                <Text style={styles.passTitle}>{pass.purpose || 'Gate Pass Request'}</Text>
+                
                 <View style={styles.passHeader}>
-                  <Text style={styles.passPurpose}>{pass.purpose}</Text>
+                  {/* Unique ID if available */}
+                  {(pass as any).unique_id && (
+                    <View style={styles.passInfo}>
+                      <Text style={styles.passLabel}>Unique ID:</Text>
+                      <Text style={styles.passValue}>{(pass as any).unique_id}</Text>
+                    </View>
+                  )}
+                  {/* Status on right side */}
                   <StatusBadge
                     status={pass.status}
                     size="small"
@@ -390,11 +400,30 @@ const styles = StyleSheet.create({
     borderColor: theme.colors.border,
     ...theme.shadows.small,
   },
+  passTitle: {
+    fontSize: theme.fontSize.lg,
+    fontWeight: theme.fontWeight.bold,
+    color: theme.colors.text,
+    marginBottom: theme.spacing.sm,
+  },
   passHeader: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
     marginBottom: theme.spacing.sm,
+  },
+  passInfo: {
+    flex: 1,
+  },
+  passLabel: {
+    fontSize: theme.fontSize.sm,
+    color: theme.colors.textMuted,
+    marginBottom: theme.spacing.xs,
+  },
+  passValue: {
+    fontSize: theme.fontSize.md,
+    color: theme.colors.text,
+    fontWeight: theme.fontWeight.medium,
   },
   passPurpose: {
     fontSize: theme.fontSize.lg,

@@ -148,25 +148,26 @@ class CollegeMgmtStatsOverview extends BaseWidget
                     ->color('primary');
                 
                 return $stats;
-        } catch (\Exception $e) {
-            // Return safe defaults if any error occurs
-            return [
-                Stat::make('Total Students', '0')
-                    ->description('Current occupancy')
-                    ->descriptionIcon('heroicon-m-users')
-                    ->color('gray'),
-                
-                Stat::make('Total Hostels', '0')
-                    ->description('Managed hostels')
-                    ->descriptionIcon('heroicon-m-building-office')
-                    ->color('gray'),
-                
-                Stat::make('System Status', 'Loading...')
-                    ->description('Please refresh')
-                    ->descriptionIcon('heroicon-m-arrow-path')
-                    ->color('warning'),
-            ];
-        }
+            } catch (\Exception $e) {
+                // Return safe defaults if any error occurs
+                return [
+                    Stat::make('Total Students', '0')
+                        ->description('Current occupancy')
+                        ->descriptionIcon('heroicon-m-users')
+                        ->color('gray'),
+                    
+                    Stat::make('Total Hostels', '0')
+                        ->description('Managed hostels')
+                        ->descriptionIcon('heroicon-m-building-office')
+                        ->color('gray'),
+                    
+                    Stat::make('System Status', 'Loading...')
+                        ->description('Please refresh')
+                        ->descriptionIcon('heroicon-m-arrow-path')
+                        ->color('warning'),
+                ];
+            }
+        });
     }
 }
 

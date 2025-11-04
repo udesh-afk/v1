@@ -11,6 +11,7 @@ use Filament\Forms\Form;
 use Filament\Notifications\Notification;
 use Filament\Pages\Page;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Storage;
 
 class ReportIndex extends Page
@@ -82,48 +83,85 @@ class ReportIndex extends Page
 
     public function generateReportFromAction(array $data): void
     {
-        
-        // Validate date range (max 90 days)
-        $fromDate = \Carbon\Carbon::parse($data['from_date']);
-        $toDate = \Carbon\Carbon::parse($data['to_date']);
-        
-        if ($fromDate->diffInDays($toDate) > 90) {
+        try {
+            // Validate date range (max 90 days)
+            $fromDate = \Carbon\Carbon::parse($data['from_date']);
+            $toDate = \Carbon\Carbon::parse($data['to_date']);
+            
+            if ($fromDate->diffInDays($toDate) > 90) {
+                Notification::make()
+                    ->title('Date range too large')
+                    ->body('Maximum 90 days allowed')
+                    ->danger()
+                    ->send();
+                return;
+            }
+            
+            // Validate report name
+            if (empty($data['report_name'])) {
+                Notification::make()
+                    ->title('Report name required')
+                    ->body('Please select a report type')
+                    ->danger()
+                    ->send();
+                return;
+            }
+            
+            // Check if Reports service has the report
+            if (!in_array($data['report_name'], Reports::getAvailableReports())) {
+                Notification::make()
+                    ->title('Invalid report type')
+                    ->body('The selected report type is not available')
+                    ->danger()
+                    ->send();
+                return;
+            }
+            
+            // Create report record with proper error handling
+            $reportData = [
+                'name' => $data['report_name'],
+                'params' => json_encode([
+                    'from_date' => $data['from_date'],
+                    'to_date' => $data['to_date'],
+                    'hostel_id' => $data['hostel_id'] ?? null,
+                ]),
+                'status' => 'queued',
+                'created_at' => now(),
+                'updated_at' => now(),
+            ];
+            
+            if (auth()->user()->tenant_id) {
+                $reportData['tenant_id'] = auth()->user()->tenant_id;
+            }
+            
+            $reportId = DB::table('reports')->insertGetId($reportData);
+            
+            if (!$reportId) {
+                throw new \Exception('Failed to create report record');
+            }
+            
+            // Dispatch job
+            GenerateReport::dispatch($reportId);
+            
             Notification::make()
-                ->title('Date range too large')
-                ->body('Maximum 90 days allowed')
+                ->title('Report queued')
+                ->body('Your report is being generated. Check back in a few minutes.')
+                ->success()
+                ->send();
+                
+        } catch (\Exception $e) {
+            Log::error('Report generation failed', [
+                'error' => $e->getMessage(),
+                'trace' => $e->getTraceAsString(),
+                'data' => $data,
+            ]);
+            
+            Notification::make()
+                ->title('Report generation failed')
+                ->body('An error occurred while generating the report. Please try again or contact support.')
                 ->danger()
                 ->send();
-            return;
         }
-        
-        // Create report record
-        $reportData = [
-            'name' => $data['report_name'],
-            'params' => json_encode([
-                'from_date' => $data['from_date'],
-                'to_date' => $data['to_date'],
-                'hostel_id' => $data['hostel_id'] ?? null,
-            ]),
-            'status' => 'queued',
-            'created_at' => now(),
-            'updated_at' => now(),
-        ];
-        
-        // Add tenant_id only if user has one (Super Admin may not have tenant_id)
-        if (auth()->user()->tenant_id) {
-            $reportData['tenant_id'] = auth()->user()->tenant_id;
-        }
-        
-        $reportId = DB::table('reports')->insertGetId($reportData);
-        
-        // Dispatch job
-        GenerateReport::dispatch($reportId);
-        
-        Notification::make()
-            ->title('Report queued')
-            ->body('Your report is being generated. Check back in a few minutes.')
-            ->success()
-            ->send();
     }
 
     public function getReports()

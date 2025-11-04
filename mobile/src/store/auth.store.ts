@@ -69,15 +69,15 @@ export const useAuthStore = create<AuthState>((set, get) => ({
     set({ isLoading: true, error: null, roleValidation: { mismatch: false, expected: get().roleValidation.expected, actual: null } });
     
     // Test mode - bypass for specific credentials
+    // Match TEST_CREDENTIALS.md: https://github.com/paragmasteh/mapmars/blob/main/mobile/TEST_CREDENTIALS.md
     const STAFF_TEST_ROLES: Record<string, string> = {
       '8888888888': 'campus_manager', // Campus Manager
-      '8888888889': 'rector', // Rector
-      '8888888890': 'warden', // Warden
+      '8888888890': 'warden', // Warden (also used for Rector - see TEST_CREDENTIALS.md)
       '8888888891': 'guard', // Security Guard
       '8888888892': 'hk_supervisor', // HK Supervisor
       '8888888893': 'rm_supervisor', // RM Supervisor
-      '8888888894': 'laundry_manager', // Laundry Manager
-      '8888888895': 'sports_manager', // Sports Manager
+      '8888888896': 'laundry_manager', // Laundry Manager
+      '8888888897': 'sports_manager', // Sports Manager
     };
 
     const isStudentTest = phone === '9999999999';
@@ -106,12 +106,23 @@ export const useAuthStore = create<AuthState>((set, get) => ({
         'sports_manager': 'Sports Manager',
       };
 
+      // Map phone to role - handle special cases
+      let userRole = 'campus_manager';
+      const roleKey = STAFF_TEST_ROLES[phone];
+      if (roleKey) {
+        userRole = roleMap[roleKey] || 'campus_manager';
+      } else if (phone === '8888888890') {
+        // Special case: 8888888890 can be either Rector or Warden
+        // Default to warden as per TEST_CREDENTIALS.md
+        userRole = 'warden';
+      }
+
       const mockUser: User = {
         id: 1,
-        name: isStudentTest ? 'Test Student' : displayNameMap[STAFF_TEST_ROLES[phone] || ''] || 'Test Staff',
+        name: isStudentTest ? 'Test Student' : displayNameMap[roleKey || ''] || 'Test Staff',
         phone: phone,
         email: isStudentTest ? 'student@test.com' : 'staff@test.com',
-        role: isStudentTest ? 'student' : (roleMap[STAFF_TEST_ROLES[phone] || ''] || 'campus_manager'),
+        role: isStudentTest ? 'student' : userRole,
         tenant_id: '1',
         created_at: new Date().toISOString(),
         updated_at: new Date().toISOString(),

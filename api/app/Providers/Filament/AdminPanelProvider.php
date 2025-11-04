@@ -26,9 +26,15 @@ class AdminPanelProvider extends PanelProvider
     {
         return $panel
             ->id('admin')
-            ->path('admin')
+            ->path('admin')  // Revert to 'admin' path - will handle root via redirect
             ->authGuard('web')
-            ->login(\Filament\Pages\Auth\Login::class)
+            ->login(\App\Filament\Admin\Pages\Auth\Login::class)
+            ->passwordReset()
+            ->homeUrl(fn () => route('filament.admin.pages.dashboard'))  // Set home URL to dashboard
+            ->brandName('MAP - HMS')
+            ->brandLogo(asset('images/map-logo.svg'))
+            ->brandLogoHeight('3rem')
+            ->favicon(asset('images/map-logo.svg'))
             ->colors([
                 'primary' => Color::hex('#1E56D9'),
             ])
@@ -37,10 +43,11 @@ class AdminPanelProvider extends PanelProvider
             ->pages([
                 Pages\Dashboard::class,
             ])
-            ->discoverWidgets(in: app_path('Filament/Admin/Widgets'), for: 'App\\Filament\\Admin\\Widgets')
+            ->discoverWidgets(in: app_path('Filament/Widgets/SuperAdmin'), for: 'App\\Filament\\Widgets\\SuperAdmin')
             ->widgets([
                 Widgets\AccountWidget::class,
                 Widgets\FilamentInfoWidget::class,
+                \App\Filament\Widgets\SuperAdmin\SuperAdminStatsWidget::class,
             ])
             ->tenant(null)
             ->middleware([

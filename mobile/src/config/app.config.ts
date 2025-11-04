@@ -97,6 +97,12 @@ export const APP_CONFIG = {
     SPORTS_MONITORING: '/sports/facilities',
     LAUNDRY: '/laundry',
     LAUNDRY_REQUESTS: '/laundry/requests',
+    
+    // New endpoints
+    LEAVES: '/leaves',
+    SICK_LEAVES: '/sick-leaves',
+    GUEST_ENTRIES: '/guest-entries',
+    ROOM_CHANGES: '/room-changes',
   },
   
   // Storage Keys

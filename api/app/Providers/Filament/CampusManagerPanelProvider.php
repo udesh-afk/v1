@@ -24,6 +24,7 @@ use Stancl\Tenancy\Middleware\InitializeTenancyByDomain;
 use Stancl\Tenancy\Middleware\PreventAccessFromCentralDomains;
 use App\Http\Middleware\DevInitializeTenancyFromSession;
 use App\Http\Middleware\DevExposeException;
+use Illuminate\Support\Facades\Storage;
 
 class CampusManagerPanelProvider extends PanelProvider
 {
@@ -37,9 +38,21 @@ class CampusManagerPanelProvider extends PanelProvider
             ->login(OtpLogin::class) // Use custom OTP-based login
             // No domain restriction - accessible on any tenant subdomain
             ->brandName(fn () => tenant() ? tenant()->name . ' - MAP HMS (Campus Manager)' : 'MAP - HMS (Campus Manager)')
-            ->brandLogo(asset('images/map-logo.svg'))
+            ->brandLogo(function () {
+                $tenant = tenant();
+                if ($tenant && data_get($tenant, 'settings.branding.logo_path')) {
+                    return \Illuminate\Support\Facades\Storage::url($tenant->settings['branding']['logo_path']);
+                }
+                return asset('images/map-logo.svg');  // Default MAP logo
+            })
             ->brandLogoHeight('3rem')
-            ->favicon(asset('images/map-logo.svg'))
+            ->favicon(function () {
+                $tenant = tenant();
+                if ($tenant && data_get($tenant, 'settings.branding.logo_path')) {
+                    return \Illuminate\Support\Facades\Storage::url($tenant->settings['branding']['logo_path']);
+                }
+                return asset('images/map-logo.svg');  // Default MAP logo
+            })
             ->sidebarCollapsibleOnDesktop() // Match Super Admin panel
             ->colors([
                 'primary' => Color::hex('#1E56D9'),

@@ -9,6 +9,7 @@ use Filament\Tables;
 use Filament\Tables\Table;
 use Filament\Infolists;
 use Filament\Infolists\Infolist;
+use Illuminate\Database\Eloquent\Builder;
 
 class HostelViewResource extends Resource
 {
@@ -31,6 +32,17 @@ class HostelViewResource extends Resource
         // Re-enabled: Shows aggregated view of hostels across all tenant databases
         // Uses HostelView model which queries central database view
         return auth()->check() && auth()->user()->kind === 'SuperAdmin';
+    }
+    
+    /**
+     * Optimize query with eager loading and counts to prevent N+1 queries
+     * This fixes the 3.6s performance issue
+     */
+    public static function getEloquentQuery(): Builder
+    {
+        return parent::getEloquentQuery()
+            ->with(['tenant', 'campus']) // Eager load relationships to avoid N+1 queries
+            ->withCount('students'); // Use withCount instead of ->counts() to avoid N+1
     }
     
     public static function table(Table $table): Table
@@ -66,8 +78,9 @@ class HostelViewResource extends Resource
                     ->label('Overnight')
                     ->boolean(),
                 Tables\Columns\TextColumn::make('students_count')
-                    ->counts('students')
-                    ->label('Students'),
+                    ->label('Students')
+                    ->count()
+                    ->sortable(),
             ])
             ->filters([
                 Tables\Filters\SelectFilter::make('tenant_id')

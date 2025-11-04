@@ -6,7 +6,6 @@ import Ionicons from 'react-native-vector-icons/Ionicons';
 import { theme } from '../theme/theme';
 import { AnimatedTabIcon } from '../components/AnimatedTabIcon';
 import { StudentDashboardScreen } from '../screens/student/DashboardScreen';
-import { GatePassScreen } from '../screens/student/GatePassScreen';
 import { AttendanceScreen } from '../screens/student/AttendanceScreen';
 import { NoticesScreen } from '../screens/student/NoticesScreen';
 import { ProfileScreen } from '../screens/student/ProfileScreen';
@@ -53,7 +52,6 @@ export const StudentTabsNavigator = () => {
         tabBarIcon: ({ color, focused }) => {
           const icons: Record<string, string> = {
             Home: 'home',
-            GatePass: 'log-out',
             Attendance: 'calendar',
             Notices: 'notifications',
             Profile: 'person',
@@ -77,14 +75,6 @@ export const StudentTabsNavigator = () => {
         options={{
           tabBarLabel: 'Home',
           headerTitle: 'MAP - HMS',
-        }}
-      />
-      <Tab.Screen
-        name="GatePass"
-        component={GatePassScreen}
-        options={{
-          tabBarLabel: 'Gate Pass',
-          headerTitle: 'Gate Pass',
         }}
       />
       <Tab.Screen

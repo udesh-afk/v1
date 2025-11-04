@@ -31,7 +31,9 @@ class StaffUserResource extends Resource
 
     public static function getEloquentQuery(): Builder
     {
-        $query = parent::getEloquentQuery()->where('kind', '!=', 'student');
+        $query = parent::getEloquentQuery()
+            ->where('kind', '!=', 'student')
+            ->with(['tenantRelation']); // Eager load tenant to avoid N+1 queries
         
         // If user has a tenant_id, scope to that tenant only
         // Super Admin (no tenant_id) sees all staff users

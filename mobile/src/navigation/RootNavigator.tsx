@@ -6,11 +6,25 @@ import { StorageService } from '../services/storage.service';
 import { LoginScreen } from '../screens/auth/LoginScreen';
 import { TenantSelectionScreen } from '../screens/auth/TenantSelectionScreen';
 import { StudentTabsNavigator } from './student.tabs';
+import { GatePassScreen } from '../screens/student/GatePassScreen';
 import { ComplaintsScreen } from '../screens/student/ComplaintsScreen';
 import { TicketsScreen } from '../screens/student/TicketsScreen';
+import { TicketDetailScreen as StudentTicketDetailScreen } from '../screens/student/TicketDetailScreen';
 import { PaymentStatusScreen } from '../screens/student/PaymentStatusScreen';
 import { SportsBookingScreen } from '../screens/student/SportsBookingScreen';
 import { LaundryRequestScreen } from '../screens/student/LaundryRequestScreen';
+import { LeavePreviewScreen } from '../screens/student/LeavePreviewScreen';
+import { LeaveDetailScreen } from '../screens/student/LeaveDetailScreen';
+import { LeaveFormScreen } from '../screens/student/LeaveFormScreen';
+import { SickLeavePreviewScreen } from '../screens/student/SickLeavePreviewScreen';
+import { SickLeaveDetailScreen } from '../screens/student/SickLeaveDetailScreen';
+import { SickLeaveFormScreen } from '../screens/student/SickLeaveFormScreen';
+import { GuestEntryPreviewScreen } from '../screens/student/GuestEntryPreviewScreen';
+import { GuestEntryDetailScreen } from '../screens/student/GuestEntryDetailScreen';
+import { GuestEntryFormScreen } from '../screens/student/GuestEntryFormScreen';
+import { RoomChangePreviewScreen } from '../screens/student/RoomChangePreviewScreen';
+import { RoomChangeDetailScreen } from '../screens/student/RoomChangeDetailScreen';
+import { RoomChangeFormScreen } from '../screens/student/RoomChangeFormScreen';
 import { CampusManagerDashboard } from '../screens/staff/CampusManagerDashboard';
 import { RectorDashboard } from '../screens/staff/RectorDashboard';
 import { WardenTabsNavigator } from './warden.tabs';
@@ -152,6 +166,17 @@ export const RootNavigator = () => {
                 />
                 {/* Modal/Detail screens */}
                 <Stack.Screen
+                  name="GatePass"
+                  component={GatePassScreen}
+                  options={{ 
+                    title: 'Gate Pass',
+                    presentation: 'card',
+                    headerStyle: { backgroundColor: '#FF6B35' },
+                    headerTintColor: '#fff',
+                    headerTitleStyle: { fontWeight: 'bold' },
+                  }}
+                />
+                <Stack.Screen
                   name="Complaints"
                   component={ComplaintsScreen}
                   options={{ 
@@ -166,7 +191,18 @@ export const RootNavigator = () => {
                   name="Tickets"
                   component={TicketsScreen}
                   options={{ 
-                    title: 'Support Tickets',
+                    title: 'Tickets',
+                    presentation: 'card',
+                    headerStyle: { backgroundColor: '#FF6B35' },
+                    headerTintColor: '#fff',
+                    headerTitleStyle: { fontWeight: 'bold' },
+                  }}
+                />
+                <Stack.Screen
+                  name="TicketDetail"
+                  component={StudentTicketDetailScreen}
+                  options={{ 
+                    title: 'Ticket Details',
                     presentation: 'card',
                     headerStyle: { backgroundColor: '#FF6B35' },
                     headerTintColor: '#fff',
@@ -200,6 +236,138 @@ export const RootNavigator = () => {
                   component={LaundryRequestScreen}
                   options={{ 
                     title: 'Laundry Service',
+                    presentation: 'card',
+                    headerStyle: { backgroundColor: '#FF6B35' },
+                    headerTintColor: '#fff',
+                    headerTitleStyle: { fontWeight: 'bold' },
+                  }}
+                />
+                <Stack.Screen
+                  name="LeavePreview"
+                  component={LeavePreviewScreen}
+                  options={{ 
+                    title: 'Leaves',
+                    presentation: 'card',
+                    headerStyle: { backgroundColor: '#FF6B35' },
+                    headerTintColor: '#fff',
+                    headerTitleStyle: { fontWeight: 'bold' },
+                  }}
+                />
+                <Stack.Screen
+                  name="LeaveDetail"
+                  component={LeaveDetailScreen}
+                  options={{ 
+                    title: 'Leave Details',
+                    presentation: 'card',
+                    headerStyle: { backgroundColor: '#FF6B35' },
+                    headerTintColor: '#fff',
+                    headerTitleStyle: { fontWeight: 'bold' },
+                  }}
+                />
+                <Stack.Screen
+                  name="LeaveForm"
+                  component={LeaveFormScreen}
+                  options={{ 
+                    title: 'Leave Request',
+                    presentation: 'card',
+                    headerStyle: { backgroundColor: '#FF6B35' },
+                    headerTintColor: '#fff',
+                    headerTitleStyle: { fontWeight: 'bold' },
+                  }}
+                />
+                <Stack.Screen
+                  name="SickLeavePreview"
+                  component={SickLeavePreviewScreen}
+                  options={{ 
+                    title: 'Sick Leave',
+                    presentation: 'card',
+                    headerStyle: { backgroundColor: '#FF6B35' },
+                    headerTintColor: '#fff',
+                    headerTitleStyle: { fontWeight: 'bold' },
+                  }}
+                />
+                <Stack.Screen
+                  name="SickLeaveDetail"
+                  component={SickLeaveDetailScreen}
+                  options={{ 
+                    title: 'Sick Leave Details',
+                    presentation: 'card',
+                    headerStyle: { backgroundColor: '#FF6B35' },
+                    headerTintColor: '#fff',
+                    headerTitleStyle: { fontWeight: 'bold' },
+                  }}
+                />
+                <Stack.Screen
+                  name="SickLeaveForm"
+                  component={SickLeaveFormScreen}
+                  options={{ 
+                    title: 'Sick Leave Request',
+                    presentation: 'card',
+                    headerStyle: { backgroundColor: '#FF6B35' },
+                    headerTintColor: '#fff',
+                    headerTitleStyle: { fontWeight: 'bold' },
+                  }}
+                />
+                <Stack.Screen
+                  name="GuestEntryPreview"
+                  component={GuestEntryPreviewScreen}
+                  options={{ 
+                    title: 'Guest Entry',
+                    presentation: 'card',
+                    headerStyle: { backgroundColor: '#FF6B35' },
+                    headerTintColor: '#fff',
+                    headerTitleStyle: { fontWeight: 'bold' },
+                  }}
+                />
+                <Stack.Screen
+                  name="GuestEntryDetail"
+                  component={GuestEntryDetailScreen}
+                  options={{ 
+                    title: 'Guest Entry Details',
+                    presentation: 'card',
+                    headerStyle: { backgroundColor: '#FF6B35' },
+                    headerTintColor: '#fff',
+                    headerTitleStyle: { fontWeight: 'bold' },
+                  }}
+                />
+                <Stack.Screen
+                  name="GuestEntryForm"
+                  component={GuestEntryFormScreen}
+                  options={{ 
+                    title: 'Guest Entry Request',
+                    presentation: 'card',
+                    headerStyle: { backgroundColor: '#FF6B35' },
+                    headerTintColor: '#fff',
+                    headerTitleStyle: { fontWeight: 'bold' },
+                  }}
+                />
+                <Stack.Screen
+                  name="RoomChangePreview"
+                  component={RoomChangePreviewScreen}
+                  options={{ 
+                    title: 'Room Change',
+                    presentation: 'card',
+                    headerStyle: { backgroundColor: '#FF6B35' },
+                    headerTintColor: '#fff',
+                    headerTitleStyle: { fontWeight: 'bold' },
+                  }}
+                />
+                <Stack.Screen
+                  name="RoomChangeDetail"
+                  component={RoomChangeDetailScreen}
+                  options={{ 
+                    title: 'Room Change Details',
+                    presentation: 'card',
+                    headerStyle: { backgroundColor: '#FF6B35' },
+                    headerTintColor: '#fff',
+                    headerTitleStyle: { fontWeight: 'bold' },
+                  }}
+                />
+                <Stack.Screen
+                  name="RoomChangeForm"
+                  component={RoomChangeFormScreen}
+                  options={{ 
+                    title: 'Room Change Request',
                     presentation: 'card',
                     headerStyle: { backgroundColor: '#FF6B35' },
                     headerTintColor: '#fff',

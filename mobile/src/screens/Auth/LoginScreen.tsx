@@ -35,11 +35,24 @@ export const LoginScreen = () => {
       return;
     }
 
-    // Test mode - bypass for specific phone numbers
+    // Test mode - bypass for all test phone numbers (for staff app)
+    const STAFF_TEST_NUMBERS = [
+      '8888888888', // Campus Manager
+      '8888888890', // Rector/Warden
+      '8888888891', // Guard
+      '8888888892', // HK Supervisor
+      '8888888893', // RM Supervisor
+      '8888888896', // Laundry Manager
+      '8888888897', // Sports Manager
+    ];
+    
     const testCred = isStudentApp() ? TEST_CREDENTIALS.student : TEST_CREDENTIALS.staff;
-    if (phone === testCred.phone) {
+    
+    // Check if it's a test phone number (for staff app) or the default test number
+    if ((isStudentApp() && phone === testCred.phone) || 
+        (!isStudentApp() && (phone === testCred.phone || STAFF_TEST_NUMBERS.includes(phone)))) {
       setOtpSent(true);
-      Alert.alert('Test Mode', `Test OTP: ${testCred.otp}`);
+      Alert.alert('Test Mode', `Test OTP: 123456`);
       return;
     }
 

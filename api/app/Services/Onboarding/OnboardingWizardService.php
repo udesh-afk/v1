@@ -69,9 +69,9 @@ class OnboardingWizardService
         }
 
         // Step 3: Initialize tenancy and provision inside tenant database
-        tenancy()->initialize($tenant);
-        
         try {
+            tenancy()->initialize($tenant);
+            
             $campus = $this->createCampus($tenant, $payload['campus'] ?? []);
             $hostel = $this->createHostel($tenant, $campus, $payload['hostel'] ?? []);
 

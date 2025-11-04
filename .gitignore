@@ -18,3 +18,6 @@ temp-*/
 build-artifacts/
 rn082template/
 *-template/
+mobile/*.apk
+api/playwright-report/
+api/test-results/
