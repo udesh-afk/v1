@@ -5,6 +5,7 @@ namespace App\Domain\RoomChanges\Models;
 use App\Models\Hostel;
 use App\Models\Student;
 use App\Models\Tenant;
+use Database\Factories\Domain\RoomChanges\RoomChangeFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -13,6 +14,11 @@ use Illuminate\Support\Str;
 class RoomChange extends Model
 {
     use HasFactory;
+
+    protected static function newFactory()
+    {
+        return RoomChangeFactory::new();
+    }
 
     protected $fillable = [
         'student_id',

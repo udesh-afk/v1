@@ -9,9 +9,10 @@ use Illuminate\Validation\ValidationException;
 
 class OtpService
 {
-    public function start(int $userId, string $purpose, string $channel, string $to): array
+    public function start(int $userId, string $purpose, string $channel, string $to, ?string $tenantId = null): array
     {
-        $key = $this->cacheKey($userId, $purpose);
+        $tenantId = $tenantId ?? $this->getCurrentTenantId();
+        $key = $this->cacheKey($userId, $purpose, $tenantId);
         
         // Check for rate limiting and lockout
         $attempts = Cache::get("$key:attempts", 0);
@@ -45,9 +46,10 @@ class OtpService
         }
     }
 
-    public function verify(int $userId, string $purpose, string $code): bool
+    public function verify(int $userId, string $purpose, string $code, ?string $tenantId = null): bool
     {
-        $key = $this->cacheKey($userId, $purpose);
+        $tenantId = $tenantId ?? $this->getCurrentTenantId();
+        $key = $this->cacheKey($userId, $purpose, $tenantId);
         $hashedCode = Cache::get("$key:code");
         
         if (!$hashedCode) {
@@ -62,15 +64,17 @@ class OtpService
             Cache::forget("$key:attempts");
             
             // Set recent verification flag
-            Cache::put($this->recentKey($userId, $purpose), 1, now()->addMinutes(10));
+            Cache::put($this->recentKey($userId, $purpose, $tenantId), 1, now()->addMinutes(10));
             
             Log::info('OTP verified successfully', [
                 'user_id' => $userId,
+                'tenant_id' => $tenantId,
                 'purpose' => $purpose,
             ]);
         } else {
             Log::warning('OTP verification failed', [
                 'user_id' => $userId,
+                'tenant_id' => $tenantId,
                 'purpose' => $purpose,
             ]);
         }
@@ -78,21 +82,24 @@ class OtpService
         return $isValid;
     }
 
-    public function recentlyVerified(int $userId, string $purpose): bool
+    public function recentlyVerified(int $userId, string $purpose, ?string $tenantId = null): bool
     {
-        return (bool) Cache::get($this->recentKey($userId, $purpose), false);
+        $tenantId = $tenantId ?? $this->getCurrentTenantId();
+        return (bool) Cache::get($this->recentKey($userId, $purpose, $tenantId), false);
     }
 
-    public function getRemainingAttempts(int $userId, string $purpose): int
+    public function getRemainingAttempts(int $userId, string $purpose, ?string $tenantId = null): int
     {
-        $key = $this->cacheKey($userId, $purpose);
+        $tenantId = $tenantId ?? $this->getCurrentTenantId();
+        $key = $this->cacheKey($userId, $purpose, $tenantId);
         $attempts = Cache::get("$key:attempts", 0);
         return max(0, 5 - $attempts);
     }
 
-    public function clearAttempts(int $userId, string $purpose): void
+    public function clearAttempts(int $userId, string $purpose, ?string $tenantId = null): void
     {
-        $key = $this->cacheKey($userId, $purpose);
+        $tenantId = $tenantId ?? $this->getCurrentTenantId();
+        $key = $this->cacheKey($userId, $purpose, $tenantId);
         Cache::forget("$key:attempts");
     }
 
@@ -141,13 +148,28 @@ class OtpService
         return true;
     }
 
-    private function cacheKey(int $userId, string $purpose): string 
+    private function cacheKey(int $userId, string $purpose, ?string $tenantId): string 
     { 
-        return "otp:$userId:$purpose"; 
+        $tenantId = $tenantId ?? 'central';
+        return "otp:$tenantId:$userId:$purpose"; 
     }
     
-    private function recentKey(int $userId, string $purpose): string 
+    private function recentKey(int $userId, string $purpose, ?string $tenantId): string 
     { 
-        return "otpok:$userId:$purpose"; 
+        $tenantId = $tenantId ?? 'central';
+        return "otpok:$tenantId:$userId:$purpose"; 
+    }
+
+    /**
+     * Get current tenant ID from tenancy context
+     */
+    private function getCurrentTenantId(): ?string
+    {
+        try {
+            $tenant = tenant();
+            return $tenant ? $tenant->id : null;
+        } catch (\Exception $e) {
+            return null;
+        }
     }
 }

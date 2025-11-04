@@ -110,7 +110,7 @@ class RoomChangeController extends Controller
 
             $roomChange = RoomChange::create([
                 'student_id' => $user->student->id,
-                'hostel_id' => $user->student->hostel_id,
+                'hostel_id' => $user->student->hostel_id ?? null,
                 'title' => 'Room Change Request',
                 'description' => $validated['description'],
                 'preferred_room_number' => $validated['preferred_room_number'] ?? null,

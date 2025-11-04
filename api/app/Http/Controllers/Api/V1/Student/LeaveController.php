@@ -111,7 +111,7 @@ class LeaveController extends Controller
 
             $leave = Leave::create([
                 'student_id' => $user->student->id,
-                'hostel_id' => $user->student->hostel_id,
+                'hostel_id' => $user->student->hostel_id ?? null,
                 'title' => $validated['title'],
                 'description' => $validated['reason_for_leave'], // Using reason as description
                 'reason_for_leave' => $validated['reason_for_leave'],

@@ -5,6 +5,7 @@ namespace App\Domain\GuestEntries\Models;
 use App\Models\Hostel;
 use App\Models\Student;
 use App\Models\Tenant;
+use Database\Factories\Domain\GuestEntries\GuestEntryFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -13,6 +14,11 @@ use Illuminate\Support\Str;
 class GuestEntry extends Model
 {
     use HasFactory;
+
+    protected static function newFactory()
+    {
+        return GuestEntryFactory::new();
+    }
 
     protected $fillable = [
         'student_id',
