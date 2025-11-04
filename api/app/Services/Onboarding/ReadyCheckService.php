@@ -14,9 +14,25 @@ class ReadyCheckService
         $staffPlanned = (bool) count(data_get($wizard->payload, 'wizard.staff', []));
         
         // Query central database directly - all data is in single shared database
+        // Staff users are created with role-specific kinds (Rector, CampusManager, Warden, etc.)
+        // Check for any non-student users with staff roles instead of kind='staff'
         $staffProvisioned = $wizard->tenant_id ? User::query()
             ->where('tenant_id', $wizard->tenant_id)
-            ->where('kind', 'staff')
+            ->where('kind', '!=', 'student')  // Exclude students
+            ->whereHas('roles', function ($query) {
+                // Check for common staff roles
+                $query->whereIn('name', [
+                    'Rector',
+                    'Campus Manager',
+                    'Warden',
+                    'Guard',
+                    'Laundry Manager',
+                    'Sports Manager',
+                    'HK Supervisor',
+                    'RM Supervisor',
+                    'College Management',
+                ]);
+            })
             ->exists() : false;
 
         return [

@@ -71,10 +71,12 @@ class OnboardingWizardService
             }
 
             // Create default Rector and Campus Manager if not provided
-            // Use phone numbers from wizard payload if available
+            // Use phone numbers and names from wizard payload if available
             $rectorPhone = data_get($payload, 'tenant.rector_phone');
+            $rectorName = data_get($payload, 'tenant.rector_name');
             $campusManagerPhone = data_get($payload, 'tenant.campus_manager_phone');
-            $this->createDefaultStaff($tenant, $campus, $hostel, $rectorPhone, $campusManagerPhone);
+            $campusManagerName = data_get($payload, 'tenant.campus_manager_name');
+            $this->createDefaultStaff($tenant, $campus, $hostel, $rectorPhone, $rectorName, $campusManagerPhone, $campusManagerName);
 
             // Create rooms based on hostel configuration
             $floors = data_get($payload, 'hostel_config.floors', []);
@@ -330,33 +332,33 @@ class OnboardingWizardService
         ]);
     }
 
-    private function createDefaultStaff(Tenant $tenant, Campus $campus, Hostel $hostel, ?string $rectorPhone = null, ?string $campusManagerPhone = null): void
+    private function createDefaultStaff(Tenant $tenant, Campus $campus, Hostel $hostel, ?string $rectorPhone = null, ?string $rectorName = null, ?string $campusManagerPhone = null, ?string $campusManagerName = null): void
     {
         // Create default Rector if none exists FOR THIS TENANT
-        // Use phone number from wizard payload if provided
+        // Use phone number and name from wizard payload if provided
         if (! User::where('tenant_id', $tenant->id)
             ->whereHas('roles', fn ($q) => $q->where('name', 'Rector'))
             ->exists()) {
-            $this->createUser($tenant, 'Rector', $rectorPhone);
+            $this->createUser($tenant, 'Rector', $rectorPhone, $rectorName);
         }
 
         // Create default Campus Manager if none exists FOR THIS TENANT
-        // Use phone number from wizard payload if provided
+        // Use phone number and name from wizard payload if provided
         if (! User::where('tenant_id', $tenant->id)
             ->whereHas('roles', fn ($q) => $q->where('name', 'Campus Manager'))
             ->exists()) {
-            $this->createUser($tenant, 'Campus Manager', $campusManagerPhone);
+            $this->createUser($tenant, 'Campus Manager', $campusManagerPhone, $campusManagerName);
         }
 
         // Create default College Management if none exists FOR THIS TENANT
         if (! User::where('tenant_id', $tenant->id)
             ->whereHas('roles', fn ($q) => $q->where('name', 'College Management'))
             ->exists()) {
-            $this->createUser($tenant, 'College Management', null);
+            $this->createUser($tenant, 'College Management', null, null);
         }
     }
 
-    private function createUser(Tenant $tenant, string $role, ?string $phone): User
+    private function createUser(Tenant $tenant, string $role, ?string $phone, ?string $name = null): User
     {
         $roleName = match ($role) {
             'Rector' => 'Rector',
@@ -369,12 +371,23 @@ class OnboardingWizardService
 
         // tenant_id is required for cross-tenant queries, policies, and ready checks
         // Use provided phone or generate a unique one if not provided
-        $phone = $phone ?? '+91' . str_pad((string) random_int(1000000000, 9999999999), 10, '0');
+        // Wizard collects phones without +91 prefix, so add it if missing
+        if ($phone) {
+            // If phone doesn't start with +, assume it's a 10-digit Indian number and add +91
+            if (!str_starts_with($phone, '+')) {
+                $phone = '+91' . $phone;
+            }
+        } else {
+            $phone = '+91' . str_pad((string) random_int(1000000000, 9999999999), 10, '0');
+        }
+        
+        // Use provided name or generate one from role name
+        $userName = $name ?? ($roleName.' '.Str::random(4));
         
         $user = User::query()->create([
             'tenant_id' => $tenant->id,
             'phone' => $phone,
-            'name' => $roleName.' '.Str::random(4),
+            'name' => $userName,
             'kind' => Str::of($roleName)->replace(' ', '')->toString(),
             'email' => strtolower($roleName).'@'.$tenant->code.'.local',
             'password' => bcrypt(config('app.demo_password', Str::random(16))),

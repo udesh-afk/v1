@@ -184,7 +184,38 @@ class OnboardingWizard extends Page
                                                 if (preg_match('/^[6-9]\d{9}$/', $state)) return 'success';
                                                 return 'warning';
                                             })
-                                            ->disabled($this->isCompleted()),
+                                            ->disabled($this->isCompleted())
+                                            ->helperText('Phone number for the default Rector account'),
+                                    ]),
+                                ]),
+                            Section::make('Campus Manager Information')
+                                ->schema([
+                                    Grid::make(2)->schema([
+                                        TextInput::make('wizard.tenant.campus_manager_name')
+                                            ->label('Campus Manager Name')
+                                            ->maxLength(120)
+                                            ->live(onBlur: true)
+                                            ->suffixIcon(fn ($state) => filled($state) ? 'heroicon-o-check-circle' : 'heroicon-o-x-circle')
+                                            ->suffixIconColor(fn ($state) => filled($state) ? 'success' : 'gray')
+                                            ->disabled($this->isCompleted())
+                                            ->helperText('Optional: Name for the default Campus Manager account'),
+                                        TextInput::make('wizard.tenant.campus_manager_phone')
+                                            ->label('Campus Manager Phone')
+                                            ->regex('/^[6-9]\d{9}$/')
+                                            ->placeholder('9876543210')
+                                            ->live(onBlur: true)
+                                            ->suffixIcon(function ($state) {
+                                                if (empty($state)) return 'heroicon-o-x-circle';
+                                                if (preg_match('/^[6-9]\d{9}$/', $state)) return 'heroicon-o-check-circle';
+                                                return 'heroicon-o-exclamation-triangle';
+                                            })
+                                            ->suffixIconColor(function ($state) {
+                                                if (empty($state)) return 'gray';
+                                                if (preg_match('/^[6-9]\d{9}$/', $state)) return 'success';
+                                                return 'warning';
+                                            })
+                                            ->disabled($this->isCompleted())
+                                            ->helperText('Optional: Phone number for the default Campus Manager account'),
                                     ]),
                                 ]),
                             Section::make('Campus Information')
