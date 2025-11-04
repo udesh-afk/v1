@@ -15,6 +15,9 @@ use Symfony\Component\HttpFoundation\Response;
  * to automatically filter queries by tenant_id at the database level.
  * 
  * This middleware should run after InitializeTenancyByDomain.
+ * 
+ * Also provides a static method for setting the session variable from
+ * background jobs and other non-HTTP contexts.
  */
 class SetPostgresSessionTenant
 {
@@ -23,22 +26,59 @@ class SetPostgresSessionTenant
      */
     public function handle(Request $request, Closure $next): Response
     {
-        // Only set session variable on PostgreSQL
-        if (DB::getDriverName() === 'pgsql' && function_exists('tenant') && tenant()) {
-            $tenantId = tenant()->id;
-            
-            // Set PostgreSQL session variable for RLS policies
-            DB::statement("SET app.current_tenant_id = ?", [$tenantId]);
-        }
+        $this->setTenantSessionVariable();
 
         $response = $next($request);
 
-        // Clear session variable after request
+        $this->clearTenantSessionVariable();
+
+        return $response;
+    }
+
+    /**
+     * Set PostgreSQL session variable for RLS policies.
+     * Can be called from HTTP requests or background jobs.
+     * 
+     * @param string|null $tenantId Optional tenant ID. If null, uses tenant() helper.
+     */
+    public static function setTenantSessionVariable(?string $tenantId = null): void
+    {
+        if (DB::getDriverName() !== 'pgsql') {
+            return;
+        }
+
+        $tenantId = $tenantId ?? (function_exists('tenant') && tenant() ? tenant()->id : null);
+
+        if ($tenantId) {
+            // Set PostgreSQL session variable for RLS policies
+            DB::statement("SET app.current_tenant_id = ?", [$tenantId]);
+        }
+    }
+
+    /**
+     * Clear PostgreSQL session variable after request/job completion.
+     */
+    public static function clearTenantSessionVariable(): void
+    {
         if (DB::getDriverName() === 'pgsql') {
             DB::statement("SET app.current_tenant_id = NULL");
         }
+    }
 
-        return $response;
+    /**
+     * Set session variable from current tenant context.
+     */
+    protected function setTenantSessionVariable(): void
+    {
+        static::setTenantSessionVariable();
+    }
+
+    /**
+     * Clear session variable after request.
+     */
+    protected function clearTenantSessionVariable(): void
+    {
+        static::clearTenantSessionVariable();
     }
 }
 

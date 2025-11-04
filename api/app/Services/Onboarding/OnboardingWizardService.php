@@ -58,6 +58,9 @@ class OnboardingWizardService
         try {
             tenancy()->initialize($tenant);
             
+            // Set PostgreSQL session variable for RLS policies (required for background jobs)
+            \App\Http\Middleware\SetPostgresSessionTenant::setTenantSessionVariable($tenant->id);
+            
             $campus = $this->createCampus($tenant, $payload['campus'] ?? []);
             $hostel = $this->createHostel($tenant, $campus, $payload['hostel'] ?? []);
 
@@ -139,6 +142,8 @@ class OnboardingWizardService
             $roomsCreated = collect($floors)->sum('rooms');
             
         } finally {
+            // Clear PostgreSQL session variable
+            \App\Http\Middleware\SetPostgresSessionTenant::clearTenantSessionVariable();
             tenancy()->end();
         }
         
@@ -282,20 +287,26 @@ class OnboardingWizardService
 
     private function createDefaultStaff(Tenant $tenant, Campus $campus, Hostel $hostel, ?string $rectorPhone = null, ?string $campusManagerPhone = null): void
     {
-        // Create default Rector if none exists
+        // Create default Rector if none exists FOR THIS TENANT
         // Use phone number from wizard payload if provided
-        if (! User::whereHas('roles', fn ($q) => $q->where('name', 'Rector'))->exists()) {
+        if (! User::where('tenant_id', $tenant->id)
+            ->whereHas('roles', fn ($q) => $q->where('name', 'Rector'))
+            ->exists()) {
             $this->createUser($tenant, 'Rector', $rectorPhone);
         }
 
-        // Create default Campus Manager if none exists
+        // Create default Campus Manager if none exists FOR THIS TENANT
         // Use phone number from wizard payload if provided
-        if (! User::whereHas('roles', fn ($q) => $q->where('name', 'Campus Manager'))->exists()) {
+        if (! User::where('tenant_id', $tenant->id)
+            ->whereHas('roles', fn ($q) => $q->where('name', 'Campus Manager'))
+            ->exists()) {
             $this->createUser($tenant, 'Campus Manager', $campusManagerPhone);
         }
 
-        // Create default College Management if none exists
-        if (! User::whereHas('roles', fn ($q) => $q->where('name', 'College Management'))->exists()) {
+        // Create default College Management if none exists FOR THIS TENANT
+        if (! User::where('tenant_id', $tenant->id)
+            ->whereHas('roles', fn ($q) => $q->where('name', 'College Management'))
+            ->exists()) {
             $this->createUser($tenant, 'College Management', null);
         }
     }
