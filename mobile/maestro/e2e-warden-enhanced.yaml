@@ -1,0 +1,84 @@
+appId: com.mapmars.hmsstaff
+---
+- launchApp
+- assertVisible: "Phone Number"
+- inputText: "8888888890"  # Warden test user
+- tapOn: "Send OTP"
+- tapOn: "OK"
+- inputText: "123456"
+- pressKey: Enter
+- tapOn: "Login"
+
+# Phase 1: Dashboard Tests
+- assertVisible: "Warden App"
+- assertVisible: "MAP logo"
+# Kebab menu
+- tapOn: "⋮"
+- assertVisible: "Profile"
+- assertVisible: "Announcements"
+- assertVisible: "Notifications"
+- tapOn: "Back"
+# Greeting (Good Morning/Afternoon/Evening)
+- assertVisible: "Good Morning"
+- assertVisible: "Warden"
+- assertVisible: "Requests Raised Today"
+- assertVisible: "Housekeeping"
+- assertVisible: "Repair"
+
+# Phase 2: Attendance Tests
+- tapOn: "Attendance"
+- assertVisible: "Attendance"
+# Current day (Monday, Tuesday, etc.)
+- assertVisible: "Monday"
+- tapOn: "Room 101"
+- tapOn: "Absent"
+- assertVisible: "Reason for absence"
+- inputText: "Medical appointment"
+- tapOn: "Present"
+- tapOn: "Submit Attendance"
+- assertVisible: "Success"
+
+# Phase 3: Checklist Tests
+- tapOn: "Checklist"
+# Mark task as done
+- tapOn: "Checkbox"
+# Photo picker flow (if required)
+- assertVisible: "Add Photo"
+- tapOn: "Add Photo"
+- inputText: "Task completed successfully"
+- tapOn: "Submit Checklist"
+- assertVisible: "Checklist submitted"
+
+# Phase 4: Requests Tests
+- tapOn: "Requests"
+- tapOn: "Housekeeping"
+- assertVisible: "Housekeeping"
+- tapOn: "Request #1"
+- assertVisible: "Student name"
+- assertVisible: "Submitted date"
+- assertVisible: "Back"
+- tapOn: "Back"
+- tapOn: "Leave"
+- assertVisible: "Leave"
+- tapOn: "Request #2"
+- assertVisible: "Approved by"
+- assertVisible: "From date"
+
+# Phase 5: Students Tests
+- tapOn: "Students"
+- tapOn: "View"
+- assertVisible: "Personal Information"
+- tapOn: "Personal Information"
+- assertVisible: "Full Name"
+- assertVisible: "Gender"
+- tapOn: "Academic Details"
+- assertVisible: "Roll Number"
+- tapOn: "Parent/Guardian Information"
+- assertVisible: "Father's Name"
+- tapOn: "Local Guardian Details"
+- assertVisible: "Name"
+- tapOn: "Medical and Health Information"
+- assertVisible: "Medical Conditions"
+- tapOn: "Emergency Contact Details"
+- assertVisible: "Emergency Contact"
+

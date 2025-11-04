@@ -98,6 +98,116 @@ php artisan serve
 
 ---
 
+## 5.1) Warden Mobile App - Enhanced Features (NEW)
+
+### 5.1.1 Dashboard Enhancements
+- [ ] MAP logo displays before "Warden App" title
+- [ ] Kebab menu (⋮) visible in header (no logout button)
+- [ ] Kebab menu opens with options: Profile, Announcements, Notifications, Logout
+- [ ] Time-based greeting displays correctly (Good Morning/Afternoon/Evening)
+- [ ] "Hi Warden {name}" displays with greeting
+- [ ] "Requests Raised Today" section shows with count on right
+- [ ] Requests displayed in two-column layout grouped by department
+- [ ] All 9 request types visible: Gate pass, Housekeeping, Repair, Laundry, Sports, Sick leave, Leaves, Guest entry, Room change
+- [ ] Quick Stats section removed
+
+**Notes / defects:**
+
+---
+
+### 5.1.2 Attendance Screen Enhancements
+- [ ] "Attendance" header displays with current day and date
+- [ ] Date format: "Monday, January 15, 2025"
+- [ ] Selecting Absent (A) shows text input field
+- [ ] Selecting Leave (L) shows text input field
+- [ ] Text field placeholder appropriate for selection
+- [ ] Submit button disabled until all students marked
+- [ ] Submit button disabled if Absent/Leave students missing notes
+- [ ] Submit button enabled when all students marked with required notes
+- [ ] Submit functionality works correctly
+
+**Notes / defects:**
+
+---
+
+### 5.1.3 Checklist Screen Enhancements
+- [ ] Tasks with `require_photo=true` show "Add Photo" button
+- [ ] Photo upload opens image picker (Camera/Gallery)
+- [ ] Uploaded photos display in task card
+- [ ] Tasks with `require_comment=true` show notes field marked as required
+- [ ] Notes field accepts text input
+- [ ] "Submit Checklist" button visible at bottom
+- [ ] Submit button disabled if any task incomplete
+- [ ] Submit button disabled if required photos missing
+- [ ] Submit button disabled if required notes missing
+- [ ] Submit button enabled when all requirements met
+- [ ] Submission validation shows clear error messages
+- [ ] Successful submission shows confirmation
+
+**Notes / defects:**
+
+---
+
+### 5.1.4 Requests Screen Enhancements
+- [ ] Filters display: All, Housekeeping, Repair & Maintenance, Leave, Out Pass, Guest Entry
+- [ ] Filter selection works correctly
+- [ ] Request count per filter displays correctly
+- [ ] Tapping request opens detail screen
+- [ ] **Housekeeping/Repair detail shows:**
+  - [ ] Request type
+  - [ ] Student name and room number
+  - [ ] Submitted date and time
+  - [ ] Time elapsed calculation
+  - [ ] Request description
+  - [ ] Attachment displays (if available)
+  - [ ] Back button navigates to list
+- [ ] **Leave/Out Pass detail shows:**
+  - [ ] Request type
+  - [ ] Student name and room number
+  - [ ] Approved by (Rector name)
+  - [ ] From date - To date (Leave) or From time - To time (Out Pass)
+  - [ ] Status
+  - [ ] Reason for request
+  - [ ] Back button navigates to list
+
+**Notes / defects:**
+
+---
+
+### 5.1.5 Students Screen Enhancements
+- [ ] "View" button on student card navigates to detail screen (not Alert)
+- [ ] Detail screen displays with 6 dropdown sections
+- [ ] **Section 1 - Personal Information:**
+  - [ ] Full Name (as per ID)
+  - [ ] Gender, DOB, Blood Group
+  - [ ] Nationality, Mobile, Email
+  - [ ] Permanent Address, Correspondence Address
+- [ ] **Section 2 - Academic Details:**
+  - [ ] Roll Number, Course, Department
+  - [ ] Year of Study, Admission Year
+  - [ ] College ID, Mode of Admission
+- [ ] **Section 3 - Parent/Guardian Information:**
+  - [ ] Father's Name, Mother's Name
+  - [ ] Guardian Name, Relationship
+  - [ ] Contact Numbers, Email
+  - [ ] Occupation and Address
+- [ ] **Section 4 - Local Guardian Details:**
+  - [ ] Name, Relationship
+  - [ ] Address, Contact Numbers
+- [ ] **Section 5 - Medical and Health Information:**
+  - [ ] Medical Conditions, Disabilities
+  - [ ] Allergies, Medications
+  - [ ] Insurance Details
+- [ ] **Section 6 - Emergency Contact Details:**
+  - [ ] Name, Relationship
+  - [ ] Address, Contact Numbers
+- [ ] Dropdown sections expand/collapse on tap
+- [ ] All fields display correct data or "N/A" if empty
+
+**Notes / defects:**
+
+---
+
 ## 6) Checklists — Manager Review
 
 - [ ] List shows at least one Submitted instance

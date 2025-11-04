@@ -15,7 +15,9 @@ return new class extends Migration
         // NO tenant_id column needed - each tenant has their own database!
         Schema::create('sports_blockouts', function (Blueprint $table) {
             $table->id();
-            $table->foreignId('facility_id')->constrained('sports_facilities')->onDelete('cascade');
+            // Check if sports_facilities table exists, otherwise use facilities table
+            $facilitiesTable = Schema::hasTable('sports_facilities') ? 'sports_facilities' : 'facilities';
+            $table->foreignId('facility_id')->constrained($facilitiesTable)->onDelete('cascade');
             $table->timestamp('start_at'); // Start time of blockout
             $table->timestamp('end_at'); // End time of blockout
             $table->string('reason', 500)->nullable(); // Reason for blockout (maintenance, event, etc.)

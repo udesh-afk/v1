@@ -62,6 +62,7 @@ class User extends Authenticatable implements FilamentUser
         'emergency_contact_phone',
         'archived',
         'archived_at',
+        'is_active',
     ];
 
     protected $casts = [
@@ -71,6 +72,7 @@ class User extends Authenticatable implements FilamentUser
         'date_of_joining' => 'date',
         'archived' => 'boolean',
         'archived_at' => 'datetime',
+        'is_active' => 'boolean',
         'password' => 'hashed',
     ];
 

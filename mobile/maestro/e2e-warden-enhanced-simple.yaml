@@ -1,0 +1,49 @@
+appId: com.mapmars.hmsstaff
+---
+# Simplified Warden Enhanced Features Test
+# Run with: maestro test maestro/e2e-warden-enhanced-simple.yaml
+
+- launchApp
+
+# Login
+- assertVisible: "Phone Number"
+- inputText: "8888888890"
+- tapOn: "Send OTP"
+- tapOn: "OK"
+- inputText: "123456"
+- pressKey: Enter
+- tapOn: "Login"
+
+# Phase 1: Dashboard - Verify new header and greeting
+- assertVisible: "Warden App"
+- assertVisible: "Warden"
+- assertVisible: "Requests Raised Today"
+
+# Phase 2: Test Attendance with notes
+- tapOn: "Attendance"
+- assertVisible: "Attendance"
+- tapOn: "Room 101"
+- tapOn: "Absent"
+- assertVisible: "Reason"
+- inputText: "Medical appointment"
+- tapOn: "Submit Attendance"
+
+# Phase 3: Test Checklist with photo and notes
+- tapOn: "Checklist"
+- tapOn: "Checkbox"
+- assertVisible: "Add Photo"
+- inputText: "Task completed"
+- tapOn: "Submit Checklist"
+
+# Phase 4: Test Requests filters
+- tapOn: "Requests"
+- assertVisible: "Housekeeping"
+- tapOn: "Housekeeping"
+- tapOn: "Request #1"
+
+# Phase 5: Test Students detail screen
+- tapOn: "Students"
+- tapOn: "View"
+- assertVisible: "Personal Information"
+- tapOn: "Academic Details"
+

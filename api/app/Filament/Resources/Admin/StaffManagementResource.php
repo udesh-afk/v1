@@ -71,10 +71,12 @@ class StaffManagementResource extends Resource
                         
                         Forms\Components\Select::make('tenant_id')
                             ->label('Tenant')
-                            ->options(fn () => Tenant::query()->where('status', 'active')->pluck('name', 'id'))
+                            ->options(fn () => Tenant::query()->where('status', 'active')->pluck('name', 'id')->toArray())
                             ->required()
                             ->searchable()
                             ->preload()
+                            ->live()
+                            ->reactive()
                             ->helperText('Select the tenant this staff member belongs to')
                             ->disabled(fn ($record) => $record !== null), // Can't change tenant after creation via form
                     ])
@@ -215,11 +217,58 @@ class StaffManagementResource extends Resource
                             return $query->whereDoesntHave('staffHostels');
                         }
                     }),
+                
+                Tables\Filters\TernaryFilter::make('is_active')
+                    ->label('Active Status')
+                    ->placeholder('All')
+                    ->trueLabel('Active only')
+                    ->falseLabel('Inactive only')
+                    ->queries(
+                        true: fn (Builder $query) => $query->where('is_active', true),
+                        false: fn (Builder $query) => $query->where('is_active', false),
+                        blank: fn (Builder $query) => $query,
+                    ),
             ])
             ->actions([
+                // Primary actions as individual buttons
+                Tables\Actions\ViewAction::make()
+                    ->icon('heroicon-o-eye')
+                    ->tooltip('View staff details'),
+                Tables\Actions\EditAction::make()
+                    ->icon('heroicon-o-pencil')
+                    ->tooltip('Edit staff'),
+                
+                // Secondary actions in dropdown
                 Tables\Actions\ActionGroup::make([
-                    Tables\Actions\ViewAction::make(),
-                    Tables\Actions\EditAction::make(),
+                    // TOGGLE ACTIVE/INACTIVE ACTION
+                    Tables\Actions\Action::make('toggle_active')
+                        ->label(function (User $record) {
+                            return $record->is_active ? 'Deactivate' : 'Activate';
+                        })
+                        ->icon(function (User $record) {
+                            return $record->is_active ? 'heroicon-o-x-circle' : 'heroicon-o-check-circle';
+                        })
+                        ->color(function (User $record) {
+                            return $record->is_active ? 'danger' : 'success';
+                        })
+                        ->requiresConfirmation()
+                        ->modalHeading(function (User $record) {
+                            return $record->is_active ? 'Deactivate Staff Member' : 'Activate Staff Member';
+                        })
+                        ->modalDescription(function (User $record) {
+                            return $record->is_active 
+                                ? "This will deactivate {$record->name}. They will not be able to login until reactivated."
+                                : "This will activate {$record->name}. They will be able to login again.";
+                        })
+                        ->action(function (User $record) {
+                            $record->update(['is_active' => !$record->is_active]);
+                            
+                            Notification::make()
+                                ->title($record->is_active ? 'Staff member activated' : 'Staff member deactivated')
+                                ->body("{$record->name} has been " . ($record->is_active ? 'activated' : 'deactivated') . ".")
+                                ->success()
+                                ->send();
+                        }),
                     
                     // ASSIGN/REASSIGN ACTION
                     Tables\Actions\Action::make('assign')
@@ -254,8 +303,11 @@ class StaffManagementResource extends Resource
                                     ->options(fn () => Tenant::query()->where('status', 'active')->pluck('name', 'id'))
                                     ->default($record->tenant_id)
                                     ->required()
+                                    ->live()
                                     ->reactive()
                                     ->searchable()
+                                    ->preload()
+                                    ->afterStateUpdated(fn (callable $set) => $set('hostel_id', null))
                                     ->helperText('⚠️ Can reassign staff to a different tenant (cross-tenant reassignment)'),
                                 
                                 Forms\Components\Select::make('role')
@@ -271,20 +323,36 @@ class StaffManagementResource extends Resource
                                     ])
                                     ->default($record->roles->first()?->name)
                                     ->required()
-                                    ->searchable(),
+                                    ->searchable()
+                                    ->live(),
                                 
                                 Forms\Components\Select::make('hostel_id')
                                     ->label('Assign to Hostel')
                                     ->options(function (callable $get) {
                                         $tenantId = $get('tenant_id');
-                                        if (!$tenantId) return [];
+                                        if (!$tenantId) {
+                                            return [];
+                                        }
                                         
-                                        return Hostel::where('tenant_id', $tenantId)
-                                            ->pluck('name', 'id');
+                                        try {
+                                            return Hostel::where('tenant_id', $tenantId)
+                                                ->pluck('name', 'id')
+                                                ->toArray();
+                                        } catch (\Exception $e) {
+                                            \Log::warning('StaffAssignment: Error loading hostels', [
+                                                'tenant_id' => $tenantId,
+                                                'error' => $e->getMessage()
+                                            ]);
+                                            return [];
+                                        }
                                     })
                                     ->required()
+                                    ->live()
                                     ->reactive()
                                     ->searchable()
+                                    ->preload()
+                                    ->disabled(fn (callable $get) => !filled($get('tenant_id')))
+                                    ->placeholder(fn (callable $get) => filled($get('tenant_id')) ? 'Select hostel' : 'Select tenant first')
                                     ->helperText('Previous assignment will be automatically revoked'),
                                 
                                 Forms\Components\Textarea::make('notes')

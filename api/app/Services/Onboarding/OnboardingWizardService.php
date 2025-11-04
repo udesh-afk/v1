@@ -141,10 +141,31 @@ class OnboardingWizardService
             $hostelCode = $hostel->code;
             $roomsCreated = collect($floors)->sum('rooms');
             
+        } catch (\Exception $e) {
+            // Log error but don't fail silently
+            Log::error('onboarding_wizard.provisioning_error', [
+                'tenant_id' => $tenant->id,
+                'error' => $e->getMessage(),
+                'trace' => $e->getTraceAsString(),
+            ]);
+            
+            // Re-throw to ensure proper error handling
+            throw $e;
         } finally {
-            // Clear PostgreSQL session variable
-            \App\Http\Middleware\SetPostgresSessionTenant::clearTenantSessionVariable();
-            tenancy()->end();
+            // Always cleanup tenant context to prevent CORS issues
+            try {
+                // Clear PostgreSQL session variable
+                \App\Http\Middleware\SetPostgresSessionTenant::clearTenantSessionVariable();
+            } catch (\Exception $e) {
+                Log::warning('onboarding_wizard.cleanup_session_error', ['error' => $e->getMessage()]);
+            }
+            
+            try {
+                // End tenancy context
+                tenancy()->end();
+            } catch (\Exception $e) {
+                Log::warning('onboarding_wizard.cleanup_tenancy_error', ['error' => $e->getMessage()]);
+            }
         }
         
         // Step 4: Activate tenant - set status to 'active' after successful provisioning
@@ -209,9 +230,33 @@ class OnboardingWizardService
         ]);
         
         // Create subdomain for tenant
-        $domain = env('APP_ENV') === 'local' 
-            ? $subdomain . '.localhost' 
-            : $subdomain . '.' . config('app.domain', 'yourapp.com');
+        // Use mapservices.in for production, localhost for local
+        $baseDomain = env('APP_ENV') === 'local' 
+            ? 'localhost' 
+            : 'mapservices.in';
+        
+        $domain = $subdomain . '.' . $baseDomain;
+        
+        // Check if domain already exists to prevent duplicate domain errors
+        $existingDomain = \App\Models\Tenant::whereHas('domains', function($q) use ($domain) {
+            $q->where('domain', $domain);
+        })->first();
+        
+        if ($existingDomain) {
+            Log::warning('onboarding_wizard.domain_exists', [
+                'domain' => $domain,
+                'existing_tenant' => $existingDomain->id,
+            ]);
+            // Append a number to make it unique
+            $counter = 1;
+            while ($existingDomain) {
+                $domain = $subdomain . '-' . $counter . '.' . $baseDomain;
+                $existingDomain = \App\Models\Tenant::whereHas('domains', function($q) use ($domain) {
+                    $q->where('domain', $domain);
+                })->first();
+                $counter++;
+            }
+        }
         
         $tenant->domains()->create([
             'domain' => $domain,

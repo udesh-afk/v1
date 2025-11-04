@@ -9,6 +9,7 @@ import {
   TextInput,
   Alert,
 } from 'react-native';
+import Ionicons from 'react-native-vector-icons/Ionicons';
 import { useAuthStore } from '../../store/auth.store';
 import { apiService } from '../../services/api.service';
 import { Student } from '../../types';
@@ -221,30 +222,7 @@ export const WardenStudentsScreen = ({ navigation }: any) => {
   };
 
   const handleStudentPress = (student: Student) => {
-    Alert.alert(
-      'Student Details',
-      `${student.name}\nEmail: ${student.email}\nPhone: ${student.phone}\nRoom: ${student.room_number}\nHostel: ${student.hostel_name}`,
-      [
-        { text: 'Close', style: 'cancel' },
-        {
-          text: 'View Attendance',
-          onPress: () => navigation.navigate('WardenAttendanceDetail', {
-            roomId: student.room_id,
-            room: {
-              id: student.room_id,
-              room_number: student.room_number,
-              hostel_id: student.hostel_id,
-              hostel_name: student.hostel_name,
-              capacity: 4,
-              allocated_students: 4,
-              tenant_id: student.tenant_id,
-              created_at: '2025-01-01T00:00:00Z',
-              updated_at: '2025-01-01T00:00:00Z',
-            }
-          }),
-        },
-      ]
-    );
+    navigation.navigate('WardenStudentDetail', { studentId: student.id });
   };
 
   const StudentCard = ({ student }: { student: Student }) => (
@@ -261,8 +239,10 @@ export const WardenStudentsScreen = ({ navigation }: any) => {
           <Text style={styles.roomNumber}>{student.room_number}</Text>
         </View>
       </View>
-
-      <Text style={styles.hostelName}>{student.hostel_name}</Text>
+      <View style={styles.viewButtonContainer}>
+        <Text style={styles.viewButtonText}>View</Text>
+        <Ionicons name="chevron-forward" size={16} color={colors.primary} />
+      </View>
     </TouchableOpacity>
   );
 
@@ -420,5 +400,20 @@ const styles = StyleSheet.create({
     fontSize: 12,
     color: colors.textMuted,
     fontStyle: 'italic',
+  },
+  viewButtonContainer: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'flex-end',
+    marginTop: 8,
+    paddingTop: 8,
+    borderTopWidth: 1,
+    borderTopColor: colors.border,
+  },
+  viewButtonText: {
+    fontSize: 14,
+    color: colors.primary,
+    fontWeight: '600',
+    marginRight: 4,
   },
 });

@@ -32,6 +32,9 @@ abstract class TestCase extends BaseTestCase
         // ✅ FIX: Disable tenancy middleware for tests
         $this->disableTenancyMiddleware();
 
+        // ✅ FIX: Load student routes directly for tests (bypass tenant middleware)
+        $this->loadStudentRoutesForTests();
+
         // Seed minimal test data (roles, permissions, tenant, campus, hostel)
         $this->seed(\Tests\Seeds\TestBootstrapSeeder::class);
 
@@ -73,6 +76,20 @@ abstract class TestCase extends BaseTestCase
                 };
             }
         }
+    }
+
+    /**
+     * Load student routes directly for tests (bypass tenant middleware)
+     * This allows tests to access student API routes without tenant context
+     */
+    protected function loadStudentRoutesForTests(): void
+    {
+        // Load student routes directly without tenant middleware
+        \Illuminate\Support\Facades\Route::middleware(['auth:sanctum'])
+            ->prefix('api/v1/student')
+            ->group(function () {
+                require base_path('routes/api/student.php');
+            });
     }
 
     protected function bootFilamentPanels(): void

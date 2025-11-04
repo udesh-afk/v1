@@ -107,6 +107,13 @@ Digitize and streamline daily hostel operations for multi‑college environments
 - On close with Unmarked → **Missed Attendance** incident auto‑created; **Warden closes** with note.  
 - **Campus Manager** can **edit after close** (audited).
 
+**Mobile App Enhancements:**
+- **Dashboard:** MAP logo displays before "Warden App" title; kebab menu (⋮) replaces logout button with options: Profile, Announcements, Notifications, Logout; time‑based greeting (Good Morning/Afternoon/Evening); "Requests Raised Today" section with count badge and two‑column layout grouped by department (Gate pass, Housekeeping, Repair & Maintenance, Laundry, Sports, Sick Leave Token, Leaves, Guest Entry, Room Change); Quick Stats section removed.
+- **Attendance Screen:** "Attendance" header with current day and date display (e.g., "Monday, January 15, 2025"); text input field appears when Absent (A) or Leave (L) is selected; text field required for Absent/Leave selections; submit button enabled only when all students are marked and notes provided for absent/leave students.
+- **Checklist Screen:** Each task has checkbox; tasks may require photo upload (`require_photo` flag); tasks may require notes/comments (`require_comment` flag); "Submit Checklist" button validates all tasks are checked, required photos uploaded, and required notes provided; submission blocked until all requirements met.
+- **Requests Screen:** Filters: All, Housekeeping, Repair & Maintenance, Leave, Out Pass, Guest Entry; tapping request opens detail screen; **Housekeeping/Repair detail shows:** Request type, Student name & room, Submitted date/time, Time elapsed, Description, Attachment (if available), Back button; **Leave/Out Pass detail shows:** Request type, Student name & room, Approved by (Rector name), From date‑to date (Leave) or From time‑to time (Out Pass), Status, Reason for request.
+- **Students Screen:** "View" button navigates to detail screen (replaces Alert dialog); detail screen shows 6 dropdown tabs: Personal Information, Academic Details, Parent/Guardian Information, Local Guardian Details, Medical & Health Information, Emergency Contact Details; all fields display correct data or "N/A" if empty.
+
 ### 4.7 Tickets & Checklists
 - **Tickets:** Categories Housekeeping, Maintenance, Laundry, Security, General, RoomChange. Statuses: Open → In‑Progress → Resolved → Closed (Reject allowed). Warden **view‑only**; Supervisors manage category queues.  
 - **Checklists:** Templates per role/shift; daily auto‑instances; reminders **T−60/T−15**; escalate **T+60**; manager Approve/Send‑back.

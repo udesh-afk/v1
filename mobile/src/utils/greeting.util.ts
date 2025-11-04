@@ -6,14 +6,16 @@
 export const getGreeting = (): string => {
   const hour = new Date().getHours();
   
-  if (hour >= 5 && hour < 12) {
+  // Good morning: 00:00-11:59
+  if (hour >= 0 && hour < 12) {
     return 'Good morning';
-  } else if (hour >= 12 && hour < 17) {
+  } 
+  // Good afternoon: 12:00-17:59
+  else if (hour >= 12 && hour < 18) {
     return 'Good afternoon';
-  } else if (hour >= 17 && hour < 21) {
+  } 
+  // Good evening: 18:00-23:59
+  else {
     return 'Good evening';
-  } else {
-    return 'Good night';
   }
 };
-

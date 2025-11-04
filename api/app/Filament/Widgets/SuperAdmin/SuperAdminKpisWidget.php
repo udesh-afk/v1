@@ -6,13 +6,15 @@ use App\Support\Dashboard\KpisRepository;
 use Filament\Widgets\StatsOverviewWidget as BaseWidget;
 use Filament\Widgets\StatsOverviewWidget\Stat;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Auth;
 
 class SuperAdminKpisWidget extends BaseWidget
 {
     protected function getStats(): array
     {
         try {
-            $user = auth()->user();
+            $user = Auth::user();
             $isSuperAdmin = $user->hasRole('Super Admin');
             
             // Super Admin sees cross-tenant data, others see single tenant
@@ -42,7 +44,9 @@ class SuperAdminKpisWidget extends BaseWidget
                         Stat::make('Total Hostels', $totalHostels)
                             ->description('Across tenant')
                             ->icon('heroicon-o-building-office-2')
-                            ->color('primary'),
+                            ->color('primary')
+                            ->url(route('filament.admin.resources.hostels.index'))
+                            ->openUrlInNewTab(),
                         
                         // 2. Beds Utilization
                         Stat::make('Beds Utilization', $bedsUtilization . '%')
@@ -54,7 +58,9 @@ class SuperAdminKpisWidget extends BaseWidget
                         Stat::make('Available Beds', $availableBeds)
                             ->description('Ready for allocation')
                             ->icon('heroicon-o-check-circle')
-                            ->color('warning'),
+                            ->color('warning')
+                            ->url(route('filament.admin.resources.rooms.index'))
+                            ->openUrlInNewTab(),
                         
                         // 4. OutPasses Today
                         Stat::make('OutPasses Today', $outPasses['total'])

@@ -9,10 +9,10 @@ return new class extends Migration
     public function up(): void
     {
         // NOTE: This migration runs on TENANT databases
-        // NO tenant_id column needed - each tenant has own database!
+        // tenant_id is required for cross-tenant queries
         Schema::create('students', function (Blueprint $table): void {
             $table->id();
-            // tenant_id removed - automatic isolation by database
+            $table->string('tenant_id'); // UUID from central tenants table - required for cross-tenant queries
             $table->string('user_id'); // Reference to central database user - no foreign key constraint
             $table->foreignId('hostel_id')->nullable()->constrained()->nullOnDelete();
             $table->string('map_student_id')->unique();
@@ -32,7 +32,8 @@ return new class extends Migration
             $table->jsonb('correspondence_address')->nullable();
             $table->timestamps();
 
-            $table->unique('student_uid'); // tenant_id removed from index
+            $table->index('tenant_id');
+            $table->unique(['tenant_id', 'student_uid']);
         });
     }
 

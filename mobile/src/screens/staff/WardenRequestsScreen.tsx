@@ -21,7 +21,7 @@ export const WardenRequestsScreen = ({ navigation }: any) => {
   const [requests, setRequests] = useState<Request[]>([]);
   const [refreshing, setRefreshing] = useState(false);
   const [loading, setLoading] = useState(true);
-  const [filter, setFilter] = useState<'all' | 'pending' | 'in_progress' | 'completed'>('all');
+  const [filter, setFilter] = useState<'all' | 'housekeeping' | 'repair_maintenance' | 'leave' | 'outpass' | 'guest_entry'>('all');
 
   const fetchRequests = async () => {
     try {
@@ -161,7 +161,7 @@ export const WardenRequestsScreen = ({ navigation }: any) => {
 
   const filteredRequests = requests.filter(request => {
     if (filter === 'all') return true;
-    return request.status === filter;
+    return request.type === filter;
   });
 
   const getTypeIcon = (type: string) => {
@@ -202,7 +202,9 @@ export const WardenRequestsScreen = ({ navigation }: any) => {
   );
 
   const RequestCard = ({ request }: { request: Request }) => (
-    <View style={styles.requestCard}>
+    <TouchableOpacity
+      style={styles.requestCard}
+      onPress={() => navigation.navigate('WardenRequestDetail', { requestId: request.id })}>
       <View style={styles.cardHeader}>
         <View style={styles.typeContainer}>
           <Ionicons name={getTypeIcon(request.type)} size={20} color={colors.primary} style={styles.typeIcon} />
@@ -250,12 +252,13 @@ export const WardenRequestsScreen = ({ navigation }: any) => {
           </TouchableOpacity>
         </View>
       )}
-    </View>
+    </TouchableOpacity>
   );
 
-  const pendingCount = requests.filter(r => r.status === 'pending').length;
-  const inProgressCount = requests.filter(r => r.status === 'in_progress').length;
-  const completedCount = requests.filter(r => r.status === 'completed').length;
+  const getFilterCount = (filterType: string) => {
+    if (filterType === 'all') return requests.length;
+    return requests.filter(r => r.type === filterType).length;
+  };
 
   return (
     <View style={styles.container}>
@@ -268,12 +271,14 @@ export const WardenRequestsScreen = ({ navigation }: any) => {
       </View>
 
       {/* Filters */}
-      <View style={styles.filters}>
-        <FilterButton status="all" label="All" count={requests.length} />
-        <FilterButton status="pending" label="Pending" count={pendingCount} />
-        <FilterButton status="in_progress" label="In Progress" count={inProgressCount} />
-        <FilterButton status="completed" label="Completed" count={completedCount} />
-      </View>
+      <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.filters}>
+        <FilterButton status="all" label="All" count={getFilterCount('all')} />
+        <FilterButton status="housekeeping" label="Housekeeping" count={getFilterCount('housekeeping')} />
+        <FilterButton status="repair_maintenance" label="Repair & Maintenance" count={getFilterCount('repair_maintenance')} />
+        <FilterButton status="leave" label="Leave" count={getFilterCount('leave')} />
+        <FilterButton status="outpass" label="Out Pass" count={getFilterCount('outpass')} />
+        <FilterButton status="guest_entry" label="Guest Entry" count={getFilterCount('guest_entry')} />
+      </ScrollView>
 
       {/* Requests List */}
       <ScrollView
@@ -312,9 +317,8 @@ const styles = StyleSheet.create({
   },
   filters: {
     backgroundColor: colors.surface,
-    padding: 16,
-    flexDirection: 'row',
-    gap: 8,
+    paddingVertical: 16,
+    paddingHorizontal: 16,
     borderBottomWidth: 1,
     borderBottomColor: colors.border,
   },
@@ -323,6 +327,7 @@ const styles = StyleSheet.create({
     paddingVertical: 8,
     borderRadius: 20,
     backgroundColor: colors.surfaceMuted,
+    marginRight: 8,
   },
   filterButtonActive: {
     backgroundColor: colors.primary,

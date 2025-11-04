@@ -11,7 +11,7 @@ return new class extends Migration
         Schema::create('room_changes', function (Blueprint $table) {
             $table->id();
             $table->foreignId('student_id')->constrained()->cascadeOnDelete();
-            $table->foreignId('hostel_id')->constrained()->cascadeOnDelete();
+            $table->foreignId('hostel_id')->nullable()->constrained()->nullOnDelete();
             $table->string('unique_id')->unique(); // Auto-generated unique identifier
             $table->string('title')->default('Room Change Request'); // Title for room change
             $table->text('description');
