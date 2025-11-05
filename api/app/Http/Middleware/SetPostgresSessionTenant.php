@@ -23,16 +23,19 @@ class SetPostgresSessionTenant
 {
     /**
      * Handle an incoming request.
+     * 
+     * Uses try/finally to ensure session variable is always cleared,
+     * even if an exception occurs during request processing.
      */
     public function handle(Request $request, Closure $next): Response
     {
         $this->setTenantSessionVariable();
 
-        $response = $next($request);
-
-        $this->clearTenantSessionVariable();
-
-        return $response;
+        try {
+            return $next($request);
+        } finally {
+            $this->clearTenantSessionVariable();
+        }
     }
 
     /**
@@ -51,7 +54,8 @@ class SetPostgresSessionTenant
 
         if ($tenantId) {
             // Set PostgreSQL session variable for RLS policies
-            DB::statement("SET app.current_tenant_id = ?", [$tenantId]);
+            // Use set_config() which supports parameter binding, unlike SET command
+            DB::statement("SELECT set_config('app.current_tenant_id', ?, false)", [$tenantId]);
         }
     }
 
