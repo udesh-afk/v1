@@ -12,9 +12,10 @@ use Stancl\Tenancy\Middleware\PreventAccessFromCentralDomains;
 |--------------------------------------------------------------------------
 |
 | These routes are loaded for each tenant's subdomain (e.g., jnu.yourapp.com)
-| Middleware automatically initializes tenant context and switches to tenant database.
+| Middleware automatically initializes tenant context and sets PostgreSQL session
+| variable for Row Level Security (RLS) policies.
 |
-| Each tenant has their own isolated database - NO tenant_id filtering needed!
+| All tenant data is in single shared database with tenant_id scoping.
 |
 */
 
@@ -23,6 +24,7 @@ Route::middleware([
     'api',
     InitializeTenancyByDomain::class,
     PreventAccessFromCentralDomains::class,
+    \App\Http\Middleware\SetPostgresSessionTenant::class, // Set PostgreSQL session variable for RLS
     'tenant.validate',
 ])->prefix('v1')->group(function () {
     
@@ -95,8 +97,8 @@ Route::middleware([
     // Offline queue sync (Guard + Warden)
     require __DIR__.'/api/offline.php';
     
-    // Admin routes are still available per tenant
-    // Each tenant has their own admins in their database
+    // Admin routes are available per tenant
+    // All tenant admins are in single shared database with tenant_id scoping
     require __DIR__.'/api/admin.php';
 });
 
@@ -105,6 +107,7 @@ Route::middleware([
     'web',
     InitializeTenancyByDomain::class,
     PreventAccessFromCentralDomains::class,
+    \App\Http\Middleware\SetPostgresSessionTenant::class, // Set PostgreSQL session variable for RLS
 ])->group(function () {
     Route::get('/', function () {
         $tenant = tenant();

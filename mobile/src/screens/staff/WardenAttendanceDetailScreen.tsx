@@ -8,6 +8,7 @@ import {
   RefreshControl,
   Alert,
   ActivityIndicator,
+  TextInput,
 } from 'react-native';
 import { useAuthStore } from '../../store/auth.store';
 import { apiService } from '../../services/api.service';
@@ -22,6 +23,7 @@ export const WardenAttendanceDetailScreen = ({ navigation, route }: any) => {
   const { roomId, room } = route.params;
   const [students, setStudents] = useState<Student[]>([]);
   const [attendanceData, setAttendanceData] = useState<Record<number, AttendanceStatus>>({});
+  const [attendanceNotes, setAttendanceNotes] = useState<Record<number, string>>({});
   const [refreshing, setRefreshing] = useState(false);
   const [loading, setLoading] = useState(true);
   const [submitting, setSubmitting] = useState(false);
@@ -125,7 +127,31 @@ export const WardenAttendanceDetailScreen = ({ navigation, route }: any) => {
     }));
   };
 
+  const canSubmit = () => {
+    // Check if all students are marked
+    const allMarked = students.every(student => attendanceData[student.id]);
+    if (!allMarked) return false;
+
+    // Check if notes are provided for absent/leave students
+    const absentOrLeaveStudents = students.filter(
+      s => attendanceData[s.id] === 'absent' || attendanceData[s.id] === 'on_leave'
+    );
+    const notesProvided = absentOrLeaveStudents.every(
+      s => attendanceNotes[s.id]?.trim()?.length > 0
+    );
+    
+    return notesProvided;
+  };
+
   const handleSubmit = async () => {
+    if (!canSubmit()) {
+      Alert.alert(
+        'Validation Error',
+        'Please mark all students and provide reasons for absent/leave students.',
+      );
+      return;
+    }
+
     Alert.alert(
       'Submit Attendance',
       `Mark attendance for ${Object.keys(attendanceData).length} students?`,
@@ -147,6 +173,7 @@ export const WardenAttendanceDetailScreen = ({ navigation, route }: any) => {
         status,
         date: new Date().toISOString().split('T')[0],
         marked_by: user?.name,
+        notes: attendanceNotes[parseInt(studentId)] || null,
       }));
 
       await apiService.post(APP_CONFIG.ENDPOINTS.ATTENDANCE, {
@@ -183,24 +210,51 @@ export const WardenAttendanceDetailScreen = ({ navigation, route }: any) => {
     </TouchableOpacity>
   );
 
-  const StudentCard = ({ student }: { student: Student }) => (
-    <View style={styles.studentCard}>
-      <View style={styles.studentHeader}>
-        <View>
-          <Text style={styles.studentName}>{student.name}</Text>
-          <Text style={styles.studentDetails}>
-            {student.email} • {student.phone}
-          </Text>
+  const StudentCard = ({ student }: { student: Student }) => {
+    const isAbsentOrLeave = attendanceData[student.id] === 'absent' || attendanceData[student.id] === 'on_leave';
+    
+    return (
+      <View style={styles.studentCard}>
+        <View style={styles.studentHeader}>
+          <View>
+            <Text style={styles.studentName}>{student.name}</Text>
+            <Text style={styles.studentDetails}>
+              {student.email} • {student.phone}
+            </Text>
+          </View>
         </View>
-      </View>
 
-      <View style={styles.radioGroup}>
-        <AttendanceRadio studentId={student.id} status="present" />
-        <AttendanceRadio studentId={student.id} status="absent" />
-        <AttendanceRadio studentId={student.id} status="on_leave" />
+        <View style={styles.radioGroup}>
+          <AttendanceRadio studentId={student.id} status="present" />
+          <AttendanceRadio studentId={student.id} status="absent" />
+          <AttendanceRadio studentId={student.id} status="on_leave" />
+        </View>
+
+        {isAbsentOrLeave && (
+          <View style={styles.notesContainer}>
+            <Text style={styles.notesLabel}>
+              {attendanceData[student.id] === 'absent' ? 'Reason for absence' : 'Leave details'} *
+            </Text>
+            <TextInput
+              style={styles.notesInput}
+              placeholder={
+                attendanceData[student.id] === 'absent'
+                  ? 'Enter reason for absence'
+                  : 'Enter leave details'
+              }
+              value={attendanceNotes[student.id] || ''}
+              onChangeText={(text) =>
+                setAttendanceNotes((prev) => ({ ...prev, [student.id]: text }))
+              }
+              multiline
+              numberOfLines={3}
+              placeholderTextColor={colors.textMuted}
+            />
+          </View>
+        )}
       </View>
-    </View>
-  );
+    );
+  };
 
   const presentCount = Object.values(attendanceData).filter(status => status === 'present').length;
   const absentCount = Object.values(attendanceData).filter(status => status === 'absent').length;
@@ -253,9 +307,12 @@ export const WardenAttendanceDetailScreen = ({ navigation, route }: any) => {
       {/* Submit Button */}
       <View style={styles.footer}>
         <TouchableOpacity
-          style={[styles.submitButton, submitting && styles.submitButtonDisabled]}
+          style={[
+            styles.submitButton,
+            (!canSubmit() || submitting) && styles.submitButtonDisabled,
+          ]}
           onPress={handleSubmit}
-          disabled={submitting}>
+          disabled={!canSubmit() || submitting}>
           {submitting ? (
             <ActivityIndicator size="small" color={colors.surface} />
           ) : (
@@ -409,5 +466,28 @@ const styles = StyleSheet.create({
     color: colors.surface,
     fontSize: 16,
     fontWeight: '600',
+  },
+  notesContainer: {
+    marginTop: 12,
+    paddingTop: 12,
+    borderTopWidth: 1,
+    borderTopColor: colors.border,
+  },
+  notesLabel: {
+    fontSize: 14,
+    fontWeight: '600',
+    color: colors.textPrimary,
+    marginBottom: 8,
+  },
+  notesInput: {
+    backgroundColor: colors.surfaceMuted,
+    borderWidth: 1,
+    borderColor: colors.border,
+    borderRadius: 8,
+    padding: 12,
+    fontSize: 14,
+    color: colors.textPrimary,
+    minHeight: 80,
+    textAlignVertical: 'top',
   },
 });

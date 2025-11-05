@@ -29,9 +29,14 @@ import { CampusManagerDashboard } from '../screens/staff/CampusManagerDashboard'
 import { RectorDashboard } from '../screens/staff/RectorDashboard';
 import { WardenTabsNavigator } from './warden.tabs';
 import { WardenAttendanceDetailScreen } from '../screens/staff/WardenAttendanceDetailScreen';
+import { WardenRequestDetailScreen } from '../screens/staff/WardenRequestDetailScreen';
+import { WardenStudentDetailScreen } from '../screens/staff/WardenStudentDetailScreen';
 import { GuardDashboard } from '../screens/staff/GuardDashboard';
 import { HKSupervisorDashboard } from '../screens/staff/HKSupervisorDashboard';
 import { RMSupervisorDashboard } from '../screens/staff/RMSupervisorDashboard';
+import { RMSupervisorTabsNavigator } from './rm-supervisor.tabs';
+import { RMSupervisorRequestsScreen } from '../screens/staff/RMSupervisorRequestsScreen';
+import { RMSupervisorRequestDetailScreen } from '../screens/staff/RMSupervisorRequestDetailScreen';
 import { LaundryManagerDashboard } from '../screens/staff/LaundryManagerDashboard';
 import { SportsManagerDashboard } from '../screens/staff/SportsManagerDashboard';
 import { SportsManagerChecklistScreen } from '../screens/staff/SportsManagerChecklistScreen';
@@ -98,7 +103,7 @@ export const RootNavigator = () => {
       case 'hk_supervisor':
         return HKSupervisorDashboard;
       case 'rm_supervisor':
-        return RMSupervisorDashboard;
+        return RMSupervisorTabsNavigator;
       case 'laundry_manager':
         return LaundryManagerDashboard;
       case 'sports_manager':
@@ -401,6 +406,21 @@ export const RootNavigator = () => {
                   name="WardenAttendanceDetail"
                   component={WardenAttendanceDetailScreen}
                   options={{ title: 'Room Attendance' }}
+                />
+                <Stack.Screen
+                  name="WardenRequestDetail"
+                  component={WardenRequestDetailScreen}
+                  options={{ title: 'Request Details' }}
+                />
+                <Stack.Screen
+                  name="WardenStudentDetail"
+                  component={WardenStudentDetailScreen}
+                  options={{ title: 'Student Details' }}
+                />
+                <Stack.Screen
+                  name="RMSupervisorRequestDetail"
+                  component={RMSupervisorRequestDetailScreen}
+                  options={{ title: 'Request Details' }}
                 />
                 <Stack.Screen
                   name="Profile"

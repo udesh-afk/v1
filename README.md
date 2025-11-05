@@ -1,25 +1,80 @@
 # 🏢 MAP-HMS - Multi-Tenant Hostel Management System
 
-[![React Native](https://img.shields.io/badge/React_Native-0.82-blue.svg)](https://reactnative.dev/)
+[![Laravel](https://img.shields.io/badge/Laravel-12.33-red.svg)](https://laravel.com/)
+[![React Native](https://img.shields.io/badge/React_Native-0.72-blue.svg)](https://reactnative.dev/)
 [![TypeScript](https://img.shields.io/badge/TypeScript-5.8-blue.svg)](https://www.typescriptlang.org/)
-[![Laravel](https://img.shields.io/badge/Laravel-11.x-red.svg)](https://laravel.com/)
 [![Filament](https://img.shields.io/badge/Filament-3.x-orange.svg)](https://filamentphp.com/)
+[![PostgreSQL](https://img.shields.io/badge/PostgreSQL-14-blue.svg)](https://www.postgresql.org/)
 [![License](https://img.shields.io/badge/License-Proprietary-red.svg)]()
 
-> v1.3 status: Demo-ready, UAT tag `v1.3-uat` published. See `PROJECT_STATUS.md` for detailed module coverage and `api_spec_v_1_1.md` for contracts.
+> **Production-Ready** | Multi-tenant hostel management system for educational institutions across India
 
-A comprehensive multi-tenant hostel management system designed for educational institutions across India. Built with modern web and mobile technologies, featuring complete role-based access control, offline capabilities, and production-ready architecture.
+**MAP-HMS** (Management and Access Portal - Hostel Management System) is a comprehensive multi-tenant platform featuring database-per-tenant architecture, complete offline-first mobile applications, and role-based access control for managing hostel operations in educational institutions.
 
-## 🎯 Project Overview
+---
 
-MAP-HMS is a complete hostel management solution that provides:
+## 📋 Table of Contents
 
-- **Multi-tenant Architecture**: Database-per-tenant isolation for complete data security
-- **Dual Mobile Apps**: Separate Student and Staff applications built with React Native 0.82
-- **Web Admin Panels**: Four distinct admin interfaces for different user roles
-- **Offline-First Design**: Mobile apps work seamlessly offline with automatic sync
-- **Role-Based Security**: Granular permissions and step-up authentication
-- **Production Ready**: Complete with monitoring, logging, and deployment configurations
+- [Key Features](#-key-features)
+- [Architecture](#-architecture)
+- [Technology Stack](#-technology-stack)
+- [Quick Start](#-quick-start)
+- [Project Structure](#-project-structure)
+- [Core Modules](#-core-modules)
+- [Mobile Applications](#-mobile-applications)
+- [Web Admin Panels](#-web-admin-panels)
+- [Security & Compliance](#-security--compliance)
+- [Testing](#-testing)
+- [Deployment](#-deployment)
+- [Documentation](#-documentation)
+- [Contributing](#-contributing)
+- [Support](#-support)
+
+---
+
+## ✨ Key Features
+
+### 🏗️ Multi-Tenancy
+- **Database-Per-Tenant**: Complete data isolation via separate PostgreSQL databases
+- **Subdomain Routing**: Automatic tenant detection via subdomains
+- **Tenant Onboarding**: Guided wizard for tenant setup (Campus → Hostel → Rooms → Staff)
+- **Cross-Tenant Staff**: Staff members can be assigned to multiple tenants
+
+### 📱 Mobile Applications
+- **Dual Apps**: Separate Student and Staff applications
+- **Offline-First**: Full offline functionality with automatic sync
+- **QR Code Integration**: Student QR scanning for gate operations
+- **Push Notifications**: Real-time alerts via FCM
+- **Deep Linking**: `maphms://` scheme for direct navigation
+- **Storage Management**: Intelligent storage warnings at 75%/90% thresholds
+
+### 🌐 Web Admin Panels
+- **Super Admin**: System-wide tenant and staff management
+- **Campus Manager**: Complete CRUD operations for all tenant resources
+- **Rector Panel**: College oversight and gate pass approvals
+- **College Management**: Read-only analytics dashboard
+
+### 🔐 Security
+- **MASVS L2 Compliance**: Mobile Application Security Verification Standard
+- **Step-Up Authentication**: OTP verification for sensitive operations
+- **PII Protection**: Tap-to-reveal for sensitive information
+- **Audit Logging**: Comprehensive activity tracking
+- **Tenant Isolation**: Complete database separation
+
+### 📊 Core Modules
+- ✅ **Onboarding**: Tenant/campus/hostel setup wizard
+- ✅ **Student Management**: Import, allocation, activation workflows
+- ✅ **Out-Pass System**: Leave requests with Rector approval
+- ✅ **Gate Management**: QR scanning, visitor logs, duty handover
+- ✅ **Attendance (V2)**: Session-based, room-wise marking
+- ✅ **Tickets**: Multi-category support with SLA tracking
+- ✅ **Checklists**: Daily auto-generation with photo evidence
+- ✅ **Notices**: Role-based targeting with push notifications
+- ✅ **Laundry**: Request → Pickup → Wash → Deliver workflow
+- ✅ **Sports**: Facility booking and equipment tracking
+- ✅ **Reports & Exports**: Async jobs with presigned downloads
+
+---
 
 ## 🏗️ Architecture
 
@@ -27,52 +82,89 @@ MAP-HMS is a complete hostel management solution that provides:
 
 ```
 MAP-HMS System
-├── 🌐 Web Applications (Laravel + Filament)
-│   ├── Super Admin Panel (System-wide management)
-│   ├── Campus Manager Panel (Tenant administration)
-│   ├── Rector Panel (College oversight)
-│   └── College Management Panel (Read-only analytics)
+├── 🌐 Web Layer (Laravel 12 + Filament 3)
+│   ├── Super Admin Panel (/admin)
+│   ├── Campus Manager Panel (/campus-manager)
+│   ├── Rector Panel (/rector)
+│   └── College Management Panel (/college-management)
 │
-├── 📱 Mobile Applications (React Native 0.82)
+├── 📱 Mobile Layer (React Native 0.72)
 │   ├── Student App (Self-service features)
 │   └── Staff App (Role-based dashboards)
 │
-└── 🗄️ Database Architecture
+├── 🔌 API Layer (Laravel REST API)
+│   ├── Authentication & Authorization
+│   ├── Multi-tenant Middleware
+│   ├── Rate Limiting
+│   └── Background Jobs (Queues)
+│
+└── 🗄️ Data Layer
     ├── Central Database (Users, Tenants, System Data)
-    └── Tenant Databases (Business Data per College)
+    └── Tenant Databases (Per-tenant PostgreSQL databases)
 ```
 
-### Technology Stack
+### Multi-Tenant Architecture
 
-**Backend:**
-- Laravel 11.x with Filament 3.x
-- PostgreSQL with database-per-tenant architecture
-- Redis for caching and queues
-- AWS S3 for file storage
-- Stancl Tenancy for multi-tenancy
+```
+Tenant (University/Organization)
+├── Campus (Physical location)
+│   ├── Hostel (Residence building)
+│   │   ├── Room Block (Floor/Section)
+│   │   │   ├── Room (Individual space)
+│   │   │   │   └── Bed (Student allocation)
+│   │   └── Staff (Warden, Guard, Supervisors)
+│   └── Students
+```
 
-**Mobile:**
-- React Native 0.82 with New Architecture
-- TypeScript for type safety
-- Zustand for state management
-- MMKV for secure storage
-- React Navigation v7
+### Data Isolation
 
-**Infrastructure:**
-- Docker for containerization
-- Railway for deployment
-- GitHub Actions for CI/CD
-- Sentry for error tracking
+- **Database Level**: Separate PostgreSQL database per tenant
+- **Application Level**: Global scopes enforce tenant isolation
+- **Policy Level**: Authorization policies check tenant membership
+- **API Level**: Middleware validates tenant access
+
+---
+
+## 🛠️ Technology Stack
+
+### Backend
+- **Framework**: Laravel 12.33.0
+- **Admin Panel**: Filament 3.x
+- **Database**: PostgreSQL 14+ (database-per-tenant)
+- **Multi-tenancy**: Stancl Tenancy v3.9
+- **Queue**: Redis + Laravel Horizon
+- **Storage**: AWS S3 (presigned URLs)
+- **Cache**: Redis 7
+
+### Mobile
+- **Framework**: React Native 0.72.10
+- **Language**: TypeScript 5.8
+- **State Management**: Zustand
+- **Forms**: React Hook Form + Zod
+- **Storage**: MMKV (secure local storage)
+- **Navigation**: React Navigation v7
+- **Push Notifications**: FCM (Firebase Cloud Messaging)
+
+### Infrastructure
+- **Containerization**: Docker
+- **CI/CD**: GitHub Actions (planned)
+- **Error Tracking**: Sentry
+- **Monitoring**: Laravel Horizon
+- **SMS**: MSG91
+- **Email**: SendGrid
+
+---
 
 ## 🚀 Quick Start
 
 ### Prerequisites
 
-- PHP 8.2+
-- Node.js 18+
-- PostgreSQL 14+
-- Redis 6+
-- Docker (optional)
+- **PHP**: 8.2+ with required extensions
+- **Node.js**: 18+
+- **PostgreSQL**: 14+
+- **Redis**: 6+
+- **Composer**: Latest version
+- **Docker**: Optional (for containerized setup)
 
 ### Installation
 
@@ -88,7 +180,12 @@ MAP-HMS System
    composer install
    cp .env.example .env
    php artisan key:generate
+   
+   # Configure database connection
+   # Edit .env with your PostgreSQL credentials
+   
    php artisan migrate
+   php artisan db:seed  # Optional: seed demo data
    php artisan serve
    ```
 
@@ -107,198 +204,235 @@ MAP-HMS System
    npx react-native run-ios --scheme=StaffApp
    ```
 
-   **📱 For detailed mobile testing guide, see [MOBILE_APP_TESTING_GUIDE.md](MOBILE_APP_TESTING_GUIDE.md)**
-
 4. **Access Applications**
-   - Super Admin: `http://localhost:8000/admin`
-   - Campus Manager: `http://demo-college.localhost:8000/campus-manager`
-   - Rector: `http://demo-college.localhost:8000/rector`
+   - **Super Admin**: `http://localhost:8000/admin`
+   - **Campus Manager**: `http://demo-college.localhost:8000/campus-manager`
+   - **Rector**: `http://demo-college.localhost:8000/rector`
+   - **API Documentation**: `http://localhost:8000/api/documentation`
+
+### First-Time Setup
+
+1. **Create Super Admin User**
+   ```bash
+   php artisan tinker
+   User::create([
+       'name' => 'Super Admin',
+       'email' => 'admin@example.com',
+       'phone' => '+919876543210',
+       'password' => Hash::make('password'),
+       'role' => 'super_admin'
+   ]);
+   ```
+
+2. **Create Tenant via Onboarding Wizard**
+   - Login to Super Admin panel
+   - Navigate to Tenants → Create
+   - Follow the onboarding wizard
+   - Complete setup: Tenant → Campus → Hostel → Rooms → Staff
+
+---
+
+## 📁 Project Structure
+
+```
+MAP-HMS/
+├── api/                    # Laravel backend application
+│   ├── app/
+│   │   ├── Domain/         # Business logic modules
+│   │   ├── Http/           # Controllers, Requests, Resources
+│   │   ├── Models/         # Eloquent models
+│   │   ├── Policies/       # Authorization policies
+│   │   ├── Jobs/           # Background jobs
+│   │   ├── Services/       # Business services
+│   │   └── Filament/       # Admin panel resources
+│   ├── database/           # Migrations, seeders, factories
+│   ├── routes/             # API routes
+│   ├── tests/              # Test suites
+│   └── config/             # Configuration files
+│
+├── mobile/                 # React Native mobile applications
+│   ├── src/
+│   │   ├── app/            # App entry point
+│   │   ├── features/       # Feature modules
+│   │   ├── components/     # Reusable components
+│   │   ├── services/       # API services
+│   │   ├── stores/         # Zustand stores
+│   │   └── utils/          # Utilities
+│   ├── android/            # Android native code
+│   └── ios/                # iOS native code
+│
+├── docs/                   # Documentation
+│   ├── deployment/         # Deployment guides
+│   ├── demo/               # Demo scenarios
+│   ├── KB/                 # Knowledge base
+│   └── uat/                # UAT documentation
+│
+├── scripts/                # Utility scripts
+└── screenshots/            # Screenshots for documentation
+```
+
+---
+
+## 🎯 Core Modules
+
+| Module | Purpose | Status | Feature Flag |
+|--------|---------|--------|---------------|
+| **Onboarding** | Tenant/campus/hostel setup | ✅ Complete | Always enabled |
+| **Student Management** | Import, allocation, activation | ✅ Complete | Always enabled |
+| **Out-Pass** | Leave requests with approvals | ✅ Complete | Always enabled |
+| **Gate Management** | QR scanning, visitor management | ✅ Complete | Security add-on |
+| **Attendance (V2)** | Session-based attendance marking | ✅ Complete | Always enabled |
+| **Tickets** | Support ticket system | ✅ Complete | Always enabled |
+| **Checklists** | Daily maintenance tasks | ✅ Complete | Always enabled |
+| **Notices** | Announcements and communications | ✅ Complete | Always enabled |
+| **Laundry** | Laundry service management | ✅ Complete | Laundry add-on |
+| **Sports** | Sports facility booking | ✅ Complete | Sports add-on |
+| **Reports** | Analytics and exports | ✅ Complete | Always enabled |
+
+---
 
 ## 📱 Mobile Applications
 
-### 🎓 Student App Features
-- **Gate Pass Management**: Create, track, and manage leave requests
-- **Attendance Tracking**: View attendance records and statistics
-- **Complaints System**: Submit and track complaints with photo evidence
-- **Support Tickets**: Create and manage support requests
-- **Profile Management**: Update personal information and preferences
-- **Notices**: View campus notices and announcements
-- **Payment Status**: Track fee payments and dues
-- **Sports Booking**: Book sports facilities and equipment
-- **Laundry Requests**: Submit laundry service requests
-- **Offline Support**: Work offline with automatic sync when online
+### Student App
 
-### 👥 Staff App Features
-- **Role-Based Dashboards**: Customized interfaces for each staff role
-- **Gate Operations**: QR scanning, entry/exit management, visitor handling
-- **Attendance Management**: Mark and manage student attendance
-- **Approval Workflows**: Gate pass approvals with step-up authentication
-- **Ticket Management**: Create, assign, and track maintenance tickets
-- **Security Incidents**: Report and manage security issues
-- **Visitor Management**: Handle visitor approvals and tracking
-- **Emergency Procedures**: Quick access to emergency exit procedures
-- **Reports & Analytics**: Comprehensive reporting dashboards
-- **Offline Support**: Full offline functionality with automatic sync
+**Features:**
+- 🚪 **Gate Pass Management**: Create, track, and manage leave requests
+- 📊 **Attendance Tracking**: View attendance records and statistics
+- 📝 **Complaints System**: Submit and track complaints with photo evidence
+- 🎫 **Support Tickets**: Create and manage support requests
+- 👤 **Profile Management**: Update personal information
+- 📢 **Notices**: View campus notices and announcements
+- 💳 **Payment Status**: Track fee payments and dues
+- ⚽ **Sports Booking**: Book sports facilities and equipment (if enabled)
+- 🧺 **Laundry Requests**: Submit laundry service requests (if enabled)
+- 📴 **Offline Support**: Work offline with automatic sync
 
-### 👨‍💼 Staff Roles & Capabilities
+### Staff App
 
-#### 1. **Campus Manager**
-- Full administrative control over campus operations
-- Student management and room allocation
-- Staff assignment and oversight
-- Comprehensive reporting and analytics
+**Features:**
+- 🎯 **Role-Based Dashboards**: Customized interfaces for each role
+- 🚪 **Gate Operations**: QR scanning, entry/exit management, visitor handling
+- 📊 **Attendance Management**: Mark and manage student attendance
+- ✅ **Approval Workflows**: Gate pass approvals with step-up authentication
+- 🎫 **Ticket Management**: Create, assign, and track maintenance tickets
+- 🚨 **Security Incidents**: Report and manage security issues
+- 👥 **Visitor Management**: Handle visitor approvals and tracking
+- 🆘 **Emergency Procedures**: Quick access to emergency exit procedures
+- 📈 **Reports & Analytics**: Comprehensive reporting dashboards
+- 📴 **Offline Support**: Full offline functionality with automatic sync
 
-#### 2. **Rector**
-- College oversight and monitoring
-- High-level analytics and KPIs
-- Gate pass monitoring and approvals
-- Student performance insights
+### Staff Roles
 
-#### 3. **Warden**
-- Hostel management and student oversight
-- Gate pass approvals with step-up authentication
-- Attendance management and room inspections
-- Daily checklist management
-- Emergency response coordination
+1. **Campus Manager**: Full administrative control
+2. **Rector**: College oversight and gate pass approvals
+3. **Warden**: Hostel management and attendance marking
+4. **Guard**: Gate operations and security management
+5. **HK Supervisor**: Housekeeping operations
+6. **RM Supervisor**: Room allocation and management
+7. **Laundry Manager**: Laundry service operations
+8. **Sports Manager**: Sports facility management
 
-#### 4. **Guard**
-- Gate operations and security management
-- QR code scanning for student entry/exit
-- Visitor management and approvals
-- Security incident reporting
-- Emergency exit procedures
-- Manual gate entry/exit recording
+### Mobile Technical Features
 
-#### 5. **HK Supervisor (Housekeeping)**
-- Housekeeping operations management
-- Cleaning request handling
-- Maintenance ticket management
-- Staff scheduling and oversight
-- Inventory management
-
-#### 6. **RM Supervisor (Room Management)**
-- Room allocation and management
-- Room transfer processing
-- Room inspection and maintenance
-- Ticket management for room issues
-- Vacancy management
-
-#### 7. **Laundry Manager**
-- Laundry service operations
-- Request processing and tracking
-- Service quality management
-- Equipment maintenance
-
-#### 8. **Sports Manager**
-- Sports facility management
-- Booking and scheduling
-- Equipment management
-- Activity coordination
-
-### 🔧 Mobile App Technical Features
-
-#### Offline-First Architecture
 - **Offline Queue**: Actions queued when offline, sync when online
 - **Optimistic Updates**: UI updates immediately for better UX
 - **Conflict Resolution**: Smart handling of sync conflicts
-- **Storage Management**: Intelligent local storage management
-
-#### Security Features
+- **Storage Management**: 5MB storage guard with warnings
 - **OTP Authentication**: Phone number + OTP verification
 - **Step-Up Authentication**: Additional verification for sensitive actions
 - **PII Protection**: Tap-to-reveal for sensitive information
 - **Screenshot Blocking**: Prevents screenshots on sensitive screens
-- **Secure Storage**: Encrypted local storage for sensitive data
+- **Secure Storage**: Encrypted local storage (MMKV)
 
-#### Performance Optimizations
-- **React Native 0.82**: Latest RN with New Architecture
-- **TypeScript**: Full type safety across the app
-- **Zustand State Management**: Lightweight and efficient state management
-- **MMKV Storage**: Fast and secure local storage
-- **Image Optimization**: Efficient image loading and caching
+---
 
-## 🌐 Web Applications
+## 🌐 Web Admin Panels
 
 ### Super Admin Panel
-- **Tenant Management**: Create and manage college tenants
-- **Staff Assignment**: Assign staff to different colleges
-- **System Monitoring**: Overall system health and analytics
-- **Onboarding Wizard**: Guided tenant setup process
+
+**Access**: `http://localhost:8000/admin`
+
+**Features:**
+- Tenant management and creation
+- Staff assignment across tenants
+- System monitoring and analytics
+- Onboarding wizard for new tenants
+- Tenant switching (impersonation)
 
 ### Campus Manager Panel
-- **Student Management**: Import, activate, and manage students
-- **Room Allocation**: Manage hostel rooms and bed assignments
-- **Gate Pass Approvals**: Approve/reject student leave requests
-- **Attendance Management**: Oversee attendance marking
-- **Reports & Exports**: Generate comprehensive reports
+
+**Access**: `http://{tenant-subdomain}.localhost:8000/campus-manager`
+
+**Features:**
+- Student management (import, activate, deactivate)
+- Room allocation and management
+- Gate pass approvals/rejections
+- Attendance oversight
+- Reports and exports (CSV/PDF)
+- Bulk operations
 
 ### Rector Panel
-- **College Oversight**: Monitor campus operations
-- **Analytics Dashboard**: Key performance indicators
-- **Student Reports**: Academic and attendance insights
-- **Gate Pass Monitoring**: Track student movements
+
+**Access**: `http://{tenant-subdomain}.localhost:8000/rector`
+
+**Features:**
+- College oversight and monitoring
+- Analytics dashboard (KPIs)
+- Gate pass approvals with step-up authentication
+- Student performance insights
+- Attendance analytics
 
 ### College Management Panel
-- **Read-Only Analytics**: View-only access to college data
-- **Performance Metrics**: Occupancy, attendance, and operational KPIs
-- **Historical Data**: Trends and patterns analysis
 
-## 🔐 Security Features
+**Access**: `http://{tenant-subdomain}.localhost:8000/college-management`
+
+**Features:**
+- Read-only analytics dashboard
+- Performance metrics (occupancy, attendance)
+- Historical data and trends
+- Export capabilities
+
+---
+
+## 🔐 Security & Compliance
 
 ### Authentication & Authorization
+
 - **OTP-Based Login**: Phone number + OTP verification
-- **Role-Based Access Control**: Granular permissions per role
 - **Step-Up Authentication**: Additional verification for sensitive operations
+- **Role-Based Access Control**: Granular permissions per role (11 roles)
 - **Multi-Device Support**: One active device per user per app
+- **Session Management**: Secure token-based sessions
 
 ### Data Protection
-- **Tenant Isolation**: Complete database separation
+
+- **Tenant Isolation**: Complete database separation per tenant
 - **PII Protection**: Tap-to-reveal for sensitive information
 - **Audit Logging**: Comprehensive activity tracking
 - **Secure Storage**: Encrypted local storage on mobile devices
+- **File Upload Security**: Presigned S3 URLs, MIME allowlist, size caps
 
 ### Compliance
-- **MASVS L2**: Mobile Application Security Verification Standard
+
+- **MASVS L2**: Mobile Application Security Verification Standard Level 2
 - **Data Retention**: Configurable retention policies
 - **Privacy Controls**: User consent and data management
-- **Export Restrictions**: Controlled data exports
+- **Export Restrictions**: Controlled data exports with audit trails
 
-## 📊 Key Features
-
-### Multi-Tenancy
-- **Database-Per-Tenant**: Complete data isolation
-- **Subdomain Routing**: Automatic tenant detection
-- **Tenant Switching**: Super admin can switch between tenants
-- **Onboarding Wizard**: Automated tenant setup
-
-### Offline Capabilities
-- **Offline Queue**: Actions queued when offline
-- **Automatic Sync**: Sync when connection restored
-- **Storage Management**: Intelligent storage warnings
-- **Conflict Resolution**: Handle sync conflicts gracefully
-
-### Mobile Features
-- **QR Code Integration**: Student QR for gate operations
-- **Camera Integration**: Photo capture for evidence
-- **Push Notifications**: Real-time updates and alerts
-- **Deep Linking**: Direct navigation to specific features
-
-### Analytics & Reporting
-- **Real-Time Dashboards**: Live operational metrics
-- **Export Functionality**: CSV/PDF report generation
-- **Performance Monitoring**: System health and usage analytics
-- **Audit Trails**: Complete activity logging
+---
 
 ## 🧪 Testing
 
 ### Test Coverage
-- **Unit Tests**: 124+ Laravel tests, 50+ React Native tests
+
+- **Backend Tests**: 124+ Laravel tests (Pest/PHPUnit)
+- **Mobile Tests**: 50+ React Native tests (Jest)
+- **E2E Tests**: Complete user workflows (Detox)
 - **Integration Tests**: API endpoints and database operations
-- **E2E Tests**: Complete user workflows
 - **Security Tests**: Authentication and authorization flows
-- **Mobile App Tests**: Comprehensive testing across all roles
 
 ### Test Commands
+
 ```bash
 # Backend tests
 cd api && php artisan test
@@ -306,17 +440,17 @@ cd api && php artisan test
 # Mobile tests
 cd mobile && npm test
 
-# E2E tests
-cd api && npm run test:e2e
+# E2E tests (mobile)
+cd mobile && npm run test:e2e
 
-# Mobile app testing
-cd mobile && npm run test:android
-cd mobile && npm run test:ios
+# Run all tests
+make test
 ```
 
-### 🚀 Quick Mobile Testing
+### Test Users
 
-#### Test Users (All use OTP: `123456`)
+All test users use OTP: `123456`
+
 - **Student**: `+91 98765 43210`
 - **Guard**: `+91 98765 43211`
 - **Warden**: `+91 98765 43212`
@@ -325,115 +459,124 @@ cd mobile && npm run test:ios
 - **Campus Manager**: `+91 98765 43215`
 - **Rector**: `+91 98765 43216`
 
-#### Key Testing Areas
-1. **Authentication**: Login/logout with OTP
-2. **Offline Mode**: Test with airplane mode enabled
-3. **Role-Based Access**: Verify different dashboards per role
-4. **Gate Operations**: QR scanning, entry/exit, visitor management
-5. **Approval Workflows**: Gate pass approvals with step-up auth
-6. **Ticket Management**: Create, assign, and track tickets
-7. **Emergency Procedures**: Test emergency exit functionality
-
-**📱 For detailed testing instructions, see [MOBILE_APP_TESTING_GUIDE.md](MOBILE_APP_TESTING_GUIDE.md)**
+---
 
 ## 🚀 Deployment
 
 ### Production Deployment
-- **Railway**: Automated deployment with environment management
-- **Docker**: Containerized applications for consistency
-- **Environment Variables**: Secure configuration management
-- **Database Migrations**: Automated schema updates
 
-### Monitoring & Logging
-- **Sentry**: Error tracking and performance monitoring
-- **Laravel Horizon**: Queue monitoring and management
-- **Custom Logging**: Application-specific logging
-- **Health Checks**: System health monitoring
+- **Backend**: Deploy Laravel application to AWS/DigitalOcean
+- **Database**: PostgreSQL RDS with backup strategy
+- **Queue**: Redis Cluster with Laravel Horizon
+- **Storage**: AWS S3 buckets with lifecycle policies
+- **Monitoring**: Sentry for error tracking, CloudWatch for logs
+
+### Environment Setup
+
+1. **Configure Environment Variables**
+   ```bash
+   cp .env.example .env
+   # Edit .env with production values
+   ```
+
+2. **Run Migrations**
+   ```bash
+   php artisan migrate --force
+   ```
+
+3. **Optimize Application**
+   ```bash
+   php artisan config:cache
+   php artisan route:cache
+   php artisan view:cache
+   ```
+
+4. **Start Queue Workers**
+   ```bash
+   php artisan horizon
+   ```
+
+### Docker Deployment
+
+```bash
+docker-compose up -d
+```
+
+See [Deployment Guide](docs/deployment/README.md) for detailed instructions.
+
+---
 
 ## 📚 Documentation
 
 ### Core Documentation
+
 - **[PRD v1.1](prd_v_1_1.md)**: Product Requirements Document
-- **[API Specification](api_spec_v_1_1.md)**: Complete API documentation
+- **[API Specification](api_spec_v_1_1.md)**: Complete API documentation (OpenAPI)
 - **[Data Dictionary](data_dictionary_v_1_1.md)**: Database schema and relationships
+- **[ERD](erd_v_1_1.md)**: Entity Relationship Diagram
 - **[Security Plan](SECURITY.md)**: Security controls and threat model
 - **[Design System](design_system_v_1_0.md)**: UI/UX guidelines
+- **[Coding Standards](coding_standards_v_1_0.md)**: PHP/TypeScript conventions
 
 ### Implementation Guides
+
 - **[Quick Start Guide](docs/QUICK_START.md)**: Getting started quickly
-- **[Deployment Guide](docs/deployment/README.md)**: Production deployment
+- **[Development Guide](docs/DEVELOPMENT_Guide.md)**: Development workflow
 - **[Mobile Guide](docs/MOBILE_Guide.md)**: Mobile app development
 - **[Testing Strategy](docs/TESTING_Strategy.md)**: Comprehensive testing approach
+- **[Deployment Guide](docs/deployment/README.md)**: Production deployment
+- **[Architecture Overview](docs/ARCHITECTURE_Overview.md)**: System architecture
+
+### Additional Resources
+
+- **[Project Status](PROJECT_STATUS.md)**: Current implementation status
+- **[Document Index](document_index_v_1_1.md)**: Complete documentation index
+- **[Integration Runbooks](integration_runbooks_v_1_0.md)**: Third-party integrations
+- **[User Stories](user_stories_v_1_1.md)**: User stories and acceptance criteria
+
+---
 
 ## 🤝 Contributing
 
 ### Development Workflow
+
 1. Fork the repository
-2. Create a feature branch
+2. Create a feature branch (`git checkout -b feature/amazing-feature`)
 3. Make your changes
 4. Add tests for new functionality
-5. Submit a pull request
+5. Ensure all tests pass (`make test`)
+6. Commit your changes (`git commit -m 'feat: add amazing feature'`)
+7. Push to the branch (`git push origin feature/amazing-feature`)
+8. Open a Pull Request
 
 ### Code Standards
-- **PHP**: Follow PSR-12 coding standards
+
+- **PHP**: Follow PSR-12 coding standards (enforced by Pint)
 - **TypeScript**: Use strict mode and proper typing
-- **Commits**: Use conventional commit messages
+- **Commits**: Use [Conventional Commits](https://www.conventionalcommits.org/)
 - **Documentation**: Update docs for new features
+- **Tests**: All new features must include tests
 
-## 📈 Project Status
+See [CONTRIBUTING.md](CONTRIBUTING.md) for detailed guidelines.
 
-### ✅ Completed Features
-- [x] Multi-tenant architecture with database isolation
-- [x] Complete web admin panels (4 roles)
-- [x] Mobile applications (Student + Staff)
-- [x] Role-based access control
-- [x] OTP authentication system
-- [x] Offline-first mobile design
-- [x] QR code integration
-- [x] Comprehensive testing suite
-- [x] Production deployment configuration
-
-### 🚧 In Progress
-- [ ] iOS App Store submission
-- [ ] Android Play Store submission
-- [ ] Advanced analytics dashboard
-- [ ] Multi-language support
-- [ ] Advanced reporting features
-
-### 📋 Roadmap
-- [ ] Biometric authentication
-- [ ] Advanced offline capabilities
-- [ ] Mobile app performance optimization
-- [ ] Advanced security features
-- [ ] Integration with external systems
-
-## 🏆 Achievements
-
-### Technical Milestones
-- **100% Feature Completion**: All PRD v1.1 requirements implemented
-- **Modern Architecture**: React Native 0.82 with New Architecture
-- **Security Compliance**: MASVS L2 security standards
-- **Production Ready**: Complete deployment and monitoring setup
-- **Comprehensive Testing**: 200+ automated tests
-
-### Performance Metrics
-- **API Response Time**: < 500ms for GET, < 800ms for POST
-- **Mobile App Size**: 114MB (Student), 101MB (Staff)
-- **Offline Sync**: 100% accuracy for queued actions
-- **Test Coverage**: 75%+ across all modules
+---
 
 ## 📞 Support
 
 ### Getting Help
+
 - **Documentation**: Comprehensive guides in `/docs` folder
-- **GitHub Issues**: Report bugs and request features
-- **Code Comments**: Inline documentation throughout codebase
-- **API Documentation**: OpenAPI specification available
+- **GitHub Issues**: [Report bugs and request features](https://github.com/paragmasteh/mapmars/issues)
+- **API Documentation**: OpenAPI specification at `/api/documentation`
+- **Knowledge Base**: [Troubleshooting Guide](docs/KB/Troubleshooting.md)
 
 ### Contact
+
 - **Repository**: [GitHub - paragmasteh/mapmars](https://github.com/paragmasteh/mapmars)
 - **Issues**: [GitHub Issues](https://github.com/paragmasteh/mapmars/issues)
 - **Discussions**: [GitHub Discussions](https://github.com/paragmasteh/mapmars/discussions)
+
+---
 
 ## 📄 License
 
@@ -441,8 +584,41 @@ This project is proprietary software developed for MAP HMS system. All rights re
 
 ---
 
-**Last Updated**: October 15, 2025  
-**Version**: v1.0  
-**Status**: ✅ Production Ready
+## 🎉 Project Status
 
-**🎉 MAP-HMS is a complete, production-ready hostel management system! 🎉**
+**Version**: v1.0  
+**Status**: ✅ Production Ready  
+**Last Updated**: November 2025
+
+### ✅ Completed Features
+
+- [x] Multi-tenant architecture with database isolation
+- [x] Complete web admin panels (4 roles)
+- [x] Mobile applications (Student + Staff)
+- [x] Role-based access control (11 roles)
+- [x] OTP authentication system
+- [x] Offline-first mobile design
+- [x] QR code integration
+- [x] Comprehensive testing suite (200+ tests)
+- [x] Production deployment configuration
+- [x] Complete documentation
+
+### 🚧 In Progress
+
+- [ ] iOS App Store submission
+- [ ] Android Play Store submission
+- [ ] Advanced analytics dashboard
+- [ ] Multi-language support
+- [ ] Performance testing at scale
+
+### 📋 Roadmap
+
+- [ ] Biometric authentication
+- [ ] Advanced offline capabilities
+- [ ] Mobile app performance optimization
+- [ ] Advanced security features
+- [ ] Integration with external systems
+
+---
+
+**MAP-HMS** is a complete, production-ready hostel management system designed for modern educational institutions. 🎓

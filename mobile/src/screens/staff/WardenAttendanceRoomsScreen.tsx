@@ -15,6 +15,7 @@ import { APP_CONFIG } from '../../config/app.config';
 import { colors } from '../../theme/colors';
 import { useOfflineQueue } from '../../hooks/useOfflineQueue';
 import { OfflineIndicator } from '../../components/shared/OfflineIndicator';
+import { format } from 'date-fns';
 
 export const WardenAttendanceRoomsScreen = ({ navigation }: any) => {
   const { user } = useAuthStore();
@@ -149,7 +150,8 @@ export const WardenAttendanceRoomsScreen = ({ navigation }: any) => {
       {/* Header */}
       <View style={styles.header}>
         <View>
-          <Text style={styles.greeting}>Attendance</Text>
+          <Text style={styles.title}>Attendance</Text>
+          <Text style={styles.date}>{format(new Date(), 'EEEE, MMMM dd, yyyy')}</Text>
           <Text style={styles.subGreeting}>Select a room to mark attendance</Text>
         </View>
       </View>
@@ -175,16 +177,23 @@ const styles = StyleSheet.create({
     padding: 20,
     paddingTop: 60,
   },
-  greeting: {
+  title: {
     color: colors.surface,
     fontSize: 24,
     fontWeight: 'bold',
+  },
+  date: {
+    color: colors.surface,
+    fontSize: 16,
+    fontWeight: '500',
+    marginTop: 4,
+    opacity: 0.9,
   },
   subGreeting: {
     color: colors.surface,
     fontSize: 14,
     opacity: 0.8,
-    marginTop: 4,
+    marginTop: 8,
   },
   section: {
     padding: 20,

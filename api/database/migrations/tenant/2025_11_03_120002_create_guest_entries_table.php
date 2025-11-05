@@ -12,7 +12,7 @@ return new class extends Migration
         Schema::create('guest_entries', function (Blueprint $table) {
             $table->id();
             $table->foreignId('student_id')->constrained()->cascadeOnDelete();
-            $table->foreignId('hostel_id')->constrained()->cascadeOnDelete();
+            $table->foreignId('hostel_id')->nullable()->constrained()->nullOnDelete();
             $table->string('unique_id')->unique(); // Auto-generated unique identifier
             $table->string('title')->default('Parents Visit'); // Title for guest entry
             $table->text('description');

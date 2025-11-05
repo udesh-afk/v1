@@ -15,6 +15,10 @@ use Filament\Pages\Page;
 use Filament\Actions\Action;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Config;
+use Illuminate\Support\Facades\Artisan;
+use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Auth;
+use App\Models\SystemSetting;
 
 /**
  * System Configuration Page
@@ -40,17 +44,22 @@ class SystemConfiguration extends Page
 
     public static function canAccess(): bool
     {
-        return auth()->check() && auth()->user()->hasRole('Super Admin');
+        return Auth::check() && Auth::user()->hasRole('Super Admin');
     }
 
     public function mount(): void
     {
+        // Load from database if available, otherwise use config
         $this->form->fill([
-            'feature_flags' => config('features', []),
-            'default_subscription_plan' => 'Basic',
-            'default_subscription_duration' => 12,
-            'msg91_auth_key' => config('services.msg91.auth_key', ''),
-            's3_bucket' => config('filesystems.disks.s3.bucket', ''),
+            'feature_flags' => [
+                'onboarding_v2' => SystemSetting::get('feature_flags.onboarding_v2', config('features.onboarding_v2', true)),
+                'super_admin_staff_mgmt' => SystemSetting::get('feature_flags.super_admin_staff_mgmt', config('features.super_admin_staff_mgmt', false)),
+                'sms_events' => SystemSetting::get('feature_flags.sms_events', config('features.sms_events', true)),
+            ],
+            'default_subscription_plan' => SystemSetting::get('default_subscription_plan', 'Basic'),
+            'default_subscription_duration' => SystemSetting::get('default_subscription_duration', 12),
+            'msg91_auth_key' => SystemSetting::get('msg91_auth_key', config('services.msg91.auth_key', '')),
+            's3_bucket' => SystemSetting::get('s3_bucket', config('filesystems.disks.s3.bucket', '')),
             'maintenance_mode' => app()->isDownForMaintenance(),
         ]);
     }
@@ -179,15 +188,76 @@ class SystemConfiguration extends Page
     {
         $data = $this->form->getState();
         
-        // Note: This is a simplified implementation
-        // In production, you'd store these in a system_settings table
-        // For now, we'll just show a notification
-        
-        Notification::make()
-            ->title('Configuration saved')
-            ->body('System settings have been updated. Note: Settings are currently stored in config files.')
-            ->success()
-            ->send();
+        try {
+            // Save feature flags
+            foreach ($data['feature_flags'] ?? [] as $key => $value) {
+                \App\Models\SystemSetting::set(
+                    "feature_flags.{$key}",
+                    $value,
+                    'boolean',
+                    "Feature flag: {$key}"
+                );
+            }
+            
+            // Save default subscription settings
+            if (isset($data['default_subscription_plan'])) {
+                \App\Models\SystemSetting::set(
+                    'default_subscription_plan',
+                    $data['default_subscription_plan'],
+                    'string',
+                    'Default subscription plan for new tenants'
+                );
+            }
+            
+            if (isset($data['default_subscription_duration'])) {
+                \App\Models\SystemSetting::set(
+                    'default_subscription_duration',
+                    $data['default_subscription_duration'],
+                    'integer',
+                    'Default subscription duration in months'
+                );
+            }
+            
+            // Save integration settings
+            if (isset($data['msg91_auth_key'])) {
+                \App\Models\SystemSetting::set(
+                    'msg91_auth_key',
+                    $data['msg91_auth_key'],
+                    'string',
+                    'MSG91 SMS gateway authentication key'
+                );
+            }
+            
+            if (isset($data['s3_bucket'])) {
+                \App\Models\SystemSetting::set(
+                    's3_bucket',
+                    $data['s3_bucket'],
+                    'string',
+                    'AWS S3 bucket for file storage'
+                );
+            }
+            
+            // Clear config cache to reload settings
+            Artisan::call('config:clear');
+            Artisan::call('cache:clear');
+            
+            Notification::make()
+                ->title('Configuration saved')
+                ->body('System settings have been updated and saved to database.')
+                ->success()
+                ->send();
+        } catch (\Exception $e) {
+            Log::error('SystemConfiguration: Error saving settings', [
+                'error' => $e->getMessage(),
+                'trace' => $e->getTraceAsString()
+            ]);
+            
+            Notification::make()
+                ->title('Configuration save failed')
+                ->body('An error occurred while saving settings. Please try again.')
+                ->danger()
+                ->send();
+        }
     }
 
     public function clearCache(): void

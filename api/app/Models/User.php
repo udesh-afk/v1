@@ -14,11 +14,14 @@ use Filament\Panel;
 use Filament\Models\Contracts\FilamentUser;
 
 /**
- * User Model (Central Database)
+ * User Model (Works in Both Central and Tenant Contexts)
  *
- * These records live in the central database and are scoped by tenant_id.
- * Tenant-specific databases may also contain user-like tables for mobile apps,
- * but provisioning and admin flows rely on this central model.
+ * This model works in both central and tenant database contexts.
+ * - In central context: Users are queried from central database with tenant_id
+ * - In tenant context: Users are queried from tenant database with tenant_id
+ *
+ * The Laravel tenancy package automatically switches database connections based on context.
+ * tenant_id is required in both contexts for cross-tenant queries, policies, and ready checks.
  */
 class User extends Authenticatable implements FilamentUser
 {
@@ -32,10 +35,12 @@ class User extends Authenticatable implements FilamentUser
     /**
      * The database connection that should be used by the model.
      * 
-     * Users are ALWAYS in the central database, even when tenancy is active.
-     * Use default connection (pgsql in production, sqlite in local dev)
+     * When null, Laravel will use the current default connection.
+     * With single shared database architecture, all data is in central database.
+     * 
+     * tenant_id is required for tenant isolation and queries.
      */
-    protected $connection = null; // Will use DB_CONNECTION from .env
+    protected $connection = null; // Uses central database connection (single shared database)
 
     protected $fillable = [
         'tenant_id',
@@ -57,6 +62,7 @@ class User extends Authenticatable implements FilamentUser
         'emergency_contact_phone',
         'archived',
         'archived_at',
+        'is_active',
     ];
 
     protected $casts = [
@@ -66,6 +72,7 @@ class User extends Authenticatable implements FilamentUser
         'date_of_joining' => 'date',
         'archived' => 'boolean',
         'archived_at' => 'datetime',
+        'is_active' => 'boolean',
         'password' => 'hashed',
     ];
 

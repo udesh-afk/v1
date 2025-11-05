@@ -29,61 +29,33 @@ return [
      * Tenancy bootstrappers are executed when tenancy is initialized.
      * Their responsibility is making Laravel features tenant-aware.
      *
+     * Note: DatabaseTenancyBootstrapper is removed - we now use single shared database
+     * with tenant_id scoping. All data is in the central database.
+     *
      * To configure their behavior, see the config keys below.
      */
     'bootstrappers' => [
-        Stancl\Tenancy\Bootstrappers\DatabaseTenancyBootstrapper::class,
-        // Stancl\Tenancy\Bootstrappers\CacheTenancyBootstrapper::class, // Disabled - users/permissions are in central DB
+        // DatabaseTenancyBootstrapper removed - using single shared database with tenant_id
+        Stancl\Tenancy\Bootstrappers\CacheTenancyBootstrapper::class, // Re-enabled - safe with single DB
         Stancl\Tenancy\Bootstrappers\FilesystemTenancyBootstrapper::class,
         Stancl\Tenancy\Bootstrappers\QueueTenancyBootstrapper::class,
         // Stancl\Tenancy\Bootstrappers\RedisTenancyBootstrapper::class, // Note: phpredis is needed
     ],
 
     /**
-     * Database tenancy config. Used by DatabaseTenancyBootstrapper.
+     * Database tenancy config.
+     * 
+     * NOTE: DatabaseTenancyBootstrapper is removed. We now use a single shared PostgreSQL database
+     * with tenant_id scoping. All tables are in the central database, and tenant isolation is
+     * enforced via:
+     * 1. Global scopes (TenantScope) for Eloquent queries
+     * 2. PostgreSQL Row Level Security (RLS) policies for database-level enforcement
+     * 
+     * This configuration is kept for backward compatibility but is no longer used.
      */
     'database' => [
         'central_connection' => env('DB_CONNECTION', 'pgsql'),
-
-        /**
-         * Connection used as a "template" for the dynamically created tenant database connection.
-         * Note: don't name your template connection tenant. That name is reserved by package.
-         */
-        'template_tenant_connection' => null,
-
-        /**
-         * Tenant database names are created like this:
-         * prefix + tenant_id + suffix.
-         * 
-         * In production (AWS): PostgreSQL database per tenant (tenant_{id})
-         * In local dev: Can use SQLite (database/tenants/tenant_{id}.sqlite) or PostgreSQL
-         */
-        'prefix' => 'tenant_',
-        'suffix' => '',
-
-        /**
-         * TenantDatabaseManagers are classes that handle the creation & deletion of tenant databases.
-         * 
-         * NOTE: In AWS production, only 'pgsql' manager is used.
-         * The 'sqlite' manager is for local development only.
-         */
-        'managers' => [
-            'sqlite' => \App\Support\TenantDatabaseManagers\CustomSQLiteDatabaseManager::class,
-            'mysql' => Stancl\Tenancy\TenantDatabaseManagers\MySQLDatabaseManager::class,
-            'pgsql' => Stancl\Tenancy\TenantDatabaseManagers\PostgreSQLDatabaseManager::class,
-
-        /**
-         * Use this database manager for MySQL to have a DB user created for each tenant database.
-         * You can customize the grants given to these users by changing the $grants property.
-         */
-            // 'mysql' => Stancl\Tenancy\TenantDatabaseManagers\PermissionControlledMySQLDatabaseManager::class,
-
-        /**
-         * Disable the pgsql manager above, and enable the one below if you
-         * want to separate tenant DBs by schemas rather than databases.
-         */
-            // 'pgsql' => Stancl\Tenancy\TenantDatabaseManagers\PostgreSQLSchemaManager::class, // Separate by schema instead of database
-        ],
+        // All other database config is deprecated - using single shared database
     ],
 
     /**

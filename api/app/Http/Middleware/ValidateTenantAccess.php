@@ -66,7 +66,8 @@ class ValidateTenantAccess
             }
 
             // Regular users must belong to this tenant
-            if ($user->tenant_id !== $tenant->id) {
+            // Safety check: ensure user has tenant_id (should always be set now)
+            if (empty($user->tenant_id) || $user->tenant_id !== $tenant->id) {
                 return response()->json([
                     'type' => 'https://map-hms.dev/errors/tenant_access_denied',
                     'title' => 'Access Denied',

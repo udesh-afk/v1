@@ -1,0 +1,42 @@
+appId: com.mapmars.hmsstaff
+---
+# Simple test for Warden and RM Supervisor enhancements
+# Run with: maestro test mobile/maestro/test-warden-rm-simple.yaml
+
+- launchApp
+
+# Test Warden Login
+- assertVisible: "Phone Number"
+- inputText: "8888888890"
+- tapOn: "Send OTP"
+- tapOn: "OK"
+- inputText: "123456"
+- pressKey: Enter
+- tapOn: "Login"
+
+# Verify Warden Dashboard enhancements
+- assertVisible: "Warden App"
+- assertVisible: "Warden"
+- assertVisible: "Requests Raised Today"
+
+# Test RM Supervisor Login
+- tapOn: "⋮"
+- tapOn: "Logout"
+- tapOn: "Logout"
+- assertVisible: "Phone Number"
+- inputText: "8888888893"
+- tapOn: "Send OTP"
+- tapOn: "OK"
+- inputText: "123456"
+- pressKey: Enter
+- tapOn: "Login"
+
+# Verify RM Supervisor Dashboard enhancements
+- assertVisible: "RM Supervisor App"
+- assertVisible: "RM Supervisor"
+- assertVisible: "Today's Raised Tickets"
+
+# Test Requests tab
+- tapOn: "Requests"
+- assertVisible: "Requests"
+

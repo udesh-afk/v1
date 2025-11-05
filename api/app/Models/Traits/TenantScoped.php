@@ -2,7 +2,7 @@
 
 namespace App\Models\Traits;
 
-use Illuminate\Database\Eloquent\Builder;
+use App\Models\Traits\TenantScope;
 use Illuminate\Database\Eloquent\Model;
 
 /**
@@ -17,7 +17,7 @@ use Illuminate\Database\Eloquent\Model;
  *   }
  * 
  * To bypass tenant scoping in specific queries:
- *   Student::withoutGlobalScope('tenant')->get();
+ *   Student::withoutGlobalScope(TenantScope::class)->get();
  */
 trait TenantScoped
 {
@@ -26,25 +26,50 @@ trait TenantScoped
      */
     protected static function bootTenantScoped(): void
     {
-        // Apply tenant scope to all queries
-        static::addGlobalScope('tenant', function (Builder $builder) {
-            // Only apply if user is authenticated and has a tenant
-            if (auth()->check() && auth()->user()->tenant_id) {
-                $builder->where(
-                    $builder->getModel()->getTable() . '.tenant_id',
-                    auth()->user()->tenant_id
-                );
-            }
-        });
+        // Apply TenantScope global scope
+        static::addGlobalScope(new TenantScope());
 
         // Automatically set tenant_id on model creation
         static::creating(function (Model $model) {
-            if (auth()->check() && auth()->user()->tenant_id) {
-                if (!$model->tenant_id) {
-                    $model->tenant_id = auth()->user()->tenant_id;
+            if (!$model->tenant_id) {
+                $tenantId = static::getCurrentTenantId();
+                if ($tenantId) {
+                    $model->tenant_id = $tenantId;
                 }
             }
         });
+    }
+
+    /**
+     * Get current tenant ID from various sources
+     */
+    protected static function getCurrentTenantId(): ?string
+    {
+        // Try to get from authenticated user
+        if (auth()->check() && auth()->user()->tenant_id) {
+            return auth()->user()->tenant_id;
+        }
+
+        // Try to get from tenant context (if using tenancy package for routing)
+        try {
+            if (function_exists('tenant') && tenant()) {
+                return tenant()->id;
+            }
+        } catch (\Exception $e) {
+            // tenant() helper might not be available
+        }
+
+        // Try to get from session
+        if (session()->has('tenant_id')) {
+            return session('tenant_id');
+        }
+
+        // Try to get from request
+        if (request()->has('tenant_id')) {
+            return request('tenant_id');
+        }
+
+        return null;
     }
 }
 

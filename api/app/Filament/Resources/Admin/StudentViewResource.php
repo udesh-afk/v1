@@ -3,7 +3,7 @@
 namespace App\Filament\Resources\Admin;
 
 use App\Filament\Resources\Admin\StudentViewResource\Pages;
-use App\Models\Central\StudentView;
+use App\Models\Student;
 use Filament\Resources\Resource;
 use Filament\Tables;
 use Filament\Tables\Table;
@@ -12,7 +12,10 @@ use Filament\Infolists\Infolist;
 
 class StudentViewResource extends Resource
 {
-    protected static ?string $model = StudentView::class;
+    /**
+     * Use Student model directly instead of StudentView for single DB architecture
+     */
+    protected static ?string $model = \App\Models\Student::class;
     
     protected static ?string $navigationIcon = 'heroicon-o-academic-cap';
     
@@ -28,15 +31,9 @@ class StudentViewResource extends Resource
     
     public static function canAccess(): bool
     {
-        // DISABLED: The students aggregated view has fundamental architectural issues
-        // with the database-per-tenant model. The tenant_id column doesn't exist
-        // in the aggregated central view, causing SQL errors.
-        // 
-        // To properly implement this, we would need to:
-        // 1. Create a proper aggregated database view with tenant info
-        // 2. Or iterate through each tenant database separately
-        // 3. Or add tenant_id to the students table migration
-        return false;
+        // ENABLED: With single shared database architecture, students have tenant_id
+        // and can be queried directly from the central database
+        return auth()->check() && auth()->user()->hasRole('Super Admin');
     }
     
     public static function table(Table $table): Table
@@ -60,8 +57,9 @@ class StudentViewResource extends Resource
                 Tables\Columns\TextColumn::make('user.email')
                     ->label('Email')
                     ->searchable(),
-                Tables\Columns\TextColumn::make('hostel_id')
-                    ->label('Hostel ID')
+                Tables\Columns\TextColumn::make('hostel.name')
+                    ->label('Hostel')
+                    ->searchable()
                     ->sortable(),
                 Tables\Columns\TextColumn::make('program')
                     ->label('Program')
@@ -78,8 +76,9 @@ class StudentViewResource extends Resource
                     ->toggleable(isToggledHiddenByDefault: true),
             ])
             ->filters([
-                // Simplified filters - removed relationship-based filters
-                // due to cross-database complexity in database-per-tenant architecture
+                Tables\Filters\SelectFilter::make('tenant_id')
+                    ->label('Tenant')
+                    ->relationship('tenant', 'name'),
             ])
             ->actions([
                 Tables\Actions\ViewAction::make(),
@@ -93,7 +92,8 @@ class StudentViewResource extends Resource
             ->schema([
                 Infolists\Components\Section::make('Student Information')
                     ->schema([
-                        // Removed tenant field - students table doesn't have tenant_id
+                        Infolists\Components\TextEntry::make('tenant.name')
+                            ->label('Tenant'),
                         Infolists\Components\TextEntry::make('map_student_id')
                             ->label('Student ID'),
                         Infolists\Components\TextEntry::make('roll_no')
@@ -104,8 +104,8 @@ class StudentViewResource extends Resource
                             ->label('Email'),
                         Infolists\Components\TextEntry::make('user.phone')
                             ->label('Phone'),
-                        Infolists\Components\TextEntry::make('hostel_id')
-                            ->label('Hostel ID'),
+                        Infolists\Components\TextEntry::make('hostel.name')
+                            ->label('Hostel'),
                     ]),
                 Infolists\Components\Section::make('Academic Information')
                     ->schema([

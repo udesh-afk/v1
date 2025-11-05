@@ -119,7 +119,7 @@ class GuestEntryController extends Controller
 
             $guestEntry = GuestEntry::create([
                 'student_id' => $user->student->id,
-                'hostel_id' => $user->student->hostel_id,
+                'hostel_id' => $user->student->hostel_id ?? null,
                 'title' => 'Parents Visit',
                 'description' => $validated['purpose_to_visit'],
                 'guests' => $validated['guests'],

@@ -26,8 +26,16 @@ class ReportIndex extends Page
 
     public static function canAccess(): bool
     {
-        return auth()->user()->hasRole('Super Admin') && 
-               config('features.super_admin_reports', false);
+        // Enable reports feature - check both config and database settings
+        $featureEnabled = config('features.super_admin_reports', true);
+        try {
+            $dbSetting = \App\Models\SystemSetting::get('feature_flags.super_admin_reports', $featureEnabled);
+            $featureEnabled = filter_var($dbSetting, FILTER_VALIDATE_BOOLEAN);
+        } catch (\Exception $e) {
+            // Fallback to config if database not available
+        }
+        
+        return auth()->user()->hasRole('Super Admin') && $featureEnabled;
     }
 
     protected function getHeaderActions(): array

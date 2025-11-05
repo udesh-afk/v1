@@ -6,33 +6,34 @@ use App\Enums\TenantStatus;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Stancl\Tenancy\Database\Models\Tenant as BaseTenant;
-use Stancl\Tenancy\Contracts\TenantWithDatabase;
-use Stancl\Tenancy\Database\Concerns\HasDatabase;
 use Stancl\Tenancy\Database\Concerns\HasDomains;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
 /**
- * Tenant Model (Database-Per-Tenant Architecture)
+ * Tenant Model (Single Shared Database Architecture)
  * 
- * This model represents a tenant in the database-per-tenant architecture.
- * Each tenant gets their own database with complete data isolation.
+ * This model represents a tenant in the single shared database architecture.
+ * All tenant data is stored in a single shared PostgreSQL database with
+ * tenant_id scoping for isolation.
  * 
  * Tenant Hierarchy:
- * - Tenant (University/Organization) → Has own database
+ * - Tenant (University/Organization) → All data in shared database
  *   ├── Domains (Subdomains for access)
- *   └── All tenant data lives in separate database
+ *   └── All tenant data lives in central database with tenant_id
  * 
  * Features:
- * - Automatic database creation/deletion
  * - Subdomain routing (e.g., jnu.yourapp.com)
- * - Complete data isolation
+ * - Tenant isolation via tenant_id + TenantScope + RLS policies
  * - Custom tenant settings (addons, configuration)
  * - Lifecycle management (active, suspended, archived)
  * - Subscription tracking (offline sales model)
+ * 
+ * Note: TenantWithDatabase interface and HasDatabase trait removed
+ * as we now use a single shared database with tenant_id scoping.
  */
-class Tenant extends BaseTenant implements TenantWithDatabase
+class Tenant extends BaseTenant
 {
-    use HasDatabase, HasDomains, HasFactory, SoftDeletes;
+    use HasDomains, HasFactory, SoftDeletes;
 
     /**
      * The attributes that should be cast.
@@ -129,24 +130,20 @@ class Tenant extends BaseTenant implements TenantWithDatabase
 
     /**
      * Get all campuses for this tenant.
-     * Uses a raw connection to the tenant's database.
+     * All campuses are in the single shared database with tenant_id scoping.
      */
     public function campuses(): HasMany
     {
-        // This relationship must be defined but won't be directly used
-        // because campuses are in the tenant's own database, not the central database
-        return $this->hasMany(Campus::class);
+        return $this->hasMany(Campus::class, 'tenant_id');
     }
 
     /**
      * Get all hostels for this tenant.
-     * Uses a raw connection to the tenant's database.
+     * All hostels are in the single shared database with tenant_id scoping.
      */
     public function hostels(): HasMany
     {
-        // This relationship must be defined but won't be directly used
-        // because hostels are in the tenant's own database, not the central database
-        return $this->hasMany(Hostel::class);
+        return $this->hasMany(Hostel::class, 'tenant_id');
     }
 
     /**

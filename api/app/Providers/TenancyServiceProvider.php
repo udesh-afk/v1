@@ -25,9 +25,8 @@ class TenancyServiceProvider extends ServiceProvider
             Events\CreatingTenant::class => [],
             Events\TenantCreated::class => [
                 JobPipeline::make([
-                    Jobs\CreateDatabase::class,
-                    Jobs\MigrateDatabase::class,
-                    // Jobs\SeedDatabase::class,
+                    // CreateDatabase and MigrateDatabase jobs removed - using single shared database
+                    // All migrations run once on central database
                     
                     // Custom provisioning jobs
                     \App\Jobs\Tenancy\CreateDefaultRolesJob::class,
@@ -35,7 +34,7 @@ class TenancyServiceProvider extends ServiceProvider
 
                 ])->send(function (Events\TenantCreated $event) {
                     return $event->tenant;
-                })->shouldBeQueued(false), // Set to true in production
+                })->shouldBeQueued(env('QUEUE_TENANT_PROVISIONING', false)), // No database creation needed
             ],
             Events\SavingTenant::class => [],
             Events\TenantSaved::class => [],
@@ -44,10 +43,12 @@ class TenancyServiceProvider extends ServiceProvider
             Events\DeletingTenant::class => [],
             Events\TenantDeleted::class => [
                 JobPipeline::make([
-                    Jobs\DeleteDatabase::class,
+                    // DeleteDatabase job removed - using single shared database
+                    // Tenant data can be soft-deleted or hard-deleted via queries
+                    // Consider adding a job to clean up tenant data if needed
                 ])->send(function (Events\TenantDeleted $event) {
                     return $event->tenant;
-                })->shouldBeQueued(false), // `false` by default, but you probably want to make this `true` for production.
+                })->shouldBeQueued(env('QUEUE_TENANT_DELETION', false)), // No database deletion needed
             ],
 
             // Domain events
@@ -109,8 +110,9 @@ class TenancyServiceProvider extends ServiceProvider
 
     protected function configureTenantMigrations()
     {
-        // Set the path for tenant migrations
-        $this->loadMigrationsFrom(database_path('migrations/tenant'));
+        // Tenant migrations are now in central migrations directory
+        // They run once on the central database
+        // No need to load them separately - they're part of normal migrations
     }
 
     protected function bootEvents()
@@ -147,6 +149,9 @@ class TenancyServiceProvider extends ServiceProvider
             Middleware\InitializeTenancyByDomainOrSubdomain::class,
             Middleware\InitializeTenancyByPath::class,
             Middleware\InitializeTenancyByRequestData::class,
+            
+            // Set PostgreSQL session variable for RLS policies (runs after tenant initialization)
+            \App\Http\Middleware\SetPostgresSessionTenant::class,
         ];
 
         foreach (array_reverse($tenancyMiddleware) as $middleware) {

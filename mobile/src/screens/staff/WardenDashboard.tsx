@@ -7,6 +7,7 @@ import {
   StyleSheet,
   RefreshControl,
   Alert,
+  Image,
 } from 'react-native';
 import { useAuthStore } from '../../store/auth.store';
 import { apiService } from '../../services/api.service';
@@ -20,6 +21,8 @@ import { colors } from '../../theme/colors';
 import { hapticService } from '../../services/haptic.service';
 import { useOfflineQueue } from '../../hooks/useOfflineQueue';
 import { OfflineIndicator } from '../../components/shared/OfflineIndicator';
+import { KebabMenu } from '../../components/shared/KebabMenu';
+import { getGreeting } from '../../utils/greeting.util';
 
 export const WardenDashboard = ({ navigation }: any) => {
   const { user, logout } = useAuthStore();
@@ -147,108 +150,152 @@ export const WardenDashboard = ({ navigation }: any) => {
       
       {/* Header */}
       <View style={styles.header}>
-        <View>
-          <Text style={styles.greeting}>Hello,</Text>
-          <Text style={styles.userName}>{user?.name}</Text>
-          <Text style={styles.userRole}>Warden</Text>
+        <View style={styles.headerTop}>
+          <View style={styles.logoContainer}>
+            <Image
+              source={require('../../assets/map-logo.png')}
+              style={styles.logoImage}
+              resizeMode="contain"
+            />
+            <Text style={styles.appTitle}>Warden App</Text>
+          </View>
+          <KebabMenu
+            options={[
+              {
+                label: 'Profile',
+                icon: 'person-outline',
+                onPress: () => {
+                  hapticService.onButtonPress();
+                  navigation.navigate('Profile');
+                },
+              },
+              {
+                label: 'Announcements',
+                icon: 'megaphone-outline',
+                onPress: () => {
+                  hapticService.onButtonPress();
+                  navigation.navigate('Announcements');
+                },
+              },
+              {
+                label: 'Notifications',
+                icon: 'notifications-outline',
+                onPress: () => {
+                  hapticService.onButtonPress();
+                  navigation.navigate('Notifications');
+                },
+              },
+              {
+                label: 'Logout',
+                icon: 'log-out-outline',
+                onPress: () => {
+                  hapticService.onButtonPress();
+                  handleLogout();
+                },
+                destructive: true,
+              },
+            ]}
+          />
         </View>
-        <TouchableOpacity
-          onPress={() => {
-            hapticService.onButtonPress();
-            handleLogout();
-          }}
-          style={styles.logoutButton}>
-          <Ionicons name="log-out-outline" size={20} color={theme.colors.error} />
-          <Text style={styles.logoutText}>Logout</Text>
-        </TouchableOpacity>
+        <View style={styles.greetingContainer}>
+          <Text style={styles.greeting}>{getGreeting()},</Text>
+          <Text style={styles.userName}>Warden {user?.name}</Text>
+        </View>
       </View>
 
       {/* Requests Raised Today */}
       {todayRequests.length > 0 && (
         <View style={styles.section}>
-          <Text style={styles.sectionTitle}>Requests Raised Today</Text>
-          {todayRequests.slice(0, 4).map((request) => (
-            <View key={request.id} style={styles.requestCard}>
-              <View style={styles.requestHeader}>
-                <View style={styles.requestTypeContainer}>
-                  <Text style={styles.requestType}>{request.type.replace('_', ' ').toUpperCase()}</Text>
-                </View>
-                <View
-                  style={[
-                    styles.priorityBadge,
-                    {
-                      backgroundColor:
-                        request.priority === 'high'
-                          ? colors.error
-                          : request.priority === 'medium'
-                          ? colors.warning
-                          : colors.success,
-                    },
-                  ]}>
-                  <Text style={styles.priorityText}>{request.priority.toUpperCase()}</Text>
-                </View>
-              </View>
-              <Text style={styles.requestTitle}>{request.title}</Text>
-              <Text style={styles.requestDescription} numberOfLines={2}>
-                {request.description}
-              </Text>
-              <Text style={styles.requestStudent}>
-                {request.student_name} • {request.hostel_name}
-              </Text>
-              <Text style={styles.requestTime}>
-                {format(new Date(request.created_at), 'HH:mm')}
-              </Text>
+          <View style={styles.sectionHeader}>
+            <Text style={styles.sectionTitle}>Requests Raised Today</Text>
+            <View style={styles.requestCountBadge}>
+              <Text style={styles.requestCountText}>{todayRequests.length}</Text>
             </View>
-          ))}
-          {todayRequests.length > 4 && (
-            <TouchableOpacity
-              style={styles.viewAllButton}
-              onPress={() => {
-                hapticService.onButtonPress();
-                navigation.navigate('WardenRequests');
-              }}>
-              <Ionicons name="arrow-forward" size={16} color={theme.colors.primary} />
-              <Text style={styles.viewAllText}>View All ({todayRequests.length})</Text>
-            </TouchableOpacity>
-          )}
+          </View>
+          
+          {/* Group requests by department */}
+          {(() => {
+            const groupedRequests = todayRequests.reduce((acc, req) => {
+              const type = req.type;
+              if (!acc[type]) acc[type] = [];
+              acc[type].push(req);
+              return acc;
+            }, {} as Record<string, Request[]>);
+
+            const requestTypes = [
+              'gate_pass', 'housekeeping', 'repair_maintenance', 'laundry',
+              'sports', 'sick_leave', 'leave', 'guest_entry', 'room_change'
+            ];
+
+            const getRequestTypeLabel = (type: string) => {
+              const labels: Record<string, string> = {
+                'gate_pass': 'Gate Pass',
+                'housekeeping': 'Housekeeping',
+                'repair_maintenance': 'Repair & Maintenance',
+                'laundry': 'Laundry',
+                'sports': 'Sports',
+                'sick_leave': 'Sick Leave Token',
+                'leave': 'Leaves',
+                'guest_entry': 'Guest Entry',
+                'room_change': 'Room Change',
+              };
+              return labels[type] || type.replace('_', ' ').toUpperCase();
+            };
+
+            return (
+              <View style={styles.requestsGrid}>
+                {requestTypes.map((type) => {
+                  const requests = groupedRequests[type] || [];
+                  if (requests.length === 0) return null;
+                  
+                  return (
+                    <View key={type} style={styles.requestColumn}>
+                      <Text style={styles.requestTypeLabel}>{getRequestTypeLabel(type)}</Text>
+                      {requests.map((request) => (
+                        <TouchableOpacity
+                          key={request.id}
+                          style={styles.requestCard}
+                          onPress={() => {
+                            hapticService.onButtonPress();
+                            navigation.navigate('WardenRequestDetail', { requestId: request.id });
+                          }}>
+                          <View style={styles.requestHeader}>
+                            <Text style={styles.requestTitle} numberOfLines={1}>{request.title}</Text>
+                            <View
+                              style={[
+                                styles.priorityBadge,
+                                {
+                                  backgroundColor:
+                                    request.priority === 'high'
+                                      ? colors.error
+                                      : request.priority === 'medium'
+                                      ? colors.warning
+                                      : colors.success,
+                                },
+                              ]}>
+                              <Text style={styles.priorityText}>{request.priority.toUpperCase()}</Text>
+                            </View>
+                          </View>
+                          <Text style={styles.requestStudent}>
+                            {request.student_name} • Room {request.room_number || 'N/A'}
+                          </Text>
+                          <Text style={styles.requestTime}>
+                            {format(new Date(request.created_at), 'HH:mm')}
+                          </Text>
+                        </TouchableOpacity>
+                      ))}
+                    </View>
+                  );
+                })}
+              </View>
+            );
+          })()}
         </View>
       )}
 
       {/* Loading State */}
       {loading && <ComplaintSkeleton count={6} />}
 
-      {/* Statistics */}
-      {stats && (
-        <View style={styles.section}>
-          <Text style={styles.sectionTitle}>Hostel Overview</Text>
-          <View style={styles.statsGrid}>
-            <StatCard
-              title="Total Students"
-              value={stats.total_students || 0}
-              icon="people-outline"
-              color={theme.colors.info}
-            />
-            <StatCard
-              title="Present Today"
-              value={stats.present_today || 0}
-              icon="checkmark-circle-outline"
-              color={theme.colors.success}
-            />
-            <StatCard
-              title="Absent Today"
-              value={stats.absent_today || 0}
-              icon="close-circle-outline"
-              color={theme.colors.error}
-            />
-            <StatCard
-              title="Active Gate Passes"
-              value={stats.active_gate_passes || 0}
-              icon="log-out-outline"
-              color={theme.colors.warning}
-            />
-          </View>
-        </View>
-      )}
 
       {/* Unmarked Students Badge - Phase 1.5 */}
       {unmarkedCount > 0 && (
@@ -356,24 +403,6 @@ export const WardenDashboard = ({ navigation }: any) => {
         </View>
       )}
 
-      {/* Quick Stats */}
-      <View style={styles.section}>
-        <Text style={styles.sectionTitle}>Quick Stats</Text>
-        <View style={styles.quickStats}>
-          <View style={styles.quickStatItem}>
-            <Text style={styles.quickStatNumber}>98%</Text>
-            <Text style={styles.quickStatLabel}>Attendance Rate</Text>
-          </View>
-          <View style={styles.quickStatItem}>
-            <Text style={styles.quickStatNumber}>3</Text>
-            <Text style={styles.quickStatLabel}>Pending Approvals</Text>
-          </View>
-          <View style={styles.quickStatItem}>
-            <Text style={styles.quickStatNumber}>2</Text>
-            <Text style={styles.quickStatLabel}>Active Complaints</Text>
-          </View>
-        </View>
-      </View>
     </ScrollView>
   );
 };
@@ -387,13 +416,36 @@ const styles = StyleSheet.create({
     backgroundColor: colors.primary,
     padding: 20,
     paddingTop: 60,
+  },
+  headerTop: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
+    marginBottom: 16,
+  },
+  logoContainer: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    flex: 1,
+  },
+  logoImage: {
+    width: 40,
+    height: 40,
+    marginRight: 12,
+  },
+  appTitle: {
+    color: colors.surface,
+    fontSize: 20,
+    fontWeight: 'bold',
+  },
+  greetingContainer: {
+    marginTop: 8,
   },
   greeting: {
     color: colors.surface,
-    fontSize: 16,
+    fontSize: 18,
+    fontWeight: '600',
+    marginBottom: 4,
   },
   userName: {
     color: colors.surface,
@@ -405,24 +457,45 @@ const styles = StyleSheet.create({
     fontSize: 14,
     opacity: 0.8,
   },
-  logoutButton: {
-    backgroundColor: 'rgba(255,255,255,0.2)',
-    paddingHorizontal: 16,
-    paddingVertical: 8,
-    borderRadius: 8,
-  },
-  logoutText: {
-    color: colors.surface,
-    fontWeight: '600',
-  },
   section: {
     padding: 20,
+  },
+  sectionHeader: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    marginBottom: 16,
   },
   sectionTitle: {
     fontSize: 20,
     fontWeight: 'bold',
     color: colors.textPrimary,
+  },
+  requestCountBadge: {
+    backgroundColor: colors.primary,
+    paddingHorizontal: 12,
+    paddingVertical: 6,
+    borderRadius: 16,
+  },
+  requestCountText: {
+    color: colors.surface,
+    fontSize: 14,
+    fontWeight: '600',
+  },
+  requestsGrid: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    justifyContent: 'space-between',
+  },
+  requestColumn: {
+    width: '48%',
     marginBottom: 16,
+  },
+  requestTypeLabel: {
+    fontSize: 14,
+    fontWeight: '600',
+    color: colors.primary,
+    marginBottom: 8,
   },
   statsGrid: {
     flexDirection: 'row',
@@ -639,32 +712,6 @@ const styles = StyleSheet.create({
   complaintDate: {
     fontSize: 12,
     color: colors.textMuted,
-  },
-  quickStats: {
-    backgroundColor: colors.surface,
-    padding: 20,
-    borderRadius: 12,
-    flexDirection: 'row',
-    justifyContent: 'space-around',
-    elevation: 2,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.1,
-    shadowRadius: 4,
-  },
-  quickStatItem: {
-    alignItems: 'center',
-  },
-  quickStatNumber: {
-    fontSize: 24,
-    fontWeight: 'bold',
-    color: colors.success,
-    marginBottom: 4,
-  },
-  quickStatLabel: {
-    fontSize: 12,
-    color: colors.textMuted,
-    textAlign: 'center',
   },
   unmarkedBadge: {
     backgroundColor: colors.surface,

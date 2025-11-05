@@ -1,0 +1,62 @@
+appId: com.mapmars.hmsstaff
+---
+# RM Supervisor Enhanced Features Test
+# Tests: Dashboard enhancements, Requests screen, Status updates
+# Run with: maestro test mobile/maestro/e2e-rm-supervisor-enhanced.yaml
+
+- launchApp
+
+# Login as RM Supervisor
+- assertVisible: "Phone Number"
+- inputText: "8888888893"  # RM Supervisor test user
+- tapOn: "Send OTP"
+- tapOn: "OK"
+- inputText: "123456"
+- pressKey: Enter
+- tapOn: "Login"
+
+# Phase 1: Dashboard Tests
+- assertVisible: "RM Supervisor App"
+- assertVisible: "MAP logo"
+# Kebab menu
+- tapOn: "⋮"
+- assertVisible: "Profile"
+- assertVisible: "Announcements"
+- assertVisible: "Notifications"
+- tapOn: "Back"
+# Greeting (Good Morning/Afternoon/Evening)
+- assertVisible: "Good Morning"
+- assertVisible: "RM Supervisor"
+- assertVisible: "Today's Raised Tickets"
+- assertVisible: "Open"
+- assertVisible: "In Progress"
+- assertVisible: "Completed"
+- assertVisible: "Recent Requests"
+
+# Phase 2: Requests Tab Tests
+- tapOn: "Requests"
+- assertVisible: "Requests"
+- assertVisible: "Manage all repair & maintenance requests"
+- assertVisible: "REPAIR & MAINTENANCE"
+- assertVisible: "View Details"
+- tapOn: "View Details"
+- assertVisible: "Request Details"
+- assertVisible: "Issue"
+- assertVisible: "Status"
+- assertVisible: "Description"
+- assertVisible: "Student Details"
+- assertVisible: "Update Status"
+- tapOn: "Update Status"
+- assertVisible: "Update Request Status"
+- assertVisible: "Current Status"
+- assertVisible: "Next Status"
+- assertVisible: "Confirm Status Update"
+- assertVisible: "Cancel"
+- tapOn: "Cancel"
+- tapOn: "Back"
+
+# Phase 3: Checklist Tab Tests
+- tapOn: "Checklist"
+- assertVisible: "Today's Checklist"
+- assertVisible: "Daily Maintenance Checklist"
+

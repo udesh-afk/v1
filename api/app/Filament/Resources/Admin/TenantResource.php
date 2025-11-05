@@ -17,6 +17,7 @@ use Filament\Tables;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
+use Illuminate\Database\Eloquent\Builder;
 
 class TenantResource extends Resource
 {
@@ -154,7 +155,8 @@ class TenantResource extends Resource
                     ->label('Name')
                     ->searchable()
                     ->sortable()
-                    ->weight('bold'),
+                    ->weight('bold')
+                    ->description(fn (Tenant $record): string => $record->code),
                 TextColumn::make('status')
                     ->label('Status')
                     ->badge()
@@ -186,16 +188,54 @@ class TenantResource extends Resource
                         'suspended' => 'Suspended',
                         'archived' => 'Archived',
                     ])
-                    ->default('active'),
-                Tables\Filters\TernaryFilter::make('addon_security')->label('Security Add-on'),
-                Tables\Filters\TernaryFilter::make('addon_sports')->label('Sports Add-on'),
-                Tables\Filters\TernaryFilter::make('addon_laundry')->label('Laundry Add-on'),
+                    ->query(function (Builder $query, array $data): Builder {
+                        if (!isset($data['value'])) {
+                            return $query;
+                        }
+                        return $query->where('status', $data['value']);
+                    }),
+                Tables\Filters\TernaryFilter::make('addon_security')
+                    ->label('Security Add-on')
+                    ->query(function (Builder $query, array $data): Builder {
+                        if ($data['value'] === true) {
+                            return $query->where('addon_security', true);
+                        } elseif ($data['value'] === false) {
+                            return $query->where('addon_security', false);
+                        }
+                        return $query;
+                    }),
+                Tables\Filters\TernaryFilter::make('addon_sports')
+                    ->label('Sports Add-on')
+                    ->query(function (Builder $query, array $data): Builder {
+                        if ($data['value'] === true) {
+                            return $query->where('addon_sports', true);
+                        } elseif ($data['value'] === false) {
+                            return $query->where('addon_sports', false);
+                        }
+                        return $query;
+                    }),
+                Tables\Filters\TernaryFilter::make('addon_laundry')
+                    ->label('Laundry Add-on')
+                    ->query(function (Builder $query, array $data): Builder {
+                        if ($data['value'] === true) {
+                            return $query->where('addon_laundry', true);
+                        } elseif ($data['value'] === false) {
+                            return $query->where('addon_laundry', false);
+                        }
+                        return $query;
+                    }),
             ])
             ->actions([
+                // Primary actions as individual buttons
+                Tables\Actions\ViewAction::make()
+                    ->icon('heroicon-o-eye')
+                    ->tooltip('View tenant details'),
+                Tables\Actions\EditAction::make()
+                    ->icon('heroicon-o-pencil')
+                    ->tooltip('Edit tenant'),
+                
+                // Secondary actions in dropdown
                 Tables\Actions\ActionGroup::make([
-                    Tables\Actions\ViewAction::make(),
-                    Tables\Actions\EditAction::make(),
-                    
                     Tables\Actions\Action::make('suspend')
                         ->label('Suspend')
                         ->icon('heroicon-o-pause-circle')

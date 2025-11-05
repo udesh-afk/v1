@@ -7,6 +7,8 @@ import {
   StyleSheet,
   RefreshControl,
   Alert,
+  TextInput,
+  Image,
 } from 'react-native';
 import Ionicons from 'react-native-vector-icons/Ionicons';
 import { useAuthStore } from '../../store/auth.store';
@@ -15,6 +17,7 @@ import { APP_CONFIG } from '../../config/app.config';
 import { colors } from '../../theme/colors';
 import { useOfflineQueue } from '../../hooks/useOfflineQueue';
 import { OfflineIndicator } from '../../components/shared/OfflineIndicator';
+import { launchImageLibrary, launchCamera, ImagePickerResponse } from 'react-native-image-picker';
 
 interface ChecklistItem {
   id: number;
@@ -26,6 +29,8 @@ interface ChecklistItem {
   assigned_to?: string;
   due_date?: string;
   completed_at?: string;
+  require_photo?: boolean;
+  require_comment?: boolean;
   tenant_id: string;
   created_at: string;
   updated_at: string;
@@ -35,8 +40,12 @@ export const WardenChecklistScreen = ({ navigation }: any) => {
   const { user } = useAuthStore();
   const { addAction, isOnline } = useOfflineQueue();
   const [checklistItems, setChecklistItems] = useState<ChecklistItem[]>([]);
+  const [itemPhotos, setItemPhotos] = useState<Record<number, string[]>>({});
+  const [itemNotes, setItemNotes] = useState<Record<number, string>>({});
+  const [itemChecked, setItemChecked] = useState<Record<number, boolean>>({});
   const [refreshing, setRefreshing] = useState(false);
   const [loading, setLoading] = useState(true);
+  const [submitting, setSubmitting] = useState(false);
 
   const fetchChecklist = async () => {
     try {
@@ -54,6 +63,8 @@ export const WardenChecklistScreen = ({ navigation }: any) => {
           status: 'pending',
           priority: 'high',
           due_date: '2025-10-22',
+          require_photo: true,
+          require_comment: true,
           tenant_id: 'tenant_1',
           created_at: '2025-10-15T08:00:00Z',
           updated_at: '2025-10-15T08:00:00Z',
@@ -90,6 +101,8 @@ export const WardenChecklistScreen = ({ navigation }: any) => {
           status: 'pending',
           priority: 'high',
           due_date: '2025-10-22',
+          require_photo: true,
+          require_comment: true,
           tenant_id: 'tenant_1',
           created_at: '2025-10-15T08:00:00Z',
           updated_at: '2025-10-15T08:00:00Z',
@@ -122,46 +135,150 @@ export const WardenChecklistScreen = ({ navigation }: any) => {
     fetchChecklist();
   };
 
-  const handleStatusChange = async (itemId: number, newStatus: 'pending' | 'completed' | 'in_progress') => {
+  const handleToggleCheckbox = (itemId: number) => {
+    setItemChecked(prev => ({
+      ...prev,
+      [itemId]: !prev[itemId],
+    }));
+  };
+
+  const handlePhotoUpload = async (itemId: number) => {
+    Alert.alert(
+      'Add Photo',
+      'Choose photo source',
+      [
+        {
+          text: 'Camera',
+          onPress: async () => {
+            try {
+              const result = await launchCamera({
+                mediaType: 'photo',
+                quality: 0.8,
+                saveToPhotos: false,
+              });
+              handleImagePick(result, itemId);
+            } catch (error) {
+              console.error('Camera error:', error);
+              Alert.alert('Error', 'Failed to open camera');
+            }
+          },
+        },
+        {
+          text: 'Gallery',
+          onPress: async () => {
+            try {
+              const result = await launchImageLibrary({
+                mediaType: 'photo',
+                quality: 0.8,
+              });
+              handleImagePick(result, itemId);
+            } catch (error) {
+              console.error('Gallery error:', error);
+              Alert.alert('Error', 'Failed to open gallery');
+            }
+          },
+        },
+        { text: 'Cancel', style: 'cancel' },
+      ]
+    );
+  };
+
+  const handleImagePick = (result: ImagePickerResponse, itemId: number) => {
+    if (result.didCancel) return;
+
+    if (result.errorCode) {
+      Alert.alert('Error', result.errorMessage || 'Failed to select photo');
+      return;
+    }
+
+    if (result.assets && result.assets.length > 0) {
+      const photoUri = result.assets[0].uri;
+      if (photoUri) {
+        setItemPhotos(prev => ({
+          ...prev,
+          [itemId]: [...(prev[itemId] || []), photoUri],
+        }));
+      }
+    }
+  };
+
+  const handleRemovePhoto = (itemId: number, photoIndex: number) => {
+    setItemPhotos(prev => ({
+      ...prev,
+      [itemId]: prev[itemId]?.filter((_, index) => index !== photoIndex) || [],
+    }));
+  };
+
+  const canSubmitChecklist = () => {
+    // Check if all items are checked
+    const allChecked = checklistItems.every(item => itemChecked[item.id]);
+    if (!allChecked) return false;
+
+    // Check if required photos are provided
+    const photosRequired = checklistItems.filter(item => item.require_photo);
+    const photosProvided = photosRequired.every(
+      item => itemPhotos[item.id] && itemPhotos[item.id].length > 0
+    );
+    if (!photosProvided) return false;
+
+    // Check if required notes are provided
+    const notesRequired = checklistItems.filter(item => item.require_comment);
+    const notesProvided = notesRequired.every(
+      item => itemNotes[item.id]?.trim()?.length > 0
+    );
+    if (!notesProvided) return false;
+
+    return true;
+  };
+
+  const handleSubmitChecklist = async () => {
+    if (!canSubmitChecklist()) {
+      Alert.alert(
+        'Validation Error',
+        'Please complete all tasks. Ensure all items are checked, required photos are uploaded, and required notes are added.',
+      );
+      return;
+    }
+
+    Alert.alert(
+      'Submit Checklist',
+      'Are you sure you want to submit the checklist?',
+      [
+        { text: 'Cancel', style: 'cancel' },
+        {
+          text: 'Submit',
+          onPress: submitChecklist,
+        },
+      ]
+    );
+  };
+
+  const submitChecklist = async () => {
+    setSubmitting(true);
     try {
       const payload = {
-        status: newStatus,
-        updated_by: user?.name,
+        items: checklistItems.map(item => ({
+          id: item.id,
+          checked: itemChecked[item.id],
+          photos: itemPhotos[item.id] || [],
+          notes: itemNotes[item.id] || '',
+        })),
       };
 
       if (isOnline) {
-        await apiService.put(`${APP_CONFIG.ENDPOINTS.WARDEN_CHECKLIST}/${itemId}/status`, payload);
-        Alert.alert('Success', 'Checklist item updated successfully');
+        await apiService.post(`${APP_CONFIG.ENDPOINTS.WARDEN_CHECKLIST}/submit`, payload);
+        Alert.alert('Success', 'Checklist submitted successfully');
+        // Refresh checklist
+        fetchChecklist();
       } else {
-        await addAction('checklist_update', {
-          item_id: itemId,
-          ...payload
-        });
-        Alert.alert('Offline', 'Checklist update queued for sync when online');
+        await addAction('checklist_submit', payload);
+        Alert.alert('Offline', 'Checklist submission queued for sync when online');
       }
-
-      // Update local state optimistically
-      setChecklistItems(prev =>
-        prev.map(item =>
-          item.id === itemId
-            ? { 
-                ...item, 
-                status: newStatus, 
-                updated_at: new Date().toISOString(),
-                completed_at: newStatus === 'completed' ? new Date().toISOString() : item.completed_at
-              }
-            : item
-        )
-      );
     } catch (error) {
-      console.error('Checklist update error:', error);
-      // Queue for offline sync even on error
-      await addAction('checklist_update', {
-        item_id: itemId,
-        status: newStatus,
-        updated_by: user?.name,
-      });
-      Alert.alert('Queued', 'Failed to update checklist. Added to offline queue.');
+      console.error('Checklist submit error:', error);
+      Alert.alert('Error', 'Failed to submit checklist. Please try again.');
+    } finally {
+      setSubmitting(false);
     }
   };
 
@@ -182,47 +299,92 @@ export const WardenChecklistScreen = ({ navigation }: any) => {
     }
   };
 
-  const ChecklistCard = ({ item }: { item: ChecklistItem }) => (
-    <View style={styles.checklistCard}>
-      <View style={styles.cardHeader}>
-        <View style={styles.categoryContainer}>
-          <Ionicons name={getCategoryIcon(item.category)} size={20} color={colors.primary} style={styles.categoryIcon} />
-          <Text style={styles.categoryText}>{item.category.toUpperCase()}</Text>
+  const ChecklistCard = ({ item }: { item: ChecklistItem }) => {
+    const isChecked = itemChecked[item.id] || false;
+    const photos = itemPhotos[item.id] || [];
+    const notes = itemNotes[item.id] || '';
+
+    return (
+      <View style={styles.checklistCard}>
+        <View style={styles.cardHeader}>
+          <View style={styles.checkboxContainer}>
+            <TouchableOpacity
+              style={[styles.checkbox, isChecked && styles.checkboxChecked]}
+              onPress={() => handleToggleCheckbox(item.id)}>
+              {isChecked && <Ionicons name="checkmark" size={16} color={colors.surface} />}
+            </TouchableOpacity>
+            <View style={styles.categoryContainer}>
+              <Ionicons name={getCategoryIcon(item.category)} size={20} color={colors.primary} style={styles.categoryIcon} />
+              <Text style={styles.categoryText}>{item.category.toUpperCase()}</Text>
+            </View>
+          </View>
         </View>
-        <View style={[styles.statusBadge, { backgroundColor: getStatusColor(item.status) }]}>
-          <Text style={styles.statusText}>{item.status.toUpperCase()}</Text>
+
+        <Text style={styles.title}>{item.title}</Text>
+        <Text style={styles.description}>{item.description}</Text>
+
+        {item.assigned_to && (
+          <Text style={styles.assignedTo}>Assigned to: {item.assigned_to}</Text>
+        )}
+
+        {item.due_date && (
+          <Text style={styles.dueDate}>Due: {new Date(item.due_date).toLocaleDateString()}</Text>
+        )}
+
+        {/* Photo Upload Section */}
+        {item.require_photo && (
+          <View style={styles.photoSection}>
+            <View style={styles.photoHeader}>
+              <Text style={styles.photoLabel}>
+                Photos {item.require_photo ? '*' : ''}
+              </Text>
+              {photos.length > 0 && (
+                <Text style={styles.photoCount}>{photos.length} photo(s)</Text>
+              )}
+            </View>
+            
+            {photos.length > 0 && (
+              <View style={styles.photoList}>
+                {photos.map((photo, index) => (
+                  <View key={index} style={styles.photoItem}>
+                    <Image source={{ uri: photo }} style={styles.photoImage} />
+                    <TouchableOpacity
+                      style={styles.removePhotoButton}
+                      onPress={() => handleRemovePhoto(item.id, index)}>
+                      <Ionicons name="close-circle" size={20} color={colors.error} />
+                    </TouchableOpacity>
+                  </View>
+                ))}
+              </View>
+            )}
+            
+            <TouchableOpacity
+              style={styles.addPhotoButton}
+              onPress={() => handlePhotoUpload(item.id)}>
+              <Ionicons name="camera-outline" size={20} color={colors.primary} />
+              <Text style={styles.addPhotoText}>Add Photo</Text>
+            </TouchableOpacity>
+          </View>
+        )}
+
+        {/* Notes Section */}
+        <View style={styles.notesSection}>
+          <Text style={styles.notesLabel}>
+            Notes {item.require_comment ? '*' : '(optional)'}
+          </Text>
+          <TextInput
+            style={styles.notesInput}
+            placeholder={item.require_comment ? 'Enter notes (required)' : 'Add notes (optional)'}
+            value={notes}
+            onChangeText={(text) => setItemNotes(prev => ({ ...prev, [item.id]: text }))}
+            multiline
+            numberOfLines={3}
+            placeholderTextColor={colors.textMuted}
+          />
         </View>
       </View>
-
-      <Text style={styles.title}>{item.title}</Text>
-      <Text style={styles.description}>{item.description}</Text>
-
-      {item.assigned_to && (
-        <Text style={styles.assignedTo}>Assigned to: {item.assigned_to}</Text>
-      )}
-
-      {item.due_date && (
-        <Text style={styles.dueDate}>Due: {new Date(item.due_date).toLocaleDateString()}</Text>
-      )}
-
-      {item.status !== 'completed' && (
-        <View style={styles.actions}>
-          {item.status === 'pending' && (
-            <TouchableOpacity
-              style={[styles.actionButton, styles.startButton]}
-              onPress={() => handleStatusChange(item.id, 'in_progress')}>
-              <Text style={styles.startButtonText}>Start</Text>
-            </TouchableOpacity>
-          )}
-          <TouchableOpacity
-            style={[styles.actionButton, styles.completeButton]}
-            onPress={() => handleStatusChange(item.id, 'completed')}>
-            <Text style={styles.completeButtonText}>Complete</Text>
-          </TouchableOpacity>
-        </View>
-      )}
-    </View>
-  );
+    );
+  };
 
   const pendingCount = checklistItems.filter(item => item.status === 'pending').length;
   const inProgressCount = checklistItems.filter(item => item.status === 'in_progress').length;
@@ -266,6 +428,23 @@ export const WardenChecklistScreen = ({ navigation }: any) => {
         {checklistItems.map((item) => (
           <ChecklistCard key={item.id} item={item} />
         ))}
+      </View>
+
+      {/* Submit Button */}
+      <View style={styles.footer}>
+        <TouchableOpacity
+          style={[
+            styles.submitButton,
+            (!canSubmitChecklist() || submitting) && styles.submitButtonDisabled,
+          ]}
+          onPress={handleSubmitChecklist}
+          disabled={!canSubmitChecklist() || submitting}>
+          {submitting ? (
+            <Text style={styles.submitButtonText}>Submitting...</Text>
+          ) : (
+            <Text style={styles.submitButtonText}>Submit Checklist</Text>
+          )}
+        </TouchableOpacity>
       </View>
     </ScrollView>
   );
@@ -338,6 +517,25 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     marginBottom: 12,
   },
+  checkboxContainer: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    flex: 1,
+  },
+  checkbox: {
+    width: 24,
+    height: 24,
+    borderRadius: 4,
+    borderWidth: 2,
+    borderColor: colors.primary,
+    backgroundColor: colors.surface,
+    marginRight: 12,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  checkboxChecked: {
+    backgroundColor: colors.primary,
+  },
   categoryContainer: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -406,6 +604,111 @@ const styles = StyleSheet.create({
   completeButtonText: {
     color: colors.surface,
     fontSize: 14,
+    fontWeight: '600',
+  },
+  photoSection: {
+    marginTop: 12,
+    paddingTop: 12,
+    borderTopWidth: 1,
+    borderTopColor: colors.border,
+  },
+  photoHeader: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    marginBottom: 8,
+  },
+  photoLabel: {
+    fontSize: 14,
+    fontWeight: '600',
+    color: colors.textPrimary,
+  },
+  photoCount: {
+    fontSize: 12,
+    color: colors.textMuted,
+  },
+  photoList: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: 8,
+    marginBottom: 12,
+  },
+  photoItem: {
+    width: 80,
+    height: 80,
+    borderRadius: 8,
+    overflow: 'hidden',
+    position: 'relative',
+  },
+  photoImage: {
+    width: '100%',
+    height: '100%',
+    resizeMode: 'cover',
+  },
+  removePhotoButton: {
+    position: 'absolute',
+    top: 4,
+    right: 4,
+    backgroundColor: colors.surface,
+    borderRadius: 12,
+  },
+  addPhotoButton: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    padding: 12,
+    borderWidth: 2,
+    borderColor: colors.primary,
+    borderRadius: 8,
+    borderStyle: 'dashed',
+    gap: 8,
+  },
+  addPhotoText: {
+    fontSize: 14,
+    color: colors.primary,
+    fontWeight: '600',
+  },
+  notesSection: {
+    marginTop: 12,
+    paddingTop: 12,
+    borderTopWidth: 1,
+    borderTopColor: colors.border,
+  },
+  notesLabel: {
+    fontSize: 14,
+    fontWeight: '600',
+    color: colors.textPrimary,
+    marginBottom: 8,
+  },
+  notesInput: {
+    backgroundColor: colors.surfaceMuted,
+    borderWidth: 1,
+    borderColor: colors.border,
+    borderRadius: 8,
+    padding: 12,
+    fontSize: 14,
+    color: colors.textPrimary,
+    minHeight: 80,
+    textAlignVertical: 'top',
+  },
+  footer: {
+    backgroundColor: colors.surface,
+    padding: 20,
+    borderTopWidth: 1,
+    borderTopColor: colors.border,
+  },
+  submitButton: {
+    backgroundColor: colors.primary,
+    paddingVertical: 16,
+    borderRadius: 12,
+    alignItems: 'center',
+  },
+  submitButtonDisabled: {
+    backgroundColor: colors.textMuted,
+  },
+  submitButtonText: {
+    color: colors.surface,
+    fontSize: 16,
     fontWeight: '600',
   },
 });

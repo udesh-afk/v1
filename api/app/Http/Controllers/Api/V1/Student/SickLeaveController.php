@@ -110,7 +110,7 @@ class SickLeaveController extends Controller
 
             $sickLeave = SickLeave::create([
                 'student_id' => $user->student->id,
-                'hostel_id' => $user->student->hostel_id,
+                'hostel_id' => $user->student->hostel_id ?? null,
                 'title' => $validated['title'],
                 'description' => $validated['illness_details'],
                 'illness' => $validated['illness'],

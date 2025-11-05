@@ -8,24 +8,18 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
 /**
- * Student Model (Tenant Database)
+ * Student Model (Single Shared Database)
  * 
- * Stored in tenant database - automatic isolation by database.
- * NO tenant_id needed with database-per-tenant architecture.
+ * Stored in central database with tenant_id scoping.
+ * Tenant isolation is enforced via TenantScope global scope and PostgreSQL RLS.
  */
 class Student extends Model
 {
     use HasFactory;
-
-    /**
-     * Students are in tenant databases when tenancy is initialized.
-     * The connection is automatically set by the tenancy middleware.
-     */
+    use Traits\TenantScoped;
 
     protected $fillable = [
-        //
-        // 'tenant_id', // REMOVED - automatic isolation
-// REMOVED - automatic isolation
+        'tenant_id',
         'user_id',
         'hostel_id',
         'map_student_id',
@@ -57,26 +51,16 @@ class Student extends Model
 
     /**
      * Get the tenant this student belongs to.
-     * With database-per-tenant, tenant context is automatic.
      */
-    public function tenant(): ?\App\Models\Tenant
+    public function tenant(): BelongsTo
     {
-        return tenancy()->tenant;
+        return $this->belongsTo(Tenant::class, 'tenant_id', 'id');
     }
 
     public function user(): BelongsTo
     {
-        // Cross-database relationship: Student (tenant DB) -> User (central DB)
+        // All data is in single shared database now
         return $this->belongsTo(User::class, 'user_id', 'id');
-    }
-
-    /**
-     * Get the user from central database manually
-     * This method is used when we need to bypass the relationship
-     */
-    public function getUserFromCentral()
-    {
-        return User::on('pgsql')->where('id', $this->user_id)->first();
     }
 
     public function hostel(): BelongsTo

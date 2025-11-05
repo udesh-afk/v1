@@ -7,12 +7,20 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
+/**
+ * Room Model (Single Shared Database)
+ * 
+ * Stored in central database with tenant_id scoping.
+ * Tenant isolation is enforced via TenantScope global scope and PostgreSQL RLS.
+ */
 class Room extends Model
 {
     /** @use HasFactory<\Database\Factories\RoomFactory> */
     use HasFactory;
+    use Traits\TenantScoped;
 
     protected $fillable = [
+        'tenant_id',
         'campus_id',
         'hostel_id',
         'block_code',
@@ -28,12 +36,11 @@ class Room extends Model
     ];
 
     /**
-     * Get the tenant this model belongs to.
-     * With database-per-tenant, tenant context is automatic.
+     * Get the tenant this room belongs to.
      */
-    public function tenant(): ?\App\Models\Tenant
+    public function tenant(): BelongsTo
     {
-        return tenancy()->tenant;
+        return $this->belongsTo(Tenant::class, 'tenant_id', 'id');
     }
 
     public function campus(): BelongsTo

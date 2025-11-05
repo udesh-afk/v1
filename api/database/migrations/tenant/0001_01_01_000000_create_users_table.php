@@ -9,10 +9,10 @@ return new class extends Migration
     public function up(): void
     {
         // NOTE: This migration runs on TENANT databases
-        // NO tenant_id column needed - each tenant has their own database!
+        // tenant_id is required for cross-tenant queries, policies, and ready checks
         Schema::create('users', function (Blueprint $table): void {
             $table->id();
-            // tenant_id removed - automatic isolation by database
+            $table->string('tenant_id'); // UUID from central tenants table - required for cross-tenant queries, policies, and ready checks
             $table->string('phone')->unique();
             $table->string('name');
             $table->string('email')->nullable();
@@ -22,7 +22,7 @@ return new class extends Migration
             $table->timestamp('archived_at')->nullable();
             $table->timestamps();
 
-            $table->index('kind'); // Removed tenant_id from index
+            $table->index(['tenant_id', 'kind']);
         });
         Schema::create('user_roles', function (Blueprint $table): void {
             $table->id();

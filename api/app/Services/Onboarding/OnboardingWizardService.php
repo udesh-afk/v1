@@ -49,28 +49,17 @@ class OnboardingWizardService
         $rawPayload = $wizard->payload ?? [];
         $payload = $rawPayload['wizard'] ?? $rawPayload;
 
-        // Step 1: Create tenant (PostgreSQL: CREATE DATABASE cannot run inside transaction)
+        // Step 1: Create tenant (no database creation needed - using single shared database)
         $tenant = $this->createTenant($payload['tenant'] ?? []);
         
-        // Step 2: Create tenant database (must be outside transaction for PostgreSQL)
-        try {
-            $tenant->database()->manager()->createDatabase($tenant);
-            
-            // Run tenant migrations
-            \Artisan::call('tenants:migrate', [
-                '--tenants' => [$tenant->id],
-                '--force' => true,
-            ]);
-        } catch (\Exception $e) {
-            // Database might already exist from previous failed attempt
-            if (!str_contains($e->getMessage(), 'already exists')) {
-                throw $e;
-            }
-        }
-
-        // Step 3: Initialize tenancy and provision inside tenant database
+        // Step 2: Provision tenant data in central database
+        // All data is in single shared database - no need to switch databases
+        // Set tenant context for filesystem/queue/cache isolation
         try {
             tenancy()->initialize($tenant);
+            
+            // Set PostgreSQL session variable for RLS policies (required for background jobs)
+            \App\Http\Middleware\SetPostgresSessionTenant::setTenantSessionVariable($tenant->id);
             
             $campus = $this->createCampus($tenant, $payload['campus'] ?? []);
             $hostel = $this->createHostel($tenant, $campus, $payload['hostel'] ?? []);
@@ -82,7 +71,12 @@ class OnboardingWizardService
             }
 
             // Create default Rector and Campus Manager if not provided
-            $this->createDefaultStaff($tenant, $campus, $hostel);
+            // Use phone numbers and names from wizard payload if available
+            $rectorPhone = data_get($payload, 'tenant.rector_phone');
+            $rectorName = data_get($payload, 'tenant.rector_name');
+            $campusManagerPhone = data_get($payload, 'tenant.campus_manager_phone');
+            $campusManagerName = data_get($payload, 'tenant.campus_manager_name');
+            $this->createDefaultStaff($tenant, $campus, $hostel, $rectorPhone, $rectorName, $campusManagerPhone, $campusManagerName);
 
             // Create rooms based on hostel configuration
             $floors = data_get($payload, 'hostel_config.floors', []);
@@ -93,7 +87,7 @@ class OnboardingWizardService
 
                 for ($i = 1; $i <= $count; $i++) {
                     \App\Models\Room::query()->create([
-                        // tenant_id removed - we're inside tenant context, no tenant_id column in tenant DB
+                        'tenant_id' => $tenant->id, // Required for cross-tenant queries and ready checks
                         'campus_id' => $campus->id,
                         'hostel_id' => $hostel->id,
                         'block_code' => null,
@@ -110,11 +104,10 @@ class OnboardingWizardService
                 }
             }
 
-            // Assign amenities (must be done in tenant context)
+            // Assign amenities
             $amenities = data_get($payload, 'hostel_config.amenities', []);
             if (!empty($amenities)) {
                 // amenities are passed as keys (wifi, gym, etc), not IDs
-                // We're already inside tenant context, so we can query Amenity directly
                 $ids = \App\Models\Amenity::query()->whereIn('key', $amenities)->pluck('id')->all();
                 \DB::table('hostel_amenities')->where('hostel_id', $hostel->id)->delete();
                 foreach ($ids as $aid) {
@@ -141,7 +134,7 @@ class OnboardingWizardService
                 }
             }
             
-            // Capture data for summary before ending tenancy
+            // Capture data for summary
             $campusId = $campus->id;
             $campusName = $campus->name;
             $campusCode = $campus->code;
@@ -150,8 +143,31 @@ class OnboardingWizardService
             $hostelCode = $hostel->code;
             $roomsCreated = collect($floors)->sum('rooms');
             
+        } catch (\Exception $e) {
+            // Log error but don't fail silently
+            Log::error('onboarding_wizard.provisioning_error', [
+                'tenant_id' => $tenant->id,
+                'error' => $e->getMessage(),
+                'trace' => $e->getTraceAsString(),
+            ]);
+            
+            // Re-throw to ensure proper error handling
+            throw $e;
         } finally {
-            tenancy()->end();
+            // Always cleanup tenant context to prevent CORS issues
+            try {
+                // Clear PostgreSQL session variable
+                \App\Http\Middleware\SetPostgresSessionTenant::clearTenantSessionVariable();
+            } catch (\Exception $e) {
+                Log::warning('onboarding_wizard.cleanup_session_error', ['error' => $e->getMessage()]);
+            }
+            
+            try {
+                // End tenancy context
+                tenancy()->end();
+            } catch (\Exception $e) {
+                Log::warning('onboarding_wizard.cleanup_tenancy_error', ['error' => $e->getMessage()]);
+            }
         }
         
         // Step 4: Activate tenant - set status to 'active' after successful provisioning
@@ -216,9 +232,33 @@ class OnboardingWizardService
         ]);
         
         // Create subdomain for tenant
-        $domain = env('APP_ENV') === 'local' 
-            ? $subdomain . '.localhost' 
-            : $subdomain . '.' . config('app.domain', 'yourapp.com');
+        // Use mapservices.in for production, localhost for local
+        $baseDomain = env('APP_ENV') === 'local' 
+            ? 'localhost' 
+            : 'mapservices.in';
+        
+        $domain = $subdomain . '.' . $baseDomain;
+        
+        // Check if domain already exists to prevent duplicate domain errors
+        $existingDomain = \App\Models\Tenant::whereHas('domains', function($q) use ($domain) {
+            $q->where('domain', $domain);
+        })->first();
+        
+        if ($existingDomain) {
+            Log::warning('onboarding_wizard.domain_exists', [
+                'domain' => $domain,
+                'existing_tenant' => $existingDomain->id,
+            ]);
+            // Append a number to make it unique
+            $counter = 1;
+            while ($existingDomain) {
+                $domain = $subdomain . '-' . $counter . '.' . $baseDomain;
+                $existingDomain = \App\Models\Tenant::whereHas('domains', function($q) use ($domain) {
+                    $q->where('domain', $domain);
+                })->first();
+                $counter++;
+            }
+        }
         
         $tenant->domains()->create([
             'domain' => $domain,
@@ -240,8 +280,9 @@ class OnboardingWizardService
         $name = $data['name'] ?? 'Main Campus';
         $code = $this->generateCodeFromName($name, 6);
         
-        // Note: tenant_id removed - we're inside tenant context, no tenant_id column in tenant DB
+        // tenant_id is required for cross-tenant queries and ready checks
         return Campus::query()->create([
+            'tenant_id' => $tenant->id,
             'name' => $name,
             'code' => $code,
             'address' => $data['address'] ?? null,
@@ -275,8 +316,9 @@ class OnboardingWizardService
             ];
         }
         
-        // Note: tenant_id removed - we're inside tenant context, no tenant_id column in tenant DB
+        // tenant_id is required for cross-tenant queries and ready checks
         return Hostel::query()->create([
+            'tenant_id' => $tenant->id,
             'campus_id' => $campus->id,
             'name' => $name,
             'code' => $code,
@@ -290,25 +332,33 @@ class OnboardingWizardService
         ]);
     }
 
-    private function createDefaultStaff(Tenant $tenant, Campus $campus, Hostel $hostel): void
+    private function createDefaultStaff(Tenant $tenant, Campus $campus, Hostel $hostel, ?string $rectorPhone = null, ?string $rectorName = null, ?string $campusManagerPhone = null, ?string $campusManagerName = null): void
     {
-        // Create default Rector if none exists (already in tenant context, no tenant_id needed)
-        if (! User::whereHas('roles', fn ($q) => $q->where('name', 'Rector'))->exists()) {
-            $this->createUser($tenant, 'Rector', null);
+        // Create default Rector if none exists FOR THIS TENANT
+        // Use phone number and name from wizard payload if provided
+        if (! User::where('tenant_id', $tenant->id)
+            ->whereHas('roles', fn ($q) => $q->where('name', 'Rector'))
+            ->exists()) {
+            $this->createUser($tenant, 'Rector', $rectorPhone, $rectorName);
         }
 
-        // Create default Campus Manager if none exists
-        if (! User::whereHas('roles', fn ($q) => $q->where('name', 'Campus Manager'))->exists()) {
-            $this->createUser($tenant, 'Campus Manager', null);
+        // Create default Campus Manager if none exists FOR THIS TENANT
+        // Use phone number and name from wizard payload if provided
+        if (! User::where('tenant_id', $tenant->id)
+            ->whereHas('roles', fn ($q) => $q->where('name', 'Campus Manager'))
+            ->exists()) {
+            $this->createUser($tenant, 'Campus Manager', $campusManagerPhone, $campusManagerName);
         }
 
-        // Create default College Management if none exists
-        if (! User::whereHas('roles', fn ($q) => $q->where('name', 'College Management'))->exists()) {
-            $this->createUser($tenant, 'College Management', null);
+        // Create default College Management if none exists FOR THIS TENANT
+        if (! User::where('tenant_id', $tenant->id)
+            ->whereHas('roles', fn ($q) => $q->where('name', 'College Management'))
+            ->exists()) {
+            $this->createUser($tenant, 'College Management', null, null);
         }
     }
 
-    private function createUser(Tenant $tenant, string $role, ?string $phone): User
+    private function createUser(Tenant $tenant, string $role, ?string $phone, ?string $name = null): User
     {
         $roleName = match ($role) {
             'Rector' => 'Rector',
@@ -319,10 +369,25 @@ class OnboardingWizardService
 
         Role::findOrCreate($roleName);
 
-        // Already in tenant context, no tenant_id column in tenant database
+        // tenant_id is required for cross-tenant queries, policies, and ready checks
+        // Use provided phone or generate a unique one if not provided
+        // Wizard collects phones without +91 prefix, so add it if missing
+        if ($phone) {
+            // If phone doesn't start with +, assume it's a 10-digit Indian number and add +91
+            if (!str_starts_with($phone, '+')) {
+                $phone = '+91' . $phone;
+            }
+        } else {
+            $phone = '+91' . str_pad((string) random_int(1000000000, 9999999999), 10, '0');
+        }
+        
+        // Use provided name or generate one from role name
+        $userName = $name ?? ($roleName.' '.Str::random(4));
+        
         $user = User::query()->create([
-            'phone' => $phone ?? Str::random(10),
-            'name' => $roleName.' '.Str::random(4),
+            'tenant_id' => $tenant->id,
+            'phone' => $phone,
+            'name' => $userName,
             'kind' => Str::of($roleName)->replace(' ', '')->toString(),
             'email' => strtolower($roleName).'@'.$tenant->code.'.local',
             'password' => bcrypt(config('app.demo_password', Str::random(16))),

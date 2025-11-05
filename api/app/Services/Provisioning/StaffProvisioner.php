@@ -27,6 +27,7 @@ class StaffProvisioner
         $username = $staff['username'] ?? null;
 
         $attrs = [
+            'tenant_id' => (string) $tenantId, // Required for cross-tenant queries and policies
             'name' => $staff['name'] ?? $this->generateNameFromRole($role),
             'kind' => $this->mapRoleToKind($role),
             'password' => Hash::make($staff['password'] ?? Str::random(16)),
@@ -45,15 +46,27 @@ class StaffProvisioner
             'emergency_contact_phone' => $staff['emergency_contact_phone'] ?? null,
         ];
 
+        // Use updateOrCreate with tenant_id + phone to ensure uniqueness per tenant
         $user = User::updateOrCreate(
-            ['phone' => $phone],
+            [
+                'tenant_id' => (string) $tenantId,
+                'phone' => $phone,
+            ],
             $attrs
         );
 
         $user->syncRoles([$role]);
 
         if (!empty($staff['hostel_ids'])) {
-            $user->staffHostels()->sync($staff['hostel_ids']);
+            // Sync hostels with tenant_id in pivot data
+            $syncData = [];
+            foreach ($staff['hostel_ids'] as $hostelId) {
+                $syncData[$hostelId] = [
+                    'tenant_id' => (string) $tenantId,
+                    'assigned_at' => now(),
+                ];
+            }
+            $user->staffHostels()->sync($syncData);
         }
 
         return $user;

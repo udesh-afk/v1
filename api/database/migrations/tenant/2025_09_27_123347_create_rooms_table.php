@@ -13,7 +13,7 @@ return new class extends Migration
     {
         Schema::create('rooms', function (Blueprint $table): void {
             $table->id();
-             // UUID from tenants table
+            $table->string('tenant_id'); // UUID from central tenants table - required for cross-tenant queries
             
             $table->foreignId('campus_id')->constrained()->cascadeOnDelete();
             $table->foreignId('hostel_id')->constrained()->cascadeOnDelete();
@@ -24,7 +24,8 @@ return new class extends Migration
             $table->boolean('is_active')->default(true);
             $table->timestamps();
 
-            $table->unique(['hostel_id', 'number']); // tenant_id removed - tenant isolation by database
+            $table->index('tenant_id');
+            $table->unique(['hostel_id', 'number']);
             $table->index(['hostel_id', 'block_code', 'floor_code']);
         });
     }
