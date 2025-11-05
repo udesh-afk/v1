@@ -125,7 +125,8 @@ class AuthController extends Controller
         }
 
         // Add staff-specific data (assignment information)
-        if ($user->kind === 'staff') {
+        // Only MAP staff have hostel assignments; college representatives don't
+        if ($user->isMapStaff()) {
             try {
                 $service = app(StaffAssignmentService::class);
                 $assignment = $service->getActiveAssignment($user);
@@ -156,8 +157,10 @@ class AuthController extends Controller
                     'assignment_status' => 'unassigned',
                 ];
             }
-            
-            // Add role information
+        }
+        
+        // Add role information for all non-student users
+        if ($user->kind !== 'student') {
             $response['role'] = $user->roles->first()?->name ?? null;
         }
 

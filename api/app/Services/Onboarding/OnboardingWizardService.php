@@ -355,28 +355,72 @@ class OnboardingWizardService
 
     private function createDefaultStaff(Tenant $tenant, Campus $campus, Hostel $hostel, ?string $rectorPhone = null, ?string $rectorName = null, ?string $campusManagerPhone = null, ?string $campusManagerName = null): void
     {
-        // Create default Rector if none exists FOR THIS TENANT
+        // Create Rector (college representative) - NO hostel assignment needed
         // Use phone number and name from wizard payload if provided
         if (! User::where('tenant_id', $tenant->id)
             ->whereHas('roles', fn ($q) => $q->where('name', 'Rector'))
             ->exists()) {
-            $this->createUser($tenant, 'Rector', $rectorPhone, $rectorName);
+            $this->createCollegeRepresentative($tenant, 'Rector', $rectorPhone, $rectorName);
         }
 
-        // Create default Campus Manager if none exists FOR THIS TENANT
-        // Use phone number and name from wizard payload if provided
-        if (! User::where('tenant_id', $tenant->id)
-            ->whereHas('roles', fn ($q) => $q->where('name', 'Campus Manager'))
-            ->exists()) {
-            $this->createUser($tenant, 'Campus Manager', $campusManagerPhone, $campusManagerName);
-        }
-
-        // Create default College Management if none exists FOR THIS TENANT
+        // Create College Management (college representative) - NO hostel assignment needed
         if (! User::where('tenant_id', $tenant->id)
             ->whereHas('roles', fn ($q) => $q->where('name', 'College Management'))
             ->exists()) {
-            $this->createUser($tenant, 'College Management', null, null);
+            $this->createCollegeRepresentative($tenant, 'College Management', null, null);
         }
+
+        // Campus Manager should be created via Staff Provisioner (MAP staff)
+        // Only create default if not provided in staff payload
+        // Check if staff provisioner already created a Campus Manager
+        $hasCampusManager = User::where('tenant_id', $tenant->id)
+            ->whereHas('roles', fn ($q) => $q->where('name', 'Campus Manager'))
+            ->exists();
+        
+        if (!$hasCampusManager) {
+            // Create default Campus Manager but flag as MAP staff
+            // This will need to be assigned to a hostel via Staff Management later
+            $this->createMapStaff($tenant, 'Campus Manager', $campusManagerPhone, $campusManagerName);
+        }
+    }
+
+    /**
+     * Create college representative (Rector or College Management)
+     * These are NOT MAP staff and do NOT require hostel assignment
+     */
+    private function createCollegeRepresentative(Tenant $tenant, string $role, ?string $phone, ?string $name = null): User
+    {
+        $roleName = match ($role) {
+            'Rector' => 'Rector',
+            'CollegeMgmt', 'College Management' => 'College Management',
+            default => Str::headline($role),
+        };
+
+        $user = $this->createUser($tenant, $roleName, $phone, $name);
+        
+        // Explicitly set is_map_staff = false for college representatives
+        $user->update(['is_map_staff' => false]);
+        
+        return $user;
+    }
+
+    /**
+     * Create MAP staff (Campus Manager, Warden, etc.)
+     * These require hostel assignment via Staff Assignment Service
+     */
+    private function createMapStaff(Tenant $tenant, string $role, ?string $phone, ?string $name = null): User
+    {
+        $roleName = match ($role) {
+            'CampusManager', 'Campus Manager' => 'Campus Manager',
+            default => Str::headline($role),
+        };
+
+        $user = $this->createUser($tenant, $roleName, $phone, $name);
+        
+        // Explicitly set is_map_staff = true for MAP staff
+        $user->update(['is_map_staff' => true]);
+        
+        return $user;
     }
 
     private function createUser(Tenant $tenant, string $role, ?string $phone, ?string $name = null): User
@@ -412,6 +456,7 @@ class OnboardingWizardService
             'kind' => Str::of($roleName)->replace(' ', '')->toString(),
             'email' => strtolower($roleName).'@'.$tenant->code.'.local',
             'password' => bcrypt(config('app.demo_password', Str::random(16))),
+            'is_map_staff' => false, // Default to false, will be updated by createCollegeRepresentative or createMapStaff
         ]);
 
         $user->assignRole((string) $roleName);

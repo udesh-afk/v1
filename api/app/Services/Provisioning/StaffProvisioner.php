@@ -14,7 +14,17 @@ class StaffProvisioner
     public function provision(string|int $tenantId, array $staffData): void
     {
         foreach ($staffData as $staff) {
-            $this->createStaffUser($tenantId, $staff);
+            $role = $staff['role'] ?? 'Staff';
+            
+            // Validate role is MAP staff role
+            if (!\App\Support\Roles::isMapStaffRole($role)) {
+                throw new \Exception("Role '{$role}' cannot be provisioned via Staff Provisioner. Only MAP staff roles are allowed. Use onboarding wizard for college representatives (Rector, College Management).");
+            }
+            
+            $user = $this->createStaffUser($tenantId, $staff);
+            
+            // Ensure is_map_staff is set to true for all provisioned staff
+            $user->update(['is_map_staff' => true]);
         }
     }
 
@@ -44,6 +54,7 @@ class StaffProvisioner
             'date_of_joining' => isset($staff['date_of_joining']) ? \Carbon\Carbon::createFromFormat('d-m-Y', $staff['date_of_joining'])->toDateString() : null,
             'emergency_contact_name' => $staff['emergency_contact_name'] ?? null,
             'emergency_contact_phone' => $staff['emergency_contact_phone'] ?? null,
+            'is_map_staff' => true, // All provisioned staff are MAP staff
         ];
 
         // Use updateOrCreate with tenant_id + phone to ensure uniqueness per tenant

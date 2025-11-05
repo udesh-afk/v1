@@ -86,4 +86,47 @@ final class Roles
             self::RM_SUPERVISOR,
         ];
     }
+
+    /**
+     * Get MAP staff roles (assigned by Super Admin, require hostel assignment)
+     */
+    public static function mapStaffRoles(): array
+    {
+        return [
+            self::CAMPUS_MANAGER,
+            self::WARDEN,
+            self::GUARD,
+            self::HK_SUPERVISOR,
+            self::RM_SUPERVISOR,
+            self::LAUNDRY_MANAGER,
+            self::SPORTS_MANAGER,
+        ];
+    }
+
+    /**
+     * Get college representative roles (created during onboarding, no hostel assignment)
+     */
+    public static function collegeRepresentativeRoles(): array
+    {
+        return [
+            self::RECTOR,
+            self::COLLEGE_MANAGEMENT,
+        ];
+    }
+
+    /**
+     * Check if role is MAP staff
+     */
+    public static function isMapStaffRole(string $role): bool
+    {
+        return in_array($role, self::mapStaffRoles());
+    }
+
+    /**
+     * Check if role is college representative
+     */
+    public static function isCollegeRepresentativeRole(string $role): bool
+    {
+        return in_array($role, self::collegeRepresentativeRoles());
+    }
 }

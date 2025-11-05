@@ -37,9 +37,13 @@ class StaffManagementResource extends Resource
 
     public static function getEloquentQuery(): Builder
     {
-        // Only show staff users (not students, not super admin)
+        // Only show MAP staff (assigned by Super Admin, require hostel assignment)
+        // Exclude college representatives (Rector, College Management)
         return parent::getEloquentQuery()
-            ->where('kind', 'staff')
+            ->where('is_map_staff', true)
+            ->whereHas('roles', function ($query) {
+                $query->whereIn('name', \App\Support\Roles::mapStaffRoles());
+            })
             ->with(['tenant', 'roles']);
     }
 
