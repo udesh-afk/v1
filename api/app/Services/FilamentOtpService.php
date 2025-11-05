@@ -13,11 +13,19 @@ class FilamentOtpService
      */
     public function sendOtp(string $phone): array
     {
-        // Find user by phone
-        $user = User::where('phone', $phone)->first();
+        // Ensure tenant context is set
+        $tenant = tenant();
+        if (!$tenant) {
+            throw new \Exception('Tenant context required. Access via tenant subdomain.');
+        }
+
+        // Find user by phone AND tenant_id (required for RLS and proper isolation)
+        $user = User::where('phone', $phone)
+            ->where('tenant_id', $tenant->id)
+            ->first();
 
         if (!$user) {
-            throw new \Exception('No account exists with this phone number');
+            throw new \Exception('No account exists with this phone number for this tenant');
         }
 
         // Check if user has web access (Campus Manager, Rector, College Mgmt)
@@ -54,7 +62,16 @@ class FilamentOtpService
      */
     public function verifyOtp(string $phone, string $otp): User
     {
-        $user = User::where('phone', $phone)->first();
+        // Ensure tenant context is set
+        $tenant = tenant();
+        if (!$tenant) {
+            throw new \Exception('Tenant context required. Access via tenant subdomain.');
+        }
+
+        // Find user by phone AND tenant_id (required for RLS and proper isolation)
+        $user = User::where('phone', $phone)
+            ->where('tenant_id', $tenant->id)
+            ->first();
 
         if (!$user) {
             throw new \Exception('User not found');

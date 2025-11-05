@@ -31,20 +31,32 @@ class AttendanceCloseJob implements ShouldQueue
     {
         $nowIst = Carbon::now('Asia/Kolkata');
 
-        AttendanceSession::query()
-            ->where('status', '!=', 'closed')
-            ->get()
-            ->filter(function (AttendanceSession $session) use ($nowIst) {
-                $closeAt = $session->metadata['close_at'] ?? null;
-                if (!$closeAt) {
-                    return false;
-                }
-                
-                return $nowIst->gte(Carbon::parse($closeAt));
-            })
-            ->each(function (AttendanceSession $session): void {
-                $this->closeSession($session);
-            });
+        // Process each tenant separately to ensure RLS works correctly
+        \App\Models\Tenant::query()->each(function (\App\Models\Tenant $tenant) use ($nowIst) {
+            // Set tenant session variable for RLS policies
+            \App\Http\Middleware\SetPostgresSessionTenant::setTenantSessionVariable($tenant->id);
+            
+            try {
+                AttendanceSession::query()
+                    ->where('tenant_id', $tenant->id)
+                    ->where('status', '!=', 'closed')
+                    ->get()
+                    ->filter(function (AttendanceSession $session) use ($nowIst) {
+                        $closeAt = $session->metadata['close_at'] ?? null;
+                        if (!$closeAt) {
+                            return false;
+                        }
+                        
+                        return $nowIst->gte(Carbon::parse($closeAt));
+                    })
+                    ->each(function (AttendanceSession $session): void {
+                        $this->closeSession($session);
+                    });
+            } finally {
+                // Clear tenant session variable after processing
+                \App\Http\Middleware\SetPostgresSessionTenant::clearTenantSessionVariable();
+            }
+        });
     }
 
     private function closeSession(AttendanceSession $session): void

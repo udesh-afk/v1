@@ -29,33 +29,41 @@ class ChecklistAutoCreateDailyJob implements ShouldQueue
         $todayIst = Carbon::now('Asia/Kolkata')->startOfDay();
 
         Tenant::query()->each(function (Tenant $tenant) use ($todayIst, $repository): void {
-            ChecklistTemplate::query()
-                ->where('tenant_id', $tenant->id)
-                ->where('active', true)
-                ->get()
-                ->each(function (ChecklistTemplate $template) use ($tenant, $repository, $todayIst): void {
-                    $assignees = $this->resolveAssignees($tenant, $template->role);
-                    $tasks = is_array($template->tasks) ? $template->tasks : [];
+            // Set tenant session variable for RLS policies
+            \App\Http\Middleware\SetPostgresSessionTenant::setTenantSessionVariable($tenant->id);
+            
+            try {
+                ChecklistTemplate::query()
+                    ->where('tenant_id', $tenant->id)
+                    ->where('active', true)
+                    ->get()
+                    ->each(function (ChecklistTemplate $template) use ($tenant, $repository, $todayIst): void {
+                        $assignees = $this->resolveAssignees($tenant, $template->role);
+                        $tasks = is_array($template->tasks) ? $template->tasks : [];
 
-                    foreach ($assignees as $assignee) {
-                        $repository->firstOrCreateDaily(
-                            tenantId: $tenant->id,
-                            templateId: $template->id,
-                            role: $template->role,
-                            assigneeUserId: $assignee->id,
-                            dateIst: $todayIst,
-                            shift: 'Daily',
-                            tasks: $tasks,
-                        );
-                        
-                        // Send metrics
-                        Metrics::count('ChecklistSubmitted', 1, [
-                            'tenant_id' => $tenant->id,
-                            'role' => $template->role,
-                            'template_id' => $template->id,
-                        ]);
-                    }
-                });
+                        foreach ($assignees as $assignee) {
+                            $repository->firstOrCreateDaily(
+                                tenantId: $tenant->id,
+                                templateId: $template->id,
+                                role: $template->role,
+                                assigneeUserId: $assignee->id,
+                                dateIst: $todayIst,
+                                shift: 'Daily',
+                                tasks: $tasks,
+                            );
+                            
+                            // Send metrics
+                            Metrics::count('ChecklistSubmitted', 1, [
+                                'tenant_id' => $tenant->id,
+                                'role' => $template->role,
+                                'template_id' => $template->id,
+                            ]);
+                        }
+                    });
+            } finally {
+                // Clear tenant session variable after processing
+                \App\Http\Middleware\SetPostgresSessionTenant::clearTenantSessionVariable();
+            }
         });
     }
 

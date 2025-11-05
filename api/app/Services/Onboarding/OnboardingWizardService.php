@@ -109,11 +109,22 @@ class OnboardingWizardService
             if (!empty($amenities)) {
                 // amenities are passed as keys (wifi, gym, etc), not IDs
                 $ids = \App\Models\Amenity::query()->whereIn('key', $amenities)->pluck('id')->all();
-                \DB::table('hostel_amenities')->where('hostel_id', $hostel->id)->delete();
+                
+                // DELETE: Scope by tenant_id via hostel relationship for RLS compliance
+                \DB::table('hostel_amenities')
+                    ->whereIn('hostel_id', function($query) use ($tenant) {
+                        $query->select('id')
+                              ->from('hostels')
+                              ->where('tenant_id', $tenant->id);
+                    })
+                    ->where('hostel_id', $hostel->id)
+                    ->delete();
+                
                 foreach ($ids as $aid) {
                     \DB::table('hostel_amenities')->insert([
                         'hostel_id' => $hostel->id,
                         'amenity_id' => $aid,
+                        'tenant_id' => $tenant->id, // Required for RLS WITH CHECK
                         'created_at' => now(),
                         'updated_at' => now(),
                     ]);
@@ -123,11 +134,21 @@ class OnboardingWizardService
             // Assign modules
             $modules = data_get($payload, 'hostel_config.modules', []);
             if (!empty($modules)) {
-                \DB::table('hostel_modules')->where('hostel_id', $hostel->id)->delete();
+                // DELETE: Scope by tenant_id via hostel relationship for RLS compliance
+                \DB::table('hostel_modules')
+                    ->whereIn('hostel_id', function($query) use ($tenant) {
+                        $query->select('id')
+                              ->from('hostels')
+                              ->where('tenant_id', $tenant->id);
+                    })
+                    ->where('hostel_id', $hostel->id)
+                    ->delete();
+                
                 foreach ($modules as $mod) {
                     \DB::table('hostel_modules')->insert([
                         'hostel_id' => $hostel->id,
                         'module_key' => $mod,
+                        'tenant_id' => $tenant->id, // Required for RLS WITH CHECK
                         'created_at' => now(),
                         'updated_at' => now(),
                     ]);

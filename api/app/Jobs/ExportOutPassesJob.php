@@ -27,6 +27,9 @@ class ExportOutPassesJob implements ShouldQueue
     {
         $export = OutPassExport::findOrFail($this->exportId);
 
+        // Set tenant session variable for RLS policies
+        \App\Http\Middleware\SetPostgresSessionTenant::setTenantSessionVariable($export->tenant_id);
+
         $export->update(['status' => OutPassExport::STATUS_PROCESSING]);
 
         try {
@@ -84,6 +87,9 @@ class ExportOutPassesJob implements ShouldQueue
             ]);
 
             throw $exception;
+        } finally {
+            // Clear tenant session variable after job completion
+            \App\Http\Middleware\SetPostgresSessionTenant::clearTenantSessionVariable();
         }
     }
 }

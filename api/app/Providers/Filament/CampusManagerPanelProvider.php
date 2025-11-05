@@ -74,7 +74,11 @@ class CampusManagerPanelProvider extends PanelProvider
                 AddQueuedCookiesToResponse::class,
                 StartSession::class,
                 DevInitializeTenancyFromSession::class,
-                ...(app()->environment('local') ? [] : [InitializeTenancyByDomain::class]),
+                ...(app()->environment('local') ? [] : [
+                    PreventAccessFromCentralDomains::class,
+                    InitializeTenancyByDomain::class,
+                ]),
+                \App\Http\Middleware\SetPostgresSessionTenant::class, // Required for RLS policies
                 AuthenticateSession::class,
                 ShareErrorsFromSession::class,
                 VerifyCsrfToken::class,

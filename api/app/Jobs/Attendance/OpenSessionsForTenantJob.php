@@ -23,42 +23,50 @@ class OpenSessionsForTenantJob implements ShouldQueue
 
     public function handle(): void
     {
-        $sessionDate = $this->date ? Carbon::parse($this->date)->toDateString() : now('Asia/Kolkata')->toDateString();
+        // Set tenant session variable for RLS policies (required for background jobs)
+        \App\Http\Middleware\SetPostgresSessionTenant::setTenantSessionVariable((string)$this->tenantId);
         
-        // Get hostels for this specific tenant only
-        $hostels = Hostel::where('tenant_id', $this->tenantId)->get();
-        
-        foreach ($hostels as $hostel) {
-            // Create session if it doesn't exist
-            $session = AttendanceSessionV2::firstOrCreate(
-                [
-                    'hostel_id' => $hostel->id,
-                    'session_date' => $sessionDate,
-                ],
-                [
-                    'tenant_id' => $hostel->tenant_id,
-                    'status' => 'scheduled',
-                    'scheduled_at' => Carbon::parse($sessionDate)->setTime(19, 0), // 7 PM default
-                    'metadata' => [
-                        'window' => [
-                            'start' => Carbon::parse($sessionDate)->setTime(19, 0)->toISOString(),
-                            'end' => Carbon::parse($sessionDate)->setTime(21, 0)->toISOString(),
+        try {
+            $sessionDate = $this->date ? Carbon::parse($this->date)->toDateString() : now('Asia/Kolkata')->toDateString();
+            
+            // Get hostels for this specific tenant only
+            $hostels = Hostel::where('tenant_id', $this->tenantId)->get();
+            
+            foreach ($hostels as $hostel) {
+                // Create session if it doesn't exist
+                $session = AttendanceSessionV2::firstOrCreate(
+                    [
+                        'hostel_id' => $hostel->id,
+                        'session_date' => $sessionDate,
+                    ],
+                    [
+                        'tenant_id' => $hostel->tenant_id,
+                        'status' => 'scheduled',
+                        'scheduled_at' => Carbon::parse($sessionDate)->setTime(19, 0), // 7 PM default
+                        'metadata' => [
+                            'window' => [
+                                'start' => Carbon::parse($sessionDate)->setTime(19, 0)->toISOString(),
+                                'end' => Carbon::parse($sessionDate)->setTime(21, 0)->toISOString(),
+                            ]
                         ]
                     ]
-                ]
-            );
-            
-            // Update metadata if session already existed
-            if (!$session->wasRecentlyCreated) {
-                $session->update([
-                    'metadata' => array_merge($session->metadata ?? [], [
-                        'window' => [
-                            'start' => Carbon::parse($sessionDate)->setTime(19, 0)->toISOString(),
-                            'end' => Carbon::parse($sessionDate)->setTime(21, 0)->toISOString(),
-                        ]
-                    ])
-                ]);
+                );
+                
+                // Update metadata if session already existed
+                if (!$session->wasRecentlyCreated) {
+                    $session->update([
+                        'metadata' => array_merge($session->metadata ?? [], [
+                            'window' => [
+                                'start' => Carbon::parse($sessionDate)->setTime(19, 0)->toISOString(),
+                                'end' => Carbon::parse($sessionDate)->setTime(21, 0)->toISOString(),
+                            ]
+                        ])
+                    ]);
+                }
             }
+        } finally {
+            // Clear tenant session variable after job completion
+            \App\Http\Middleware\SetPostgresSessionTenant::clearTenantSessionVariable();
         }
     }
 }
