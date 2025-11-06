@@ -87,14 +87,16 @@ class StaffAssignmentIntegrationTest extends TestCase
             'gender_mode' => 'female',
         ]);
 
-        // Create staff user
+        // Create staff user (MAP staff requires is_map_staff = true)
         $this->staff = User::factory()->create([
             'tenant_id' => $this->tenant1->id,
             'kind' => 'staff',
             'name' => 'John Warden',
             'email' => 'john@example.com',
             'phone' => '+919876543210',
+            'is_map_staff' => true, // MAP staff flag
         ]);
+        $this->staff->assignRole('Warden');
 
         // Authenticate as super admin for tests
         $this->actingAs($this->superAdmin);

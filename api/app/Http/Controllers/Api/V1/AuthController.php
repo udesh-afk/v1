@@ -22,18 +22,6 @@ class AuthController extends Controller
             ->where('email', $credentials['email'])
             ->first();
 
-        // $policy = app(LoginPolicy::class);
-        // if ($user !== null && ! $policy->attempt($user)) {
-        //     return response()->json([
-        //         'errors' => [
-        //             'status' => 403,
-        //             'code' => 'AUTH_FORBIDDEN',
-        //             'title' => 'Login not allowed',
-        //             'detail' => 'You do not have access to this application.',
-        //         ],
-        //     ], 403);
-        // }
-
         if (! $user || ! Hash::check($credentials['password'], $user->password)) {
             return response()->json([
                 'errors' => [
@@ -43,6 +31,34 @@ class AuthController extends Controller
                     'detail' => 'The provided credentials are incorrect.',
                 ],
             ], 401);
+        }
+
+        // Check if user is allowed to login via LoginPolicy
+        $policy = app(LoginPolicy::class);
+        if (!$policy->attempt($user)) {
+            return response()->json([
+                'errors' => [
+                    'status' => 403,
+                    'code' => 'AUTH_FORBIDDEN',
+                    'title' => 'Login not allowed',
+                    'detail' => 'You do not have access to this application.',
+                ],
+            ], 403);
+        }
+
+        // Check tenant status if user belongs to a tenant
+        if ($user->tenant_id && $user->tenant) {
+            if (!$user->tenant->canAccess()) {
+                return response()->json([
+                    'errors' => [
+                        'status' => 403,
+                        'code' => 'TENANT_SUSPENDED',
+                        'title' => 'Access Suspended',
+                        'detail' => 'Your institution\'s access has been suspended. Please contact support.',
+                        'tenant_status' => $user->tenant->status,
+                    ],
+                ], 403);
+            }
         }
 
         $token = $user->createToken($credentials['device_name']);
@@ -109,7 +125,8 @@ class AuthController extends Controller
         }
 
         // Add staff-specific data (assignment information)
-        if ($user->kind === 'staff') {
+        // Only MAP staff have hostel assignments; college representatives don't
+        if ($user->isMapStaff()) {
             try {
                 $service = app(StaffAssignmentService::class);
                 $assignment = $service->getActiveAssignment($user);
@@ -140,8 +157,10 @@ class AuthController extends Controller
                     'assignment_status' => 'unassigned',
                 ];
             }
-            
-            // Add role information
+        }
+        
+        // Add role information for all non-student users
+        if ($user->kind !== 'student') {
             $response['role'] = $user->roles->first()?->name ?? null;
         }
 
@@ -159,7 +178,7 @@ class AuthController extends Controller
         ]);
 
         // Find user by phone
-        $user = User::where('phone', $validated['phone'])->first();
+        $user = User::with(['tenant'])->where('phone', $validated['phone'])->first();
 
         if (!$user) {
             return response()->json([
@@ -172,19 +191,33 @@ class AuthController extends Controller
             ], 404);
         }
 
-        // Check if user is allowed to login
-        // TODO: LoginPolicy.php is deleted; review and implement proper authentication checks for API per SecurityPlan_MASVS_v1.0.md
-        // $policy = app(LoginPolicy::class);
-        // if (!$policy->attempt($user)) {
-        //     return response()->json([
-        //         'errors' => [
-        //             'status' => 403,
-        //             'code' => 'AUTH_FORBIDDEN',
-        //             'title' => 'Login not allowed',
-        //             'detail' => 'You do not have access to this application.',
-        //         ],
-        //     ], 403);
-        // }
+        // Check if user is allowed to login via LoginPolicy
+        $policy = app(LoginPolicy::class);
+        if (!$policy->attempt($user)) {
+            return response()->json([
+                'errors' => [
+                    'status' => 403,
+                    'code' => 'AUTH_FORBIDDEN',
+                    'title' => 'Login not allowed',
+                    'detail' => 'You do not have access to this application.',
+                ],
+            ], 403);
+        }
+
+        // Check tenant status if user belongs to a tenant
+        if ($user->tenant_id && $user->tenant) {
+            if (!$user->tenant->canAccess()) {
+                return response()->json([
+                    'errors' => [
+                        'status' => 403,
+                        'code' => 'TENANT_SUSPENDED',
+                        'title' => 'Access Suspended',
+                        'detail' => 'Your institution\'s access has been suspended. Please contact support.',
+                        'tenant_status' => $user->tenant->status,
+                    ],
+                ], 403);
+            }
+        }
 
         // Generate 6-digit OTP
         $otp = sprintf('%06d', mt_rand(0, 999999));
@@ -194,8 +227,16 @@ class AuthController extends Controller
         \Illuminate\Support\Facades\Cache::put($cacheKey, password_hash($otp, PASSWORD_DEFAULT), now()->addMinutes(5));
 
         // Send OTP via SMS (use OtpService for production)
-        // For now, log it (in production, integrate with MSG91)
-        \Illuminate\Support\Facades\Log::info("OTP Login Code for {$user->phone}: {$otp}");
+        // Log OTP only in local environment for debugging
+        if (app()->environment('local')) {
+            \Illuminate\Support\Facades\Log::info("OTP Login Code for {$user->phone}: {$otp}");
+        } else {
+            // In production, log without sensitive OTP code
+            \Illuminate\Support\Facades\Log::info("OTP sent to user", [
+                'user_id' => $user->id,
+                'phone_last4' => substr($user->phone, -4),
+            ]);
+        }
 
         return response()->json([
             'data' => [
@@ -245,6 +286,38 @@ class AuthController extends Controller
                     'detail' => 'The provided OTP is invalid or expired.',
                 ],
             ], 401);
+        }
+
+        // Check if user is allowed to login via LoginPolicy
+        $policy = app(LoginPolicy::class);
+        if (!$policy->attempt($user)) {
+            // Clear OTP from cache before returning error
+            \Illuminate\Support\Facades\Cache::forget($cacheKey);
+            return response()->json([
+                'errors' => [
+                    'status' => 403,
+                    'code' => 'AUTH_FORBIDDEN',
+                    'title' => 'Login not allowed',
+                    'detail' => 'You do not have access to this application.',
+                ],
+            ], 403);
+        }
+
+        // Check tenant status if user belongs to a tenant
+        if ($user->tenant_id && $user->tenant) {
+            if (!$user->tenant->canAccess()) {
+                // Clear OTP from cache before returning error
+                \Illuminate\Support\Facades\Cache::forget($cacheKey);
+                return response()->json([
+                    'errors' => [
+                        'status' => 403,
+                        'code' => 'TENANT_SUSPENDED',
+                        'title' => 'Access Suspended',
+                        'detail' => 'Your institution\'s access has been suspended. Please contact support.',
+                        'tenant_status' => $user->tenant->status,
+                    ],
+                ], 403);
+            }
         }
 
         // Clear OTP from cache

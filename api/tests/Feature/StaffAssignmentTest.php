@@ -87,14 +87,16 @@ class StaffAssignmentTest extends TestCase
             'gender_mode' => 'female',
         ]);
 
-        // Create staff user
+        // Create staff user (MAP staff requires is_map_staff = true)
         $this->staff = User::factory()->create([
             'tenant_id' => $this->tenant1->id,
             'kind' => 'staff',
             'name' => 'John Warden',
             'email' => 'john@example.com',
             'phone' => '+919876543210',
+            'is_map_staff' => true, // MAP staff flag
         ]);
+        $this->staff->assignRole('Warden');
 
         // Authenticate as super admin for tests
         $this->actingAs($this->superAdmin);
@@ -243,6 +245,56 @@ class StaffAssignmentTest extends TestCase
             'created_at' => now(),
             'updated_at' => now(),
             'revoked_at' => null, // Active
+        ]);
+    }
+
+    public function test_cannot_assign_rector_via_staff_assignment_service(): void
+    {
+        // Create Rector (college representative, not MAP staff)
+        $rector = User::factory()->create([
+            'tenant_id' => $this->tenant1->id,
+            'kind' => 'Rector',
+            'name' => 'College Rector',
+            'email' => 'rector@example.com',
+            'phone' => '+919876543211',
+            'is_map_staff' => false, // College representative
+        ]);
+        $rector->assignRole('Rector');
+
+        // Attempting to assign Rector should throw exception
+        $this->expectException(\Exception::class);
+        $this->expectExceptionMessage('Only MAP staff can be assigned to hostels');
+
+        $this->service->assignStaff($rector, [
+            'tenant_id' => $this->tenant1->id,
+            'hostel_id' => $this->hostel1->id,
+            'role' => 'Rector',
+        ]);
+    }
+
+    public function test_cannot_assign_college_management_via_staff_assignment_service(): void
+    {
+        // Create College Management (college representative, not MAP staff)
+        Role::create(['name' => 'College Management', 'guard_name' => 'web']);
+        
+        $collegeMgmt = User::factory()->create([
+            'tenant_id' => $this->tenant1->id,
+            'kind' => 'CollegeManagement',
+            'name' => 'College Management',
+            'email' => 'collegemgmt@example.com',
+            'phone' => '+919876543212',
+            'is_map_staff' => false, // College representative
+        ]);
+        $collegeMgmt->assignRole('College Management');
+
+        // Attempting to assign College Management should throw exception
+        $this->expectException(\Exception::class);
+        $this->expectExceptionMessage('Only MAP staff can be assigned to hostels');
+
+        $this->service->assignStaff($collegeMgmt, [
+            'tenant_id' => $this->tenant1->id,
+            'hostel_id' => $this->hostel1->id,
+            'role' => 'College Management',
         ]);
     }
 

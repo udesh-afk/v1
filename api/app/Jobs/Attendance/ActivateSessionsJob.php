@@ -18,18 +18,30 @@ class ActivateSessionsJob implements ShouldQueue
     {
         $now = now('Asia/Kolkata');
         
-        // Find sessions that should be activated (scheduled status and window has started)
-        $sessionsToActivate = AttendanceSessionV2::where('status', 'scheduled')
-            ->where('session_date', $now->toDateString())
-            ->get();
+        // Process each tenant separately to ensure RLS works correctly
+        \App\Models\Tenant::query()->each(function (\App\Models\Tenant $tenant) use ($now) {
+            // Set tenant session variable for RLS policies
+            \App\Http\Middleware\SetPostgresSessionTenant::setTenantSessionVariable($tenant->id);
             
-        foreach ($sessionsToActivate as $session) {
-            $windowStart = Carbon::parse($session->metadata['window']['start'] ?? $session->scheduled_at);
-            
-            // If current time is past window start, activate the session
-            if ($now->gte($windowStart)) {
-                $session->update(['status' => 'active']);
+            try {
+                // Find sessions that should be activated (scheduled status and window has started)
+                $sessionsToActivate = AttendanceSessionV2::where('tenant_id', $tenant->id)
+                    ->where('status', 'scheduled')
+                    ->where('session_date', $now->toDateString())
+                    ->get();
+                    
+                foreach ($sessionsToActivate as $session) {
+                    $windowStart = Carbon::parse($session->metadata['window']['start'] ?? $session->scheduled_at);
+                    
+                    // If current time is past window start, activate the session
+                    if ($now->gte($windowStart)) {
+                        $session->update(['status' => 'active']);
+                    }
+                }
+            } finally {
+                // Clear tenant session variable after processing
+                \App\Http\Middleware\SetPostgresSessionTenant::clearTenantSessionVariable();
             }
-        }
+        });
     }
 }

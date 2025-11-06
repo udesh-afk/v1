@@ -13,11 +13,19 @@ class FilamentOtpService
      */
     public function sendOtp(string $phone): array
     {
-        // Find user by phone
-        $user = User::where('phone', $phone)->first();
+        // Ensure tenant context is set
+        $tenant = tenant();
+        if (!$tenant) {
+            throw new \Exception('Tenant context required. Access via tenant subdomain.');
+        }
+
+        // Find user by phone AND tenant_id (required for RLS and proper isolation)
+        $user = User::where('phone', $phone)
+            ->where('tenant_id', $tenant->id)
+            ->first();
 
         if (!$user) {
-            throw new \Exception('No account exists with this phone number');
+            throw new \Exception('No account exists with this phone number for this tenant');
         }
 
         // Check if user has web access (Campus Manager, Rector, College Mgmt)
@@ -38,8 +46,17 @@ class FilamentOtpService
         Cache::put($cacheKey, password_hash($otp, PASSWORD_DEFAULT), now()->addMinutes(5));
 
         // Send OTP via SMS (in production, use MSG91)
-        // For now, log it for development
-        Log::info("Web Panel OTP for {$user->phone} ({$user->name}): {$otp}");
+        // Log OTP only in local environment for debugging
+        if (app()->environment('local')) {
+            Log::info("Web Panel OTP for {$user->phone} ({$user->name}): {$otp}");
+        } else {
+            // In production, log without sensitive OTP code
+            Log::info("Web Panel OTP sent to user", [
+                'user_id' => $user->id,
+                'user_name' => $user->name,
+                'phone_last4' => substr($user->phone, -4),
+            ]);
+        }
 
         return [
             'user_id' => $user->id,
@@ -54,7 +71,16 @@ class FilamentOtpService
      */
     public function verifyOtp(string $phone, string $otp): User
     {
-        $user = User::where('phone', $phone)->first();
+        // Ensure tenant context is set
+        $tenant = tenant();
+        if (!$tenant) {
+            throw new \Exception('Tenant context required. Access via tenant subdomain.');
+        }
+
+        // Find user by phone AND tenant_id (required for RLS and proper isolation)
+        $user = User::where('phone', $phone)
+            ->where('tenant_id', $tenant->id)
+            ->first();
 
         if (!$user) {
             throw new \Exception('User not found');
@@ -63,7 +89,12 @@ class FilamentOtpService
         // DEVELOPMENT BYPASS: Accept '123456' as universal OTP
         // This allows testing without MSG91 integration
         if (app()->environment('local') && $otp === '123456') {
-            Log::info("Development bypass OTP used for {$user->phone} ({$user->name})");
+            // Log bypass usage in local environment only
+            Log::info("Development bypass OTP used", [
+                'user_id' => $user->id,
+                'user_name' => $user->name,
+                'phone_last4' => substr($user->phone, -4),
+            ]);
             
             // Clear any cached OTP
             $cacheKey = "otp:web:login:{$user->id}";

@@ -26,22 +26,34 @@ class CloseSessionsJob implements ShouldQueue
     {
         $now = now('Asia/Kolkata');
         
-        // Find sessions that should be closed (active status and window has ended)
-        $sessionsToClose = AttendanceSessionV2::where('status', 'active')
-            ->where('session_date', $now->toDateString())
-            ->get();
+        // Process each tenant separately to ensure RLS works correctly
+        \App\Models\Tenant::query()->each(function (\App\Models\Tenant $tenant) use ($now) {
+            // Set tenant session variable for RLS policies
+            \App\Http\Middleware\SetPostgresSessionTenant::setTenantSessionVariable($tenant->id);
             
-        foreach ($sessionsToClose as $session) {
-            $windowEnd = Carbon::parse($session->metadata['window']['end'] ?? $session->scheduled_at->addHours(2));
-            
-            // If current time is past window end, close the session
-            if ($now->gte($windowEnd)) {
-                $session->update(['status' => 'closed']);
-                
-                // Create incidents for unmarked students
-                $this->createMissedAttendanceIncidents($session);
+            try {
+                // Find sessions that should be closed (active status and window has ended)
+                $sessionsToClose = AttendanceSessionV2::where('tenant_id', $tenant->id)
+                    ->where('status', 'active')
+                    ->where('session_date', $now->toDateString())
+                    ->get();
+                    
+                foreach ($sessionsToClose as $session) {
+                    $windowEnd = Carbon::parse($session->metadata['window']['end'] ?? $session->scheduled_at->addHours(2));
+                    
+                    // If current time is past window end, close the session
+                    if ($now->gte($windowEnd)) {
+                        $session->update(['status' => 'closed']);
+                        
+                        // Create incidents for unmarked students
+                        $this->createMissedAttendanceIncidents($session);
+                    }
+                }
+            } finally {
+                // Clear tenant session variable after processing
+                \App\Http\Middleware\SetPostgresSessionTenant::clearTenantSessionVariable();
             }
-        }
+        });
     }
     
     private function createMissedAttendanceIncidents(AttendanceSessionV2 $session): void

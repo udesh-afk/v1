@@ -20,6 +20,7 @@ use Illuminate\Routing\Middleware\SubstituteBindings;
 use Illuminate\Session\Middleware\StartSession;
 use Illuminate\View\Middleware\ShareErrorsFromSession;
 use Stancl\Tenancy\Middleware\InitializeTenancyByDomain;
+use Stancl\Tenancy\Middleware\PreventAccessFromCentralDomains;
 use App\Http\Middleware\DevInitializeTenancyFromSession;
 use App\Http\Middleware\DevExposeException;
 use Illuminate\Support\Facades\Storage;
@@ -70,7 +71,11 @@ class CollegeMgmtPanelProvider extends PanelProvider
                 AddQueuedCookiesToResponse::class,
                 StartSession::class,
                 DevInitializeTenancyFromSession::class,
-                ...(app()->environment('local') ? [] : [InitializeTenancyByDomain::class]),
+                ...(app()->environment('local') ? [] : [
+                    PreventAccessFromCentralDomains::class,
+                    InitializeTenancyByDomain::class,
+                ]),
+                \App\Http\Middleware\SetPostgresSessionTenant::class, // Required for RLS policies
                 AuthenticateSession::class,
                 ShareErrorsFromSession::class,
                 VerifyCsrfToken::class,

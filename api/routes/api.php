@@ -66,39 +66,116 @@ Route::prefix('v1/super-admin')->middleware([
 });
 
 // Mobile API routes (bypass tenancy for mobile app)
+// These routes require X-Tenant-Code header and manually initialize tenancy + RLS
 Route::prefix('v1/mobile')->group(function () {
     Route::post('/auth/send-otp', function (\Illuminate\Http\Request $request) {
-        // Get tenant from request header or use default
-        $tenantCode = $request->header('X-Tenant-Code') ?? 'SIT';
+        // Require tenant code header - no default fallback
+        $tenantCode = $request->header('X-Tenant-Code');
+        if (!$tenantCode) {
+            return response()->json([
+                'errors' => [
+                    'status' => 400,
+                    'code' => 'MISSING_TENANT_CODE',
+                    'title' => 'Tenant Code Required',
+                    'detail' => 'X-Tenant-Code header is required for mobile API requests.',
+                ],
+            ], 400);
+        }
+        
         $tenant = \App\Models\Tenant::where('code', $tenantCode)->first();
         
         if (!$tenant) {
-            return response()->json(['error' => 'Invalid tenant'], 400);
+            return response()->json([
+                'errors' => [
+                    'status' => 404,
+                    'code' => 'TENANT_NOT_FOUND',
+                    'title' => 'Invalid Tenant',
+                    'detail' => 'The specified tenant code does not exist.',
+                ],
+            ], 404);
         }
         
-        // Initialize tenancy for this request
-        tenancy()->initialize($tenant);
+        // Check tenant status before allowing access
+        if (!$tenant->canAccess()) {
+            return response()->json([
+                'errors' => [
+                    'status' => 403,
+                    'code' => 'TENANT_SUSPENDED',
+                    'title' => 'Access Suspended',
+                    'detail' => 'Your institution\'s access has been suspended. Please contact support.',
+                    'tenant_status' => $tenant->status,
+                ],
+            ], 403);
+        }
         
-        // Call the actual auth controller
-        $controller = new \App\Http\Controllers\Api\V1\AuthController();
-        return $controller->sendOtp($request);
+        // Initialize tenancy and set PostgreSQL session variable for RLS
+        tenancy()->initialize($tenant);
+        \App\Http\Middleware\SetPostgresSessionTenant::setTenantSessionVariable($tenant->id);
+        
+        try {
+            // Call the actual auth controller
+            $controller = new \App\Http\Controllers\Api\V1\AuthController();
+            return $controller->sendOtp($request);
+        } finally {
+            // Always cleanup: clear RLS session variable and end tenancy
+            \App\Http\Middleware\SetPostgresSessionTenant::clearTenantSessionVariable();
+            tenancy()->end();
+        }
     });
     
     Route::post('/auth/verify-otp', function (\Illuminate\Http\Request $request) {
-        // Get tenant from request header or use default
-        $tenantCode = $request->header('X-Tenant-Code') ?? 'SIT';
+        // Require tenant code header - no default fallback
+        $tenantCode = $request->header('X-Tenant-Code');
+        if (!$tenantCode) {
+            return response()->json([
+                'errors' => [
+                    'status' => 400,
+                    'code' => 'MISSING_TENANT_CODE',
+                    'title' => 'Tenant Code Required',
+                    'detail' => 'X-Tenant-Code header is required for mobile API requests.',
+                ],
+            ], 400);
+        }
+        
         $tenant = \App\Models\Tenant::where('code', $tenantCode)->first();
         
         if (!$tenant) {
-            return response()->json(['error' => 'Invalid tenant'], 400);
+            return response()->json([
+                'errors' => [
+                    'status' => 404,
+                    'code' => 'TENANT_NOT_FOUND',
+                    'title' => 'Invalid Tenant',
+                    'detail' => 'The specified tenant code does not exist.',
+                ],
+            ], 404);
         }
         
-        // Initialize tenancy for this request
-        tenancy()->initialize($tenant);
+        // Check tenant status before allowing access
+        if (!$tenant->canAccess()) {
+            return response()->json([
+                'errors' => [
+                    'status' => 403,
+                    'code' => 'TENANT_SUSPENDED',
+                    'title' => 'Access Suspended',
+                    'detail' => 'Your institution\'s access has been suspended. Please contact support.',
+                    'tenant_status' => $tenant->status,
+                ],
+            ], 403);
+        }
         
-        // Call the actual auth controller
-        $controller = new \App\Http\Controllers\Api\V1\AuthController();
-        return $controller->verifyOtp($request);
+        // Initialize tenancy and set PostgreSQL session variable for RLS
+        tenancy()->initialize($tenant);
+        \App\Http\Middleware\SetPostgresSessionTenant::setTenantSessionVariable($tenant->id);
+        
+        try {
+            // Call the actual auth controller
+            $controller = new \App\Http\Controllers\Api\V1\AuthController();
+            return $controller->verifyOtp($request);
+        } finally {
+            // Always cleanup: clear RLS session variable and end tenancy
+            \App\Http\Middleware\SetPostgresSessionTenant::clearTenantSessionVariable();
+            tenancy()->end();
+        }
     });
     
     Route::get('/healthz', function () {

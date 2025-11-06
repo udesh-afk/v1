@@ -2,8 +2,6 @@
 
 namespace App\Domain\Tickets\Models;
 
-use App\Models\Hostel;
-use App\Models\Student;
 use App\Models\Tenant;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -17,27 +15,22 @@ class Ticket extends Model
     use HasFactory, SoftDeletes;
 
     protected $fillable = [
-        // In tenant DB, no tenant_id column by design (isolation by connection)
-        'hostel_id',
+        'tenant_id',      // Required for RLS in shared database
+        'title',
+        'description',
         'category',
         'priority',
         'status',
-        'reporter_student_id',
-        'reporter_user_id',
-        'assignee_user_id',
-        'title',
-        'description',
-        'photos',
-        'sla_due_at',
-        'closed_at',
-        'created_by_user_id',
-        'updated_by_user_id',
+        'location',
+        'due_date',
+        'tags',
+        'created_by',
+        'assigned_to',
     ];
 
     protected $casts = [
-        'photos' => 'array',
-        'sla_due_at' => 'datetime',
-        'closed_at' => 'datetime',
+        'tags' => 'array',
+        'due_date' => 'datetime',
     ];
 
     // Relationships
@@ -46,34 +39,20 @@ class Ticket extends Model
         return $this->belongsTo(Tenant::class);
     }
 
-    public function hostel(): BelongsTo
-    {
-        return $this->belongsTo(Hostel::class);
-    }
+    // Note: Migration schema doesn't include hostel_id column
+    // If hostel relationship is needed, it should be added via a separate migration
 
-    public function reporterStudent(): BelongsTo
-    {
-        return $this->belongsTo(Student::class, 'reporter_student_id');
-    }
-
-    public function reporterUser(): BelongsTo
-    {
-        return $this->belongsTo(User::class, 'reporter_user_id');
-    }
+    // Note: Migration schema uses created_by and assigned_to, not reporter_student_id/reporter_user_id
+    // If reporter relationships are needed, they should be added via a separate migration
 
     public function assigneeUser(): BelongsTo
     {
-        return $this->belongsTo(User::class, 'assignee_user_id');
+        return $this->belongsTo(User::class, 'assigned_to');
     }
 
     public function createdByUser(): BelongsTo
     {
-        return $this->belongsTo(User::class, 'created_by_user_id');
-    }
-
-    public function updatedByUser(): BelongsTo
-    {
-        return $this->belongsTo(User::class, 'updated_by_user_id');
+        return $this->belongsTo(User::class, 'created_by');
     }
 
     public function comments(): HasMany
@@ -110,11 +89,11 @@ class Ticket extends Model
 
     public function isWithinSla(): bool
     {
-        if (! $this->sla_due_at) {
+        if (! $this->due_date) {
             return true;
         }
 
-        return now()->lte($this->sla_due_at);
+        return now()->lte($this->due_date);
     }
 
     public function isBreached(): bool
@@ -124,48 +103,31 @@ class Ticket extends Model
 
     public function getReporterNameAttribute(): string
     {
-        if ($this->reporterStudent) {
-            return $this->reporterStudent->user->name ?? 'Unknown Student';
-        }
-
-        if ($this->reporterUser) {
-            return $this->reporterUser->name ?? 'Unknown User';
-        }
-
-        return 'Unknown';
+        // Use created_by relationship since reporter fields don't exist in migration
+        return $this->createdByUser?->name ?? 'Unknown';
     }
 
     public function getReporterTypeAttribute(): string
     {
-        if ($this->reporterStudent) {
-            return 'student';
-        }
-
-        if ($this->reporterUser) {
-            return 'staff';
-        }
-
-        return 'unknown';
+        // Use created_by relationship since reporter fields don't exist in migration
+        return $this->createdByUser ? 'user' : 'unknown';
     }
 
     // Scopes
     public function scopeMine($query, User $user)
     {
         return $query->where(function ($q) use ($user) {
-            $q->where('reporter_student_id', function ($subQuery) use ($user) {
-                $subQuery->select('id')
-                    ->from('students')
-                    ->where('user_id', $user->id);
-            })
-            ->orWhere('reporter_user_id', $user->id)
-            ->orWhere('assignee_user_id', $user->id);
+            $q->where('created_by', $user->id)
+                ->orWhere('assigned_to', $user->id);
         });
     }
 
-    public function scopeInHostels($query, array $hostelIds)
-    {
-        return $query->whereIn('hostel_id', $hostelIds);
-    }
+    // Note: Migration schema doesn't include hostel_id column
+    // If hostel filtering is needed, it should be added via a separate migration
+    // public function scopeInHostels($query, array $hostelIds)
+    // {
+    //     return $query->whereIn('hostel_id', $hostelIds);
+    // }
 
     public function scopeByStatus($query, array $statuses)
     {
@@ -191,13 +153,13 @@ class Ticket extends Model
     public function scopeWithinSla($query)
     {
         return $query->where(function ($q) {
-            $q->whereNull('sla_due_at')
-                ->orWhere('sla_due_at', '>=', now());
+            $q->whereNull('due_date')
+                ->orWhere('due_date', '>=', now());
         });
     }
 
     public function scopeBreached($query)
     {
-        return $query->where('sla_due_at', '<', now());
+        return $query->where('due_date', '<', now());
     }
 }

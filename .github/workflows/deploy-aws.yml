@@ -1,7 +1,7 @@
 name: Deploy to AWS
 
-# DISABLED - Use manual deployment script (deploy-manual.sh) instead
-# Re-enable when SSH key secret is properly configured
+# Enable GitHub Actions deployment when AWS_SSH_PRIVATE_KEY secret is configured
+# Alternative: Use manual deployment script (deploy-aws-rls-fixes.sh) if SSH key is not configured
 
 on:
   workflow_dispatch:

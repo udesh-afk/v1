@@ -41,6 +41,9 @@ class GenerateExportJob implements ShouldQueue
             
             \Stancl\Tenancy\Facades\Tenancy::initialize($tenant);
             
+            // Set tenant session variable for RLS policies
+            \App\Http\Middleware\SetPostgresSessionTenant::setTenantSessionVariable($tenant->id);
+            
             try {
                 $this->exportJob->update(['status' => 'Running']);
 
@@ -63,6 +66,8 @@ class GenerateExportJob implements ShouldQueue
 
                 // TODO: Send notification to user (push/email)
             } finally {
+                // Clear tenant session variable before ending tenancy
+                \App\Http\Middleware\SetPostgresSessionTenant::clearTenantSessionVariable();
                 \Stancl\Tenancy\Facades\Tenancy::end();
             }
         } catch (\Exception $e) {
