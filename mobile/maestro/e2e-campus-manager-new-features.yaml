@@ -1,0 +1,249 @@
+appId: com.mapmars.hmsstaff
+---
+# Comprehensive Test for Campus Manager New Features
+# Tests: Student Management, Notice Management, Reports, Room Allocation
+
+- launchApp
+- waitForAnimationToEnd
+
+# ============================================
+# LOGIN
+# ============================================
+- assertVisible:
+    text: "Phone Number"
+    optional: true
+- inputText: "8888888888"  # Campus Manager
+- tapOn:
+    text: "Send OTP"
+    optional: true
+- waitForAnimationToEnd
+- inputText: "123456"
+- tapOn:
+    text: "Verify"
+    optional: true
+- waitForAnimationToEnd
+
+# ============================================
+# DASHBOARD VERIFICATION
+# ============================================
+- assertVisible: "Hello,"
+- assertVisible: "Campus Manager"
+- waitForAnimationToEnd
+- waitForAnimationToEnd
+
+# Verify all action cards are visible
+- assertVisible:
+    text: "Gate Pass"
+    optional: true
+- assertVisible:
+    text: "Students"
+    optional: true
+- assertVisible:
+    text: "Complaints"
+    optional: true
+- assertVisible:
+    text: "Reports"
+    optional: true
+- assertVisible:
+    text: "Notices"
+    optional: true
+- assertVisible:
+    text: "Room"
+    optional: true
+
+# ============================================
+# STUDENT MANAGEMENT TEST
+# ============================================
+- scroll
+- tapOn:
+    text: "Students"
+    optional: true
+- waitForAnimationToEnd
+
+# Verify screen loaded
+- assertVisible:
+    text: ".*Student Management.*"
+    optional: true
+
+# Test search functionality
+- assertVisible:
+    text: ".*Search.*"
+    optional: true
+- inputText: "test"
+- waitForAnimationToEnd
+
+# Clear search
+- tapOn:
+    id: ".*close.*"
+    optional: true
+- waitForAnimationToEnd
+
+# Verify student list or empty state
+- assertVisible:
+    text: ".*student.*"
+    optional: true
+
+# Navigate back
+- back
+- waitForAnimationToEnd
+
+# ============================================
+# NOTICE MANAGEMENT TEST
+# ============================================
+- scroll
+- tapOn:
+    text: "Notices"
+    optional: true
+- waitForAnimationToEnd
+
+# Verify screen loaded
+- assertVisible:
+    text: ".*Notice Management.*"
+    optional: true
+
+# Test filter tabs
+- assertVisible:
+    text: ".*All.*"
+    optional: true
+- tapOn:
+    text: "Published"
+    optional: true
+- waitForAnimationToEnd
+- tapOn:
+    text: "Draft"
+    optional: true
+- waitForAnimationToEnd
+- tapOn:
+    text: "All"
+    optional: true
+- waitForAnimationToEnd
+
+# Verify notices list or empty state
+- assertVisible:
+    text: ".*notice.*"
+    optional: true
+
+# Navigate back
+- back
+- waitForAnimationToEnd
+
+# ============================================
+# REPORTS TEST
+# ============================================
+- scroll
+- tapOn:
+    text: "Reports"
+    optional: true
+- waitForAnimationToEnd
+
+# Verify screen loaded
+- assertVisible:
+    text: ".*Reports.*Analytics.*"
+    optional: true
+
+# Verify report type cards
+- assertVisible:
+    text: ".*Attendance.*"
+    optional: true
+- assertVisible:
+    text: ".*Gate Pass.*"
+    optional: true
+- assertVisible:
+    text: ".*Complaints.*"
+    optional: true
+- assertVisible:
+    text: ".*Student.*"
+    optional: true
+
+# Test report generation (will show info alert)
+- tapOn:
+    text: "Attendance"
+    optional: true
+- waitForAnimationToEnd
+- tapOn:
+    text: ".*OK.*"
+    optional: true
+- waitForAnimationToEnd
+
+# Navigate back
+- back
+- waitForAnimationToEnd
+
+# ============================================
+# ROOM ALLOCATION TEST
+# ============================================
+- scroll
+- tapOn:
+    text: "Room"
+    optional: true
+- waitForAnimationToEnd
+
+# Verify screen loaded
+- assertVisible:
+    text: ".*Room Allocation.*"
+    optional: true
+
+# Test filter tabs
+- assertVisible:
+    text: ".*All.*"
+    optional: true
+- tapOn:
+    text: "Active"
+    optional: true
+- waitForAnimationToEnd
+- tapOn:
+    text: "All"
+    optional: true
+- waitForAnimationToEnd
+
+# Verify allocations list or empty state
+- assertVisible:
+    text: ".*allocation.*"
+    optional: true
+
+# Navigate back
+- back
+- waitForAnimationToEnd
+
+# ============================================
+# ERROR HANDLING TEST
+# ============================================
+# Test pull to refresh on dashboard
+- swipe:
+    direction: DOWN
+    optional: true
+- waitForAnimationToEnd
+
+# Verify dashboard still works after refresh
+- assertVisible: "Hello,"
+- assertVisible: "Campus Manager"
+
+# ============================================
+# NAVIGATION TEST
+# ============================================
+# Test profile navigation
+- tapOn:
+    text: "Profile"
+    optional: true
+- waitForAnimationToEnd
+- assertVisible:
+    text: ".*Profile.*"
+    optional: true
+- back
+- waitForAnimationToEnd
+
+# ============================================
+# LOGOUT
+# ============================================
+- tapOn:
+    text: ".*Logout.*"
+    optional: true
+- waitForAnimationToEnd
+- tapOn:
+    text: "Logout"
+    optional: true
+- waitForAnimationToEnd
+- assertVisible:
+    text: "Phone Number"
+    optional: true
+

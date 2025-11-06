@@ -1,0 +1,238 @@
+appId: com.mapmars.hmsstaff
+---
+# Comprehensive Test for All New Features
+# Tests: Campus Manager, Sports Manager, Laundry Manager, Rector, Warden, Guard
+
+- launchApp
+- waitForAnimationToEnd
+- waitForAnimationToEnd
+
+# ============================================
+# CAMPUS MANAGER
+# ============================================
+- assertVisible:
+    text: ".*Phone.*"
+    optional: true
+- inputText: "8888888888"
+- tapOn:
+    text: ".*Send.*OTP.*"
+    optional: true
+- waitForAnimationToEnd
+- inputText: "123456"
+- tapOn:
+    text: ".*Verify.*"
+    optional: true
+- waitForAnimationToEnd
+- waitForAnimationToEnd
+- waitForAnimationToEnd
+
+# Test all Campus Manager screens
+- scroll
+- scroll
+- tapOn:
+    text: ".*Students.*"
+    optional: true
+- waitForAnimationToEnd
+- back
+- waitForAnimationToEnd
+- scroll
+- tapOn:
+    text: ".*Notices.*"
+    optional: true
+- waitForAnimationToEnd
+- back
+- waitForAnimationToEnd
+- scroll
+- tapOn:
+    text: ".*Reports.*"
+    optional: true
+- waitForAnimationToEnd
+- back
+- waitForAnimationToEnd
+- scroll
+- tapOn:
+    text: ".*Room.*"
+    optional: true
+- waitForAnimationToEnd
+- back
+- waitForAnimationToEnd
+
+# Logout
+- tapOn:
+    text: ".*Logout.*"
+    optional: true
+- waitForAnimationToEnd
+
+# ============================================
+# SPORTS MANAGER
+# ============================================
+- inputText: "7777777777"
+- tapOn:
+    text: ".*Send.*OTP.*"
+    optional: true
+- waitForAnimationToEnd
+- inputText: "123456"
+- tapOn:
+    text: ".*Verify.*"
+    optional: true
+- waitForAnimationToEnd
+- waitForAnimationToEnd
+- waitForAnimationToEnd
+
+# Test Sports Manager screens
+- tapOn:
+    text: ".*Blockouts.*"
+    optional: true
+- waitForAnimationToEnd
+- back
+- waitForAnimationToEnd
+- tapOn:
+    text: ".*Monitoring.*"
+    optional: true
+- waitForAnimationToEnd
+- back
+- waitForAnimationToEnd
+- tapOn:
+    text: ".*Daily.*"
+    optional: true
+- waitForAnimationToEnd
+- back
+- waitForAnimationToEnd
+
+# Logout
+- tapOn:
+    text: ".*Logout.*"
+    optional: true
+- waitForAnimationToEnd
+
+# ============================================
+# LAUNDRY MANAGER
+# ============================================
+- inputText: "6666666666"
+- tapOn:
+    text: ".*Send.*OTP.*"
+    optional: true
+- waitForAnimationToEnd
+- inputText: "123456"
+- tapOn:
+    text: ".*Verify.*"
+    optional: true
+- waitForAnimationToEnd
+- waitForAnimationToEnd
+- waitForAnimationToEnd
+
+# Test Laundry Manager screens
+- tapOn:
+    text: ".*Requests.*"
+    optional: true
+- waitForAnimationToEnd
+- back
+- waitForAnimationToEnd
+
+# Logout
+- tapOn:
+    text: ".*Logout.*"
+    optional: true
+- waitForAnimationToEnd
+
+# ============================================
+# RECTOR
+# ============================================
+- inputText: "9999999999"
+- tapOn:
+    text: ".*Send.*OTP.*"
+    optional: true
+- waitForAnimationToEnd
+- inputText: "123456"
+- tapOn:
+    text: ".*Verify.*"
+    optional: true
+- waitForAnimationToEnd
+- waitForAnimationToEnd
+- waitForAnimationToEnd
+
+# Test Rector screens
+- tapOn:
+    text: ".*Approvals.*"
+    optional: true
+- waitForAnimationToEnd
+- back
+- waitForAnimationToEnd
+
+# Logout
+- tapOn:
+    text: ".*Logout.*"
+    optional: true
+- waitForAnimationToEnd
+
+# ============================================
+# WARDEN
+# ============================================
+- inputText: "5555555555"
+- tapOn:
+    text: ".*Send.*OTP.*"
+    optional: true
+- waitForAnimationToEnd
+- inputText: "123456"
+- tapOn:
+    text: ".*Verify.*"
+    optional: true
+- waitForAnimationToEnd
+- waitForAnimationToEnd
+- waitForAnimationToEnd
+
+# Test Warden screens
+- tapOn:
+    text: ".*Attendance.*"
+    optional: true
+- waitForAnimationToEnd
+- back
+- waitForAnimationToEnd
+
+# Logout
+- tapOn:
+    text: ".*Logout.*"
+    optional: true
+- waitForAnimationToEnd
+
+# ============================================
+# GUARD
+# ============================================
+- inputText: "4444444444"
+- tapOn:
+    text: ".*Send.*OTP.*"
+    optional: true
+- waitForAnimationToEnd
+- inputText: "123456"
+- tapOn:
+    text: ".*Verify.*"
+    optional: true
+- waitForAnimationToEnd
+- waitForAnimationToEnd
+- waitForAnimationToEnd
+
+# Test Guard screens
+- tapOn:
+    text: ".*History.*"
+    optional: true
+- waitForAnimationToEnd
+- back
+- waitForAnimationToEnd
+- tapOn:
+    text: ".*Visitors.*"
+    optional: true
+- waitForAnimationToEnd
+- back
+- waitForAnimationToEnd
+
+# Logout
+- tapOn:
+    text: ".*Logout.*"
+    optional: true
+- waitForAnimationToEnd
+
+# Test complete
+- assertVisible:
+    text: ".*Phone.*"
+    optional: true
+

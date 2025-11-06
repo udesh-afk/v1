@@ -12,6 +12,10 @@ import {
 import { useAuthStore } from '../../store/auth.store';
 import { apiService } from '../../services/api.service';
 import { APP_CONFIG } from '../../config/app.config';
+import { errorHandler } from '../../utils/errorHandler';
+import { ErrorState } from '../../components/shared/ErrorState';
+import { ActivityIndicator } from 'react-native';
+import { colors } from '../../theme/colors';
 
 interface ChecklistItem {
   id: number;
@@ -46,91 +50,20 @@ export const SportsManagerChecklistScreen = ({ navigation }: any) => {
   const [checklists, setChecklists] = useState<ChecklistInstance[]>([]);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
+  const [error, setError] = useState<any>(null);
 
   const fetchChecklists = async () => {
     try {
+      setError(null);
       const response = await apiService.get<{ data: ChecklistInstance[] }>(
-        '/api/v1/admin/checklists/today'
+        `${APP_CONFIG.ENDPOINTS.ADMIN_CHECKLISTS}/today`
       );
-      setChecklists(response.data);
-    } catch (error) {
-      console.error('Checklists fetch error:', error);
-      // Mock data for demo
-      setChecklists([
-        {
-          id: 1,
-          template: {
-            id: 1,
-            title: 'Daily Sports Facility Check',
-            role: 'Sports Manager',
-          },
-          date: new Date().toISOString().split('T')[0],
-          shift: 'Morning',
-          status: 'pending',
-          total_tasks: 8,
-          completed_tasks: 3,
-          items: [
-            {
-              id: 1,
-              code: 'facility_inspection',
-              label: 'Inspect all sports facilities for safety',
-              state: 'done',
-              require_comment: true,
-              comment: 'All facilities checked, no issues found',
-            },
-            {
-              id: 2,
-              code: 'equipment_check',
-              label: 'Check sports equipment availability',
-              state: 'done',
-              require_comment: false,
-            },
-            {
-              id: 3,
-              code: 'court_cleaning',
-              label: 'Verify court/field cleaning status',
-              state: 'done',
-              require_comment: true,
-              comment: 'Courts cleaned, ready for use',
-            },
-            {
-              id: 4,
-              code: 'booking_review',
-              label: 'Review facility booking schedule',
-              state: 'pending',
-              require_comment: false,
-            },
-            {
-              id: 5,
-              code: 'equipment_maintenance',
-              label: 'Check equipment maintenance needs',
-              state: 'pending',
-              require_comment: true,
-            },
-            {
-              id: 6,
-              code: 'safety_equipment',
-              label: 'Verify first aid kits are stocked',
-              state: 'pending',
-              require_comment: false,
-            },
-            {
-              id: 7,
-              code: 'student_feedback',
-              label: 'Review student feedback on facilities',
-              state: 'pending',
-              require_comment: true,
-            },
-            {
-              id: 8,
-              code: 'daily_report',
-              label: 'Prepare daily sports activity report',
-              state: 'pending',
-              require_comment: true,
-            },
-          ],
-        },
-      ]);
+      setChecklists(response.data || []);
+    } catch (err) {
+      console.error('Checklists fetch error:', err);
+      const errorDetails = errorHandler.handleError(err);
+      setError(errorDetails);
+      setChecklists([]);
     } finally {
       setLoading(false);
       setRefreshing(false);
@@ -159,7 +92,7 @@ export const SportsManagerChecklistScreen = ({ navigation }: any) => {
           style: 'default',
           onPress: async () => {
             try {
-              await apiService.post(`/admin/checklists/${checklistId}/items/${itemCode}`, {
+              await apiService.post(`${APP_CONFIG.ENDPOINTS.ADMIN_CHECKLISTS}/${checklistId}/items/${itemCode}`, {
                 state: newState,
               });
 
@@ -195,7 +128,7 @@ export const SportsManagerChecklistScreen = ({ navigation }: any) => {
           style: 'default',
           onPress: async () => {
             try {
-              await apiService.post(`/admin/checklists/${checklistId}/submit`);
+              await apiService.post(`${APP_CONFIG.ENDPOINTS.ADMIN_CHECKLISTS}/${checklistId}/submit`);
 
               // Update local state
               setChecklists(prev => prev.map(checklist =>
@@ -262,15 +195,27 @@ export const SportsManagerChecklistScreen = ({ navigation }: any) => {
     </TouchableOpacity>
   );
 
+  const currentChecklist = checklists[0];
+
   if (loading) {
     return (
       <View style={styles.loadingContainer}>
+        <ActivityIndicator size="large" color={colors.primary} />
         <Text style={styles.loadingText}>Loading checklist...</Text>
       </View>
     );
   }
 
-  const currentChecklist = checklists[0];
+  if (error) {
+    return (
+      <View style={styles.container}>
+        <View style={styles.header}>
+          <Text style={styles.title}>Daily Checklist</Text>
+        </View>
+        <ErrorState error={error} onRetry={fetchChecklists} />
+      </View>
+    );
+  }
 
   if (!currentChecklist) {
     return (

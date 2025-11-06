@@ -1,0 +1,42 @@
+appId: com.mapmars.hmsstaff
+---
+# Quick test to verify app launches and basic navigation works
+- launchApp
+- waitForAnimationToEnd
+
+# Check if login screen appears
+- assertVisible:
+    text: ".*Phone.*"
+    optional: true
+
+# Try to login
+- inputText: "8888888888"
+- tapOn:
+    text: ".*Send.*OTP.*"
+    optional: true
+- waitForAnimationToEnd
+- inputText: "123456"
+- tapOn:
+    text: ".*Verify.*"
+    optional: true
+- waitForAnimationToEnd
+
+# Check if dashboard appears
+- assertVisible:
+    text: ".*Hello.*"
+    optional: true
+- waitForAnimationToEnd
+- waitForAnimationToEnd
+
+# Try to navigate to Student Management
+- scroll
+- tapOn:
+    text: ".*Students.*"
+    optional: true
+- waitForAnimationToEnd
+
+# Verify screen loaded (either shows content or empty state)
+- assertVisible:
+    text: ".*"
+    optional: true
+

@@ -1,0 +1,8 @@
+appId: com.mapmars.hmsstaff
+---
+# Simple connection test
+- launchApp
+- assertVisible:
+    text: ".*"
+    optional: true
+

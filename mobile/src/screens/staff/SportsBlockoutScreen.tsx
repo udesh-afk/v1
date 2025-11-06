@@ -18,6 +18,8 @@ import { format } from 'date-fns';
 import Ionicons from 'react-native-vector-icons/Ionicons';
 import { colors } from '../../theme/colors';
 import DatePicker from 'react-native-date-picker';
+import { errorHandler } from '../../utils/errorHandler';
+import { ErrorState } from '../../components/shared/ErrorState';
 
 interface SportsFacility {
   id: number;
@@ -48,6 +50,7 @@ export const SportsBlockoutScreen = ({ navigation, route }: any) => {
   const [selectedFacility, setSelectedFacility] = useState<number | null>(null);
   const [refreshing, setRefreshing] = useState(false);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<any>(null);
   const [showCreateModal, setShowCreateModal] = useState(false);
   const [creating, setCreating] = useState(false);
 
@@ -73,21 +76,26 @@ export const SportsBlockoutScreen = ({ navigation, route }: any) => {
 
   const fetchBlockouts = async () => {
     try {
+      setError(null);
       if (!selectedFacility) {
         setBlockouts([]);
         setFilteredBlockouts([]);
+        setLoading(false);
+        setRefreshing(false);
         return;
       }
 
       const response = await apiService.get<{ data: SportsBlockout[] }>(
-        `${APP_CONFIG.ENDPOINTS.SPORTS_BLOCKOUTS || APP_CONFIG.ENDPOINTS.SPORTS_FACILITIES}/${selectedFacility}/blockouts`
+        `${APP_CONFIG.ENDPOINTS.SPORTS_FACILITIES}/${selectedFacility}/blockouts`
       );
       
       const blockoutList = response.data || [];
       setBlockouts(blockoutList);
       setFilteredBlockouts(blockoutList);
-    } catch (error) {
-      console.error('Failed to fetch blockouts:', error);
+    } catch (err) {
+      console.error('Failed to fetch blockouts:', err);
+      const errorDetails = errorHandler.handleError(err);
+      setError(errorDetails);
       setBlockouts([]);
       setFilteredBlockouts([]);
     } finally {
@@ -130,7 +138,7 @@ export const SportsBlockoutScreen = ({ navigation, route }: any) => {
     try {
       setCreating(true);
       await apiService.post(
-        `${APP_CONFIG.ENDPOINTS.SPORTS_BLOCKOUTS || APP_CONFIG.ENDPOINTS.SPORTS_FACILITIES}/${formFacilityId}/blockouts`,
+        `${APP_CONFIG.ENDPOINTS.SPORTS_FACILITIES}/${formFacilityId}/blockouts`,
         {
           start_at: formStartDate.toISOString(),
           end_at: formEndDate.toISOString(),
@@ -165,7 +173,7 @@ export const SportsBlockoutScreen = ({ navigation, route }: any) => {
           onPress: async () => {
             try {
               await apiService.delete(
-                `${APP_CONFIG.ENDPOINTS.SPORTS_BLOCKOUTS || APP_CONFIG.ENDPOINTS.SPORTS}/blockouts/${blockoutId}`
+                `${APP_CONFIG.ENDPOINTS.SPORTS_FACILITIES}/blockouts/${blockoutId}`
               );
               Alert.alert('Success', 'Blockout deleted successfully');
               fetchBlockouts();
@@ -277,6 +285,8 @@ export const SportsBlockoutScreen = ({ navigation, route }: any) => {
           <ActivityIndicator size="large" color={colors.primary} />
           <Text style={styles.loadingText}>Loading blockouts...</Text>
         </View>
+      ) : error ? (
+        <ErrorState error={error} onRetry={fetchBlockouts} />
       ) : (
         <ScrollView
           style={styles.content}

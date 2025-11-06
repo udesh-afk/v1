@@ -1,4 +1,5 @@
 import { apiService } from './api.service';
+import { APP_CONFIG } from '../config/app.config';
 import { Alert } from 'react-native';
 
 export interface StepUpOtpContext {
@@ -27,7 +28,7 @@ class StepUpOtpService {
   async requestStepUpOtp(context: StepUpOtpContext): Promise<boolean> {
     try {
       const response = await apiService.post<StepUpOtpResponse>(
-        '/auth/step-up/request',
+        APP_CONFIG.ENDPOINTS.STEPUP_OTP_REQUEST,
         context
       );
 
@@ -48,7 +49,7 @@ class StepUpOtpService {
   async verifyStepUpOtp(otp: string, context: StepUpOtpContext): Promise<string> {
     try {
       const response = await apiService.post<StepUpOtpResponse>(
-        '/auth/step-up/verify',
+        APP_CONFIG.ENDPOINTS.STEPUP_OTP_VERIFY,
         {
           otp,
           ...context,
@@ -196,6 +197,8 @@ class StepUpOtpService {
     const labels: Record<string, string> = {
       approve_gate_pass: 'approve this gate pass',
       reject_gate_pass: 'reject this gate pass',
+      bulk_approve_gate_passes: 'approve these gate passes',
+      bulk_reject_gate_passes: 'reject these gate passes',
       mark_as_paid: 'mark payment as received',
       reveal_pii: 'view sensitive information',
       reveal_medical: 'view medical information',

@@ -1,0 +1,429 @@
+appId: com.mapmars.hmsstaff
+---
+# Comprehensive UI/UX Testing for Staff App
+# Tests all 8 staff roles with screenshots and error detection
+
+# ============================================
+# CAMPUS MANAGER - Complete Flow
+# ============================================
+- launchApp
+- waitForAnimationToEnd:
+    timeout: 3000
+
+# Login as Campus Manager
+- assertVisible: "Phone Number"
+- takeScreenshot: test-results/screenshots/01-campus-manager-login.png
+- inputText: "8888888888"
+- tapOn: "Send OTP"
+- waitForAnimationToEnd
+- takeScreenshot: test-results/screenshots/02-campus-manager-otp-sent.png
+- tapOn: "OK"
+- inputText: "123456"
+- pressKey: Enter
+- tapOn: "Login"
+- waitForAnimationToEnd:
+    timeout: 5000
+
+# Campus Manager Dashboard
+- assertVisible: 
+    text: ".*Campus Manager.*|.*Hello.*|.*Dashboard.*"
+    optional: true
+- takeScreenshot: test-results/screenshots/03-campus-manager-dashboard.png
+- scroll
+- takeScreenshot: test-results/screenshots/04-campus-manager-dashboard-scrolled.png
+
+# Test Quick Actions
+- runFlow:
+    when:
+      visible: "Student Management|Gate Pass|Reports|Notices"
+    commands:
+      - takeScreenshot: test-results/screenshots/05-campus-manager-quick-actions.png
+      - runFlow:
+          when:
+            visible: "Student Management"
+          commands:
+            - tapOn: "Student Management"
+            - waitForAnimationToEnd
+            - takeScreenshot: test-results/screenshots/06-campus-manager-student-management.png
+            - back
+            - waitForAnimationToEnd
+      - runFlow:
+          when:
+            visible: "Gate Pass"
+          commands:
+            - tapOn: "Gate Pass"
+            - waitForAnimationToEnd
+            - takeScreenshot: test-results/screenshots/07-campus-manager-gate-pass.png
+            - back
+            - waitForAnimationToEnd
+      - runFlow:
+          when:
+            visible: "Reports"
+          commands:
+            - tapOn: "Reports"
+            - waitForAnimationToEnd
+            - takeScreenshot: test-results/screenshots/08-campus-manager-reports.png
+            - back
+            - waitForAnimationToEnd
+      - runFlow:
+          when:
+            visible: "Notices|Notice Management"
+          commands:
+            - tapOn: ".*Notices.*"
+            - waitForAnimationToEnd
+            - takeScreenshot: test-results/screenshots/09-campus-manager-notices.png
+            - back
+            - waitForAnimationToEnd
+
+# Test Profile
+- runFlow:
+    when:
+      visible: ".*Profile.*|.*Menu.*|.*⋮.*"
+    commands:
+      - tapOn: ".*Profile.*|.*Menu.*|.*⋮.*"
+      - waitForAnimationToEnd
+      - takeScreenshot: test-results/screenshots/10-campus-manager-profile.png
+      - back
+      - waitForAnimationToEnd
+
+# Logout
+- tapOn: "Logout"
+- waitForAnimationToEnd
+- takeScreenshot: test-results/screenshots/11-campus-manager-logout-confirm.png
+- tapOn: "Logout"
+- waitForAnimationToEnd
+- assertVisible: "Phone Number"
+- takeScreenshot: test-results/screenshots/12-campus-manager-logged-out.png
+
+# ============================================
+# RECTOR - Complete Flow
+# ============================================
+- inputText: "9999999999"
+- tapOn: "Send OTP"
+- waitForAnimationToEnd
+- takeScreenshot: test-results/screenshots/13-rector-login.png
+- tapOn: "OK"
+- inputText: "123456"
+- pressKey: Enter
+- tapOn: "Login"
+- waitForAnimationToEnd:
+    timeout: 5000
+
+# Rector Dashboard
+- assertVisible:
+    text: ".*Rector.*|.*Hello.*|.*Dashboard.*"
+    optional: true
+- takeScreenshot: test-results/screenshots/14-rector-dashboard.png
+- scroll
+- takeScreenshot: test-results/screenshots/15-rector-dashboard-scrolled.png
+
+# Test Quick Actions
+- runFlow:
+    when:
+      visible: ".*Student.*|.*Insights.*|.*Approvals.*"
+    commands:
+      - takeScreenshot: test-results/screenshots/16-rector-quick-actions.png
+      - runFlow:
+          when:
+            visible: ".*Student.*|.*Insights.*"
+          commands:
+            - tapOn: ".*Student.*|.*Insights.*"
+            - waitForAnimationToEnd
+            - takeScreenshot: test-results/screenshots/17-rector-insights.png
+            - back
+            - waitForAnimationToEnd
+      - runFlow:
+          when:
+            visible: ".*Approvals.*|.*Gate Pass.*"
+          commands:
+            - tapOn: ".*Approvals.*|.*Gate Pass.*"
+            - waitForAnimationToEnd
+            - takeScreenshot: test-results/screenshots/18-rector-approvals.png
+            - back
+            - waitForAnimationToEnd
+
+# Logout
+- tapOn: "Logout"
+- waitForAnimationToEnd
+- tapOn: "Logout"
+- waitForAnimationToEnd
+- assertVisible: "Phone Number"
+
+# ============================================
+# WARDEN - Complete Flow
+# ============================================
+- inputText: "5555555555"
+- tapOn: "Send OTP"
+- waitForAnimationToEnd
+- takeScreenshot: test-results/screenshots/19-warden-login.png
+- tapOn: "OK"
+- inputText: "123456"
+- pressKey: Enter
+- tapOn: "Login"
+- waitForAnimationToEnd:
+    timeout: 5000
+
+# Warden Dashboard
+- assertVisible:
+    text: ".*Warden.*|.*Dashboard.*"
+    optional: true
+- takeScreenshot: test-results/screenshots/20-warden-dashboard.png
+
+# Test all tabs
+- tapOn: "Attendance"
+- waitForAnimationToEnd
+- takeScreenshot: test-results/screenshots/21-warden-attendance.png
+- scroll
+- takeScreenshot: test-results/screenshots/22-warden-attendance-scrolled.png
+
+- tapOn: "Checklist"
+- waitForAnimationToEnd
+- takeScreenshot: test-results/screenshots/23-warden-checklist.png
+
+- tapOn: "Requests"
+- waitForAnimationToEnd
+- takeScreenshot: test-results/screenshots/24-warden-requests.png
+
+- tapOn: "Students"
+- waitForAnimationToEnd
+- takeScreenshot: test-results/screenshots/25-warden-students.png
+
+- tapOn: "Dashboard"
+- waitForAnimationToEnd
+- takeScreenshot: test-results/screenshots/26-warden-dashboard-return.png
+
+# Logout
+- tapOn: "Logout"
+- waitForAnimationToEnd
+- tapOn: "Logout"
+- waitForAnimationToEnd
+- assertVisible: "Phone Number"
+
+# ============================================
+# GUARD - Complete Flow
+# ============================================
+- inputText: "4444444444"
+- tapOn: "Send OTP"
+- waitForAnimationToEnd
+- takeScreenshot: test-results/screenshots/27-guard-login.png
+- tapOn: "OK"
+- inputText: "123456"
+- pressKey: Enter
+- tapOn: "Login"
+- waitForAnimationToEnd:
+    timeout: 5000
+
+# Guard Dashboard
+- assertVisible:
+    text: ".*Guard.*|.*Dashboard.*"
+    optional: true
+- takeScreenshot: test-results/screenshots/28-guard-dashboard.png
+
+# Test all tabs
+- tapOn: "Scan QR"
+- waitForAnimationToEnd
+- takeScreenshot: test-results/screenshots/29-guard-qr-scanner.png
+
+- tapOn: "Gate Pass"
+- waitForAnimationToEnd
+- takeScreenshot: test-results/screenshots/30-guard-gate-pass.png
+- scroll
+- takeScreenshot: test-results/screenshots/31-guard-gate-pass-scrolled.png
+
+- tapOn: "Dashboard"
+- waitForAnimationToEnd
+- takeScreenshot: test-results/screenshots/32-guard-dashboard-return.png
+
+# Logout
+- tapOn: "Logout"
+- waitForAnimationToEnd
+- tapOn: "Logout"
+- waitForAnimationToEnd
+- assertVisible: "Phone Number"
+
+# ============================================
+# HK SUPERVISOR - Complete Flow
+# ============================================
+- inputText: "7777777777"
+- tapOn: "Send OTP"
+- waitForAnimationToEnd
+- takeScreenshot: test-results/screenshots/33-hk-supervisor-login.png
+- tapOn: "OK"
+- inputText: "123456"
+- pressKey: Enter
+- tapOn: "Login"
+- waitForAnimationToEnd:
+    timeout: 5000
+
+# HK Supervisor Dashboard
+- assertVisible:
+    text: ".*HK.*|.*Supervisor.*|.*Dashboard.*"
+    optional: true
+- takeScreenshot: test-results/screenshots/34-hk-supervisor-dashboard.png
+
+# Test all tabs
+- tapOn: "Requests"
+- waitForAnimationToEnd
+- takeScreenshot: test-results/screenshots/35-hk-supervisor-requests.png
+- scroll
+- takeScreenshot: test-results/screenshots/36-hk-supervisor-requests-scrolled.png
+
+- tapOn: "Checklists"
+- waitForAnimationToEnd
+- takeScreenshot: test-results/screenshots/37-hk-supervisor-checklist.png
+
+- tapOn: "Dashboard"
+- waitForAnimationToEnd
+- takeScreenshot: test-results/screenshots/38-hk-supervisor-dashboard-return.png
+
+# Logout
+- tapOn: "Logout"
+- waitForAnimationToEnd
+- tapOn: "Logout"
+- waitForAnimationToEnd
+- assertVisible: "Phone Number"
+
+# ============================================
+# RM SUPERVISOR - Complete Flow
+# ============================================
+- inputText: "6666666666"
+- tapOn: "Send OTP"
+- waitForAnimationToEnd
+- takeScreenshot: test-results/screenshots/39-rm-supervisor-login.png
+- tapOn: "OK"
+- inputText: "123456"
+- pressKey: Enter
+- tapOn: "Login"
+- waitForAnimationToEnd:
+    timeout: 5000
+
+# RM Supervisor Dashboard
+- assertVisible:
+    text: ".*RM.*|.*Supervisor.*|.*Dashboard.*"
+    optional: true
+- takeScreenshot: test-results/screenshots/40-rm-supervisor-dashboard.png
+
+# Test all tabs
+- tapOn: "Requests"
+- waitForAnimationToEnd
+- takeScreenshot: test-results/screenshots/41-rm-supervisor-requests.png
+
+- tapOn: "Checklist"
+- waitForAnimationToEnd
+- takeScreenshot: test-results/screenshots/42-rm-supervisor-checklist.png
+
+- tapOn: "Dashboard"
+- waitForAnimationToEnd
+- takeScreenshot: test-results/screenshots/43-rm-supervisor-dashboard-return.png
+
+# Logout
+- tapOn: "Logout"
+- waitForAnimationToEnd
+- tapOn: "Logout"
+- waitForAnimationToEnd
+- assertVisible: "Phone Number"
+
+# ============================================
+# LAUNDRY MANAGER - Complete Flow
+# ============================================
+- inputText: "3333333333"
+- tapOn: "Send OTP"
+- waitForAnimationToEnd
+- takeScreenshot: test-results/screenshots/44-laundry-manager-login.png
+- tapOn: "OK"
+- inputText: "123456"
+- pressKey: Enter
+- tapOn: "Login"
+- waitForAnimationToEnd:
+    timeout: 5000
+
+# Laundry Manager Dashboard
+- assertVisible:
+    text: ".*Laundry.*|.*Dashboard.*"
+    optional: true
+- takeScreenshot: test-results/screenshots/45-laundry-manager-dashboard.png
+
+# Test all tabs
+- tapOn: "Scan QR"
+- waitForAnimationToEnd
+- takeScreenshot: test-results/screenshots/46-laundry-manager-qr-scanner.png
+
+- tapOn: "Gate Pass"
+- waitForAnimationToEnd
+- takeScreenshot: test-results/screenshots/47-laundry-manager-gate-pass.png
+
+- tapOn: "Dashboard"
+- waitForAnimationToEnd
+- takeScreenshot: test-results/screenshots/48-laundry-manager-dashboard-return.png
+
+# Logout
+- tapOn: "Logout"
+- waitForAnimationToEnd
+- tapOn: "Logout"
+- waitForAnimationToEnd
+- assertVisible: "Phone Number"
+
+# ============================================
+# SPORTS MANAGER - Complete Flow
+# ============================================
+- inputText: "2222222222"
+- tapOn: "Send OTP"
+- waitForAnimationToEnd
+- takeScreenshot: test-results/screenshots/49-sports-manager-login.png
+- tapOn: "OK"
+- inputText: "123456"
+- pressKey: Enter
+- tapOn: "Login"
+- waitForAnimationToEnd:
+    timeout: 5000
+
+# Sports Manager Dashboard
+- assertVisible:
+    text: ".*Sports.*|.*Dashboard.*"
+    optional: true
+- takeScreenshot: test-results/screenshots/50-sports-manager-dashboard.png
+- scroll
+- takeScreenshot: test-results/screenshots/51-sports-manager-dashboard-scrolled.png
+
+# Test Quick Actions
+- runFlow:
+    when:
+      visible: ".*Blockouts.*|.*Monitoring.*|.*Checklist.*"
+    commands:
+      - takeScreenshot: test-results/screenshots/52-sports-manager-quick-actions.png
+      - runFlow:
+          when:
+            visible: ".*Blockouts.*"
+          commands:
+            - tapOn: ".*Blockouts.*"
+            - waitForAnimationToEnd
+            - takeScreenshot: test-results/screenshots/53-sports-manager-blockouts.png
+            - back
+            - waitForAnimationToEnd
+      - runFlow:
+          when:
+            visible: ".*Monitoring.*|.*Facility.*"
+          commands:
+            - tapOn: ".*Monitoring.*|.*Facility.*"
+            - waitForAnimationToEnd
+            - takeScreenshot: test-results/screenshots/54-sports-manager-monitoring.png
+            - back
+            - waitForAnimationToEnd
+      - runFlow:
+          when:
+            visible: ".*Checklist.*"
+          commands:
+            - tapOn: ".*Checklist.*"
+            - waitForAnimationToEnd
+            - takeScreenshot: test-results/screenshots/55-sports-manager-checklist.png
+            - back
+            - waitForAnimationToEnd
+
+# Logout
+- tapOn: "Logout"
+- waitForAnimationToEnd
+- tapOn: "Logout"
+- waitForAnimationToEnd
+- assertVisible: "Phone Number"
+- takeScreenshot: test-results/screenshots/56-final-logout.png
+
