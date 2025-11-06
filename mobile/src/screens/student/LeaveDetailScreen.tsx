@@ -13,12 +13,15 @@ import { Leave } from '../../types';
 import { APP_CONFIG } from '../../config/app.config';
 import { format } from 'date-fns';
 import { theme } from '../../theme/theme';
+import { errorHandler } from '../../utils/errorHandler';
+import { ErrorState, LoadingState } from '../../components';
 
 export const LeaveDetailScreen = ({ navigation, route }: any) => {
   const { user } = useAuthStore();
   const { leaveId } = route.params;
   const [leave, setLeave] = useState<Leave | null>(null);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
     fetchLeaveDetail();
@@ -26,26 +29,16 @@ export const LeaveDetailScreen = ({ navigation, route }: any) => {
 
   const fetchLeaveDetail = async () => {
     try {
+      setError(null);
+      setLoading(true);
       const response = await apiService.get<{ data: Leave }>(
         `${APP_CONFIG.ENDPOINTS.LEAVES}/${leaveId}`
       );
-      setLeave(response.data);
-    } catch (error) {
-      console.error('Error fetching leave:', error);
-      // Mock data
-      setLeave({
-        id: leaveId,
-        unique_id: 'LEV-ABC12345',
-        title: 'Family Emergency',
-        description: 'Need to attend family function',
-        reason_for_leave: 'Family Emergency',
-        from_date: '2025-10-20',
-        to_date: '2025-10-22',
-        emergency_contact: '9876543210',
-        status: 'approved',
-        submitted_date: '2025-10-15T10:30:00Z',
-        created_at: '2025-10-15T10:30:00Z',
-      });
+      setLeave(response.data || null);
+    } catch (err) {
+      const errorDetails = errorHandler.handleError(err);
+      setError(errorDetails.message);
+      setLeave(null);
     } finally {
       setLoading(false);
     }
@@ -64,14 +57,6 @@ export const LeaveDetailScreen = ({ navigation, route }: any) => {
     }
   };
 
-  if (loading || !leave) {
-    return (
-      <View style={styles.container}>
-        <Text style={styles.loadingText}>Loading...</Text>
-      </View>
-    );
-  }
-
   return (
     <View style={styles.container}>
       {/* Header */}
@@ -86,6 +71,18 @@ export const LeaveDetailScreen = ({ navigation, route }: any) => {
       </View>
 
       <ScrollView style={styles.content}>
+        {loading ? (
+          <LoadingState message="Loading leave details..." />
+        ) : error ? (
+          <ErrorState error={error} onRetry={fetchLeaveDetail} />
+        ) : !leave ? (
+          <ErrorState 
+            title="Leave Not Found" 
+            message="The requested leave could not be found." 
+            onRetry={fetchLeaveDetail} 
+          />
+        ) : (
+          <>
         {/* Reason for leave - Status on right side */}
         <View style={styles.statusRow}>
           <Text style={styles.label}>Reason for Leave</Text>
@@ -120,6 +117,8 @@ export const LeaveDetailScreen = ({ navigation, route }: any) => {
             {format(new Date(leave.submitted_date), 'MMM dd, yyyy HH:mm')}
           </Text>
         </View>
+          </>
+        )}
       </ScrollView>
     </View>
   );

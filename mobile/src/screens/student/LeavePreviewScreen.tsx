@@ -14,12 +14,15 @@ import { Leave } from '../../types';
 import { APP_CONFIG } from '../../config/app.config';
 import { format } from 'date-fns';
 import { theme } from '../../theme/theme';
+import { errorHandler } from '../../utils/errorHandler';
+import { ErrorState, LoadingState } from '../../components';
 
 export const LeavePreviewScreen = ({ navigation }: any) => {
   const { user } = useAuthStore();
   const [leaves, setLeaves] = useState<Leave[]>([]);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
+  const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
     fetchLeaves();
@@ -27,39 +30,16 @@ export const LeavePreviewScreen = ({ navigation }: any) => {
 
   const fetchLeaves = async () => {
     try {
+      setError(null);
+      setLoading(true);
       const response = await apiService.get<{ data: Leave[] }>(
         APP_CONFIG.ENDPOINTS.LEAVES
       );
-      setLeaves(response.data);
-    } catch (error) {
-      console.error('Error fetching leaves:', error);
-      // Mock data for demo
-      setLeaves([
-        {
-          id: 1,
-          unique_id: 'LEV-ABC12345',
-          title: 'Family Emergency',
-          description: 'Need to attend family function',
-          reason_for_leave: 'Family Emergency',
-          from_date: '2025-10-20',
-          to_date: '2025-10-22',
-          status: 'approved',
-          submitted_date: '2025-10-15T10:30:00Z',
-          created_at: '2025-10-15T10:30:00Z',
-        },
-        {
-          id: 2,
-          unique_id: 'LEV-XYZ67890',
-          title: 'Personal Work',
-          description: 'Personal work at home',
-          reason_for_leave: 'Personal Work',
-          from_date: '2025-10-25',
-          to_date: '2025-10-27',
-          status: 'pending',
-          submitted_date: '2025-10-18T14:20:00Z',
-          created_at: '2025-10-18T14:20:00Z',
-        },
-      ]);
+      setLeaves(response.data || []);
+    } catch (err) {
+      const errorDetails = errorHandler.handleError(err);
+      setError(errorDetails.message);
+      setLeaves([]);
     } finally {
       setLoading(false);
       setRefreshing(false);
@@ -111,7 +91,11 @@ export const LeavePreviewScreen = ({ navigation }: any) => {
         refreshControl={
           <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
         }>
-        {leaves.length === 0 ? (
+        {loading ? (
+          <LoadingState message="Loading leaves..." />
+        ) : error ? (
+          <ErrorState error={error} onRetry={fetchLeaves} />
+        ) : leaves.length === 0 ? (
           <View style={styles.emptyState}>
             <Ionicons
               name="calendar-outline"

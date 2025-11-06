@@ -16,6 +16,9 @@ import { APP_CONFIG } from '../../config/app.config';
 import { format } from 'date-fns';
 import Ionicons from 'react-native-vector-icons/Ionicons';
 import { theme } from '../../theme/theme';
+import { errorHandler } from '../../utils/errorHandler';
+import { ErrorState, LoadingState } from '../../components';
+import { hapticService } from '../../services/haptic.service';
 
 interface LaundryRequest {
   id: number;
@@ -42,6 +45,7 @@ export const LaundryRequestScreen = ({ navigation }: any) => {
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
   const [showCreateModal, setShowCreateModal] = useState(false);
+  const [error, setError] = useState<string | null>(null);
   const [newRequest, setNewRequest] = useState({
     shirts: 0,
     pants: 0,
@@ -53,43 +57,16 @@ export const LaundryRequestScreen = ({ navigation }: any) => {
 
   const fetchRequests = async () => {
     try {
+      setError(null);
+      setLoading(true);
       const response = await apiService.get<{ data: LaundryRequest[] }>(
         `${APP_CONFIG.ENDPOINTS.LAUNDRY}/requests`
       );
-      setRequests(response.data);
-    } catch (error) {
-      console.error('Error fetching laundry requests:', error);
-      // Mock data
-      setRequests([
-        {
-          id: 1,
-          request_number: 'LND001',
-          item_counts: { shirts: 5, pants: 3, towels: 2, bedsheets: 1, others: 0 },
-          total_weight: 3.5,
-          status: 'processing',
-          requested_at: '2025-10-14T10:00:00Z',
-        },
-        {
-          id: 2,
-          request_number: 'LND002',
-          item_counts: { shirts: 3, pants: 2, towels: 1, bedsheets: 0, others: 1 },
-          total_weight: 2.0,
-          status: 'ready',
-          requested_at: '2025-10-13T15:30:00Z',
-          ready_at: '2025-10-15T09:00:00Z',
-        },
-        {
-          id: 3,
-          request_number: 'LND003',
-          item_counts: { shirts: 4, pants: 2, towels: 3, bedsheets: 2, others: 0 },
-          total_weight: 4.2,
-          status: 'completed',
-          requested_at: '2025-10-10T11:00:00Z',
-          ready_at: '2025-10-12T14:00:00Z',
-          completed_at: '2025-10-12T16:30:00Z',
-          handover_note: 'All items verified and returned',
-        },
-      ]);
+      setRequests(response.data || []);
+    } catch (err) {
+      const errorDetails = errorHandler.handleError(err);
+      setError(errorDetails.message);
+      setRequests([]);
     } finally {
       setLoading(false);
       setRefreshing(false);
@@ -114,12 +91,20 @@ export const LaundryRequestScreen = ({ navigation }: any) => {
       newRequest.others;
 
     if (totalItems === 0) {
-      Alert.alert('Error', 'Please add at least one item');
+      hapticService.onError();
+      Alert.alert('Validation Error', 'Please add at least one item');
       return;
     }
 
     if (newRequest.total_weight <= 0) {
-      Alert.alert('Error', 'Please enter the total weight');
+      hapticService.onError();
+      Alert.alert('Validation Error', 'Please enter the total weight (must be greater than 0)');
+      return;
+    }
+    
+    if (newRequest.total_weight > 50) {
+      hapticService.onError();
+      Alert.alert('Validation Error', 'Total weight cannot exceed 50 kg');
       return;
     }
 
@@ -135,6 +120,7 @@ export const LaundryRequestScreen = ({ navigation }: any) => {
         total_weight: newRequest.total_weight,
       });
 
+      hapticService.onSuccess();
       Alert.alert('Success', 'Laundry request created successfully!');
       setShowCreateModal(false);
       setNewRequest({
@@ -146,8 +132,10 @@ export const LaundryRequestScreen = ({ navigation }: any) => {
         total_weight: 0,
       });
       fetchRequests();
-    } catch (error) {
-      Alert.alert('Error', 'Failed to create laundry request');
+    } catch (err) {
+      hapticService.onError();
+      const errorDetails = errorHandler.handleError(err);
+      Alert.alert('Error', errorDetails.message);
     }
   };
 
@@ -224,8 +212,32 @@ export const LaundryRequestScreen = ({ navigation }: any) => {
         refreshControl={
           <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
         }>
-        {/* Info Banner */}
-        <View style={styles.infoBanner}>
+        {loading ? (
+          <LoadingState message="Loading laundry requests..." />
+        ) : error ? (
+          <ErrorState error={error} onRetry={fetchRequests} />
+        ) : requests.length === 0 ? (
+          <View style={styles.emptyState}>
+            <Ionicons
+              name="shirt-outline"
+              size={64}
+              color={theme.colors.textSecondary}
+              style={styles.emptyIcon}
+            />
+            <Text style={styles.emptyTitle}>No Laundry Requests</Text>
+            <Text style={styles.emptySubtitle}>
+              Your laundry service requests will appear here
+            </Text>
+            <TouchableOpacity
+              style={styles.emptyButton}
+              onPress={() => setShowCreateModal(true)}>
+              <Text style={styles.emptyButtonText}>Request Pickup</Text>
+            </TouchableOpacity>
+          </View>
+        ) : (
+          <>
+            {/* Info Banner */}
+            <View style={styles.infoBanner}>
           <Text style={styles.infoIcon}>ℹ️</Text>
           <View style={styles.infoContent}>
             <Text style={styles.infoText}>
@@ -446,124 +458,7 @@ export const LaundryRequestScreen = ({ navigation }: any) => {
             ))}
           </View>
         )}
-
-        {requests.length === 0 ? (
-          <View style={styles.emptyState}>
-            <Ionicons
-              name="shirt-outline"
-              size={64}
-              color={theme.colors.textSecondary}
-              style={styles.emptyIcon}
-            />
-            <Text style={styles.emptyTitle}>No Laundry Requests</Text>
-            <Text style={styles.emptySubtitle}>
-              Your laundry service requests will appear here
-            </Text>
-            <TouchableOpacity
-              style={styles.emptyButton}
-              onPress={() => setShowCreateModal(true)}>
-              <Text style={styles.emptyButtonText}>Request Pickup</Text>
-            </TouchableOpacity>
-          </View>
-        ) : (
-          requests.map((request) => (
-            <View key={request.id} style={styles.requestCard}>
-              <View style={styles.requestHeader}>
-                <View style={styles.requestInfo}>
-                  <Ionicons
-                    name="basket-outline"
-                    size={20}
-                    color={theme.colors.primary}
-                    style={styles.requestIcon}
-                  />
-                  <View>
-                    <Text style={styles.requestTitle}>{request.type}</Text>
-                    <Text style={styles.requestSubtitle}>{request.service_name}</Text>
-                  </View>
-                </View>
-                <View
-                  style={[
-                    styles.statusBadge,
-                    { backgroundColor: getStatusColor(request.status) },
-                  ]}>
-                  <Ionicons
-                    name={getStatusIcon(request.status)}
-                    size={16}
-                    color={theme.colors.white}
-                    style={styles.statusIcon}
-                  />
-                  <Text style={styles.statusText}>
-                    {request.status.toUpperCase()}
-                  </Text>
-                </View>
-              </View>
-
-              <View style={styles.itemsContainer}>
-                <Text style={styles.itemsTitle}>Items:</Text>
-                <View style={styles.itemsGrid}>
-                  {request.item_counts.shirts > 0 && (
-                    <Text style={styles.itemText}>
-                      <Ionicons
-                        name="shirt-outline"
-                        size={16}
-                        color={theme.colors.textSecondary}
-                        style={styles.itemIcon}
-                      />
-                      {request.item_counts.shirts}
-                    </Text>
-                  )}
-                  {request.item_counts.pants > 0 && (
-                    <Text style={styles.itemText}>
-                      <Ionicons
-                        name="trail-sign-outline"
-                        size={16}
-                        color={theme.colors.textSecondary}
-                        style={styles.itemIcon}
-                      />
-                      {request.item_counts.pants}
-                    </Text>
-                  )}
-                  {request.item_counts.towels > 0 && (
-                    <Text style={styles.itemText}>
-                      <Ionicons
-                        name="shirt-outline"
-                        size={16}
-                        color={theme.colors.textSecondary}
-                        style={styles.itemIcon}
-                      />
-                      {request.item_counts.towels}
-                    </Text>
-                  )}
-                  {request.item_counts.bedsheets > 0 && (
-                    <Text style={styles.itemText}>
-                      <Ionicons
-                        name="bed-outline"
-                        size={16}
-                        color={theme.colors.textSecondary}
-                        style={styles.itemIcon}
-                      />
-                      {request.item_counts.bedsheets}
-                    </Text>
-                  )}
-                  {request.item_counts.others > 0 && (
-                    <Text style={styles.itemText}>
-                      <Ionicons
-                        name="cube-outline"
-                        size={16}
-                        color={theme.colors.textSecondary}
-                        style={styles.itemIcon}
-                      />
-                      {request.item_counts.others}
-                    </Text>
-                  )}
-                </View>
-              </View>
-
-              {request.handover_note && (
-                <Text style={styles.handoverNote}>Note: {request.handover_note}</Text>
-              )}
-            </View>
-          ))
+          </>
         )}
       </ScrollView>
 

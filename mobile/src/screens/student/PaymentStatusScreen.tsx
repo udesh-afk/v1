@@ -15,6 +15,8 @@ import { Payment } from '../../types';
 import { APP_CONFIG } from '../../config/app.config';
 import { format } from 'date-fns';
 import { theme } from '../../theme/theme';
+import { errorHandler } from '../../utils/errorHandler';
+import { ErrorState, LoadingState } from '../../components';
 
 interface PaymentStatus {
   hostel_fee_paid: boolean;
@@ -32,26 +34,20 @@ export const PaymentStatusScreen = ({ navigation }: any) => {
   const [paymentStatus, setPaymentStatus] = useState<PaymentStatus | null>(null);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
+  const [error, setError] = useState<string | null>(null);
 
   const fetchPaymentStatus = async () => {
     try {
+      setError(null);
+      setLoading(true);
       const response = await apiService.get<{ data: PaymentStatus }>(
         `${APP_CONFIG.ENDPOINTS.PROFILE}/payment-status`
       );
-      setPaymentStatus(response.data);
-    } catch (error) {
-      console.error('Error fetching payment status:', error);
-      // Mock data for demo
-      setPaymentStatus({
-        hostel_fee_paid: true,
-        payment_mode: 'bank',
-        payment_amount: 50000,
-        payment_date: '2025-09-15',
-        payment_reference: 'TXN123456789',
-        payment_notes: 'Semester 1 hostel fee payment',
-        hostel_name: 'Block A - Boys Hostel',
-        academic_year: '2025-2026',
-      });
+      setPaymentStatus(response.data || null);
+    } catch (err) {
+      const errorDetails = errorHandler.handleError(err);
+      setError(errorDetails.message);
+      setPaymentStatus(null);
     } finally {
       setLoading(false);
       setRefreshing(false);
@@ -163,7 +159,11 @@ export const PaymentStatusScreen = ({ navigation }: any) => {
         refreshControl={
           <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
         }>
-        {paymentStatus ? (
+        {loading ? (
+          <LoadingState message="Loading payment status..." />
+        ) : error ? (
+          <ErrorState error={error} onRetry={fetchPaymentStatus} />
+        ) : paymentStatus ? (
           <>
             {/* Payment Status Card */}
             <View
@@ -347,11 +347,7 @@ export const PaymentStatusScreen = ({ navigation }: any) => {
               </View>
             )}
           </>
-        ) : (
-          <View style={styles.loadingContainer}>
-            <Text style={styles.loadingText}>Loading payment status...</Text>
-          </View>
-        )}
+        ) : null}
       </ScrollView>
     </View>
   );
@@ -394,218 +390,210 @@ const styles = StyleSheet.create({
     padding: theme.spacing.md,
   },
   statusCard: {
-    borderRadius: 16,
-    padding: 24,
+    borderRadius: theme.borderRadius.lg,
+    padding: theme.spacing.lg,
     alignItems: 'center',
-    marginBottom: 20,
-    elevation: 2,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.1,
-    shadowRadius: 4,
+    marginBottom: theme.spacing.lg,
+    ...theme.shadows.small,
   },
   statusIconContainer: {
-    marginBottom: 16,
+    marginBottom: theme.spacing.md,
   },
   statusIcon: {
     fontSize: 64,
   },
   statusTitle: {
-    fontSize: 24,
-    fontWeight: 'bold',
-    color: '#333',
-    marginBottom: 8,
+    fontSize: theme.fontSize.xxl,
+    fontWeight: theme.fontWeight.bold,
+    color: theme.colors.text,
+    marginBottom: theme.spacing.sm,
   },
   statusSubtitle: {
-    fontSize: 16,
-    color: '#666',
+    fontSize: theme.fontSize.md,
+    color: theme.colors.textSecondary,
     textAlign: 'center',
   },
   detailsCard: {
-    backgroundColor: '#fff',
-    borderRadius: 12,
-    padding: 20,
-    marginBottom: 16,
-    elevation: 2,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.1,
-    shadowRadius: 4,
+    backgroundColor: theme.colors.white,
+    borderRadius: theme.borderRadius.sm,
+    padding: theme.spacing.lg,
+    marginBottom: theme.spacing.md,
+    ...theme.shadows.small,
   },
   sectionTitle: {
-    fontSize: 18,
-    fontWeight: 'bold',
-    color: '#333',
-    marginBottom: 16,
-    paddingBottom: 12,
+    fontSize: theme.fontSize.lg,
+    fontWeight: theme.fontWeight.bold,
+    color: theme.colors.text,
+    marginBottom: theme.spacing.md,
+    paddingBottom: theme.spacing.sm,
     borderBottomWidth: 2,
-    borderBottomColor: '#4CAF50',
+    borderBottomColor: theme.colors.success,
   },
   detailRow: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    paddingVertical: 12,
+    paddingVertical: theme.spacing.sm,
     borderBottomWidth: 1,
-    borderBottomColor: '#f0f0f0',
+    borderBottomColor: theme.colors.divider,
   },
   detailLabel: {
-    fontSize: 14,
-    color: '#666',
-    fontWeight: '500',
+    fontSize: theme.fontSize.sm,
+    color: theme.colors.textSecondary,
+    fontWeight: theme.fontWeight.medium,
   },
   detailValue: {
-    fontSize: 14,
-    color: '#333',
-    fontWeight: '600',
+    fontSize: theme.fontSize.sm,
+    color: theme.colors.text,
+    fontWeight: theme.fontWeight.semibold,
     flex: 1,
     textAlign: 'right',
-    marginLeft: 16,
+    marginLeft: theme.spacing.md,
   },
   amountText: {
-    fontSize: 18,
-    color: '#4CAF50',
-    fontWeight: 'bold',
+    fontSize: theme.fontSize.lg,
+    color: theme.colors.success,
+    fontWeight: theme.fontWeight.bold,
   },
   paymentModeContainer: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 8,
+    gap: theme.spacing.sm,
   },
   paymentModeIcon: {
-    fontSize: 20,
+    fontSize: theme.fontSize.lg,
   },
   referenceText: {
     fontFamily: 'monospace',
-    fontSize: 12,
+    fontSize: theme.fontSize.xs,
   },
   notesContainer: {
-    marginTop: 16,
-    paddingTop: 16,
+    marginTop: theme.spacing.md,
+    paddingTop: theme.spacing.md,
     borderTopWidth: 2,
-    borderTopColor: '#f0f0f0',
+    borderTopColor: theme.colors.divider,
   },
   notesLabel: {
-    fontSize: 14,
-    fontWeight: '600',
-    color: '#666',
-    marginBottom: 8,
+    fontSize: theme.fontSize.sm,
+    fontWeight: theme.fontWeight.semibold,
+    color: theme.colors.textSecondary,
+    marginBottom: theme.spacing.sm,
   },
   notesText: {
-    fontSize: 14,
-    color: '#555',
+    fontSize: theme.fontSize.sm,
+    color: theme.colors.text,
     lineHeight: 20,
   },
   noticeCard: {
     backgroundColor: '#E3F2FD',
-    borderRadius: 12,
-    padding: 16,
+    borderRadius: theme.borderRadius.sm,
+    padding: theme.spacing.md,
     flexDirection: 'row',
-    marginBottom: 16,
+    marginBottom: theme.spacing.md,
   },
   noticeIcon: {
-    fontSize: 24,
-    marginRight: 12,
+    fontSize: theme.fontSize.xxl,
+    marginRight: theme.spacing.sm,
   },
   noticeContent: {
     flex: 1,
   },
   noticeTitle: {
-    fontSize: 16,
-    fontWeight: 'bold',
+    fontSize: theme.fontSize.md,
+    fontWeight: theme.fontWeight.bold,
     color: '#1976D2',
-    marginBottom: 8,
+    marginBottom: theme.spacing.sm,
   },
   noticeText: {
-    fontSize: 13,
-    color: '#555',
-    marginBottom: 4,
+    fontSize: theme.fontSize.sm,
+    color: theme.colors.text,
+    marginBottom: theme.spacing.xs,
     lineHeight: 18,
   },
   pendingCard: {
-    backgroundColor: '#fff',
-    borderRadius: 12,
-    padding: 20,
-    marginBottom: 16,
+    backgroundColor: theme.colors.white,
+    borderRadius: theme.borderRadius.sm,
+    padding: theme.spacing.lg,
+    marginBottom: theme.spacing.md,
   },
   pendingTitle: {
-    fontSize: 20,
-    fontWeight: 'bold',
-    color: '#333',
-    marginBottom: 12,
+    fontSize: theme.fontSize.xl,
+    fontWeight: theme.fontWeight.bold,
+    color: theme.colors.text,
+    marginBottom: theme.spacing.sm,
   },
   pendingText: {
-    fontSize: 14,
-    color: '#666',
-    marginBottom: 20,
+    fontSize: theme.fontSize.sm,
+    color: theme.colors.textSecondary,
+    marginBottom: theme.spacing.lg,
     lineHeight: 20,
   },
   paymentMethodsContainer: {
     flexDirection: 'row',
     flexWrap: 'wrap',
-    gap: 12,
-    marginBottom: 20,
+    gap: theme.spacing.sm,
+    marginBottom: theme.spacing.lg,
   },
   paymentMethod: {
     width: '48%',
-    backgroundColor: '#f9f9f9',
-    borderRadius: 12,
-    padding: 16,
+    backgroundColor: theme.colors.surface,
+    borderRadius: theme.borderRadius.sm,
+    padding: theme.spacing.md,
     alignItems: 'center',
   },
   methodIcon: {
-    fontSize: 32,
-    marginBottom: 8,
+    fontSize: theme.fontSize.xxxl,
+    marginBottom: theme.spacing.sm,
   },
   methodTitle: {
-    fontSize: 14,
-    fontWeight: '600',
-    color: '#333',
-    marginBottom: 4,
+    fontSize: theme.fontSize.sm,
+    fontWeight: theme.fontWeight.semibold,
+    color: theme.colors.text,
+    marginBottom: theme.spacing.xs,
   },
   methodDescription: {
-    fontSize: 12,
-    color: '#666',
+    fontSize: theme.fontSize.xs,
+    color: theme.colors.textSecondary,
     textAlign: 'center',
   },
   contactCard: {
     backgroundColor: '#FFF3E0',
-    borderRadius: 12,
-    padding: 16,
+    borderRadius: theme.borderRadius.sm,
+    padding: theme.spacing.md,
     alignItems: 'center',
   },
   contactTitle: {
-    fontSize: 16,
-    fontWeight: 'bold',
+    fontSize: theme.fontSize.md,
+    fontWeight: theme.fontWeight.bold,
     color: '#E65100',
-    marginBottom: 8,
+    marginBottom: theme.spacing.sm,
   },
   contactText: {
-    fontSize: 14,
-    color: '#666',
+    fontSize: theme.fontSize.sm,
+    color: theme.colors.textSecondary,
     textAlign: 'center',
-    marginBottom: 16,
+    marginBottom: theme.spacing.md,
   },
   contactButton: {
-    backgroundColor: '#FF9800',
-    paddingHorizontal: 24,
-    paddingVertical: 12,
-    borderRadius: 8,
+    backgroundColor: theme.colors.warning,
+    paddingHorizontal: theme.spacing.lg,
+    paddingVertical: theme.spacing.sm,
+    borderRadius: theme.borderRadius.sm,
   },
   contactButtonText: {
-    color: '#fff',
-    fontSize: 14,
-    fontWeight: '600',
+    color: theme.colors.white,
+    fontSize: theme.fontSize.sm,
+    fontWeight: theme.fontWeight.semibold,
   },
   loadingContainer: {
     flex: 1,
     justifyContent: 'center',
     alignItems: 'center',
-    paddingVertical: 60,
+    paddingVertical: theme.spacing.xxl * 1.5,
   },
   loadingText: {
-    fontSize: 16,
-    color: '#666',
+    fontSize: theme.fontSize.md,
+    color: theme.colors.textSecondary,
   },
   emptyState: {
     flex: 1,

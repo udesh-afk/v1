@@ -15,6 +15,9 @@ import { useAuthStore } from '../../store/auth.store';
 import { apiService } from '../../services/api.service';
 import { APP_CONFIG } from '../../config/app.config';
 import { theme } from '../../theme/theme';
+import { errorHandler } from '../../utils/errorHandler';
+import { hapticService } from '../../services/haptic.service';
+import { validateRequired, validateMinLength, validateFutureDate, sanitizeText } from '../../utils/validation';
 
 export const RoomChangeFormScreen = ({ navigation, route }: any) => {
   const { user } = useAuthStore();
@@ -36,26 +39,49 @@ export const RoomChangeFormScreen = ({ navigation, route }: any) => {
   ];
 
   const handleSubmit = async () => {
-    if (!formData.description.trim()) {
-      Alert.alert('Error', 'Please fill in description');
+    // Validate description
+    const descriptionValidation = validateRequired(formData.description, 'Description');
+    if (!descriptionValidation.isValid) {
+      hapticService.onError();
+      Alert.alert('Validation Error', descriptionValidation.error);
       return;
+    }
+    
+    const minLengthValidation = validateMinLength(formData.description, 20, 'Description');
+    if (!minLengthValidation.isValid) {
+      hapticService.onError();
+      Alert.alert('Validation Error', minLengthValidation.error);
+      return;
+    }
+    
+    // Validate date if provided
+    if (formData.date_required) {
+      const dateValidation = validateFutureDate(formData.date_required, 'Date required');
+      if (!dateValidation.isValid) {
+        hapticService.onError();
+        Alert.alert('Validation Error', dateValidation.error);
+        return;
+      }
     }
 
     setSubmitting(true);
     try {
       await apiService.post(APP_CONFIG.ENDPOINTS.ROOM_CHANGES, {
-        description: formData.description,
-        preferred_room_number: formData.preferred_room_number || null,
-        preferred_floor: formData.preferred_floor || null,
+        description: sanitizeText(formData.description),
+        preferred_room_number: formData.preferred_room_number ? sanitizeText(formData.preferred_room_number) : null,
+        preferred_floor: formData.preferred_floor ? sanitizeText(formData.preferred_floor) : null,
         sharing_preference: formData.sharing_preference || null,
         date_required: formData.date_required ? formData.date_required.toISOString().split('T')[0] : null,
       });
 
+      hapticService.onSuccess();
       Alert.alert('Success', 'Room change request submitted successfully', [
         { text: 'OK', onPress: () => navigation.goBack() },
       ]);
-    } catch (error: any) {
-      Alert.alert('Error', error.response?.data?.message || 'Failed to submit room change request');
+    } catch (err: any) {
+      hapticService.onError();
+      const errorDetails = errorHandler.handleError(err);
+      Alert.alert('Error', errorDetails.message);
     } finally {
       setSubmitting(false);
     }

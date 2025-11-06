@@ -13,12 +13,15 @@ import { SickLeave } from '../../types';
 import { APP_CONFIG } from '../../config/app.config';
 import { format } from 'date-fns';
 import { theme } from '../../theme/theme';
+import { errorHandler } from '../../utils/errorHandler';
+import { ErrorState, LoadingState } from '../../components';
 
 export const SickLeaveDetailScreen = ({ navigation, route }: any) => {
   const { user } = useAuthStore();
   const { sickLeaveId } = route.params;
   const [sickLeave, setSickLeave] = useState<SickLeave | null>(null);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
     fetchSickLeaveDetail();
@@ -26,27 +29,16 @@ export const SickLeaveDetailScreen = ({ navigation, route }: any) => {
 
   const fetchSickLeaveDetail = async () => {
     try {
+      setError(null);
+      setLoading(true);
       const response = await apiService.get<{ data: SickLeave }>(
         `${APP_CONFIG.ENDPOINTS.SICK_LEAVES}/${sickLeaveId}`
       );
-      setSickLeave(response.data);
-    } catch (error) {
-      console.error('Error fetching sick leave:', error);
-      // Mock data
-      setSickLeave({
-        id: sickLeaveId,
-        unique_id: 'SLK-ABC12345',
-        title: 'Fever and Cold',
-        description: 'High fever and severe cold symptoms',
-        illness: 'Fever and Cold',
-        illness_details: 'High fever and severe cold symptoms',
-        need_medical_attention: true,
-        contact_parents: false,
-        status: 'approved',
-        rejection_reason: 'Rejected due to insufficient documentation',
-        submitted_date: '2025-10-15T10:30:00Z',
-        created_at: '2025-10-15T10:30:00Z',
-      });
+      setSickLeave(response.data || null);
+    } catch (err) {
+      const errorDetails = errorHandler.handleError(err);
+      setError(errorDetails.message);
+      setSickLeave(null);
     } finally {
       setLoading(false);
     }
@@ -65,14 +57,6 @@ export const SickLeaveDetailScreen = ({ navigation, route }: any) => {
     }
   };
 
-  if (loading || !sickLeave) {
-    return (
-      <View style={styles.container}>
-        <Text style={styles.loadingText}>Loading...</Text>
-      </View>
-    );
-  }
-
   return (
     <View style={styles.container}>
       {/* Header */}
@@ -87,6 +71,18 @@ export const SickLeaveDetailScreen = ({ navigation, route }: any) => {
       </View>
 
       <ScrollView style={styles.content}>
+        {loading ? (
+          <LoadingState message="Loading sick leave details..." />
+        ) : error ? (
+          <ErrorState error={error} onRetry={fetchSickLeaveDetail} />
+        ) : !sickLeave ? (
+          <ErrorState 
+            title="Sick Leave Not Found" 
+            message="The requested sick leave could not be found." 
+            onRetry={fetchSickLeaveDetail} 
+          />
+        ) : (
+          <>
         {/* Illness for sick leave - Status on right side */}
         <View style={styles.statusRow}>
           <Text style={styles.label}>Illness for Sick Leave</Text>
@@ -122,6 +118,8 @@ export const SickLeaveDetailScreen = ({ navigation, route }: any) => {
             {format(new Date(sickLeave.submitted_date), 'MMM dd, yyyy HH:mm')}
           </Text>
         </View>
+          </>
+        )}
       </ScrollView>
     </View>
   );

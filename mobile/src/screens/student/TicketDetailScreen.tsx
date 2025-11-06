@@ -15,6 +15,8 @@ import { Ticket } from '../../types';
 import { APP_CONFIG } from '../../config/app.config';
 import { format } from 'date-fns';
 import { theme } from '../../theme/theme';
+import { errorHandler } from '../../utils/errorHandler';
+import { ErrorState, LoadingState } from '../../components';
 
 const { width } = Dimensions.get('window');
 
@@ -23,6 +25,7 @@ export const TicketDetailScreen = ({ navigation, route }: any) => {
   const { ticketId } = route.params;
   const [ticket, setTicket] = useState<Ticket | null>(null);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
     fetchTicketDetail();
@@ -30,30 +33,16 @@ export const TicketDetailScreen = ({ navigation, route }: any) => {
 
   const fetchTicketDetail = async () => {
     try {
+      setError(null);
+      setLoading(true);
       const response = await apiService.get<{ data: Ticket }>(
         `${APP_CONFIG.ENDPOINTS.TICKETS}/${ticketId}`
       );
-      setTicket(response.data);
-    } catch (error) {
-      console.error('Error fetching ticket:', error);
-      // Mock data
-      setTicket({
-        id: ticketId,
-        student_id: user?.id || 1,
-        student_name: user?.name || 'Student',
-        student_room: '205',
-        title: 'AC not working',
-        description: 'The AC in my room is not working properly. It makes noise and doesn\'t cool.',
-        request_type: 'repair_maintenance',
-        category: 'repair',
-        status: 'pending',
-        submitted_date_time: '2025-11-03T10:30:00Z',
-        time_elapsed: '2 hours ago',
-        department: 'Maintenance',
-        photos: [],
-        created_at: '2025-11-03T10:30:00Z',
-        updated_at: '2025-11-03T10:30:00Z',
-      });
+      setTicket(response.data || null);
+    } catch (err) {
+      const errorDetails = errorHandler.handleError(err);
+      setError(errorDetails.message);
+      setTicket(null);
     } finally {
       setLoading(false);
     }
@@ -95,14 +84,6 @@ export const TicketDetailScreen = ({ navigation, route }: any) => {
     return labels[type] || type;
   };
 
-  if (loading || !ticket) {
-    return (
-      <View style={styles.container}>
-        <Text style={styles.loadingText}>Loading...</Text>
-      </View>
-    );
-  }
-
   return (
     <View style={styles.container}>
       {/* Header */}
@@ -117,6 +98,18 @@ export const TicketDetailScreen = ({ navigation, route }: any) => {
       </View>
 
       <ScrollView style={styles.content}>
+        {loading ? (
+          <LoadingState message="Loading ticket details..." />
+        ) : error ? (
+          <ErrorState error={error} onRetry={fetchTicketDetail} />
+        ) : !ticket ? (
+          <ErrorState 
+            title="Ticket Not Found" 
+            message="The requested ticket could not be found." 
+            onRetry={fetchTicketDetail} 
+          />
+        ) : (
+          <>
         {/* Title and Status (right side) */}
         <View style={styles.statusRow}>
           <Text style={styles.titleText}>{ticket.title}</Text>
@@ -197,6 +190,8 @@ export const TicketDetailScreen = ({ navigation, route }: any) => {
             <Text style={styles.label}>Ticket ID</Text>
             <Text style={styles.value}>#{ticket.id}</Text>
           </View>
+        )}
+          </>
         )}
       </ScrollView>
     </View>

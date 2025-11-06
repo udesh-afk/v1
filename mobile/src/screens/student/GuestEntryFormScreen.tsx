@@ -16,6 +16,9 @@ import { apiService } from '../../services/api.service';
 import { APP_CONFIG } from '../../config/app.config';
 import { GuestEntryGuest } from '../../types';
 import { theme } from '../../theme/theme';
+import { errorHandler } from '../../utils/errorHandler';
+import { hapticService } from '../../services/haptic.service';
+import { validateRequired, validatePhone, validateTimeRange, validateFutureDate, validateIDNumber, sanitizeText, sanitizePhone, sanitizeIDNumber } from '../../utils/validation';
 
 export const GuestEntryFormScreen = ({ navigation, route }: any) => {
   const { user } = useAuthStore();
@@ -71,36 +74,88 @@ export const GuestEntryFormScreen = ({ navigation, route }: any) => {
   };
 
   const handleSubmit = async () => {
-    // Validate
-    if (!formData.primary_contact_mobile.trim()) {
-      Alert.alert('Error', 'Please enter primary contact mobile number');
+    // Validate primary contact mobile
+    const phoneValidation = validatePhone(formData.primary_contact_mobile);
+    if (!phoneValidation.isValid) {
+      hapticService.onError();
+      Alert.alert('Validation Error', phoneValidation.error);
       return;
     }
-    if (formData.guests.some(g => !g.name.trim() || !g.relationship.trim() || !g.id_number.trim())) {
-      Alert.alert('Error', 'Please fill in all required guest details');
+    
+    // Validate guests
+    for (let i = 0; i < formData.guests.length; i++) {
+      const guest = formData.guests[i];
+      
+      const nameValidation = validateRequired(guest.name, `Guest ${i + 1} name`);
+      if (!nameValidation.isValid) {
+        hapticService.onError();
+        Alert.alert('Validation Error', nameValidation.error);
+        return;
+      }
+      
+      const relationshipValidation = validateRequired(guest.relationship, `Guest ${i + 1} relationship`);
+      if (!relationshipValidation.isValid) {
+        hapticService.onError();
+        Alert.alert('Validation Error', relationshipValidation.error);
+        return;
+      }
+      
+      const idValidation = validateIDNumber(guest.id_type, guest.id_number);
+      if (!idValidation.isValid) {
+        hapticService.onError();
+        Alert.alert('Validation Error', idValidation.error);
+        return;
+      }
+    }
+    
+    // Validate purpose to visit
+    const purposeValidation = validateRequired(formData.purpose_to_visit, 'Purpose to visit');
+    if (!purposeValidation.isValid) {
+      hapticService.onError();
+      Alert.alert('Validation Error', purposeValidation.error);
       return;
     }
-    if (!formData.purpose_to_visit.trim()) {
-      Alert.alert('Error', 'Please enter purpose to visit');
+    
+    // Validate visit date
+    const dateValidation = validateFutureDate(formData.visit_date, 'Visit date');
+    if (!dateValidation.isValid) {
+      hapticService.onError();
+      Alert.alert('Validation Error', dateValidation.error);
+      return;
+    }
+    
+    // Validate time range
+    const timeValidation = validateTimeRange(formData.check_in_time, formData.check_out_time);
+    if (!timeValidation.isValid) {
+      hapticService.onError();
+      Alert.alert('Validation Error', timeValidation.error);
       return;
     }
 
     setSubmitting(true);
     try {
       await apiService.post(APP_CONFIG.ENDPOINTS.GUEST_ENTRIES, {
-        guests: formData.guests,
-        primary_contact_mobile: formData.primary_contact_mobile,
+        guests: formData.guests.map(guest => ({
+          ...guest,
+          name: sanitizeText(guest.name),
+          id_number: sanitizeIDNumber(guest.id_number),
+          phone: guest.phone ? sanitizePhone(guest.phone) : '',
+        })),
+        primary_contact_mobile: sanitizePhone(formData.primary_contact_mobile),
         visit_date: formData.visit_date.toISOString().split('T')[0],
         check_in_time: `${formData.check_in_time.getHours().toString().padStart(2, '0')}:${formData.check_in_time.getMinutes().toString().padStart(2, '0')}`,
         check_out_time: `${formData.check_out_time.getHours().toString().padStart(2, '0')}:${formData.check_out_time.getMinutes().toString().padStart(2, '0')}`,
-        purpose_to_visit: formData.purpose_to_visit,
+        purpose_to_visit: sanitizeText(formData.purpose_to_visit),
       });
 
+      hapticService.onSuccess();
       Alert.alert('Success', 'Guest entry request submitted successfully', [
         { text: 'OK', onPress: () => navigation.goBack() },
       ]);
-    } catch (error: any) {
-      Alert.alert('Error', error.response?.data?.message || 'Failed to submit guest entry request');
+    } catch (err: any) {
+      hapticService.onError();
+      const errorDetails = errorHandler.handleError(err);
+      Alert.alert('Error', errorDetails.message);
     } finally {
       setSubmitting(false);
     }

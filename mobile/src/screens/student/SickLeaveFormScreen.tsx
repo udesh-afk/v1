@@ -14,6 +14,9 @@ import { useAuthStore } from '../../store/auth.store';
 import { apiService } from '../../services/api.service';
 import { APP_CONFIG } from '../../config/app.config';
 import { theme } from '../../theme/theme';
+import { errorHandler } from '../../utils/errorHandler';
+import { hapticService } from '../../services/haptic.service';
+import { validateRequired, validateMinLength, sanitizeText } from '../../utils/validation';
 
 export const SickLeaveFormScreen = ({ navigation, route }: any) => {
   const { user } = useAuthStore();
@@ -26,26 +29,47 @@ export const SickLeaveFormScreen = ({ navigation, route }: any) => {
   const [submitting, setSubmitting] = useState(false);
 
   const handleSubmit = async () => {
-    if (!formData.illness.trim() || !formData.illness_details.trim()) {
-      Alert.alert('Error', 'Please fill in illness and illness details');
+    // Validate illness
+    const illnessValidation = validateRequired(formData.illness, 'Illness');
+    if (!illnessValidation.isValid) {
+      hapticService.onError();
+      Alert.alert('Validation Error', illnessValidation.error);
+      return;
+    }
+    
+    // Validate illness details
+    const detailsValidation = validateRequired(formData.illness_details, 'Illness details');
+    if (!detailsValidation.isValid) {
+      hapticService.onError();
+      Alert.alert('Validation Error', detailsValidation.error);
+      return;
+    }
+    
+    const minLengthValidation = validateMinLength(formData.illness_details, 20, 'Illness details');
+    if (!minLengthValidation.isValid) {
+      hapticService.onError();
+      Alert.alert('Validation Error', minLengthValidation.error);
       return;
     }
 
     setSubmitting(true);
     try {
       await apiService.post(APP_CONFIG.ENDPOINTS.SICK_LEAVES, {
-        title: formData.illness,
-        illness: formData.illness,
-        illness_details: formData.illness_details,
+        title: sanitizeText(formData.illness),
+        illness: sanitizeText(formData.illness),
+        illness_details: sanitizeText(formData.illness_details),
         need_medical_attention: formData.need_medical_attention,
         contact_parents: formData.contact_parents,
       });
 
+      hapticService.onSuccess();
       Alert.alert('Success', 'Sick leave request submitted successfully', [
         { text: 'OK', onPress: () => navigation.goBack() },
       ]);
-    } catch (error: any) {
-      Alert.alert('Error', error.response?.data?.message || 'Failed to submit sick leave request');
+    } catch (err: any) {
+      hapticService.onError();
+      const errorDetails = errorHandler.handleError(err);
+      Alert.alert('Error', errorDetails.message);
     } finally {
       setSubmitting(false);
     }
