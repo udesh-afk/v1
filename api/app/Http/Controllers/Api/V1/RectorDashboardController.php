@@ -25,7 +25,7 @@ class RectorDashboardController extends Controller
         $user = Auth::user();
         
         // Verify Rector role
-        if (!$user->hasRole('Rector') && $user->kind !== 'rector') {
+        if (!$user->hasRole('Rector')) {
             return response()->json([
                 'type' => 'https://map-hms.dev/errors/forbidden',
                 'title' => 'Forbidden',
@@ -69,7 +69,7 @@ class RectorDashboardController extends Controller
         $user = Auth::user();
         
         // Verify Rector role
-        if (!$user->hasRole('Rector') && $user->kind !== 'rector') {
+        if (!$user->hasRole('Rector')) {
             return response()->json([
                 'type' => 'https://map-hms.dev/errors/forbidden',
                 'title' => 'Forbidden',
@@ -129,7 +129,7 @@ class RectorDashboardController extends Controller
         $user = Auth::user();
 
         // Verify user is Rector
-        if ($user->kind !== 'Rector' && $user->role !== 'rector') {
+        if (!$user->hasRole('Rector')) {
             return response()->json([
                 'type' => 'https://map-hms.dev/errors/forbidden',
                 'title' => 'Forbidden',
@@ -308,19 +308,295 @@ class RectorDashboardController extends Controller
         }
     }
 
-    public function incidents(Request $request)
+    public function incidents(Request $request): JsonResponse
     {
-        return response()->json(['ok' => true, 'items' => []]);
+        $user = Auth::user();
+        
+        // Verify authentication
+        if (!$user) {
+            return response()->json([
+                'type' => 'https://map-hms.dev/errors/unauthorized',
+                'title' => 'Unauthorized',
+                'status' => Response::HTTP_UNAUTHORIZED,
+                'detail' => 'Authentication required.',
+            ], Response::HTTP_UNAUTHORIZED);
+        }
+        
+        // Verify Rector role
+        if (!$user->hasRole('Rector')) {
+            return response()->json([
+                'type' => 'https://map-hms.dev/errors/forbidden',
+                'title' => 'Forbidden',
+                'status' => Response::HTTP_FORBIDDEN,
+                'detail' => 'Only Rectors can access incidents.',
+            ], Response::HTTP_FORBIDDEN);
+        }
+
+        $days = min($request->get('days', 7), 30); // Max 30 days
+        $hostelId = $request->get('hostel_id');
+
+        try {
+            $query = \App\Models\Incident::with(['hostel'])
+                ->where('opened_at', '>=', now()->subDays($days))
+                ->orderBy('opened_at', 'desc');
+
+            if ($hostelId) {
+                $query->where('hostel_id', $hostelId);
+            }
+
+            $perPage = min($request->get('per_page', 20), 100);
+            $incidents = $query->paginate($perPage);
+
+            return response()->json([
+                'data' => $incidents->items(),
+                'meta' => [
+                    'current_page' => $incidents->currentPage(),
+                    'total' => $incidents->total(),
+                    'per_page' => $incidents->perPage(),
+                    'last_page' => $incidents->lastPage(),
+                ],
+            ]);
+        } catch (\Exception $e) {
+            Log::error('Rector incidents endpoint error', [
+                'error' => $e->getMessage(),
+                'trace' => $e->getTraceAsString(),
+            ]);
+            
+            return response()->json([
+                'type' => 'https://map-hms.dev/errors/internal_server_error',
+                'title' => 'Internal Server Error',
+                'status' => Response::HTTP_INTERNAL_SERVER_ERROR,
+                'detail' => 'An error occurred while fetching incidents.',
+            ], Response::HTTP_INTERNAL_SERVER_ERROR);
+        }
     }
 
-    public function hostelsHealth(Request $request)
+    public function hostelsHealth(Request $request): JsonResponse
     {
-        return response()->json(['ok' => true, 'hostels' => []]);
+        $user = Auth::user();
+        
+        // Verify authentication
+        if (!$user) {
+            return response()->json([
+                'type' => 'https://map-hms.dev/errors/unauthorized',
+                'title' => 'Unauthorized',
+                'status' => Response::HTTP_UNAUTHORIZED,
+                'detail' => 'Authentication required.',
+            ], Response::HTTP_UNAUTHORIZED);
+        }
+        
+        // Verify Rector role
+        if (!$user->hasRole('Rector')) {
+            return response()->json([
+                'type' => 'https://map-hms.dev/errors/forbidden',
+                'title' => 'Forbidden',
+                'status' => Response::HTTP_FORBIDDEN,
+                'detail' => 'Only Rectors can access hostel health.',
+            ], Response::HTTP_FORBIDDEN);
+        }
+
+        $hostels = \App\Models\Hostel::with('campus')->get();
+        $healthData = [];
+
+        foreach ($hostels as $hostel) {
+            // Attendance compliance (last 7 days)
+            $attendanceCompliance = 0;
+            try {
+                $attendanceSessions = \App\Domain\Attendance\Models\AttendanceSession::where('hostel_id', $hostel->id)
+                    ->where('scheduled_at', '>=', now()->subDays(7))
+                    ->get();
+                
+                $totalSessions = $attendanceSessions->count();
+                $closedSessions = $attendanceSessions->where('status', 'closed')->count();
+                $attendanceCompliance = $totalSessions > 0 
+                    ? round(($closedSessions / $totalSessions) * 100, 1) 
+                    : 0;
+            } catch (\Exception $e) {
+                Log::debug('Attendance module not available for hostel health', ['error' => $e->getMessage()]);
+            }
+
+            // Open incidents
+            $openIncidents = \App\Models\Incident::where('hostel_id', $hostel->id)
+                ->where('status', 'Open')
+                ->count();
+
+            // Open tickets
+            $openTickets = \App\Models\Ticket::where('hostel_id', $hostel->id)
+                ->whereIn('status', ['Open', 'InProgress'])
+                ->count();
+
+            // Checklist compliance (today)
+            $checklistsToday = 0;
+            $checklistsCompletedToday = 0;
+            $checklistCompliance = 0;
+            try {
+                if (class_exists(\App\Domain\Checklists\Models\ChecklistInstance::class)) {
+                    $checklistsToday = \App\Domain\Checklists\Models\ChecklistInstance::where('hostel_id', $hostel->id)
+                        ->whereDate('created_at', today())
+                        ->count();
+                    $checklistsCompletedToday = \App\Domain\Checklists\Models\ChecklistInstance::where('hostel_id', $hostel->id)
+                        ->whereDate('created_at', today())
+                        ->where('status', 'completed')
+                        ->count();
+                    $checklistCompliance = $checklistsToday > 0 
+                        ? round(($checklistsCompletedToday / $checklistsToday) * 100, 1) 
+                        : 0;
+                }
+            } catch (\Exception $e) {
+                // Checklists module may not be available
+                Log::debug('Checklists module not available', ['error' => $e->getMessage()]);
+            }
+
+            // Late returns (today)
+            $lateReturns = OutPass::where('hostel_id', $hostel->id)
+                ->where('status', OutPassStatus::APPROVED)
+                ->where('expected_in_date', '<', now())
+                ->whereNull('actual_in_date')
+                ->count();
+
+            // Overall health score (0-100)
+            $healthScore = 100;
+            if ($attendanceCompliance < 80) $healthScore -= 20;
+            if ($openIncidents > 5) $healthScore -= 15;
+            if ($openTickets > 10) $healthScore -= 15;
+            if ($checklistCompliance < 80) $healthScore -= 10;
+            if ($lateReturns > 5) $healthScore -= 10;
+            $healthScore = max(0, $healthScore);
+
+            $healthData[] = [
+                'hostel_id' => $hostel->id,
+                'hostel_name' => $hostel->name,
+                'campus_name' => $hostel->campus->name ?? null,
+                'health_score' => $healthScore,
+                'attendance_compliance' => $attendanceCompliance,
+                'open_incidents' => $openIncidents,
+                'open_tickets' => $openTickets,
+                'checklist_compliance' => $checklistCompliance,
+                'late_returns' => $lateReturns,
+                'status' => $healthScore >= 80 ? 'healthy' : ($healthScore >= 60 ? 'warning' : 'critical'),
+            ];
+        }
+
+        // Sort by health score (lowest first)
+        usort($healthData, fn($a, $b) => $a['health_score'] <=> $b['health_score']);
+
+        return response()->json([
+            'data' => $healthData,
+            'summary' => [
+                'total_hostels' => count($healthData),
+                'healthy' => count(array_filter($healthData, fn($h) => $h['status'] === 'healthy')),
+                'warning' => count(array_filter($healthData, fn($h) => $h['status'] === 'warning')),
+                'critical' => count(array_filter($healthData, fn($h) => $h['status'] === 'critical')),
+            ],
+        ]);
     }
 
-    public function analytics(Request $request)
+    public function analytics(Request $request): JsonResponse
     {
-        return response()->json(['ok' => true, 'metrics' => []]);
+        $user = Auth::user();
+        
+        // Verify authentication
+        if (!$user) {
+            return response()->json([
+                'type' => 'https://map-hms.dev/errors/unauthorized',
+                'title' => 'Unauthorized',
+                'status' => Response::HTTP_UNAUTHORIZED,
+                'detail' => 'Authentication required.',
+            ], Response::HTTP_UNAUTHORIZED);
+        }
+        
+        // Verify Rector role
+        if (!$user->hasRole('Rector')) {
+            return response()->json([
+                'type' => 'https://map-hms.dev/errors/forbidden',
+                'title' => 'Forbidden',
+                'status' => Response::HTTP_FORBIDDEN,
+                'detail' => 'Only Rectors can access analytics.',
+            ], Response::HTTP_FORBIDDEN);
+        }
+
+        $days = min($request->get('days', 7), 30); // Max 30 days
+        $startDate = now()->subDays($days);
+
+        // Out-pass analytics
+        $outPassStats = OutPass::where('created_at', '>=', $startDate)
+            ->selectRaw('
+                COUNT(*) as total,
+                COUNT(CASE WHEN status = ? THEN 1 END) as approved,
+                COUNT(CASE WHEN status = ? THEN 1 END) as declined,
+                COUNT(CASE WHEN status = ? THEN 1 END) as expired,
+                AVG(EXTRACT(EPOCH FROM (decided_at - created_at))/3600) as avg_approval_time_hours
+            ', [OutPassStatus::APPROVED->value, OutPassStatus::DECLINED->value, OutPassStatus::EXPIRED->value])
+            ->first();
+
+        // Attendance analytics
+        $attendanceStats = null;
+        try {
+            $attendanceStats = \App\Domain\Attendance\Models\AttendanceSession::where('scheduled_at', '>=', $startDate)
+                ->selectRaw('
+                    COUNT(*) as total_sessions,
+                    COUNT(CASE WHEN status = ? THEN 1 END) as closed_sessions,
+                    AVG(EXTRACT(EPOCH FROM (closed_at - scheduled_at))/3600) as avg_closure_time_hours
+                ', ['closed'])
+                ->first();
+        } catch (\Exception $e) {
+            Log::debug('Attendance module not available', ['error' => $e->getMessage()]);
+        }
+
+        // Ticket analytics
+        $ticketStats = \App\Models\Ticket::where('created_at', '>=', $startDate)
+            ->selectRaw('
+                COUNT(*) as total,
+                COUNT(CASE WHEN status = ? THEN 1 END) as open,
+                COUNT(CASE WHEN status = ? THEN 1 END) as resolved,
+                AVG(EXTRACT(EPOCH FROM (resolved_at - created_at))/86400) as avg_resolution_days
+            ', ['Open', 'Resolved'])
+            ->first();
+
+        // Incident analytics
+        $incidentStats = \App\Models\Incident::where('opened_at', '>=', $startDate)
+            ->selectRaw('
+                COUNT(*) as total,
+                COUNT(CASE WHEN status = ? THEN 1 END) as open,
+                COUNT(CASE WHEN status = ? THEN 1 END) as closed
+            ', ['Open', 'Closed'])
+            ->first();
+
+        return response()->json([
+            'data' => [
+                'period' => [
+                    'start' => $startDate->toIso8601String(),
+                    'end' => now()->toIso8601String(),
+                    'days' => $days,
+                ],
+                'outpasses' => [
+                    'total' => (int) ($outPassStats->total ?? 0),
+                    'approved' => (int) ($outPassStats->approved ?? 0),
+                    'declined' => (int) ($outPassStats->declined ?? 0),
+                    'expired' => (int) ($outPassStats->expired ?? 0),
+                    'avg_approval_time_hours' => round((float) ($outPassStats->avg_approval_time_hours ?? 0), 2),
+                ],
+                'attendance' => [
+                    'total_sessions' => (int) ($attendanceStats->total_sessions ?? 0),
+                    'closed_sessions' => (int) ($attendanceStats->closed_sessions ?? 0),
+                    'compliance_percent' => ($attendanceStats && $attendanceStats->total_sessions > 0) 
+                        ? round(($attendanceStats->closed_sessions / $attendanceStats->total_sessions) * 100, 1) 
+                        : 0,
+                    'avg_closure_time_hours' => round((float) ($attendanceStats->avg_closure_time_hours ?? 0), 2),
+                ],
+                'tickets' => [
+                    'total' => (int) ($ticketStats->total ?? 0),
+                    'open' => (int) ($ticketStats->open ?? 0),
+                    'resolved' => (int) ($ticketStats->resolved ?? 0),
+                    'avg_resolution_days' => round((float) ($ticketStats->avg_resolution_days ?? 0), 2),
+                ],
+                'incidents' => [
+                    'total' => (int) ($incidentStats->total ?? 0),
+                    'open' => (int) ($incidentStats->open ?? 0),
+                    'closed' => (int) ($incidentStats->closed ?? 0),
+                ],
+            ],
+        ]);
     }
 }
 

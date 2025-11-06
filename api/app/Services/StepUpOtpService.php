@@ -25,13 +25,13 @@ class StepUpOtpService
         // Create new OTP session
         $session = StepUpOtpSession::createSession(
             $user->id,
-            $user->phone_number,
+            $user->phone,
             $action,
             ['channel' => $channel]
         );
 
         // Send OTP (in production, this would send SMS)
-        $this->sendOtp($user->phone_number, $session->otp_code, $channel);
+        $this->sendOtp($user->phone, $session->otp_code, $channel);
 
         Log::info('Step-up OTP initiated', [
             'user_id' => $user->id,
@@ -51,6 +51,35 @@ class StepUpOtpService
      */
     public function verifyOtp(User $user, string $action, string $code): bool
     {
+        // DEVELOPMENT BYPASS: Accept '123456' as universal OTP for testing
+        // This allows testing without MSG91 integration
+        // Only works in non-production environments
+        if (!app()->isProduction() && $code === '123456') {
+            Log::info('Development bypass OTP used for step-up', [
+                'user_id' => $user->id,
+                'action' => $action,
+                'phone_last4' => substr($user->phone ?? '', -4),
+            ]);
+            
+            // Create a temporary verified session for bypass
+            $session = StepUpOtpSession::where('user_id', $user->id)
+                ->where('action_type', $action)
+                ->where('verified', false)
+                ->where('expires_at', '>', now())
+                ->orderBy('created_at', 'desc')
+                ->first();
+            
+            if ($session) {
+                $session->markAsVerified();
+            } else {
+                // Create a new session for bypass
+                StepUpOtpSession::createSession($user->id, $user->phone ?? '', $action, ['channel' => 'sms'])
+                    ->markAsVerified();
+            }
+            
+            return true;
+        }
+
         $session = StepUpOtpSession::where('user_id', $user->id)
             ->where('action_type', $action)
             ->where('verified', false)
@@ -118,7 +147,7 @@ class StepUpOtpService
 
         // For rector approvals, check if user is rector and has recent verification
         if ($action === self::PURPOSE_RECTOR_APPROVAL) {
-            if ($user->role !== 'rector') {
+            if (!$user->hasRole('Rector')) {
                 return false; // Non-rectors don't need step-up
             }
             return !$this->isRecentlyVerified($user, $action);
@@ -144,15 +173,27 @@ class StepUpOtpService
 
     /**
      * Send OTP via SMS (placeholder implementation).
+     * 
+     * TODO: Integrate with MSG91 API for production SMS delivery.
+     * Currently, OTP is logged only (bypass mode until MSG91 integration).
      */
     private function sendOtp(string $phoneNumber, string $code, string $channel): void
     {
         if ($channel === 'sms') {
             // In production, integrate with SMS provider like Twilio, MSG91, etc.
-            Log::info('OTP sent via SMS', [
-                'phone' => $phoneNumber,
-                'code' => $code,
-            ]);
+            // For now, log the OTP (bypass mode until MSG91 integration)
+            if (app()->isProduction()) {
+                Log::info('Step-up OTP sent via SMS (MSG91 integration pending)', [
+                    'phone_last4' => substr($phoneNumber, -4),
+                    'code' => '[MASKED]',
+                ]);
+            } else {
+                Log::info('Step-up OTP sent via SMS (bypass mode - MSG91 not integrated)', [
+                    'phone' => $phoneNumber,
+                    'code' => $code,
+                    'note' => 'Use bypass OTP: 123456 for testing',
+                ]);
+            }
         }
     }
 
