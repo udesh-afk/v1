@@ -181,7 +181,7 @@ class OnboardingWizard extends Page
                                         ->suffixIcon(fn ($state) => filled($state) && preg_match('/^[a-z0-9][a-z0-9-]*[a-z0-9]$/', $state) ? 'heroicon-o-check-circle' : 'heroicon-o-x-circle')
                                         ->suffixIconColor(fn ($state) => filled($state) && preg_match('/^[a-z0-9][a-z0-9-]*[a-z0-9]$/', $state) ? 'success' : 'gray')
                                         ->disabled($this->isCompleted())
-                                        ->helperText('Lowercase letters, numbers, and hyphens only. For now, access via: http://161.97.104.192/admin'),
+                                        ->helperText('Lowercase letters, numbers, and hyphens only. Will be: subdomain.doceframework.com'),
                                     
                                     FileUpload::make('tenant.logo')
                                         ->label('College Logo (Optional)')
