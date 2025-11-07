@@ -201,9 +201,9 @@ class OnboardingWizardService
             ],
         ]);
         
-        // Create tenant domain using server IP (can later point DNS of doceframework.com)
+        // Create tenant domain using doceframework.com
         // You can override with TENANT_BASE_DOMAIN in .env
-        $baseDomain = env('TENANT_BASE_DOMAIN', '161.97.104.192');
+        $baseDomain = env('TENANT_BASE_DOMAIN', 'doceframework.com');
         
         $domain = $subdomain . '.' . $baseDomain;
         
