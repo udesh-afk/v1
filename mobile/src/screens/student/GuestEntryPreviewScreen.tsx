@@ -14,12 +14,15 @@ import { GuestEntry } from '../../types';
 import { APP_CONFIG } from '../../config/app.config';
 import { format } from 'date-fns';
 import { theme } from '../../theme/theme';
+import { errorHandler } from '../../utils/errorHandler';
+import { ErrorState, LoadingState } from '../../components';
 
 export const GuestEntryPreviewScreen = ({ navigation }: any) => {
   const { user } = useAuthStore();
   const [guestEntries, setGuestEntries] = useState<GuestEntry[]>([]);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
+  const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
     fetchGuestEntries();
@@ -27,51 +30,16 @@ export const GuestEntryPreviewScreen = ({ navigation }: any) => {
 
   const fetchGuestEntries = async () => {
     try {
+      setError(null);
+      setLoading(true);
       const response = await apiService.get<{ data: GuestEntry[] }>(
         APP_CONFIG.ENDPOINTS.GUEST_ENTRIES
       );
-      setGuestEntries(response.data);
-    } catch (error) {
-      console.error('Error fetching guest entries:', error);
-      // Mock data
-      setGuestEntries([
-        {
-          id: 1,
-          unique_id: 'GST-ABC12345',
-          title: 'Parents Visit',
-          description: 'Parents coming to visit',
-          guests: [
-            { name: 'John Doe', relationship: 'Father', id_type: 'aadhar_card', id_number: '123456789012' },
-            { name: 'Jane Doe', relationship: 'Mother', id_type: 'aadhar_card', id_number: '987654321098' },
-          ],
-          primary_contact_mobile: '9876543210',
-          visit_date: '2025-10-25',
-          check_in_time: '10:00',
-          check_out_time: '18:00',
-          purpose_to_visit: 'Family visit',
-          status: 'approved',
-          rejection_reason: 'Rejected due to incomplete documentation',
-          submitted_date: '2025-10-15T10:30:00Z',
-          created_at: '2025-10-15T10:30:00Z',
-        },
-        {
-          id: 2,
-          unique_id: 'GST-XYZ67890',
-          title: 'Parents Visit',
-          description: 'Siblings visiting',
-          guests: [
-            { name: 'Bob Doe', relationship: 'Brother', id_type: 'driving_license', id_number: 'DL123456' },
-          ],
-          primary_contact_mobile: '9876543211',
-          visit_date: '2025-10-28',
-          check_in_time: '14:00',
-          check_out_time: '20:00',
-          purpose_to_visit: 'Family visit',
-          status: 'pending',
-          submitted_date: '2025-10-18T14:20:00Z',
-          created_at: '2025-10-18T14:20:00Z',
-        },
-      ]);
+      setGuestEntries(response.data || []);
+    } catch (err) {
+      const errorDetails = errorHandler.handleError(err);
+      setError(errorDetails.message);
+      setGuestEntries([]);
     } finally {
       setLoading(false);
       setRefreshing(false);
@@ -123,7 +91,11 @@ export const GuestEntryPreviewScreen = ({ navigation }: any) => {
         refreshControl={
           <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
         }>
-        {guestEntries.length === 0 ? (
+        {loading ? (
+          <LoadingState message="Loading guest entry requests..." />
+        ) : error ? (
+          <ErrorState error={error} onRetry={fetchGuestEntries} />
+        ) : guestEntries.length === 0 ? (
           <View style={styles.emptyState}>
             <Ionicons
               name="people-outline"

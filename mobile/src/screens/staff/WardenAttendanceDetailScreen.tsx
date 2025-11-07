@@ -15,6 +15,8 @@ import { apiService } from '../../services/api.service';
 import { Student, Attendance } from '../../types';
 import { APP_CONFIG } from '../../config/app.config';
 import { colors } from '../../theme/colors';
+import { errorHandler } from '../../utils/errorHandler';
+import { ErrorState } from '../../components/shared/ErrorState';
 
 type AttendanceStatus = 'present' | 'absent' | 'on_leave';
 
@@ -27,9 +29,11 @@ export const WardenAttendanceDetailScreen = ({ navigation, route }: any) => {
   const [refreshing, setRefreshing] = useState(false);
   const [loading, setLoading] = useState(true);
   const [submitting, setSubmitting] = useState(false);
+  const [error, setError] = useState<any>(null);
 
   const fetchStudents = async () => {
     try {
+      setError(null);
       const response = await apiService.get<{ data: Student[] }>(`${APP_CONFIG.ENDPOINTS.WARDEN_ROOMS}/${roomId}/students`);
       setStudents(response.data);
 
@@ -39,72 +43,10 @@ export const WardenAttendanceDetailScreen = ({ navigation, route }: any) => {
         initialAttendance[student.id] = 'present'; // Default to present
       });
       setAttendanceData(initialAttendance);
-    } catch (error) {
-      console.error('Students fetch error:', error);
-      // Mock data for demo
-      const mockStudents: Student[] = [
-        {
-          id: 1,
-          name: 'John Doe',
-          email: 'john.doe@student.com',
-          phone: '+1234567890',
-          room_id: roomId,
-          room_number: room.room_number,
-          hostel_id: room.hostel_id,
-          hostel_name: room.hostel_name,
-          tenant_id: room.tenant_id,
-          created_at: '2025-01-01T00:00:00Z',
-          updated_at: '2025-01-01T00:00:00Z',
-        },
-        {
-          id: 2,
-          name: 'Jane Smith',
-          email: 'jane.smith@student.com',
-          phone: '+1234567891',
-          room_id: roomId,
-          room_number: room.room_number,
-          hostel_id: room.hostel_id,
-          hostel_name: room.hostel_name,
-          tenant_id: room.tenant_id,
-          created_at: '2025-01-01T00:00:00Z',
-          updated_at: '2025-01-01T00:00:00Z',
-        },
-        {
-          id: 3,
-          name: 'Mike Johnson',
-          email: 'mike.johnson@student.com',
-          phone: '+1234567892',
-          room_id: roomId,
-          room_number: room.room_number,
-          hostel_id: room.hostel_id,
-          hostel_name: room.hostel_name,
-          tenant_id: room.tenant_id,
-          created_at: '2025-01-01T00:00:00Z',
-          updated_at: '2025-01-01T00:00:00Z',
-        },
-        {
-          id: 4,
-          name: 'Sarah Wilson',
-          email: 'sarah.wilson@student.com',
-          phone: '+1234567893',
-          room_id: roomId,
-          room_number: room.room_number,
-          hostel_id: room.hostel_id,
-          hostel_name: room.hostel_name,
-          tenant_id: room.tenant_id,
-          created_at: '2025-01-01T00:00:00Z',
-          updated_at: '2025-01-01T00:00:00Z',
-        },
-      ];
-
-      setStudents(mockStudents);
-
-      // Initialize attendance data
-      const initialAttendance: Record<number, AttendanceStatus> = {};
-      mockStudents.forEach(student => {
-        initialAttendance[student.id] = 'present';
-      });
-      setAttendanceData(initialAttendance);
+    } catch (err) {
+      console.error('Students fetch error:', err);
+      const errorDetails = errorHandler.handleError(err);
+      setError(errorDetails);
     } finally {
       setLoading(false);
       setRefreshing(false);
@@ -297,6 +239,12 @@ export const WardenAttendanceDetailScreen = ({ navigation, route }: any) => {
         }>
         {loading ? (
           <ActivityIndicator size="large" color={colors.primary} style={styles.loader} />
+        ) : error ? (
+          <ErrorState error={error} onRetry={fetchStudents} />
+        ) : students.length === 0 ? (
+          <View style={styles.emptyState}>
+            <Text style={styles.emptyText}>No students found in this room</Text>
+          </View>
         ) : (
           students.map((student) => (
             <StudentCard key={student.id} student={student} />
@@ -489,5 +437,17 @@ const styles = StyleSheet.create({
     color: colors.textPrimary,
     minHeight: 80,
     textAlignVertical: 'top',
+  },
+  emptyState: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+    padding: 40,
+    marginTop: 100,
+  },
+  emptyText: {
+    fontSize: 16,
+    color: colors.textMuted,
+    textAlign: 'center',
   },
 });

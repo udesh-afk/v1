@@ -7,37 +7,63 @@ import {
   StyleSheet,
   RefreshControl,
   Alert,
+  Image,
 } from 'react-native';
 import { useAuthStore } from '../../store/auth.store';
 import { apiService } from '../../services/api.service';
 import { DashboardStats } from '../../types';
 import { APP_CONFIG } from '../../config/app.config';
-import { format } from 'date-fns';
+import { format, formatDistanceToNow } from 'date-fns';
 import Ionicons from 'react-native-vector-icons/Ionicons';
 import { theme } from '../../theme/theme';
+import { colors } from '../../theme/colors';
+import { KebabMenu } from '../../components/shared/KebabMenu';
+import { getGreeting } from '../../utils/greeting.util';
+import { errorHandler } from '../../utils/errorHandler';
+import { ErrorState } from '../../components/shared/ErrorState';
+
+interface LaundryRequest {
+  id: number;
+  student_name: string;
+  student_uid?: string;
+  room_no?: string;
+  hostel_name?: string;
+  status: string;
+  service_type?: string;
+  bag_count?: number;
+  requested_at: string;
+}
 
 export const LaundryManagerDashboard = ({ navigation }: any) => {
   const { user, logout } = useAuthStore();
   const [stats, setStats] = useState<DashboardStats | null>(null);
   const [refreshing, setRefreshing] = useState(false);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<any>(null);
+  const [recentRequests, setRecentRequests] = useState<LaundryRequest[]>([]);
 
   const fetchDashboardData = async () => {
     try {
-      const response = await apiService.get<{ data: DashboardStats }>(
-        APP_CONFIG.ENDPOINTS.DASHBOARD
-      );
-      setStats(response.data);
-    } catch (error) {
-      console.error('Dashboard fetch error:', error);
-      // Mock data for demo
-      setStats({
-        total_students: 150,
-        present_today: 142,
-        absent_today: 8,
-        active_gate_passes: 12,
-        pending_complaints: 5,
+      setError(null);
+      const [metricsResponse, requestsResponse] = await Promise.all([
+        apiService.get<{ data: DashboardStats }>(APP_CONFIG.ENDPOINTS.LAUNDRY_METRICS),
+        apiService.get<{ data: LaundryRequest[] }>(
+          `${APP_CONFIG.ENDPOINTS.LAUNDRY_REQUESTS}?limit=5&sort=requested_at:desc`
+        ),
+      ]);
+      
+      setStats(metricsResponse.data || {
+        pending_laundry_requests: 0,
+        in_progress_laundry_requests: 0,
+        completed_today_laundry: 0,
+        ready_for_pickup_laundry: 0,
       });
+
+      setRecentRequests(requestsResponse.data || []);
+    } catch (err) {
+      console.error('Dashboard fetch error:', err);
+      const errorDetails = errorHandler.handleError(err);
+      setError(errorDetails);
     } finally {
       setLoading(false);
       setRefreshing(false);
@@ -88,215 +114,236 @@ export const LaundryManagerDashboard = ({ navigation }: any) => {
       }>
       {/* Header */}
       <View style={styles.header}>
-        <View>
-          <Text style={styles.greeting}>Hello,</Text>
-          <Text style={styles.userName}>{user?.name}</Text>
-          <Text style={styles.userRole}>Laundry Manager</Text>
-        </View>
-        <TouchableOpacity onPress={handleLogout} style={styles.logoutButton}>
-          <Text style={styles.logoutText}>Logout</Text>
-        </TouchableOpacity>
-      </View>
-
-      {/* Quick Actions */}
-      <View style={styles.section}>
-        <Text style={styles.sectionTitle}>Laundry Operations</Text>
-        <View style={styles.actionsGrid}>
-          <TouchableOpacity
-            style={styles.actionCard}
-            onPress={() => navigation.navigate('LaundryRequestList')}>
-            <View style={[styles.actionIconContainer, { backgroundColor: 'rgba(0, 188, 212, 0.1)' }]}>
-              <Ionicons name="shirt-outline" size={24} color="#00BCD4" />
-            </View>
-            <Text style={styles.actionText}>Laundry</Text>
-            <Text style={styles.actionSubtext}>Requests</Text>
-          </TouchableOpacity>
-
-          <TouchableOpacity
-            style={styles.actionCard}
-            onPress={() => navigation.navigate('ItemTracking')}>
-            <View style={[styles.actionIconContainer, { backgroundColor: 'rgba(96, 125, 139, 0.1)' }]}>
-              <Ionicons name="cube-outline" size={24} color="#607D8B" />
-            </View>
-            <Text style={styles.actionText}>Item</Text>
-            <Text style={styles.actionSubtext}>Tracking</Text>
-          </TouchableOpacity>
-
-          <TouchableOpacity
-            style={styles.actionCard}
-            onPress={() => navigation.navigate('StatusUpdates')}>
-            <View style={[styles.actionIconContainer, { backgroundColor: 'rgba(0, 150, 136, 0.1)' }]}>
-              <Ionicons name="refresh-outline" size={24} color="#009688" />
-            </View>
-            <Text style={styles.actionText}>Status</Text>
-            <Text style={styles.actionSubtext}>Updates</Text>
-          </TouchableOpacity>
-
-          <TouchableOpacity
-            style={styles.actionCard}
-            onPress={() => navigation.navigate('StaffManagement')}>
-            <View style={[styles.actionIconContainer, { backgroundColor: 'rgba(33, 150, 243, 0.1)' }]}>
-              <Ionicons name="people-outline" size={24} color={theme.colors.info} />
-            </View>
-            <Text style={styles.actionText}>Staff</Text>
-            <Text style={styles.actionSubtext}>Management</Text>
-          </TouchableOpacity>
-
-          <TouchableOpacity
-            style={styles.actionCard}
-            onPress={() => navigation.navigate('InventoryManagement')}>
-            <View style={[styles.actionIconContainer, { backgroundColor: 'rgba(96, 125, 139, 0.1)' }]}>
-              <Ionicons name="clipboard-outline" size={24} color="#607D8B" />
-            </View>
-            <Text style={styles.actionText}>Inventory</Text>
-            <Text style={styles.actionSubtext}>Management</Text>
-          </TouchableOpacity>
-
-          <TouchableOpacity
-            style={styles.actionCard}
-            onPress={() => navigation.navigate('Reports')}>
-            <View style={[styles.actionIconContainer, { backgroundColor: 'rgba(0, 150, 136, 0.1)' }]}>
-              <Ionicons name="bar-chart-outline" size={24} color="#009688" />
-            </View>
-            <Text style={styles.actionText}>Reports</Text>
-            <Text style={styles.actionSubtext}>Analytics</Text>
-          </TouchableOpacity>
-        </View>
-      </View>
-
-      {/* Statistics */}
-      {stats && (
-        <View style={styles.section}>
-          <Text style={styles.sectionTitle}>Laundry Status Overview</Text>
-          <View style={styles.statsGrid}>
-            <StatCard
-              title="Pending Requests"
-              value="18"
-              icon="time-outline"
-              color="#FF9800"
+        <View style={styles.headerTop}>
+          <View style={styles.logoContainer}>
+            <Image
+              source={require('../../assets/map-logo.png')}
+              style={styles.logoImage}
+              resizeMode="contain"
             />
-            <StatCard
-              title="In Progress"
-              value="12"
-              icon="refresh-outline"
-              color="#2196F3"
-            />
-            <StatCard
-              title="Completed Today"
-              value="25"
-              icon="checkmark-circle-outline"
-              color="#4CAF50"
-            />
-            <StatCard
-              title="Ready for Pickup"
-              value="8"
-              icon="cube-outline"
-              color="#9C27B0"
-            />
+            <Text style={styles.appTitle}>Laundry App</Text>
           </View>
+          <KebabMenu
+            options={[
+              {
+                label: 'Profile',
+                icon: 'person-outline',
+                onPress: () => navigation.navigate('Profile'),
+              },
+              {
+                label: 'History',
+                icon: 'time-outline',
+                onPress: () => navigation.navigate('LaundryManagerHistory'),
+              },
+              {
+                label: 'Notifications',
+                icon: 'notifications-outline',
+                onPress: () => navigation.navigate('Notifications'),
+              },
+              {
+                label: 'Announcements',
+                icon: 'megaphone-outline',
+                onPress: () => navigation.navigate('Announcements'),
+              },
+            ]}
+          />
+        </View>
+        <View style={styles.greetingContainer}>
+          <Text style={styles.greeting}>{getGreeting()},</Text>
+          <Text style={styles.userName}>Hi Laundry Manager {user?.name}</Text>
+        </View>
+      </View>
+
+      {/* Error State */}
+      {error && !loading && (
+        <ErrorState error={error} onRetry={fetchDashboardData} />
+      )}
+
+      {/* Loading State */}
+      {loading && !error && (
+        <View style={styles.loadingContainer}>
+          <Text style={styles.loadingText}>Loading dashboard...</Text>
         </View>
       )}
 
-      {/* Recent Requests */}
-      <View style={styles.section}>
-        <Text style={styles.sectionTitle}>Recent Laundry Requests</Text>
-        <View style={styles.requestCard}>
-          <View style={styles.requestHeader}>
-            <Text style={styles.requestStudent}>John Doe - Room 101</Text>
-            <View style={styles.priorityBadge}>
-              <Text style={styles.priorityText}>URGENT</Text>
+      {/* Content */}
+      {!loading && !error && (
+        <>
+          {/* Quick Actions */}
+          <View style={styles.section}>
+            <Text style={styles.sectionTitle}>Laundry Operations</Text>
+            <View style={styles.actionsGrid}>
+              <TouchableOpacity
+                style={styles.actionCard}
+                onPress={() => navigation.navigate('LaundryRequestList')}>
+                <View style={[styles.actionIconContainer, { backgroundColor: 'rgba(0, 188, 212, 0.1)' }]}>
+                  <Ionicons name="shirt-outline" size={24} color="#00BCD4" />
+                </View>
+                <Text style={styles.actionText}>Laundry</Text>
+                <Text style={styles.actionSubtext}>Requests</Text>
+              </TouchableOpacity>
+
+              <TouchableOpacity
+                style={styles.actionCard}
+                onPress={() => navigation.navigate('ItemTracking')}>
+                <View style={[styles.actionIconContainer, { backgroundColor: 'rgba(96, 125, 139, 0.1)' }]}>
+                  <Ionicons name="cube-outline" size={24} color="#607D8B" />
+                </View>
+                <Text style={styles.actionText}>Item</Text>
+                <Text style={styles.actionSubtext}>Tracking</Text>
+              </TouchableOpacity>
+
+              <TouchableOpacity
+                style={styles.actionCard}
+                onPress={() => navigation.navigate('StatusUpdates')}>
+                <View style={[styles.actionIconContainer, { backgroundColor: 'rgba(0, 150, 136, 0.1)' }]}>
+                  <Ionicons name="refresh-outline" size={24} color="#009688" />
+                </View>
+                <Text style={styles.actionText}>Status</Text>
+                <Text style={styles.actionSubtext}>Updates</Text>
+              </TouchableOpacity>
+
+              <TouchableOpacity
+                style={styles.actionCard}
+                onPress={() => navigation.navigate('StaffManagement')}>
+                <View style={[styles.actionIconContainer, { backgroundColor: 'rgba(33, 150, 243, 0.1)' }]}>
+                  <Ionicons name="people-outline" size={24} color={theme.colors.info} />
+                </View>
+                <Text style={styles.actionText}>Staff</Text>
+                <Text style={styles.actionSubtext}>Management</Text>
+              </TouchableOpacity>
+
+              <TouchableOpacity
+                style={styles.actionCard}
+                onPress={() => navigation.navigate('InventoryManagement')}>
+                <View style={[styles.actionIconContainer, { backgroundColor: 'rgba(96, 125, 139, 0.1)' }]}>
+                  <Ionicons name="clipboard-outline" size={24} color="#607D8B" />
+                </View>
+                <Text style={styles.actionText}>Inventory</Text>
+                <Text style={styles.actionSubtext}>Management</Text>
+              </TouchableOpacity>
+
+              <TouchableOpacity
+                style={styles.actionCard}
+                onPress={() => navigation.navigate('Reports')}>
+                <View style={[styles.actionIconContainer, { backgroundColor: 'rgba(0, 150, 136, 0.1)' }]}>
+                  <Ionicons name="bar-chart-outline" size={24} color="#009688" />
+                </View>
+                <Text style={styles.actionText}>Reports</Text>
+                <Text style={styles.actionSubtext}>Analytics</Text>
+              </TouchableOpacity>
             </View>
           </View>
-          <Text style={styles.requestItems}>5 Shirts, 3 Pants, 2 Bed Sheets</Text>
-          <Text style={styles.requestDetails}>
-            Special care required for formal shirts
-          </Text>
-          <View style={styles.requestFooter}>
-            <Text style={styles.requestTime}>
-              Submitted: {format(new Date(), 'MMM dd, HH:mm')}
-            </Text>
-            <Text style={styles.requestStatus}>In Progress</Text>
-          </View>
-        </View>
 
-        <View style={styles.requestCard}>
-          <View style={styles.requestHeader}>
-            <Text style={styles.requestStudent}>Jane Smith - Room 205</Text>
-            <View style={[styles.priorityBadge, { backgroundColor: '#4CAF50' }]}>
-              <Text style={styles.priorityText}>NORMAL</Text>
+          {/* Statistics */}
+          {stats && (
+            <View style={styles.section}>
+              <Text style={styles.sectionTitle}>Laundry Status Overview</Text>
+              <View style={styles.statsGrid}>
+                <StatCard
+                  title="Pending Requests"
+                  value={stats.pending_laundry_requests?.toString() || '0'}
+                  icon="time-outline"
+                  color="#FF9800"
+                />
+                <StatCard
+                  title="In Progress"
+                  value={stats.in_progress_laundry_requests?.toString() || '0'}
+                  icon="refresh-outline"
+                  color="#2196F3"
+                />
+                <StatCard
+                  title="Completed Today"
+                  value={stats.completed_today_laundry?.toString() || '0'}
+                  icon="checkmark-circle-outline"
+                  color="#4CAF50"
+                />
+                <StatCard
+                  title="Ready for Pickup"
+                  value={stats.ready_for_pickup_laundry?.toString() || '0'}
+                  icon="cube-outline"
+                  color="#9C27B0"
+                />
+              </View>
             </View>
-          </View>
-          <Text style={styles.requestItems}>3 T-shirts, 2 Jeans, 1 Jacket</Text>
-          <Text style={styles.requestDetails}>
-            Regular wash cycle
-          </Text>
-          <View style={styles.requestFooter}>
-            <Text style={styles.requestTime}>
-              Submitted: {format(new Date(), 'MMM dd, HH:mm')}
-            </Text>
-            <Text style={[styles.requestStatus, { color: '#4CAF50' }]}>Ready</Text>
-          </View>
-        </View>
-      </View>
+          )}
 
-      {/* Machine Status */}
-      <View style={styles.section}>
-        <Text style={styles.sectionTitle}>Machine Status</Text>
-        <View style={styles.machineCard}>
-          <View style={styles.machineHeader}>
-            <Text style={styles.machineName}>Washing Machine #1</Text>
-            <View style={styles.machineStatusBadge}>
-              <Text style={styles.machineStatusText}>BUSY</Text>
+          {/* Recent Requests */}
+          {recentRequests.length > 0 && (
+            <View style={styles.section}>
+              <Text style={styles.sectionTitle}>Recent Laundry Requests</Text>
+              {recentRequests.map((request) => (
+                <TouchableOpacity
+                  key={request.id}
+                  style={styles.requestCard}
+                  onPress={() => navigation.navigate('LaundryRequestDetail', { requestId: request.id })}>
+                  <View style={styles.requestHeader}>
+                    <View style={styles.requestInfo}>
+                      <Text style={styles.requestStudent}>
+                        {request.student_name}
+                        {request.room_no && ` - Room ${request.room_no}`}
+                      </Text>
+                      <Text style={styles.requestDetails}>
+                        {request.student_uid} • {request.hostel_name || 'N/A'}
+                      </Text>
+                    </View>
+                    <View style={styles.statusBadge}>
+                      <Text style={styles.statusText}>{request.status.toUpperCase()}</Text>
+                    </View>
+                  </View>
+                  {request.service_type && (
+                    <Text style={styles.requestItems}>Service: {request.service_type}</Text>
+                  )}
+                  {request.bag_count && (
+                    <Text style={styles.requestItems}>
+                      {request.bag_count} bag{request.bag_count !== 1 ? 's' : ''}
+                    </Text>
+                  )}
+                  <View style={styles.requestFooter}>
+                    <Text style={styles.requestTime}>
+                      {formatDistanceToNow(new Date(request.requested_at), { addSuffix: true })}
+                    </Text>
+                    <Ionicons name="chevron-forward" size={20} color={colors.textMuted} />
+                  </View>
+                </TouchableOpacity>
+              ))}
+              <TouchableOpacity
+                style={styles.viewAllButton}
+                onPress={() => navigation.navigate('LaundryRequestList')}>
+                <Text style={styles.viewAllText}>View All Requests</Text>
+                <Ionicons name="arrow-forward" size={16} color={colors.primary} />
+              </TouchableOpacity>
             </View>
-          </View>
-          <Text style={styles.machineDetails}>Cycle: Normal • Time Left: 25 mins</Text>
-          <View style={styles.machineProgress}>
-            <View style={[styles.machineProgressFill, { width: '60%' }]} />
-          </View>
-        </View>
+          )}
 
-        <View style={styles.machineCard}>
-          <View style={styles.machineHeader}>
-            <Text style={styles.machineName}>Washing Machine #2</Text>
-            <View style={[styles.machineStatusBadge, { backgroundColor: '#4CAF50' }]}>
-              <Text style={styles.machineStatusText}>AVAILABLE</Text>
+          {/* Quick Stats */}
+          {stats && (
+            <View style={styles.section}>
+              <Text style={styles.sectionTitle}>Weekly Summary</Text>
+              <View style={styles.quickStats}>
+                <View style={styles.quickStatItem}>
+                  <Text style={styles.quickStatNumber}>
+                    {stats.total_laundry_requests || 0}
+                  </Text>
+                  <Text style={styles.quickStatLabel}>Total Requests</Text>
+                </View>
+                <View style={styles.quickStatItem}>
+                  <Text style={styles.quickStatNumber}>
+                    {stats.completed_today_laundry || 0}
+                  </Text>
+                  <Text style={styles.quickStatLabel}>Completed</Text>
+                </View>
+                <View style={styles.quickStatItem}>
+                  <Text style={styles.quickStatNumber}>
+                    {stats.completion_rate_laundry ? `${stats.completion_rate_laundry}%` : '0%'}
+                  </Text>
+                  <Text style={styles.quickStatLabel}>Completion Rate</Text>
+                </View>
+              </View>
             </View>
-          </View>
-          <Text style={styles.machineDetails}>Ready for next load</Text>
-        </View>
-
-        <View style={styles.machineCard}>
-          <View style={styles.machineHeader}>
-            <Text style={styles.machineName}>Dryer #1</Text>
-            <View style={[styles.machineStatusBadge, { backgroundColor: '#FF9800' }]}>
-              <Text style={styles.machineStatusText}>DRYING</Text>
-            </View>
-          </View>
-          <Text style={styles.machineDetails}>Temperature: Medium • Time Left: 15 mins</Text>
-          <View style={styles.machineProgress}>
-            <View style={[styles.machineProgressFill, { width: '80%' }]} />
-          </View>
-        </View>
-      </View>
-
-      {/* Quick Stats */}
-      <View style={styles.section}>
-        <Text style={styles.sectionTitle}>Weekly Summary</Text>
-        <View style={styles.quickStats}>
-          <View style={styles.quickStatItem}>
-            <Text style={styles.quickStatNumber}>156</Text>
-            <Text style={styles.quickStatLabel}>Total Requests</Text>
-          </View>
-          <View style={styles.quickStatItem}>
-            <Text style={styles.quickStatNumber}>142</Text>
-            <Text style={styles.quickStatLabel}>Completed</Text>
-          </View>
-          <View style={styles.quickStatItem}>
-            <Text style={styles.quickStatNumber}>91%</Text>
-            <Text style={styles.quickStatLabel}>Completion Rate</Text>
-          </View>
-        </View>
-      </View>
+          )}
+        </>
+      )}
     </ScrollView>
   );
 };
@@ -304,39 +351,47 @@ export const LaundryManagerDashboard = ({ navigation }: any) => {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#f5f5f5',
+    backgroundColor: colors.background,
   },
   header: {
-    backgroundColor: '#4CAF50',
+    backgroundColor: colors.primary,
     padding: 20,
     paddingTop: 60,
+  },
+  headerTop: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
+    marginBottom: 16,
   },
-  greeting: {
-    color: '#fff',
-    fontSize: 16,
+  logoContainer: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    flex: 1,
   },
-  userName: {
-    color: '#fff',
-    fontSize: 24,
+  logoImage: {
+    width: 40,
+    height: 40,
+    marginRight: 12,
+  },
+  appTitle: {
+    color: colors.surface,
+    fontSize: 20,
     fontWeight: 'bold',
   },
-  userRole: {
-    color: '#fff',
-    fontSize: 14,
-    opacity: 0.8,
+  greetingContainer: {
+    marginTop: 8,
   },
-  logoutButton: {
-    backgroundColor: 'rgba(255,255,255,0.2)',
-    paddingHorizontal: 16,
-    paddingVertical: 8,
-    borderRadius: 8,
-  },
-  logoutText: {
-    color: '#fff',
+  greeting: {
+    color: colors.surface,
+    fontSize: 18,
     fontWeight: '600',
+    marginBottom: 4,
+  },
+  userName: {
+    color: colors.surface,
+    fontSize: 24,
+    fontWeight: 'bold',
   },
   section: {
     padding: 20,
@@ -550,5 +605,44 @@ const styles = StyleSheet.create({
     fontSize: 12,
     color: '#666',
     textAlign: 'center',
+  },
+  loadingContainer: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+    padding: 40,
+  },
+  loadingText: {
+    fontSize: 16,
+    color: colors.textSecondary,
+    marginTop: 16,
+  },
+  requestInfo: {
+    flex: 1,
+    marginRight: 12,
+  },
+  statusBadge: {
+    backgroundColor: colors.primary + '20',
+    paddingHorizontal: 8,
+    paddingVertical: 4,
+    borderRadius: 8,
+  },
+  statusText: {
+    fontSize: 10,
+    fontWeight: '600',
+    color: colors.primary,
+  },
+  viewAllButton: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    padding: 16,
+    marginTop: 8,
+    gap: 8,
+  },
+  viewAllText: {
+    color: colors.primary,
+    fontSize: 16,
+    fontWeight: '600',
   },
 });

@@ -7,6 +7,7 @@ import {
   StyleSheet,
   RefreshControl,
   Alert,
+  Image,
 } from 'react-native';
 import { useAuthStore } from '../../store/auth.store';
 import { apiService } from '../../services/api.service';
@@ -15,28 +16,35 @@ import { APP_CONFIG } from '../../config/app.config';
 import { format } from 'date-fns';
 import Ionicons from 'react-native-vector-icons/Ionicons';
 import { theme } from '../../theme/theme';
+import { errorHandler } from '../../utils/errorHandler';
+import { ErrorState } from '../../components/shared/ErrorState';
+import { colors } from '../../theme/colors';
+import { KebabMenu } from '../../components/shared/KebabMenu';
+import { getGreeting } from '../../utils/greeting.util';
 
 export const SportsManagerDashboard = ({ navigation }: any) => {
   const { user, logout } = useAuthStore();
   const [stats, setStats] = useState<DashboardStats | null>(null);
   const [refreshing, setRefreshing] = useState(false);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<any>(null);
 
   const fetchDashboardData = async () => {
     try {
+      setError(null);
       const response = await apiService.get<{ data: DashboardStats }>(
         APP_CONFIG.ENDPOINTS.DASHBOARD
       );
-      setStats(response.data);
-    } catch (error) {
-      console.error('Dashboard fetch error:', error);
-      // Mock data for demo
-      setStats({
-        total_facilities: 12,
-        active_bookings: 8,
-        available_facilities: 4,
-        pending_checklists: 1,
+      setStats(response.data || {
+        total_facilities: 0,
+        active_bookings: 0,
+        available_facilities: 0,
+        pending_checklists: 0,
       });
+    } catch (err) {
+      console.error('Dashboard fetch error:', err);
+      const errorDetails = errorHandler.handleError(err);
+      setError(errorDetails);
     } finally {
       setLoading(false);
       setRefreshing(false);
@@ -85,16 +93,62 @@ export const SportsManagerDashboard = ({ navigation }: any) => {
       refreshControl={
         <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
       }>
+      {/* Error State */}
+      {error && !loading && (
+        <ErrorState error={error} onRetry={fetchDashboardData} />
+      )}
+
+      {/* Loading State */}
+      {loading && !error && (
+        <View style={styles.loadingContainer}>
+          <Text style={styles.loadingText}>Loading dashboard...</Text>
+        </View>
+      )}
+
+      {/* Content */}
+      {!loading && !error && (
+        <>
       {/* Header */}
       <View style={styles.header}>
-        <View>
-          <Text style={styles.greeting}>Hello,</Text>
-          <Text style={styles.userName}>{user?.name}</Text>
-          <Text style={styles.userRole}>Sports Manager</Text>
+        <View style={styles.headerTop}>
+          <View style={styles.logoContainer}>
+            <Image
+              source={require('../../assets/map-logo.png')}
+              style={styles.logoImage}
+              resizeMode="contain"
+            />
+            <Text style={styles.appTitle}>Sports App</Text>
+          </View>
+          <KebabMenu
+            options={[
+              {
+                label: 'Profile',
+                icon: 'person-outline',
+                onPress: () => navigation.navigate('Profile'),
+              },
+              {
+                label: 'Notifications',
+                icon: 'notifications-outline',
+                onPress: () => navigation.navigate('Notifications'),
+              },
+              {
+                label: 'Announcements',
+                icon: 'megaphone-outline',
+                onPress: () => navigation.navigate('Announcements'),
+              },
+              {
+                label: 'Logout',
+                icon: 'log-out-outline',
+                onPress: handleLogout,
+                destructive: true,
+              },
+            ]}
+          />
         </View>
-        <TouchableOpacity onPress={handleLogout} style={styles.logoutButton}>
-          <Text style={styles.logoutText}>Logout</Text>
-        </TouchableOpacity>
+        <View style={styles.greetingContainer}>
+          <Text style={styles.greeting}>{getGreeting()},</Text>
+          <Text style={styles.userName}>{user?.name}</Text>
+        </View>
       </View>
 
       {/* Quick Actions */}
@@ -192,6 +246,8 @@ export const SportsManagerDashboard = ({ navigation }: any) => {
           </View>
         </View>
       </View>
+        </>
+      )}
     </ScrollView>
   );
 };
@@ -202,36 +258,55 @@ const styles = StyleSheet.create({
     backgroundColor: '#f5f5f5',
   },
   header: {
-    backgroundColor: '#4CAF50',
+    backgroundColor: theme.colors.primary,
     padding: 20,
     paddingTop: 60,
+  },
+  headerTop: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
+    marginBottom: 16,
+  },
+  logoContainer: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    flex: 1,
+  },
+  logoImage: {
+    width: 40,
+    height: 40,
+    marginRight: 12,
+  },
+  appTitle: {
+    color: colors.surface,
+    fontSize: 20,
+    fontWeight: 'bold',
+  },
+  greetingContainer: {
+    marginTop: 8,
   },
   greeting: {
-    color: '#fff',
-    fontSize: 16,
+    color: colors.surface,
+    fontSize: 18,
+    fontWeight: '600',
+    marginBottom: 4,
   },
   userName: {
-    color: '#fff',
+    color: colors.surface,
     fontSize: 24,
     fontWeight: 'bold',
   },
-  userRole: {
-    color: '#fff',
-    fontSize: 14,
-    opacity: 0.8,
+  loadingContainer: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+    padding: 40,
   },
-  logoutButton: {
-    backgroundColor: 'rgba(255,255,255,0.2)',
-    paddingHorizontal: 16,
-    paddingVertical: 8,
-    borderRadius: 8,
-  },
-  logoutText: {
-    color: '#fff',
-    fontWeight: '600',
+  loadingText: {
+    fontSize: 16,
+    color: colors.textSecondary,
+    marginTop: 16,
   },
   section: {
     padding: 20,

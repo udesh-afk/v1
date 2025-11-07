@@ -18,6 +18,8 @@ import { StudentQRCode, StatusBadge, FormInput, CustomDatePicker, Card, CardCont
 import Ionicons from 'react-native-vector-icons/Ionicons';
 import { theme } from '../../theme/theme';
 import { hapticService } from '../../services/haptic.service';
+import { validateGatePass, sanitizeText } from '../../utils/validation';
+import { errorHandler } from '../../utils/errorHandler';
 
 export const GatePassScreen = ({ navigation }: any) => {
   const { user } = useAuthStore();
@@ -59,14 +61,24 @@ export const GatePassScreen = ({ navigation }: any) => {
   };
 
   const handleCreatePass = async () => {
-    if (!newPass.purpose || !newPass.outDate || !newPass.outTime || !newPass.expectedInDate || !newPass.expectedInTime) {
-      Alert.alert('Error', 'Please fill in all fields');
+    // Validate gate pass
+    const validation = validateGatePass(
+      newPass.purpose,
+      newPass.outDate,
+      newPass.outTime,
+      newPass.expectedInDate,
+      newPass.expectedInTime
+    );
+    
+    if (!validation.isValid) {
+      hapticService.onError();
+      Alert.alert('Validation Error', validation.error || 'Please check your input');
       return;
     }
 
     try {
       await apiService.post(APP_CONFIG.ENDPOINTS.GATE_PASSES, {
-        purpose: newPass.purpose,
+        purpose: sanitizeText(newPass.purpose),
         out_date: newPass.outDate.toISOString().split('T')[0],
         out_time: newPass.outTime.toLocaleTimeString('en-US', {
           hour: '2-digit',
@@ -92,9 +104,10 @@ export const GatePassScreen = ({ navigation }: any) => {
         expectedInTime: new Date(),
       });
       fetchGatePasses();
-    } catch (error) {
+    } catch (err) {
       hapticService.onError();
-      Alert.alert('Error', 'Failed to create gate pass request');
+      const errorDetails = errorHandler.handleError(err);
+      Alert.alert('Error', errorDetails.message);
     }
   };
 
@@ -108,19 +121,25 @@ export const GatePassScreen = ({ navigation }: any) => {
           onPress={() => {
             hapticService.onButtonPress();
             navigation.goBack();
-          }}>
-          <Ionicons name="arrow-back" size={20} color={theme.colors.white} />
+          }}
+          accessibilityRole="button"
+          accessibilityLabel="Back"
+          accessibilityHint="Double tap to go back">
+          <Ionicons name="arrow-back" size={20} color={theme.colors.white} accessibilityRole="image" />
           <Text style={styles.backButtonText}>Back</Text>
         </TouchableOpacity>
-        <Text style={styles.headerTitle}>Gate Pass</Text>
+        <Text style={styles.headerTitle} accessibilityRole="header">Gate Pass</Text>
         <View style={styles.headerActions}>
           <TouchableOpacity
             style={styles.iconButton}
             onPress={() => {
               hapticService.onButtonPress();
               setShowQRModal(true);
-            }}>
-            <Ionicons name="qr-code-outline" size={18} color={theme.colors.white} />
+            }}
+            accessibilityRole="button"
+            accessibilityLabel="Show QR Code"
+            accessibilityHint="Double tap to view your QR code">
+            <Ionicons name="qr-code-outline" size={18} color={theme.colors.white} accessibilityRole="image" />
             <Text style={styles.iconButtonText}>QR</Text>
           </TouchableOpacity>
           <TouchableOpacity
@@ -128,8 +147,11 @@ export const GatePassScreen = ({ navigation }: any) => {
             onPress={() => {
               hapticService.onButtonPress();
               setShowCreateModal(true);
-            }}>
-              <Ionicons name="add" size={18} color={theme.colors.primary} />
+            }}
+            accessibilityRole="button"
+            accessibilityLabel="Create new gate pass"
+            accessibilityHint="Double tap to create a new gate pass request">
+              <Ionicons name="add" size={18} color={theme.colors.primary} accessibilityRole="image" />
               <Text style={styles.createButtonText}>New</Text>
             </TouchableOpacity>
         </View>

@@ -7,67 +7,84 @@ import {
   StyleSheet,
   RefreshControl,
   Alert,
+  Image,
 } from 'react-native';
 import Ionicons from 'react-native-vector-icons/Ionicons';
 import { useAuthStore } from '../../store/auth.store';
 import { apiService } from '../../services/api.service';
 import { APP_CONFIG } from '../../config/app.config';
 import { GatePass } from '../../types';
-import { format } from 'date-fns';
+import { format, formatDistanceToNow } from 'date-fns';
 import { useOfflineQueue } from '../../hooks/useOfflineQueue';
 import { OfflineIndicator } from '../../components/shared/OfflineIndicator';
 import { OfflineSyncBanner } from '../../components/OfflineSyncBanner';
 import { EmergencyExitModal } from '../../components/guard/EmergencyExitModal';
+import { KebabMenu } from '../../components/shared/KebabMenu';
+import { getGreeting } from '../../utils/greeting.util';
+import { colors } from '../../theme/colors';
+import { errorHandler } from '../../utils/errorHandler';
+import { ErrorState } from '../../components/shared/ErrorState';
+
+interface GateActivity {
+  id: number;
+  student_name: string;
+  action_type: 'exit' | 'entry';
+  timestamp: string;
+  pass_id?: number;
+  status?: string;
+}
 
 export const GuardDashboard = ({ navigation }: any) => {
   const { user, logout } = useAuthStore();
   const { addAction, isOnline } = useOfflineQueue();
   const [activeGatePasses, setActiveGatePasses] = useState<GatePass[]>([]);
   const [recentEntries, setRecentEntries] = useState<GatePass[]>([]);
+  const [recentActivities, setRecentActivities] = useState<GateActivity[]>([]);
   const [refreshing, setRefreshing] = useState(false);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<any>(null);
   const [emergencyExitModalVisible, setEmergencyExitModalVisible] = useState(false);
+  const [verificationCounts, setVerificationCounts] = useState({
+    outpass: 0,
+    leave: 0,
+    guestEntry: 0,
+  });
 
   const fetchDashboardData = async () => {
     try {
-      const [activePassesData, recentEntriesData] = await Promise.all([
-        apiService.get<{ data: GatePass[] }>(`${APP_CONFIG.ENDPOINTS.OUTPASSES}?status=active`),
-        apiService.get<{ data: GatePass[] }>(`${APP_CONFIG.ENDPOINTS.GATE_ENTRIES}?limit=10`),
+      setError(null);
+      const [activePassesData, recentEntriesData, outpassData, leaveData, guestData, gateLogsData] = await Promise.all([
+        apiService.get<{ data: GatePass[] }>(`${APP_CONFIG.ENDPOINTS.OUTPASSES}?status=active`).catch(() => ({ data: [] })),
+        apiService.get<{ data: GatePass[] }>(`${APP_CONFIG.ENDPOINTS.GATE_ENTRIES}?limit=10`).catch(() => ({ data: [] })),
+        apiService.get<{ data: GatePass[] }>(`${APP_CONFIG.ENDPOINTS.OUTPASSES}?status=active`).catch(() => ({ data: [] })),
+        apiService.get<{ data: any[] }>(`${APP_CONFIG.ENDPOINTS.LEAVES}?status=active`).catch(() => ({ data: [] })),
+        apiService.get<{ data: any[] }>(`${APP_CONFIG.ENDPOINTS.GUEST_ENTRIES}?status=active`).catch(() => ({ data: [] })),
+        apiService.get<{ data: any[] }>(`${APP_CONFIG.ENDPOINTS.GATE_ENTRIES}?limit=3`).catch(() => ({ data: [] })),
       ]);
 
       setActiveGatePasses(activePassesData.data);
       setRecentEntries(recentEntriesData.data);
-    } catch (error) {
-      console.error('Dashboard fetch error:', error);
-      // Mock data for demo
-      setActiveGatePasses([
-        {
-          id: 1,
-          student_id: 101,
-          student_name: 'John Doe',
-          hostel_name: 'Hostel A',
-          purpose: 'Medical emergency',
-          out_date: '2025-10-15',
-          out_time: '14:00',
-          expected_in_date: '2025-10-15',
-          expected_in_time: '18:00',
-          status: 'active',
-          created_at: '2025-10-15T10:30:00Z',
-        },
-        {
-          id: 2,
-          student_id: 102,
-          student_name: 'Jane Smith',
-          hostel_name: 'Hostel B',
-          purpose: 'Family visit',
-          out_date: '2025-10-15',
-          out_time: '16:00',
-          expected_in_date: '2025-10-16',
-          expected_in_time: '09:00',
-          status: 'active',
-          created_at: '2025-10-15T14:00:00Z',
-        },
-      ]);
+      
+      setVerificationCounts({
+        outpass: outpassData.data.length,
+        leave: leaveData.data.length,
+        guestEntry: guestData.data.length,
+      });
+
+      // Process recent activities
+      const activities: GateActivity[] = gateLogsData.data.slice(0, 3).map((entry: any) => ({
+        id: entry.id,
+        student_name: entry.student_name || 'Unknown',
+        action_type: entry.actual_in_time ? 'entry' : 'exit',
+        timestamp: entry.created_at || entry.timestamp,
+        pass_id: entry.pass_id,
+        status: entry.status,
+      }));
+      setRecentActivities(activities);
+    } catch (err) {
+      console.error('Dashboard fetch error:', err);
+      const errorDetails = errorHandler.handleError(err);
+      setError(errorDetails);
     } finally {
       setLoading(false);
       setRefreshing(false);
@@ -108,26 +125,64 @@ export const GuardDashboard = ({ navigation }: any) => {
 
     try {
       if (isOnline) {
-        await apiService.post(`/gate-passes/${passId}/${action}`, payload);
+        await apiService.post(`${APP_CONFIG.ENDPOINTS.GATE_ENTRIES}`, {
+          outpass_id: passId,
+          action: action,
+          ...payload,
+        });
         Alert.alert('Success', `Gate ${action} recorded successfully`);
         fetchDashboardData();
       } else {
-        addToQueue({
-          type: action === 'exit' ? 'GATE_EXIT' : 'GATE_ENTRY',
-          endpoint: `/gate-passes/${passId}/${action}`,
-          method: 'POST',
-          data: payload,
+        await addAction('gate_entry', {
+          outpass_id: passId,
+          action: action,
+          ...payload,
         });
         Alert.alert('Queued', `No network. Gate ${action} will sync when connected.`);
       }
     } catch (error) {
-      addToQueue({
-        type: action === 'exit' ? 'GATE_EXIT' : 'GATE_ENTRY',
-        endpoint: `/gate-passes/${passId}/${action}`,
-        method: 'POST',
-        data: payload,
+      await addAction('gate_entry', {
+        outpass_id: passId,
+        action: action,
+        ...payload,
       });
       Alert.alert('Queued', `Failed to record gate ${action}. Added to offline queue.`);
+    }
+  };
+
+  const handleEmergencyExit = async (studentId: number, reason: string) => {
+    try {
+      if (isOnline) {
+        await apiService.post(`${APP_CONFIG.ENDPOINTS.GATE_ENTRIES}`, {
+          student_id: studentId,
+          action: 'emergency_exit',
+          reason: reason,
+          timestamp: new Date().toISOString(),
+          guard_name: user?.name,
+        });
+        Alert.alert('Success', 'Emergency exit recorded successfully');
+        setEmergencyExitModalVisible(false);
+        fetchDashboardData();
+      } else {
+        await addAction('emergency_exit', {
+          student_id: studentId,
+          reason: reason,
+          timestamp: new Date().toISOString(),
+          guard_name: user?.name,
+        });
+        Alert.alert('Queued', 'Emergency exit queued for sync when online');
+        setEmergencyExitModalVisible(false);
+      }
+    } catch (error: any) {
+      console.error('Emergency exit error:', error);
+      await addAction('emergency_exit', {
+        student_id: studentId,
+        reason: reason,
+        timestamp: new Date().toISOString(),
+        guard_name: user?.name,
+      });
+      Alert.alert('Queued', 'Failed to record emergency exit. Added to offline queue.');
+      setEmergencyExitModalVisible(false);
     }
   };
 
@@ -145,17 +200,104 @@ export const GuardDashboard = ({ navigation }: any) => {
       refreshControl={
         <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
       }>
+      {/* Error State */}
+      {error && !loading && (
+        <ErrorState error={error} onRetry={fetchDashboardData} />
+      )}
+
+      {/* Loading State */}
+      {loading && !error && (
+        <View style={styles.loadingContainer}>
+          <Text style={styles.loadingText}>Loading dashboard...</Text>
+        </View>
+      )}
+
+      {/* Content */}
+      {!loading && !error && (
+        <>
       {/* Header */}
       <View style={styles.header}>
-        <View>
-          <Text style={styles.greeting}>Hello,</Text>
-          <Text style={styles.userName}>{user?.name}</Text>
-          <Text style={styles.userRole}>Security Guard</Text>
+        <View style={styles.headerTop}>
+          <View style={styles.logoContainer}>
+            <Image
+              source={require('../../assets/map-logo.png')}
+              style={styles.logoImage}
+              resizeMode="contain"
+            />
+            <Text style={styles.appTitle}>Guard App</Text>
+          </View>
+          <KebabMenu
+            options={[
+              {
+                label: 'Profile',
+                icon: 'person-outline',
+                onPress: () => navigation.navigate('Profile'),
+              },
+              {
+                label: 'History',
+                icon: 'time-outline',
+                onPress: () => navigation.navigate('GuardHistory'),
+              },
+              {
+                label: 'Notifications',
+                icon: 'notifications-outline',
+                onPress: () => navigation.navigate('Notifications'),
+              },
+              {
+                label: 'Announcements',
+                icon: 'megaphone-outline',
+                onPress: () => navigation.navigate('Announcements'),
+              },
+            ]}
+          />
         </View>
-        <TouchableOpacity onPress={handleLogout} style={styles.logoutButton}>
-          <Text style={styles.logoutText}>Logout</Text>
-        </TouchableOpacity>
+        <View style={styles.greetingContainer}>
+          <Text style={styles.greeting}>{getGreeting()},</Text>
+          <Text style={styles.userName}>Hi Security Guard {user?.name}</Text>
+        </View>
       </View>
+
+      {/* Verification Breakdown */}
+      <View style={styles.section}>
+        <Text style={styles.sectionTitle}>Verification Breakdown</Text>
+        <View style={styles.verificationGrid}>
+          <View style={styles.verificationCard}>
+            <Text style={styles.verificationNumber}>{verificationCounts.outpass}</Text>
+            <Text style={styles.verificationLabel}>Outpass</Text>
+          </View>
+          <View style={styles.verificationCard}>
+            <Text style={styles.verificationNumber}>{verificationCounts.leave}</Text>
+            <Text style={styles.verificationLabel}>Leave</Text>
+          </View>
+          <View style={styles.verificationCard}>
+            <Text style={styles.verificationNumber}>{verificationCounts.guestEntry}</Text>
+            <Text style={styles.verificationLabel}>Guest Entry</Text>
+          </View>
+        </View>
+      </View>
+
+      {/* Recent Activity Feed */}
+      {recentActivities.length > 0 && (
+        <View style={styles.section}>
+          <Text style={styles.sectionTitle}>Recent Activity</Text>
+          {recentActivities.map((activity) => (
+            <View key={activity.id} style={styles.activityCard}>
+              <View style={styles.activityHeader}>
+                <Text style={styles.activityStudent}>{activity.student_name}</Text>
+                <Text style={styles.activityTime}>
+                  {formatDistanceToNow(new Date(activity.timestamp), { addSuffix: true })}
+                </Text>
+              </View>
+              <Text style={styles.activityType}>
+                {activity.action_type === 'exit' ? 'Exited' : 'Entered'} Campus
+              </Text>
+              {activity.pass_id && (
+                <Text style={styles.activityPassId}>Pass ID: {activity.pass_id}</Text>
+              )}
+            </View>
+          ))}
+        </View>
+      )}
 
       {/* Quick Actions */}
       <View style={styles.section}>
@@ -203,12 +345,22 @@ export const GuardDashboard = ({ navigation }: any) => {
 
           <TouchableOpacity
             style={styles.actionCard}
-            onPress={() => navigation.navigate('Emergency')}>
+            onPress={() => setEmergencyExitModalVisible(true)}>
             <View style={[styles.actionIconContainer, { backgroundColor: 'rgba(244, 67, 54, 0.1)' }]}>
               <Ionicons name="warning-outline" size={24} color="#F44336" />
             </View>
             <Text style={styles.actionText}>Emergency</Text>
-            <Text style={styles.actionSubtext}>Alert System</Text>
+            <Text style={styles.actionSubtext}>Exit</Text>
+          </TouchableOpacity>
+
+          <TouchableOpacity
+            style={styles.actionCard}
+            onPress={() => navigation.navigate('GuardVisitorManagement')}>
+            <View style={[styles.actionIconContainer, { backgroundColor: 'rgba(76, 175, 80, 0.1)' }]}>
+              <Ionicons name="people-outline" size={24} color="#4CAF50" />
+            </View>
+            <Text style={styles.actionText}>Visitors</Text>
+            <Text style={styles.actionSubtext}>Management</Text>
           </TouchableOpacity>
 
           <TouchableOpacity
@@ -335,7 +487,14 @@ export const GuardDashboard = ({ navigation }: any) => {
           </View>
         </View>
       </View>
+        </>
+      )}
     </ScrollView>
+    <EmergencyExitModal
+      visible={emergencyExitModalVisible}
+      onClose={() => setEmergencyExitModalVisible(false)}
+      onEmergencyExit={handleEmergencyExit}
+    />
     </>
   );
 };
@@ -343,39 +502,47 @@ export const GuardDashboard = ({ navigation }: any) => {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#f5f5f5',
+    backgroundColor: colors.background,
   },
   header: {
-    backgroundColor: '#4CAF50',
+    backgroundColor: colors.primary,
     padding: 20,
     paddingTop: 60,
+  },
+  headerTop: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
+    marginBottom: 16,
   },
-  greeting: {
-    color: '#fff',
-    fontSize: 16,
+  logoContainer: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    flex: 1,
   },
-  userName: {
-    color: '#fff',
-    fontSize: 24,
+  logoImage: {
+    width: 40,
+    height: 40,
+    marginRight: 12,
+  },
+  appTitle: {
+    color: colors.surface,
+    fontSize: 20,
     fontWeight: 'bold',
   },
-  userRole: {
-    color: '#fff',
-    fontSize: 14,
-    opacity: 0.8,
+  greetingContainer: {
+    marginTop: 8,
   },
-  logoutButton: {
-    backgroundColor: 'rgba(255,255,255,0.2)',
-    paddingHorizontal: 16,
-    paddingVertical: 8,
-    borderRadius: 8,
-  },
-  logoutText: {
-    color: '#fff',
+  greeting: {
+    color: colors.surface,
+    fontSize: 18,
     fontWeight: '600',
+    marginBottom: 4,
+  },
+  userName: {
+    color: colors.surface,
+    fontSize: 24,
+    fontWeight: 'bold',
   },
   section: {
     padding: 20,
@@ -607,5 +774,80 @@ const styles = StyleSheet.create({
     fontSize: 12,
     color: '#666',
     textAlign: 'center',
+  },
+  verificationGrid: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    gap: 12,
+  },
+  verificationCard: {
+    flex: 1,
+    backgroundColor: colors.surface,
+    padding: 16,
+    borderRadius: 12,
+    alignItems: 'center',
+    elevation: 2,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.1,
+    shadowRadius: 4,
+  },
+  verificationNumber: {
+    fontSize: 24,
+    fontWeight: 'bold',
+    color: colors.primary,
+    marginBottom: 4,
+  },
+  verificationLabel: {
+    fontSize: 12,
+    color: colors.textMuted,
+    textAlign: 'center',
+  },
+  activityCard: {
+    backgroundColor: colors.surface,
+    padding: 12,
+    borderRadius: 8,
+    marginBottom: 8,
+    elevation: 1,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 1 },
+    shadowOpacity: 0.1,
+    shadowRadius: 2,
+  },
+  activityHeader: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    marginBottom: 4,
+  },
+  activityStudent: {
+    fontSize: 14,
+    fontWeight: '600',
+    color: colors.textPrimary,
+  },
+  activityTime: {
+    fontSize: 12,
+    color: colors.textMuted,
+  },
+  activityType: {
+    fontSize: 12,
+    color: colors.primary,
+    fontWeight: '500',
+    marginBottom: 2,
+  },
+  activityPassId: {
+    fontSize: 12,
+    color: colors.textMuted,
+  },
+  loadingContainer: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+    padding: 40,
+  },
+  loadingText: {
+    fontSize: 16,
+    color: colors.textSecondary,
+    marginTop: 16,
   },
 });

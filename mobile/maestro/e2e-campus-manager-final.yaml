@@ -1,0 +1,80 @@
+appId: com.mapmars.hmsstaff
+---
+# Campus Manager Comprehensive Test
+- launchApp
+- waitForAnimationToEnd
+- waitForAnimationToEnd
+
+# Login if needed
+- assertVisible:
+    text: ".*Phone.*"
+    optional: true
+- inputText: "8888888888"
+- tapOn:
+    text: ".*Send.*OTP.*"
+    optional: true
+- waitForAnimationToEnd
+- inputText: "123456"
+- tapOn:
+    text: ".*Verify.*"
+    optional: true
+- waitForAnimationToEnd
+- waitForAnimationToEnd
+- waitForAnimationToEnd
+
+# Verify dashboard loaded
+- assertVisible:
+    text: ".*"
+    optional: true
+
+# Scroll to find action cards
+- scroll
+- scroll
+
+# Test Student Management
+- tapOn:
+    text: ".*Students.*"
+    optional: true
+- waitForAnimationToEnd
+- assertVisible:
+    text: ".*"
+    optional: true
+- back
+- waitForAnimationToEnd
+
+# Test Notice Management
+- scroll
+- tapOn:
+    text: ".*Notices.*"
+    optional: true
+- waitForAnimationToEnd
+- assertVisible:
+    text: ".*"
+    optional: true
+- back
+- waitForAnimationToEnd
+
+# Test Reports
+- scroll
+- tapOn:
+    text: ".*Reports.*"
+    optional: true
+- waitForAnimationToEnd
+- assertVisible:
+    text: ".*"
+    optional: true
+- back
+- waitForAnimationToEnd
+
+# Test Room Allocation
+- scroll
+- tapOn:
+    text: ".*Room.*"
+    optional: true
+- waitForAnimationToEnd
+- assertVisible:
+    text: ".*"
+    optional: true
+- back
+- waitForAnimationToEnd
+

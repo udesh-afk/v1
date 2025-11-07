@@ -16,6 +16,8 @@ import { Notice } from '../../types';
 import { APP_CONFIG } from '../../config/app.config';
 import { format } from 'date-fns';
 import { theme } from '../../theme/theme';
+import { errorHandler } from '../../utils/errorHandler';
+import { ErrorState, LoadingState } from '../../components';
 
 export const NoticesScreen = ({ navigation }: any) => {
   const { user } = useAuthStore();
@@ -25,56 +27,20 @@ export const NoticesScreen = ({ navigation }: any) => {
   const [selectedNotice, setSelectedNotice] = useState<Notice | null>(null);
   const [showDetailModal, setShowDetailModal] = useState(false);
   const [filter, setFilter] = useState<'all' | 'general' | 'urgent' | 'event'>('all');
+  const [error, setError] = useState<string | null>(null);
 
   const fetchNotices = async () => {
     try {
+      setError(null);
+      setLoading(true);
       const response = await apiService.get<{ data: Notice[] }>(
         APP_CONFIG.ENDPOINTS.NOTICES
       );
-      setNotices(response.data);
-    } catch (error) {
-      console.error('Error fetching notices:', error);
-      // Mock data for demo
-      setNotices([
-        {
-          id: 1,
-          title: 'Hostel Curfew Update',
-          description: 'New curfew timings will be effective from next week. All students must return to hostel by 10:00 PM on weekdays and 11:00 PM on weekends.',
-          type: 'urgent',
-          target_audience: 'students',
-          created_by: 'Campus Manager',
-          created_at: '2025-10-15T10:30:00Z',
-          expires_at: '2025-10-30T23:59:59Z',
-        },
-        {
-          id: 2,
-          title: 'Sports Day Announcement',
-          description: 'Annual sports day will be held on October 25th. Registration is now open for all events. Please contact the sports coordinator for more details.',
-          type: 'event',
-          target_audience: 'all',
-          created_by: 'Sports Manager',
-          created_at: '2025-10-14T15:20:00Z',
-          expires_at: '2025-10-25T23:59:59Z',
-        },
-        {
-          id: 3,
-          title: 'Maintenance Schedule',
-          description: 'Routine maintenance work will be carried out in Block A on October 20th. Water supply will be interrupted from 9:00 AM to 2:00 PM.',
-          type: 'general',
-          target_audience: 'students',
-          created_by: 'Maintenance Supervisor',
-          created_at: '2025-10-13T09:00:00Z',
-        },
-        {
-          id: 4,
-          title: 'Laundry Service Update',
-          description: 'New laundry pickup schedule: Monday, Wednesday, Friday - 2:00 PM to 4:00 PM. Please have your laundry ready by the pickup time.',
-          type: 'general',
-          target_audience: 'students',
-          created_by: 'Laundry Manager',
-          created_at: '2025-10-12T11:00:00Z',
-        },
-      ]);
+      setNotices(response.data || []);
+    } catch (err) {
+      const errorDetails = errorHandler.handleError(err);
+      setError(errorDetails.message);
+      setNotices([]);
     } finally {
       setLoading(false);
       setRefreshing(false);
@@ -270,7 +236,11 @@ export const NoticesScreen = ({ navigation }: any) => {
         refreshControl={
           <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
         }>
-        {filteredNotices.length === 0 ? (
+        {loading ? (
+          <LoadingState message="Loading notices..." />
+        ) : error ? (
+          <ErrorState error={error} onRetry={fetchNotices} />
+        ) : filteredNotices.length === 0 ? (
           <View style={styles.emptyState}>
             <Ionicons
               name="mail-open-outline"
@@ -401,7 +371,7 @@ const styles = StyleSheet.create({
     fontWeight: theme.fontWeight.bold,
   },
   placeholder: {
-    width: 60,
+    width: theme.spacing.xxl * 1.5,
   },
   filterContainer: {
     backgroundColor: theme.colors.card,
@@ -547,7 +517,7 @@ const styles = StyleSheet.create({
     gap: theme.spacing.sm,
   },
   modalIcon: {
-    fontSize: 32,
+    fontSize: theme.fontSize.xxxl,
   },
   modalTypeBadge: {
     paddingHorizontal: theme.spacing.md,
@@ -560,8 +530,8 @@ const styles = StyleSheet.create({
     fontWeight: theme.fontWeight.semibold,
   },
   modalClose: {
-    fontSize: 28,
-    color: '#666',
+    fontSize: theme.fontSize.xxxl,
+    color: theme.colors.textSecondary,
   },
   modalContent: {
     flex: 1,

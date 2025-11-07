@@ -7,6 +7,7 @@ import {
   StyleSheet,
   RefreshControl,
   Alert,
+  Image,
 } from 'react-native';
 import { useAuthStore } from '../../store/auth.store';
 import { apiService } from '../../services/api.service';
@@ -17,6 +18,11 @@ import { StatusBadge, Card, CardContent, GatePassSkeleton } from '../../componen
 import Ionicons from 'react-native-vector-icons/Ionicons';
 import { theme } from '../../theme/theme';
 import { hapticService } from '../../services/haptic.service';
+import { errorHandler } from '../../utils/errorHandler';
+import { ErrorState } from '../../components/shared/ErrorState';
+import { colors } from '../../theme/colors';
+import { KebabMenu } from '../../components/shared/KebabMenu';
+import { getGreeting } from '../../utils/greeting.util';
 
 interface ActionCardProps {
   title: string;
@@ -61,46 +67,33 @@ export const CampusManagerDashboard = ({ navigation }: any) => {
   const [notices, setNotices] = useState<Notice[]>([]);
   const [refreshing, setRefreshing] = useState(false);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<any>(null);
 
   const fetchDashboardData = async () => {
     try {
+      setError(null);
       const [dashboardData, approvalsData, complaintsData, noticesData] = await Promise.all([
         apiService.get<{ data: DashboardStats }>(APP_CONFIG.ENDPOINTS.DASHBOARD),
-        apiService.get<{ data: GatePass[] }>(`${APP_CONFIG.ENDPOINTS.OUTPASSES}?status=pending`),
-        apiService.get<{ data: Complaint[] }>(`${APP_CONFIG.ENDPOINTS.TICKETS}?limit=5`),
-        apiService.get<{ data: Notice[] }>(`${APP_CONFIG.ENDPOINTS.NOTICES}?limit=3`),
+        apiService.get<{ data: GatePass[] }>(`${APP_CONFIG.ENDPOINTS.OUTPASSES}?status=pending`).catch(() => ({ data: [] })),
+        apiService.get<{ data: Complaint[] }>(`${APP_CONFIG.ENDPOINTS.TICKETS}?limit=5`).catch(() => ({ data: [] })),
+        apiService.get<{ data: Notice[] }>(`${APP_CONFIG.ENDPOINTS.NOTICES}?limit=3`).catch(() => ({ data: [] })),
       ]);
 
-      setStats(dashboardData.data);
-      setPendingApprovals(approvalsData.data);
-      setRecentComplaints(complaintsData.data);
-      setNotices(noticesData.data);
-    } catch (error) {
-      console.error('Dashboard fetch error:', error);
-      // Mock data for demo
-      setStats({
-        total_students: 150,
-        present_today: 142,
-        absent_today: 8,
-        active_gate_passes: 12,
-        pending_complaints: 5,
-        pending_approvals: 3,
+      setStats(dashboardData.data || {
+        total_students: 0,
+        present_today: 0,
+        absent_today: 0,
+        active_gate_passes: 0,
+        pending_complaints: 0,
+        pending_approvals: 0,
       });
-      setPendingApprovals([
-        {
-          id: 1,
-          student_id: 101,
-          student_name: 'John Doe',
-          hostel_name: 'Hostel A',
-          purpose: 'Medical emergency',
-          out_date: '2025-10-15',
-          out_time: '14:00',
-          expected_in_date: '2025-10-15',
-          expected_in_time: '18:00',
-          status: 'pending',
-          created_at: '2025-10-15T10:30:00Z',
-        },
-      ]);
+      setPendingApprovals(approvalsData.data || []);
+      setRecentComplaints(complaintsData.data || []);
+      setNotices(noticesData.data || []);
+    } catch (err) {
+      console.error('Dashboard fetch error:', err);
+      const errorDetails = errorHandler.handleError(err);
+      setError(errorDetails);
     } finally {
       setLoading(false);
       setRefreshing(false);
@@ -161,28 +154,53 @@ export const CampusManagerDashboard = ({ navigation }: any) => {
       refreshControl={
         <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
       }>
+      {/* Error State */}
+      {error && !loading && (
+        <ErrorState error={error} onRetry={fetchDashboardData} />
+      )}
+
       {/* Loading State */}
-      {loading && <GatePassSkeleton count={6} />}
+      {loading && !error && <GatePassSkeleton count={6} />}
 
       {/* Main Content */}
-      {!loading && (
+      {!loading && !error && (
         <>
           {/* Header */}
           <View style={styles.header}>
-        <View>
-          <Text style={styles.greeting}>Hello,</Text>
-          <Text style={styles.userName}>{user?.name}</Text>
-          <Text style={styles.userRole}>Campus Manager</Text>
+        <View style={styles.headerTop}>
+          <View style={styles.logoContainer}>
+            <Image
+              source={require('../../assets/map-logo.png')}
+              style={styles.logoImage}
+              resizeMode="contain"
+            />
+            <Text style={styles.appTitle}>Campus Manager</Text>
+          </View>
+          <KebabMenu
+            options={[
+              {
+                label: 'Profile',
+                icon: 'person-outline',
+                onPress: () => navigation.navigate('Profile'),
+              },
+              {
+                label: 'Notifications',
+                icon: 'notifications-outline',
+                onPress: () => navigation.navigate('Notifications'),
+              },
+              {
+                label: 'Logout',
+                icon: 'log-out-outline',
+                onPress: handleLogout,
+                destructive: true,
+              },
+            ]}
+          />
         </View>
-        <TouchableOpacity
-          onPress={() => {
-            hapticService.onButtonPress();
-            handleLogout();
-          }}
-          style={styles.logoutButton}>
-          <Ionicons name="log-out-outline" size={20} color={theme.colors.error} />
-          <Text style={styles.logoutText}>Logout</Text>
-        </TouchableOpacity>
+        <View style={styles.greetingContainer}>
+          <Text style={styles.greeting}>{getGreeting()},</Text>
+          <Text style={styles.userName}>{user?.name}</Text>
+        </View>
       </View>
 
       {/* Quick Actions */}
@@ -206,7 +224,7 @@ export const CampusManagerDashboard = ({ navigation }: any) => {
             style={styles.actionCard}
             onPress={() => {
               hapticService.onButtonPress();
-              Alert.alert('Coming Soon', 'Student Management feature will be available soon.');
+              navigation.navigate('StudentManagement');
             }}>
             <View style={[styles.actionIconContainer, { backgroundColor: 'rgba(76, 175, 80, 0.1)' }]}>
               <Ionicons name="people-outline" size={24} color={theme.colors.success} />
@@ -232,7 +250,7 @@ export const CampusManagerDashboard = ({ navigation }: any) => {
             style={styles.actionCard}
             onPress={() => {
               hapticService.onButtonPress();
-              Alert.alert('Coming Soon', 'Reports & Analytics feature will be available soon.');
+              navigation.navigate('Reports');
             }}>
             <View style={[styles.actionIconContainer, { backgroundColor: 'rgba(255, 152, 0, 0.1)' }]}>
               <Ionicons name="analytics-outline" size={24} color={theme.colors.warning} />
@@ -245,13 +263,26 @@ export const CampusManagerDashboard = ({ navigation }: any) => {
             style={styles.actionCard}
             onPress={() => {
               hapticService.onButtonPress();
-              Alert.alert('Coming Soon', 'Notice Management feature will be available soon.');
+              navigation.navigate('NoticeManagement');
             }}>
             <View style={[styles.actionIconContainer, { backgroundColor: 'rgba(156, 39, 176, 0.1)' }]}>
               <Ionicons name="megaphone-outline" size={24} color="#9C27B0" />
             </View>
             <Text style={styles.actionText}>Notices</Text>
             <Text style={styles.actionSubtext}>Management</Text>
+          </TouchableOpacity>
+
+          <TouchableOpacity
+            style={styles.actionCard}
+            onPress={() => {
+              hapticService.onButtonPress();
+              navigation.navigate('RoomAllocation');
+            }}>
+            <View style={[styles.actionIconContainer, { backgroundColor: 'rgba(33, 150, 243, 0.1)' }]}>
+              <Ionicons name="bed-outline" size={24} color={theme.colors.info} />
+            </View>
+            <Text style={styles.actionText}>Room</Text>
+            <Text style={styles.actionSubtext}>Allocation</Text>
           </TouchableOpacity>
 
           <TouchableOpacity
@@ -437,37 +468,41 @@ const styles = StyleSheet.create({
     backgroundColor: theme.colors.primary,
     padding: theme.spacing.xl,
     paddingTop: theme.spacing.xl * 2.5,
+  },
+  headerTop: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
+    marginBottom: 16,
   },
-  greeting: {
-    color: theme.colors.white,
-    fontSize: theme.fontSize.md,
-  },
-  userName: {
-    color: theme.colors.white,
-    fontSize: theme.fontSize.xxl,
-    fontWeight: theme.fontWeight.bold,
-  },
-  userRole: {
-    color: theme.colors.white,
-    fontSize: theme.fontSize.md,
-    opacity: 0.8,
-  },
-  logoutButton: {
+  logoContainer: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: theme.spacing.xs,
-    backgroundColor: 'rgba(255,255,255,0.2)',
-    paddingHorizontal: theme.spacing.md,
-    paddingVertical: theme.spacing.sm,
-    borderRadius: theme.borderRadius.md,
+    flex: 1,
   },
-  logoutText: {
-    color: theme.colors.white,
-    fontWeight: theme.fontWeight.semibold,
-    fontSize: theme.fontSize.md,
+  logoImage: {
+    width: 40,
+    height: 40,
+    marginRight: 12,
+  },
+  appTitle: {
+    color: colors.surface,
+    fontSize: 20,
+    fontWeight: 'bold',
+  },
+  greetingContainer: {
+    marginTop: 8,
+  },
+  greeting: {
+    color: colors.surface,
+    fontSize: 18,
+    fontWeight: '600',
+    marginBottom: 4,
+  },
+  userName: {
+    color: colors.surface,
+    fontSize: 24,
+    fontWeight: theme.fontWeight.bold,
   },
   section: {
     padding: theme.spacing.xl,
