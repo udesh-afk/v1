@@ -55,6 +55,7 @@ import { StaffProfileScreen } from '../screens/staff/StaffProfileScreen';
 import { isStudentApp } from '../config/app.config';
 import { UnsupportedRoleScreen } from '../screens/auth/UnsupportedRoleScreen';
 import { QRScannerScreen } from '../screens/staff/QRScannerScreen';
+import { demoDeepLinkService } from '../services/demo-deeplink.service';
 import { GatePassApprovalScreen } from '../screens/staff/GatePassApprovalScreen';
 import { RectorInsightsScreen } from '../screens/staff/RectorInsightsScreen';
 import { GuardVisitorManagementScreen } from '../screens/staff/GuardVisitorManagementScreen';
@@ -93,10 +94,15 @@ export const RootNavigator = () => {
   useEffect(() => {
     loadStoredAuth();
     
-    // Set default test tenant for testing
-    if (!selectedTenant) {
+    // Initialize deep link handler for demo authentication
+    const cleanup = demoDeepLinkService.initialize();
+    
+    // Set default test tenant for local development only
+    if (__DEV__ && !selectedTenant) {
       setDefaultTestTenant();
     }
+
+    return cleanup;
   }, []);
 
   useEffect(() => {

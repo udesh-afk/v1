@@ -37,6 +37,13 @@ Route::middleware([
         ]);
     });
     
+    // Demo session endpoints (for client demonstrations)
+    Route::prefix('demo')->group(function () {
+        Route::get('/nonce', [App\Http\Controllers\Api\V1\DemoSessionController::class, 'nonce']);
+        Route::post('/session', [App\Http\Controllers\Api\V1\DemoSessionController::class, 'issue'])
+            ->middleware('throttle:20,1'); // Rate limit: 20 requests per minute
+    });
+    
     // All tenant-specific API routes
     require __DIR__.'/api/attendance.php';
     require __DIR__.'/api/auth.php';
@@ -46,8 +53,8 @@ Route::middleware([
     require __DIR__.'/api/tickets.php';
     require __DIR__.'/api/outpass.php';
 
-    // Dashboard - role-specific metrics
-    Route::get('/dashboard', [App\Http\Controllers\Api\V1\DashboardController::class, 'index']);
+    // Dashboard - role-specific metrics (requires authentication)
+    Route::middleware('auth:sanctum')->get('/dashboard', [App\Http\Controllers\Api\V1\DashboardController::class, 'index']);
     require __DIR__.'/api/stepup.php';
     require __DIR__.'/api/onboarding.php';
     require __DIR__.'/api/notices.php';
