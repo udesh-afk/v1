@@ -1,0 +1,89 @@
+<?php
+
+namespace App\Support;
+
+final class Roles
+{
+    public const SUPER_ADMIN = 'Super Admin';
+    public const CAMPUS_MANAGER = 'Campus Manager';
+    public const RECTOR = 'Rector';
+    public const WARDEN = 'Warden';
+    public const GUARD = 'Guard';
+    public const HK_SUPERVISOR = 'HK Supervisor';
+    public const RM_SUPERVISOR = 'RM Supervisor';
+    public const LAUNDRY_MANAGER = 'Laundry Manager';
+    public const LAUNDRY_STAFF = 'Laundry Staff';
+    public const SPORTS_MANAGER = 'Sports Manager';
+    public const STUDENT = 'Student';
+    
+    /**
+     * Get all role constants as an array
+     */
+    public static function all(): array
+    {
+        return [
+            self::SUPER_ADMIN,
+            self::CAMPUS_MANAGER,
+            self::RECTOR,
+            self::WARDEN,
+            self::GUARD,
+            self::HK_SUPERVISOR,
+            self::RM_SUPERVISOR,
+            self::LAUNDRY_MANAGER,
+            self::LAUNDRY_STAFF,
+            self::SPORTS_MANAGER,
+            self::STUDENT,
+        ];
+    }
+    
+    /**
+     * Check if a role is valid
+     */
+    public static function isValid(string $role): bool
+    {
+        return in_array($role, self::all());
+    }
+    
+    /**
+     * Get roles that can manage attendance
+     */
+    public static function attendanceManagers(): array
+    {
+        return [
+            self::WARDEN,
+            self::CAMPUS_MANAGER,
+            self::STUDENT,
+        ];
+    }
+    
+    /**
+     * Get roles that can manage laundry
+     */
+    public static function laundryManagers(): array
+    {
+        return [
+            self::LAUNDRY_MANAGER,
+        ];
+    }
+    
+    /**
+     * Get roles that can manage sports
+     */
+    public static function sportsManagers(): array
+    {
+        return [
+            self::SPORTS_MANAGER,
+        ];
+    }
+    
+    /**
+     * Get supervisor roles
+     */
+    public static function supervisors(): array
+    {
+        return [
+            self::HK_SUPERVISOR,
+            self::RM_SUPERVISOR,
+        ];
+    }
+}
