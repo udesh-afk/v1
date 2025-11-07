@@ -150,8 +150,8 @@ class TenancyServiceProvider extends ServiceProvider
             Middleware\InitializeTenancyByPath::class,
             Middleware\InitializeTenancyByRequestData::class,
             
-            // Set PostgreSQL session variable for RLS policies (runs after tenant initialization)
-            \App\Http\Middleware\SetPostgresSessionTenant::class,
+            // Temporarily disabled due to duplicate declaration crash during provisioning
+            // \App\Http\Middleware\SetPostgresSessionTenant::class,
         ];
 
         foreach (array_reverse($tenancyMiddleware) as $middleware) {

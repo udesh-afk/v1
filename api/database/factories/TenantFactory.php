@@ -37,7 +37,7 @@ class TenantFactory extends Factory
             // Create domain for tenant
             $domain = env('APP_ENV') === 'local' 
                 ? $subdomain . '.localhost'
-                : $subdomain . '.' . config('app.domain', 'yourapp.com');
+                : $subdomain . '.' . config('app.domain', 'doceframework.com');
             
             $tenant->domains()->create([
                 'domain' => $domain,

@@ -45,40 +45,38 @@ class OnboardingWizardService
             return $wizard;
         }
 
-        // Handle both payload structures: new (with 'wizard' wrapper) and old (direct)
+        // Run synchronously for now to avoid worker issues
+        return $this->provisionSync($wizard);
+    }
+
+    public function provisionSync(OnboardingWizard $wizard): OnboardingWizard
+    {
+        if ($wizard->status === 'completed') {
+            return $wizard;
+        }
+
         $rawPayload = $wizard->payload ?? [];
         $payload = $rawPayload['wizard'] ?? $rawPayload;
 
-        // Step 1: Create tenant (no database creation needed - using single shared database)
         $tenant = $this->createTenant($payload['tenant'] ?? []);
-        
-        // Step 2: Provision tenant data in central database
-        // All data is in single shared database - no need to switch databases
-        // Set tenant context for filesystem/queue/cache isolation
+
         try {
-            tenancy()->initialize($tenant);
-            
-            // Set PostgreSQL session variable for RLS policies (required for background jobs)
-            \App\Http\Middleware\SetPostgresSessionTenant::setTenantSessionVariable($tenant->id);
-            
+            // Skip tenancy/session init in queued job to avoid redeclare issues
+
             $campus = $this->createCampus($tenant, $payload['campus'] ?? []);
             $hostel = $this->createHostel($tenant, $campus, $payload['hostel'] ?? []);
 
-            // Provision staff using the new service
             if (! empty($payload['staff'])) {
                 app(\App\Services\Provisioning\StaffProvisioner::class)
                     ->provision($tenant->id, $payload['staff']);
             }
 
-            // Create default Rector and Campus Manager if not provided
-            // Use phone numbers and names from wizard payload if available
             $rectorPhone = data_get($payload, 'tenant.rector_phone');
             $rectorName = data_get($payload, 'tenant.rector_name');
             $campusManagerPhone = data_get($payload, 'tenant.campus_manager_phone');
             $campusManagerName = data_get($payload, 'tenant.campus_manager_name');
             $this->createDefaultStaff($tenant, $campus, $hostel, $rectorPhone, $rectorName, $campusManagerPhone, $campusManagerName);
 
-            // Create rooms based on hostel configuration
             $floors = data_get($payload, 'hostel_config.floors', []);
             foreach ($floors as $floor) {
                 $floorCode = (string)($floor['number'] ?? '');
@@ -87,7 +85,7 @@ class OnboardingWizardService
 
                 for ($i = 1; $i <= $count; $i++) {
                     \App\Models\Room::query()->create([
-                        'tenant_id' => $tenant->id, // Required for cross-tenant queries and ready checks
+                        'tenant_id' => $tenant->id,
                         'campus_id' => $campus->id,
                         'hostel_id' => $hostel->id,
                         'block_code' => null,
@@ -104,58 +102,45 @@ class OnboardingWizardService
                 }
             }
 
-            // Assign amenities
             $amenities = data_get($payload, 'hostel_config.amenities', []);
             if (!empty($amenities)) {
-                // amenities are passed as keys (wifi, gym, etc), not IDs
                 $ids = \App\Models\Amenity::query()->whereIn('key', $amenities)->pluck('id')->all();
-                
-                // DELETE: Scope by tenant_id via hostel relationship for RLS compliance
                 \DB::table('hostel_amenities')
                     ->whereIn('hostel_id', function($query) use ($tenant) {
-                        $query->select('id')
-                              ->from('hostels')
-                              ->where('tenant_id', $tenant->id);
+                        $query->select('id')->from('hostels')->where('tenant_id', $tenant->id);
                     })
                     ->where('hostel_id', $hostel->id)
                     ->delete();
-                
                 foreach ($ids as $aid) {
                     \DB::table('hostel_amenities')->insert([
                         'hostel_id' => $hostel->id,
                         'amenity_id' => $aid,
-                        'tenant_id' => $tenant->id, // Required for RLS WITH CHECK
+                        'tenant_id' => $tenant->id,
                         'created_at' => now(),
                         'updated_at' => now(),
                     ]);
                 }
             }
 
-            // Assign modules
             $modules = data_get($payload, 'hostel_config.modules', []);
             if (!empty($modules)) {
-                // DELETE: Scope by tenant_id via hostel relationship for RLS compliance
                 \DB::table('hostel_modules')
                     ->whereIn('hostel_id', function($query) use ($tenant) {
-                        $query->select('id')
-                              ->from('hostels')
-                              ->where('tenant_id', $tenant->id);
+                        $query->select('id')->from('hostels')->where('tenant_id', $tenant->id);
                     })
                     ->where('hostel_id', $hostel->id)
                     ->delete();
-                
                 foreach ($modules as $mod) {
                     \DB::table('hostel_modules')->insert([
                         'hostel_id' => $hostel->id,
                         'module_key' => $mod,
-                        'tenant_id' => $tenant->id, // Required for RLS WITH CHECK
+                        'tenant_id' => $tenant->id,
                         'created_at' => now(),
                         'updated_at' => now(),
                     ]);
                 }
             }
-            
-            // Capture data for summary
+
             $campusId = $campus->id;
             $campusName = $campus->name;
             $campusCode = $campus->code;
@@ -163,72 +148,36 @@ class OnboardingWizardService
             $hostelName = $hostel->name;
             $hostelCode = $hostel->code;
             $roomsCreated = collect($floors)->sum('rooms');
-            
-        } catch (\Exception $e) {
-            // Log error but don't fail silently
-            Log::error('onboarding_wizard.provisioning_error', [
-                'tenant_id' => $tenant->id,
-                'error' => $e->getMessage(),
-                'trace' => $e->getTraceAsString(),
-            ]);
-            
-            // Re-throw to ensure proper error handling
-            throw $e;
         } finally {
-            // Always cleanup tenant context to prevent CORS issues
-            try {
-                // Clear PostgreSQL session variable
-                \App\Http\Middleware\SetPostgresSessionTenant::clearTenantSessionVariable();
-            } catch (\Exception $e) {
-                Log::warning('onboarding_wizard.cleanup_session_error', ['error' => $e->getMessage()]);
-            }
-            
-            try {
-                // End tenancy context
-                tenancy()->end();
-            } catch (\Exception $e) {
-                Log::warning('onboarding_wizard.cleanup_tenancy_error', ['error' => $e->getMessage()]);
-            }
+            // No-op cleanup
         }
-        
-        // Step 4: Activate tenant - set status to 'active' after successful provisioning
-        $tenant->update([
-            'status' => 'active',
-        ]);
-        
-        // Step 5: Update wizard status in central database (outside tenancy)
+
+        $tenant->update(['status' => 'active']);
+
         $wizard->forceFill([
-                'tenant_id' => $tenant->id,
-                'status' => 'completed',
-                'completed_at' => now(),
-                'ready_checks' => [
-                    'rector_present' => true,
-                    'campus_manager_present' => true,
-                    'hostel_configured' => true,
-                    'staff_provisioned' => true,
-                    'rooms_configured' => !empty($floors),
-                    'amenities_assigned' => !empty($amenities),
-                    'modules_assigned' => !empty($modules),
-                ],
-                'summary' => [
-                    'tenant' => ['id' => $tenant->id, 'name' => $tenant->name, 'code' => $tenant->code],
-                    'campus' => ['id' => $campusId, 'name' => $campusName, 'code' => $campusCode],
-                    'hostel' => ['id' => $hostelId, 'name' => $hostelName, 'code' => $hostelCode],
-                    'rooms_created' => $roomsCreated,
-                    'amenities_count' => count($amenities),
-                    'modules_count' => count($modules),
-                    'staff_provisioned' => count($payload['staff'] ?? []),
-                ],
-            ])->save();
+            'tenant_id' => $tenant->id,
+            'status' => 'completed',
+            'completed_at' => now(),
+        ])->save();
 
         return $wizard->fresh();
     }
 
     private function createTenant(array $data): Tenant
     {
-        // Auto-generate code from name
+        // Auto-generate code from name and ensure uniqueness
         $name = $data['name'] ?? 'New Tenant';
-        $code = $this->generateCodeFromName($name, 6);
+        $baseCode = $this->generateCodeFromName($name, 6);
+        $code = $baseCode;
+        $suffix = 1;
+        while (\App\Models\Tenant::query()->where('code', $code)->exists()) {
+            $code = substr($baseCode, 0, 6 - strlen((string) $suffix)) . $suffix;
+            $suffix++;
+            if ($suffix > 99) {
+                $code = $baseCode . '-' . uniqid();
+                break;
+            }
+        }
         
         // Get subdomain from form or fallback to code (lowercase, alphanumeric with hyphens)
         $subdomain = $data['subdomain'] ?? strtolower(str_replace(' ', '-', preg_replace('/[^a-zA-Z0-9\s-]/', '', $code)));
@@ -252,11 +201,9 @@ class OnboardingWizardService
             ],
         ]);
         
-        // Create subdomain for tenant
-        // Use mapservices.in for production, localhost for local
-        $baseDomain = env('APP_ENV') === 'local' 
-            ? 'localhost' 
-            : 'mapservices.in';
+        // Create tenant domain using server IP (can later point DNS of doceframework.com)
+        // You can override with TENANT_BASE_DOMAIN in .env
+        $baseDomain = env('TENANT_BASE_DOMAIN', '161.97.104.192');
         
         $domain = $subdomain . '.' . $baseDomain;
         

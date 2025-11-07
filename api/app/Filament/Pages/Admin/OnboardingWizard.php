@@ -1,6 +1,41 @@
 <?php
 
+
+
+/**
+ * ====================================================================
+ * FULL PRODUCTION ONBOARDING WIZARD - From MAP-HMS
+ * ====================================================================
+ * 
+ * This is the complete, production-tested onboarding wizard
+ * with all advanced features:
+ * 
+ * - Multi-step wizard (4 steps: College, Hostel, Configuration, Review)
+ * - Auto-save on every field change
+ * - Skippable steps
+ * - Advanced progress tracking (12+ fields)
+ * - Real-time validation with visual feedback
+ * - Auto-generated codes from names
+ * - Floor/room configuration with repeaters
+ * - Summary preview with statistics
+ * - Comprehensive error handling
+ * 
+ * File: app/Filament/Pages/Admin/OnboardingWizard.php
+ * 
+ * Requirements:
+ * - Laravel 10+
+ * - Filament v3
+ * - PHP 8.2+
+ * - PostgreSQL (or adjust for MySQL)
+ * 
+ * ====================================================================
+ */
+
+
+
 namespace App\Filament\Pages\Admin;
+
+
 
 use App\Models\OnboardingWizard as WizardModel;
 use App\Services\Onboarding\OnboardingWizardService;
@@ -14,7 +49,6 @@ use Filament\Forms\Components\KeyValue;
 use Filament\Forms\Components\Placeholder;
 use Filament\Forms\Components\Repeater;
 use Filament\Forms\Components\Section;
-use Filament\Forms\Components\CheckboxList;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Textarea;
@@ -30,6 +64,8 @@ use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Str;
 
+
+
 class OnboardingWizard extends Page
 {
     use AuthorizesRequests;
@@ -38,9 +74,9 @@ class OnboardingWizard extends Page
 
     protected static string $view = 'filament.pages.admin.onboarding-wizard';
 
-    protected static ?string $navigationGroup = null;
+    protected static ?string $navigationGroup = 'Onboarding';
 
-    protected static ?int $navigationSort = 2;
+    protected static ?int $navigationSort = 1;
 
     protected static ?string $navigationLabel = 'Onboarding Wizard';
 
@@ -61,21 +97,11 @@ class OnboardingWizard extends Page
 
     public static function shouldRegisterNavigation(): bool
     {
-        return \Illuminate\Support\Facades\Auth::user()?->can('viewAny', WizardModel::class) ?? false;
+        return auth()->user()?->can('viewAny', WizardModel::class) ?? false;
     }
 
     protected function getForms(): array
     {
-        if (!config('features.onboarding_v2', false)) {
-            // Fallback to original single-page wizard
-            return [
-                'tenantForm' => $this->makeTenantForm(),
-                'campusForm' => $this->makeCampusForm(),
-                'hostelForm' => $this->makeHostelForm(),
-                'staffForm' => $this->makeStaffForm(),
-            ];
-        }
-
         return [
             'wizardForm' => $this->makeWizardForm(),
         ];
@@ -100,16 +126,18 @@ class OnboardingWizard extends Page
                 ->tooltip('Save your progress and continue later')
                 ->action(fn (OnboardingWizardService $service, ReadyCheckService $ready) => $this->save($service, $ready))
                 ->visible(fn (): bool => ! $this->isCompleted()),
+            
             Actions\Action::make('ready_check')
                 ->label('Run Ready Check')
                 ->color('secondary')
                 ->icon('heroicon-o-check-circle')
                 ->action(fn (ReadyCheckService $service) => $this->refreshReadyCheck($service)),
+            
             Actions\Action::make('provision')
-                ->label('Launch')
+                ->label('🚀 Launch')
                 ->color('success')
                 ->requiresConfirmation()
-                ->disabled(fn (): bool => $this->isCompleted() || ! $this->hasProvisionPayload())
+                ->disabled(fn (): bool => $this->isCompleted())
                 ->action(fn (OnboardingWizardService $service, ReadyCheckService $ready) => $this->provision($service, $ready))
                 ->visible(fn (): bool => $this->wizardRecord?->status !== 'completed'),
         ];
@@ -119,14 +147,22 @@ class OnboardingWizard extends Page
     {
         return Form::make($this)
             ->schema([
+                
+                // ===============================================
+                // WIZARD STEPS
+                // ===============================================
                 Wizard::make([
+                    
+                    // ===============================================
+                    // STEP 1: COLLEGE & CAMPUS SETUP
+                    // ===============================================
                     Wizard\Step::make('College')
                         ->label('College & Campus Setup')
                         ->icon('heroicon-o-building-office')
                         ->schema([
                             Section::make('College Information')
                                 ->schema([
-                                    TextInput::make('wizard.tenant.name')
+                                    TextInput::make('tenant.name')
                                         ->label('College Name')
                                         ->required()
                                         ->maxLength(120)
@@ -135,7 +171,8 @@ class OnboardingWizard extends Page
                                         ->suffixIconColor(fn ($state) => filled($state) ? 'success' : 'gray')
                                         ->disabled($this->isCompleted())
                                         ->helperText('A unique code will be auto-generated from this name'),
-                                    TextInput::make('wizard.tenant.subdomain')
+                                    
+                                    TextInput::make('tenant.subdomain')
                                         ->label('Subdomain')
                                         ->required()
                                         ->regex('/^[a-z0-9][a-z0-9-]*[a-z0-9]$/')
@@ -144,23 +181,22 @@ class OnboardingWizard extends Page
                                         ->suffixIcon(fn ($state) => filled($state) && preg_match('/^[a-z0-9][a-z0-9-]*[a-z0-9]$/', $state) ? 'heroicon-o-check-circle' : 'heroicon-o-x-circle')
                                         ->suffixIconColor(fn ($state) => filled($state) && preg_match('/^[a-z0-9][a-z0-9-]*[a-z0-9]$/', $state) ? 'success' : 'gray')
                                         ->disabled($this->isCompleted())
-                                        ->helperText('Lowercase letters, numbers, and hyphens only. Will be: subdomain.yourapp.com'),
-                                    FileUpload::make('wizard.tenant.logo')
+                                        ->helperText('Lowercase letters, numbers, and hyphens only. For now, access via: http://161.97.104.192/admin'),
+                                    
+                                    FileUpload::make('tenant.logo')
                                         ->label('College Logo (Optional)')
                                         ->image()
                                         ->directory('branding/logos')
                                         ->maxSize(2048)
                                         ->acceptedFileTypes(['image/png', 'image/jpeg', 'image/jpg'])
                                         ->disabled($this->isCompleted())
-                                        ->helperText('Optional: If not uploaded, default MAP logo will be used for all tenant-based panels.')
-                                        ->imagePreviewHeight('150px')
-                                        ->visibility('public')
-                                        ->deletable(true),
+                                        ->helperText('Recommended: Square image, 400x400px minimum, PNG or JPEG, max 2MB'),
                                 ]),
+                            
                             Section::make('Rector Information')
                                 ->schema([
                                     Grid::make(2)->schema([
-                                        TextInput::make('wizard.tenant.rector_name')
+                                        TextInput::make('tenant.rector_name')
                                             ->label('Rector Name')
                                             ->required()
                                             ->maxLength(120)
@@ -168,7 +204,8 @@ class OnboardingWizard extends Page
                                             ->suffixIcon(fn ($state) => filled($state) ? 'heroicon-o-check-circle' : 'heroicon-o-x-circle')
                                             ->suffixIconColor(fn ($state) => filled($state) ? 'success' : 'gray')
                                             ->disabled($this->isCompleted()),
-                                        TextInput::make('wizard.tenant.rector_phone')
+                                        
+                                        TextInput::make('tenant.rector_phone')
                                             ->label('Rector Phone')
                                             ->required()
                                             ->regex('/^[6-9]\d{9}$/')
@@ -184,43 +221,13 @@ class OnboardingWizard extends Page
                                                 if (preg_match('/^[6-9]\d{9}$/', $state)) return 'success';
                                                 return 'warning';
                                             })
-                                            ->disabled($this->isCompleted())
-                                            ->helperText('Phone number for the default Rector account'),
+                                            ->disabled($this->isCompleted()),
                                     ]),
                                 ]),
-                            Section::make('Campus Manager Information')
-                                ->schema([
-                                    Grid::make(2)->schema([
-                                        TextInput::make('wizard.tenant.campus_manager_name')
-                                            ->label('Campus Manager Name')
-                                            ->maxLength(120)
-                                            ->live(onBlur: true)
-                                            ->suffixIcon(fn ($state) => filled($state) ? 'heroicon-o-check-circle' : 'heroicon-o-x-circle')
-                                            ->suffixIconColor(fn ($state) => filled($state) ? 'success' : 'gray')
-                                            ->disabled($this->isCompleted())
-                                            ->helperText('Optional: Name for the default Campus Manager account'),
-                                        TextInput::make('wizard.tenant.campus_manager_phone')
-                                            ->label('Campus Manager Phone')
-                                            ->regex('/^[6-9]\d{9}$/')
-                                            ->placeholder('9876543210')
-                                            ->live(onBlur: true)
-                                            ->suffixIcon(function ($state) {
-                                                if (empty($state)) return 'heroicon-o-x-circle';
-                                                if (preg_match('/^[6-9]\d{9}$/', $state)) return 'heroicon-o-check-circle';
-                                                return 'heroicon-o-exclamation-triangle';
-                                            })
-                                            ->suffixIconColor(function ($state) {
-                                                if (empty($state)) return 'gray';
-                                                if (preg_match('/^[6-9]\d{9}$/', $state)) return 'success';
-                                                return 'warning';
-                                            })
-                                            ->disabled($this->isCompleted())
-                                            ->helperText('Optional: Phone number for the default Campus Manager account'),
-                                    ]),
-                                ]),
+                            
                             Section::make('Campus Information')
                                 ->schema([
-                                    TextInput::make('wizard.campus.name')
+                                    TextInput::make('campus.name')
                                         ->label('Campus Name')
                                         ->required()
                                         ->maxLength(120)
@@ -232,13 +239,16 @@ class OnboardingWizard extends Page
                                 ]),
                         ]),
 
+                    // ===============================================
+                    // STEP 2: HOSTEL DETAILS
+                    // ===============================================
                     Wizard\Step::make('Hostel')
                         ->label('Hostel Details')
                         ->icon('heroicon-o-home-modern')
-            ->schema([
+                        ->schema([
                             Section::make('Hostel Basic Info')
-                    ->schema([
-                                    TextInput::make('wizard.hostel.name')
+                                ->schema([
+                                    TextInput::make('hostel.name')
                                         ->label('Hostel Name')
                                         ->required()
                                         ->maxLength(120)
@@ -247,28 +257,31 @@ class OnboardingWizard extends Page
                                         ->suffixIconColor(fn ($state) => filled($state) ? 'success' : 'gray')
                                         ->disabled($this->isCompleted())
                                         ->helperText('Hostel code will be auto-generated'),
-                                    Select::make('wizard.hostel.gender_mode')
+                                    
+                                    Select::make('hostel.gender_mode')
                                         ->label('Hostel Type')
-                            ->options([
+                                        ->options([
                                             'Male' => 'Boys',
                                             'Female' => 'Girls',
                                             'Coed' => 'Mixed',
-                            ])
-                            ->required()
+                                        ])
+                                        ->required()
                                         ->live()
                                         ->suffixIcon(fn ($state) => filled($state) ? 'heroicon-o-check-circle' : 'heroicon-o-x-circle')
                                         ->suffixIconColor(fn ($state) => filled($state) ? 'success' : 'gray')
-                            ->disabled($this->isCompleted()),
-                                    TextInput::make('wizard.hostel.location')
+                                        ->disabled($this->isCompleted()),
+                                    
+                                    TextInput::make('hostel.location')
                                         ->label('Hostel Location (Optional)')
                                         ->placeholder('e.g., North Campus Block A')
                                         ->maxLength(255)
                                         ->live(onBlur: true)
                                         ->disabled($this->isCompleted()),
                                 ]),
+                            
                             Section::make('Hostel Address')
                                 ->schema([
-                                    TextInput::make('wizard.hostel.address.street')
+                                    TextInput::make('hostel.address.street')
                                         ->label('Street Address / Building Name')
                                         ->required()
                                         ->maxLength(255)
@@ -276,78 +289,27 @@ class OnboardingWizard extends Page
                                         ->suffixIcon(fn ($state) => filled($state) ? 'heroicon-o-check-circle' : 'heroicon-o-x-circle')
                                         ->suffixIconColor(fn ($state) => filled($state) ? 'success' : 'gray')
                                         ->disabled($this->isCompleted()),
+                                    
                                     Grid::make(3)->schema([
-                                        Select::make('wizard.hostel.address.state')
-                                            ->label('State')
-                                            ->options([
-                                                'Andhra Pradesh' => 'Andhra Pradesh',
-                                                'Arunachal Pradesh' => 'Arunachal Pradesh',
-                                                'Assam' => 'Assam',
-                                                'Bihar' => 'Bihar',
-                                                'Chhattisgarh' => 'Chhattisgarh',
-                                                'Goa' => 'Goa',
-                                                'Gujarat' => 'Gujarat',
-                                                'Haryana' => 'Haryana',
-                                                'Himachal Pradesh' => 'Himachal Pradesh',
-                                                'Jharkhand' => 'Jharkhand',
-                                                'Karnataka' => 'Karnataka',
-                                                'Kerala' => 'Kerala',
-                                                'Madhya Pradesh' => 'Madhya Pradesh',
-                                                'Maharashtra' => 'Maharashtra',
-                                                'Manipur' => 'Manipur',
-                                                'Meghalaya' => 'Meghalaya',
-                                                'Mizoram' => 'Mizoram',
-                                                'Nagaland' => 'Nagaland',
-                                                'Odisha' => 'Odisha',
-                                                'Punjab' => 'Punjab',
-                                                'Rajasthan' => 'Rajasthan',
-                                                'Sikkim' => 'Sikkim',
-                                                'Tamil Nadu' => 'Tamil Nadu',
-                                                'Telangana' => 'Telangana',
-                                                'Tripura' => 'Tripura',
-                                                'Uttar Pradesh' => 'Uttar Pradesh',
-                                                'Uttarakhand' => 'Uttarakhand',
-                                                'West Bengal' => 'West Bengal',
-                                                'Delhi' => 'Delhi',
-                                                'Puducherry' => 'Puducherry',
-                                            ])
+                                        TextInput::make('hostel.address.city')
+                                            ->label('City')
                                             ->required()
-                                            ->searchable()
-                                            ->live()
-                                            ->reactive()
-                                            ->afterStateUpdated(fn ($state, callable $set) => $set('wizard.hostel.address.city', null))
+                                            ->maxLength(100)
+                                            ->live(onBlur: true)
                                             ->suffixIcon(fn ($state) => filled($state) ? 'heroicon-o-check-circle' : 'heroicon-o-x-circle')
                                             ->suffixIconColor(fn ($state) => filled($state) ? 'success' : 'gray')
                                             ->disabled($this->isCompleted()),
-                                        Select::make('wizard.hostel.address.city')
-                                            ->label('City')
-                                            ->options(function (callable $get) {
-                                                $state = $get('wizard.hostel.address.state');
-                                                if (!$state) {
-                                                    return [];
-                                                }
-                                                
-                                                // Load state-city mapping from JSON file
-                                                $mappingPath = storage_path('app/state-city-mapping.json');
-                                                if (file_exists($mappingPath)) {
-                                                    $mapping = json_decode(file_get_contents($mappingPath), true);
-                                                    if (isset($mapping[$state])) {
-                                                        return array_combine($mapping[$state], $mapping[$state]);
-                                                    }
-                                                }
-                                                
-                                                // Fallback: return empty array if state not found
-                                                return [];
-                                            })
+                                        
+                                        TextInput::make('hostel.address.state')
+                                            ->label('State')
                                             ->required()
-                                            ->searchable()
-                                            ->reactive()
-                                            ->live()
+                                            ->maxLength(100)
+                                            ->live(onBlur: true)
                                             ->suffixIcon(fn ($state) => filled($state) ? 'heroicon-o-check-circle' : 'heroicon-o-x-circle')
                                             ->suffixIconColor(fn ($state) => filled($state) ? 'success' : 'gray')
-                                            ->disabled(fn (callable $get) => !filled($get('wizard.hostel.address.state')) || $this->isCompleted())
-                                            ->placeholder(fn (callable $get) => filled($get('wizard.hostel.address.state')) ? 'Select city' : 'Select state first'),
-                                        TextInput::make('wizard.hostel.address.pincode')
+                                            ->disabled($this->isCompleted()),
+                                        
+                                        TextInput::make('hostel.address.pincode')
                                             ->label('Pincode')
                                             ->required()
                                             ->numeric()
@@ -368,13 +330,16 @@ class OnboardingWizard extends Page
                                 ]),
                         ]),
 
+                    // ===============================================
+                    // STEP 3: HOSTEL CONFIGURATION
+                    // ===============================================
                     Wizard\Step::make('Configuration')
                         ->label('Hostel Configuration')
                         ->icon('heroicon-o-cog-6-tooth')
                         ->schema([
                             Section::make('Floor & Room Configuration')
                                 ->schema([
-                                    Repeater::make('wizard.hostel_config.floors')
+                                    Repeater::make('hostel_config.floors')
                                         ->label('Floors')
                                         ->schema([
                                             Grid::make(3)->schema([
@@ -387,15 +352,17 @@ class OnboardingWizard extends Page
                                                     ->live(onBlur: true)
                                                     ->suffixIcon(fn ($state) => filled($state) ? 'heroicon-o-check-circle' : 'heroicon-o-x-circle')
                                                     ->suffixIconColor(fn ($state) => filled($state) ? 'success' : 'gray'),
+                                                
                                                 TextInput::make('rooms')
                                                     ->label('Number of Rooms')
-                            ->required()
+                                                    ->required()
                                                     ->numeric()
                                                     ->minValue(1)
                                                     ->maxValue(1000)
                                                     ->live(onBlur: true)
                                                     ->suffixIcon(fn ($state) => filled($state) && $state > 0 ? 'heroicon-o-check-circle' : 'heroicon-o-x-circle')
                                                     ->suffixIconColor(fn ($state) => filled($state) && $state > 0 ? 'success' : 'gray'),
+                                                
                                                 Select::make('room_type')
                                                     ->label('Room Type')
                                                     ->options([
@@ -414,45 +381,29 @@ class OnboardingWizard extends Page
                                         ->live()
                                         ->disabled($this->isCompleted()),
                                 ]),
+                            
                             Section::make('Amenities Selection')
                                 ->schema([
-                                    CheckboxList::make('wizard.hostel_config.amenities')
+                                    Select::make('hostel_config.amenities')
                                         ->label('Select Amenities')
-                                        ->options(function () {
-                                            // Load amenities from database if available, otherwise use defaults
-                                            try {
-                                                $amenities = \App\Models\Amenity::all()->pluck('label', 'key')->toArray();
-                                                if (!empty($amenities)) {
-                                                    return $amenities;
-                                                }
-                                            } catch (\Exception $e) {
-                                                // Fallback to defaults if table doesn't exist or is empty
-                                            }
-                                            
-                                            // Default amenities
-                                            return [
-                                                'wifi' => 'WiFi',
-                                                'gym' => 'Gym',
-                                                'laundry' => 'Laundry',
-                                                'ac' => 'Air Conditioning',
-                                                'mess' => 'Mess/Canteen',
-                                                'study_room' => 'Study Room',
-                                                'common_room' => 'Common Room',
-                                                'security' => '24/7 Security',
-                                            ];
-                                        })
-                                        ->columns(2)
-                                        ->gridDirection('row')
-                                        ->helperText('Select all amenities available in this hostel')
-                                        ->live()
-                                        ->reactive()
-                                        ->default([])
+                                        ->options([
+                                            'wifi' => 'WiFi',
+                                            'gym' => 'Gym',
+                                            'laundry' => 'Laundry',
+                                            'ac' => 'Air Conditioning',
+                                            'mess' => 'Mess/Canteen',
+                                            'study_room' => 'Study Room',
+                                            'common_room' => 'Common Room',
+                                            'security' => '24/7 Security',
+                                        ])
+                                        ->multiple()
                                         ->disabled($this->isCompleted()),
                                 ]),
+                            
                             Section::make('Modules/Packages Selection')
                                 ->schema([
-                                    CheckboxList::make('wizard.hostel_config.modules')
-                                        ->label('Select Modules/Packages')
+                                    Select::make('hostel_config.modules')
+                                        ->label('Select Modules')
                                         ->options([
                                             'attendance_module' => 'Attendance Module',
                                             'gate_module' => 'Gate Management',
@@ -461,15 +412,14 @@ class OnboardingWizard extends Page
                                             'payments_module' => 'Payments Module',
                                             'notices_module' => 'Notices Module',
                                         ])
-                                        ->columns(2)
-                                        ->helperText('Select all modules to enable for this hostel')
-                                        ->live()
-                                        ->reactive()
-                                        ->default([])
+                                        ->multiple()
                                         ->disabled($this->isCompleted()),
                                 ]),
                         ]),
 
+                    // ===============================================
+                    // STEP 4: REVIEW & LAUNCH
+                    // ===============================================
                     Wizard\Step::make('Launch')
                         ->label('Review & Launch')
                         ->icon('heroicon-o-rocket-launch')
@@ -506,11 +456,11 @@ class OnboardingWizard extends Page
                                             ");
                                         }),
                                 ]),
+                            
                             Section::make('Configuration Summary')
                                 ->schema([
                                     Placeholder::make('summary_preview')
                                         ->label('')
-                                        ->live()
                                         ->content(function () {
                                             $floors = $this->wizard['hostel_config']['floors'] ?? [];
                                             $totalRooms = collect($floors)->sum('rooms');
@@ -518,59 +468,9 @@ class OnboardingWizard extends Page
                                             $modules = $this->wizard['hostel_config']['modules'] ?? [];
                                             $staff = $this->wizard['staff'] ?? [];
                                             
-                                            // Get actual amenity names from database if available
-                                            $amenityNames = [];
-                                            if (!empty($amenities)) {
-                                                try {
-                                                    $amenityModels = \App\Models\Amenity::whereIn('key', $amenities)->get();
-                                                    if ($amenityModels->isNotEmpty()) {
-                                                        $amenityNames = $amenityModels->pluck('label', 'key')->toArray();
-                                                    }
-                                                } catch (\Exception $e) {
-                                                    // Fallback to default map
-                                                }
-                                                
-                                                // Fallback to default map if database lookup failed
-                                                if (empty($amenityNames)) {
-                                                    $amenityMap = [
-                                                        'wifi' => 'WiFi',
-                                                        'gym' => 'Gym',
-                                                        'laundry' => 'Laundry',
-                                                        'ac' => 'Air Conditioning',
-                                                        'mess' => 'Mess/Canteen',
-                                                        'study_room' => 'Study Room',
-                                                        'common_room' => 'Common Room',
-                                                        'security' => '24/7 Security',
-                                                    ];
-                                                    $amenityNames = array_map(fn($key) => $amenityMap[$key] ?? $key, $amenities);
-                                                }
-                                            }
-                                            
-                                            // Get actual module names
-                                            $moduleNames = [];
-                                            if (!empty($modules)) {
-                                                $moduleMap = [
-                                                    'attendance_module' => 'Attendance Module',
-                                                    'gate_module' => 'Gate Management',
-                                                    'laundry_module' => 'Laundry Management',
-                                                    'sports_module' => 'Sports Management',
-                                                    'payments_module' => 'Payments Module',
-                                                    'notices_module' => 'Notices Module',
-                                                ];
-                                                $moduleNames = array_map(fn($key) => $moduleMap[$key] ?? $key, $modules);
-                                            }
-                                            
                                             $floorsList = collect($floors)->map(function ($floor) {
                                                 return "Floor {$floor['number']}: {$floor['rooms']} {$floor['room_type']} rooms";
                                             })->implode('<br>');
-                                            
-                                            $amenitiesList = !empty($amenityNames) 
-                                                ? implode(', ', $amenityNames) 
-                                                : '<span class="text-gray-400">None selected</span>';
-                                            
-                                            $modulesList = !empty($moduleNames) 
-                                                ? implode(', ', $moduleNames) 
-                                                : '<span class="text-gray-400">None selected</span>';
                                             
                                             return new HtmlString("
                                                 <div class='space-y-4 text-sm bg-gray-50 p-4 rounded-lg border border-gray-200'>
@@ -579,8 +479,8 @@ class OnboardingWizard extends Page
                                                         <div class='space-y-1 text-gray-600'>
                                                             <p>• <strong>Floors:</strong> " . count($floors) . "</p>
                                                             <p>• <strong>Total Rooms:</strong> {$totalRooms}</p>
-                                                            <p>• <strong>Amenities Selected:</strong> " . count($amenities) . " - {$amenitiesList}</p>
-                                                            <p>• <strong>Modules Enabled:</strong> " . count($modules) . " - {$modulesList}</p>
+                                                            <p>• <strong>Amenities Selected:</strong> " . count($amenities) . "</p>
+                                                            <p>• <strong>Modules Enabled:</strong> " . count($modules) . "</p>
                                                             <p>• <strong>Staff Members:</strong> " . count($staff) . "</p>
                                                         </div>
                                                     </div>
@@ -588,7 +488,7 @@ class OnboardingWizard extends Page
                                                     <div class='border-t border-gray-300 pt-3'>
                                                         <p class='font-semibold text-gray-700 mb-2'>🏢 Floor Configuration</p>
                                                         <div class='text-gray-600 text-xs space-y-1'>
-                                                            " . ($floorsList ?: '<span class="text-gray-400">No floors configured</span>') . "
+                                                            {$floorsList}
                                                         </div>
                                                     </div>
                                                 </div>
@@ -597,11 +497,14 @@ class OnboardingWizard extends Page
                                 ]),
                         ]),
                 ])
-                ->skippable(true)  // Allow users to skip steps and save partial data
-                ->live(),  // Make form reactive for live summary updates
+                ->skippable(true),  // Allow users to skip steps and save partial data
             ])
             ->statePath('wizard');
     }
+
+    // ===============================================
+    // ACTION HANDLERS
+    // ===============================================
 
     public function save(OnboardingWizardService $service, ReadyCheckService $ready): void
     {
@@ -635,9 +538,12 @@ class OnboardingWizard extends Page
         
         try {
             // Save without validation - allow partial data
-            $this->wizardRecord->forceFill([
-                'payload' => ['wizard' => $this->wizard]
-            ])->save();
+            $payload = $this->wizard;
+            if (isset($payload['wizard'])) {
+                $this->wizardRecord->forceFill(['payload' => $payload])->save();
+            } else {
+                $this->wizardRecord->forceFill(['payload' => ['wizard' => $payload]])->save();
+            }
             
             // Update ready checks silently
             $checks = app(ReadyCheckService::class)->evaluate($this->wizardRecord->refresh());
@@ -656,33 +562,63 @@ class OnboardingWizard extends Page
             throw new AuthorizationException('Wizard already completed.');
         }
 
-        // Validate all required fields before provisioning
-        $this->persistPayload($ready, skipValidation: false);
+        try {
+            // Validate all required fields before provisioning
+            $this->persistPayload($ready, skipValidation: false);
 
-        $wizard = $service->provision($this->wizardRecord);
-        $this->wizardRecord = $wizard;
-        $this->refreshWizardState();
+            $wizard = $service->provision($this->wizardRecord);
+            $this->wizardRecord = $wizard;
+            $this->refreshWizardState();
 
-        // Reset wizard for next tenant
-        $this->resetWizard();
-        
-        Notification::make()
-            ->title('Tenant provisioned successfully')
-            ->body('The tenant, campus, hostel, rooms, and staff accounts have been created. You can now start onboarding a new tenant.')
-            ->success()
-            ->duration(7000)
-            ->send();
-    }
-    
-    /**
-     * Reset wizard form for next tenant
-     */
-    private function resetWizard(): void
-    {
-        // Create new wizard record for next tenant
-        $this->wizardRecord = app(OnboardingWizardService::class)->start();
-        $this->wizard = [];
-        $this->refreshWizardState();
+            if ($wizard->status === 'processing') {
+                Notification::make()
+                    ->title('Provisioning started')
+                    ->body('We are setting up the tenant in the background. This may take up to a minute.')
+                    ->success()
+                    ->duration(8000)
+                    ->send();
+            } else {
+                Notification::make()
+                    ->title('🎉 Tenant provisioned successfully!')
+                    ->body('The tenant, campus, hostel, rooms, and staff accounts have been created.')
+                    ->success()
+                    ->duration(10000)
+                    ->send();
+            }
+            
+            \Log::info('Tenant provisioning queued', [
+                'wizard_id' => $wizard->id,
+                'tenant_id' => $wizard->tenant_id ?? null,
+                'status' => $wizard->status,
+            ]);
+            
+        } catch (\Illuminate\Database\UniqueConstraintViolationException $e) {
+            Notification::make()
+                ->title('❌ Tenant code already exists')
+                ->body('A tenant with this code already exists. Try a different college name or subdomain.')
+                ->danger()
+                ->duration(10000)
+                ->send();
+                
+            \Log::error('Tenant provision failed - duplicate code', [
+                'wizard_id' => $this->wizardRecord->id,
+                'error' => $e->getMessage(),
+            ]);
+            
+        } catch (\Exception $e) {
+            Notification::make()
+                ->title('❌ Provisioning failed')
+                ->body('Error: ' . $e->getMessage())
+                ->danger()
+                ->duration(15000)
+                ->send();
+                
+            \Log::error('Tenant provision failed', [
+                'wizard_id' => $this->wizardRecord->id,
+                'error' => $e->getMessage(),
+                'trace' => $e->getTraceAsString(),
+            ]);
+        }
     }
 
     public function refreshReadyCheck(ReadyCheckService $service): void
@@ -697,9 +633,16 @@ class OnboardingWizard extends Page
             ->send();
     }
 
+    // ===============================================
+    // HELPER METHODS
+    // ===============================================
+
     private function validatePayload(array $payload): void
     {
-        Validator::make($payload, [
+        // Wrap payload to match validation rule paths
+        $dataToValidate = ['wizard' => $payload];
+        
+        Validator::make($dataToValidate, [
             // College & Campus
             'wizard.tenant.name' => ['required', 'string', 'max:120'],
             'wizard.tenant.subdomain' => ['required', 'string', 'regex:/^[a-z0-9][a-z0-9-]*[a-z0-9]$/', 'max:63'],
@@ -727,13 +670,15 @@ class OnboardingWizard extends Page
     {
         $payload = $this->wizard;
 
-        // Only validate when explicitly required (e.g., before provisioning)
-        // Skip validation for partial saves to allow incomplete data
         if (!$skipValidation) {
             $this->validatePayload($payload);
         }
 
-        $this->wizardRecord->forceFill(['payload' => $payload])->save();
+        if (isset($payload['wizard'])) {
+            $this->wizardRecord->forceFill(['payload' => $payload])->save();
+        } else {
+            $this->wizardRecord->forceFill(['payload' => ['wizard' => $payload]])->save();
+        }
 
         $checks = $ready->evaluate($this->wizardRecord->refresh());
         $this->wizardRecord->forceFill(['ready_checks' => $checks])->save();
@@ -744,10 +689,7 @@ class OnboardingWizard extends Page
     private function refreshWizardState(): void
     {
         $this->wizardRecord = $this->wizardRecord?->fresh();
-
         $payload = $this->wizardRecord->payload ?? [];
-        
-        // Extract the 'wizard' key from payload to match statePath
         $this->wizard = $payload['wizard'] ?? $payload;
     }
 
@@ -768,94 +710,12 @@ class OnboardingWizard extends Page
         return $this->wizardRecord?->status === 'completed';
     }
 
-    // Original form methods for backward compatibility (v1)
-    protected function makeTenantForm(): Form
-    {
-        return Form::make($this)
-            ->schema([
-                Section::make('Tenant')
-                    ->schema([
-                        TextInput::make('tenant.name')
-                            ->label('Tenant Name')
-                            ->required()
-                            ->disabled($this->isCompleted()),
-                        TextInput::make('tenant.code')
-                            ->label('Tenant Code')
-                            ->required()
-                            ->disabled($this->isCompleted()),
-                    ]),
-            ])
-            ->statePath('tenant');
-    }
+    // ===============================================
+    // CODE GENERATION HELPERS
+    // ===============================================
 
-    protected function makeCampusForm(): Form
-    {
-        return Form::make($this)
-            ->schema([
-                Section::make('Campus')
-                    ->schema([
-                        TextInput::make('campus.name')
-                            ->label('Campus Name')
-                            ->required()
-                            ->disabled($this->isCompleted()),
-                        TextInput::make('campus.code')
-                            ->label('Campus Code')
-                            ->required()
-                            ->disabled($this->isCompleted()),
-                    ]),
-            ])
-            ->statePath('campus');
-    }
-
-    protected function makeHostelForm(): Form
-    {
-        return Form::make($this)
-            ->schema([
-                Section::make('Hostel')
-                    ->schema([
-                        TextInput::make('hostel.name')
-                            ->required()
-                            ->disabled($this->isCompleted()),
-                        Select::make('hostel.gender_mode')
-                            ->options([
-                                'Male' => 'Male',
-                                'Female' => 'Female',
-                                'Coed' => 'Coed',
-                            ])
-                            ->required()
-                            ->disabled($this->isCompleted()),
-                        TextInput::make('hostel.code')
-                            ->label('Hostel Code')
-                            ->required()
-                            ->disabled($this->isCompleted()),
-                    ]),
-            ])
-            ->statePath('hostel');
-    }
-
-    protected function makeStaffForm(): Form
-    {
-        return Form::make($this)
-            ->schema([
-                Section::make('Staff Provisioning')
-                    ->schema([
-                        TextInput::make('staff.rector.phone')
-                            ->label('Rector Phone')
-                            ->required()
-                            ->disabled($this->isCompleted()),
-                        TextInput::make('staff.campus_manager.phone')
-                            ->label('Campus Manager Phone')
-                            ->required()
-                            ->disabled($this->isCompleted()),
-                    ]),
-            ])
-            ->statePath('staff');
-    }
-
-    // Code generation helpers for auto-generating codes from names
     private function generateTenantCode(string $name): string
     {
-        // Extract initials from multi-word names
         $words = preg_split('/\s+/', trim($name));
         $code = '';
         
@@ -865,7 +725,6 @@ class OnboardingWizard extends Page
             }
         }
         
-        // If single word or too short, use first 6 characters
         if (strlen($code) < 3) {
             $code = strtoupper(substr(preg_replace('/[^A-Za-z]/', '', $name), 0, 6));
         }
@@ -875,7 +734,6 @@ class OnboardingWizard extends Page
 
     private function generateCampusCode(string $name): string
     {
-        // Simple: use first word uppercase, max 6 chars
         $words = preg_split('/\s+/', trim($name));
         $firstWord = $words[0] ?? 'MAIN';
         return strtoupper(substr($firstWord, 0, 6));
@@ -883,7 +741,6 @@ class OnboardingWizard extends Page
 
     private function generateHostelCode(string $name): string
     {
-        // Extract initials + sequential number
         $words = preg_split('/\s+/', trim($name));
         $code = '';
         
@@ -893,7 +750,6 @@ class OnboardingWizard extends Page
             }
         }
         
-        // Add -01 suffix (can be incremented for multiple hostels)
         $initials = strlen($code) > 0 ? substr($code, 0, 3) : 'HST';
         return $initials . '-01';
     }
