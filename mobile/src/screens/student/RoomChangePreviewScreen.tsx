@@ -14,12 +14,15 @@ import { RoomChange } from '../../types';
 import { APP_CONFIG } from '../../config/app.config';
 import { format } from 'date-fns';
 import { theme } from '../../theme/theme';
+import { errorHandler } from '../../utils/errorHandler';
+import { ErrorState, LoadingState } from '../../components';
 
 export const RoomChangePreviewScreen = ({ navigation }: any) => {
   const { user } = useAuthStore();
   const [roomChanges, setRoomChanges] = useState<RoomChange[]>([]);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
+  const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
     fetchRoomChanges();
@@ -27,28 +30,16 @@ export const RoomChangePreviewScreen = ({ navigation }: any) => {
 
   const fetchRoomChanges = async () => {
     try {
+      setError(null);
+      setLoading(true);
       const response = await apiService.get<{ data: RoomChange[] }>(
         APP_CONFIG.ENDPOINTS.ROOM_CHANGES
       );
-      setRoomChanges(response.data);
-    } catch (error) {
-      console.error('Error fetching room changes:', error);
-      // Mock data for demo
-      setRoomChanges([
-        {
-          id: 1,
-          unique_id: 'RMC-ABC12345',
-          title: 'Room Change Request',
-          description: 'Need to move to a different room due to personal reasons',
-          preferred_room_number: '205',
-          preferred_floor: '2nd Floor',
-          sharing_preference: 'double',
-          date_required: '2025-11-15',
-          status: 'pending',
-          submitted_date: '2025-11-03T10:30:00Z',
-          created_at: '2025-11-03T10:30:00Z',
-        },
-      ]);
+      setRoomChanges(response.data || []);
+    } catch (err) {
+      const errorDetails = errorHandler.handleError(err);
+      setError(errorDetails.message);
+      setRoomChanges([]);
     } finally {
       setLoading(false);
       setRefreshing(false);
@@ -100,7 +91,11 @@ export const RoomChangePreviewScreen = ({ navigation }: any) => {
         refreshControl={
           <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
         }>
-        {roomChanges.length === 0 ? (
+        {loading ? (
+          <LoadingState message="Loading room change requests..." />
+        ) : error ? (
+          <ErrorState error={error} onRetry={fetchRoomChanges} />
+        ) : roomChanges.length === 0 ? (
           <View style={styles.emptyState}>
             <Ionicons
               name="swap-horizontal-outline"

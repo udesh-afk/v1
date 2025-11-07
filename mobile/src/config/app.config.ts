@@ -28,7 +28,11 @@ export const APP_CONFIG = {
   // Environment configuration
   API_BASE_DOMAIN: ENV.API_BASE_DOMAIN,
   API_PROTOCOL: ENV.API_PROTOCOL,
-  CENTRAL_API_URL: `${ENV.API_PROTOCOL}://api.${ENV.API_BASE_DOMAIN}/v1`,
+  // In development, use localhost:8000/api/v1 directly (no api.localhost subdomain needed)
+  // In production, use api.mapservices.in/v1
+  CENTRAL_API_URL: IS_PRODUCTION 
+    ? `${ENV.API_PROTOCOL}://api.${ENV.API_BASE_DOMAIN}/v1`
+    : `${ENV.API_PROTOCOL}://${ENV.API_BASE_DOMAIN}/api/v1`,
   
   APP_NAME: 'MAP HMS',
   APP_VERSION: '1.0.0',
@@ -49,6 +53,7 @@ export const APP_CONFIG = {
     ATTENDANCE: '/attendance',
     TICKETS: '/tickets',
     NOTICES: '/notices',
+    NOTIFICATIONS: '/notifications',
     
     // Gate Pass / OutPass (backend uses 'outpasses')
     GATE_PASSES: '/gate-passes',  // Student endpoint
@@ -80,6 +85,10 @@ export const APP_CONFIG = {
     RECTOR_INCIDENTS: '/rector/incidents',
     RECTOR_INSIGHTS: '/rector/insights',
     
+    // Step-up OTP
+    STEPUP_OTP_REQUEST: '/stepup/otp/request',
+    STEPUP_OTP_VERIFY: '/stepup/otp/verify',
+    
     // PII Reveal (Audit)
     PII_REVEAL: '/audit/pii/reveal',
     
@@ -88,6 +97,12 @@ export const APP_CONFIG = {
     ADMIN_HOSTELS: '/admin/hostels',
     ADMIN_ROOMS: '/admin/rooms',
     ADMIN_CHECKLISTS: '/admin/checklists',
+    ADMIN_NOTICES: '/admin/notices',
+    ADMIN_ALLOCATIONS: '/admin/allocations',
+    ADMIN_IMPORTS_STUDENTS: '/admin/imports/students',
+    ADMIN_IMPORTS_ROOM_ALLOTMENTS: '/admin/imports/room-allotments',
+    STUDENTS: '/students',
+    ROOM_ALLOCATIONS: '/room-allocations',
     
     // Feature-flagged modules
     SPORTS: '/sports',
@@ -97,6 +112,8 @@ export const APP_CONFIG = {
     SPORTS_MONITORING: '/sports/facilities',
     LAUNDRY: '/laundry',
     LAUNDRY_REQUESTS: '/laundry/requests',
+    LAUNDRY_METRICS: '/laundry/metrics',
+    LAUNDRY_CYCLES: '/laundry/cycles',
     
     // New endpoints
     LEAVES: '/leaves',

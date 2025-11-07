@@ -17,6 +17,10 @@ import { APP_CONFIG } from '../../config/app.config';
 import { format } from 'date-fns';
 import Ionicons from 'react-native-vector-icons/Ionicons';
 import { theme } from '../../theme/theme';
+import { errorHandler } from '../../utils/errorHandler';
+import { ErrorState, LoadingState } from '../../components';
+import { validateRequired, validateMinLength, sanitizeText } from '../../utils/validation';
+import { hapticService } from '../../services/haptic.service';
 
 export const TicketsScreen = ({ navigation, route }: any) => {
   const { user } = useAuthStore();
@@ -25,6 +29,7 @@ export const TicketsScreen = ({ navigation, route }: any) => {
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
   const [showCreateModal, setShowCreateModal] = useState(false);
+  const [error, setError] = useState<string | null>(null);
   const [newTicket, setNewTicket] = useState({
     title: '',
     issue: '',
@@ -40,47 +45,16 @@ export const TicketsScreen = ({ navigation, route }: any) => {
 
   const fetchTickets = async () => {
     try {
+      setError(null);
+      setLoading(true);
       const response = await apiService.get<{ data: Ticket[] }>(
         APP_CONFIG.ENDPOINTS.TICKETS
       );
-      setTickets(response.data);
-    } catch (error) {
-      console.error('Error fetching tickets:', error);
-      // Mock data for demo - matching new structure
-      setTickets([
-        {
-          id: 1,
-          student_id: user?.id || 1,
-          student_name: user?.name || 'John Doe',
-          student_room: 'A-101',
-          title: 'AC Not Working',
-          description: 'Air conditioner in room not functioning properly',
-          request_type: 'repair_maintenance',
-          category: 'repair_maintenance',
-          status: 'pending',
-          submitted_date_time: '2025-10-15T10:30:00Z',
-          time_elapsed: '2 days',
-          department: 'Maintenance',
-          created_at: '2025-10-15T10:30:00Z',
-          updated_at: '2025-10-15T10:30:00Z',
-        },
-        {
-          id: 2,
-          student_id: user?.id || 1,
-          student_name: user?.name || 'John Doe',
-          student_room: 'A-101',
-          title: 'Room Cleaning Required',
-          description: 'Room needs thorough cleaning',
-          request_type: 'housekeeping',
-          category: 'housekeeping',
-          status: 'done',
-          submitted_date_time: '2025-10-14T15:20:00Z',
-          time_elapsed: '1 day',
-          department: 'Housekeeping',
-          created_at: '2025-10-14T15:20:00Z',
-          updated_at: '2025-10-15T09:15:00Z',
-        },
-      ]);
+      setTickets(response.data || []);
+    } catch (err) {
+      const errorDetails = errorHandler.handleError(err);
+      setError(errorDetails.message);
+      setTickets([]);
     } finally {
       setLoading(false);
       setRefreshing(false);
@@ -97,21 +71,55 @@ export const TicketsScreen = ({ navigation, route }: any) => {
   };
 
   const handleCreateTicket = async () => {
-    if (!newTicket.title.trim() || !newTicket.issue.trim() || !newTicket.description.trim() || !newTicket.request_type) {
-      Alert.alert('Error', 'Please fill in all required fields');
+    // Validate title
+    const titleValidation = validateRequired(newTicket.title, 'Title');
+    if (!titleValidation.isValid) {
+      hapticService.onError();
+      Alert.alert('Validation Error', titleValidation.error);
+      return;
+    }
+    
+    // Validate issue
+    const issueValidation = validateRequired(newTicket.issue, 'Issue');
+    if (!issueValidation.isValid) {
+      hapticService.onError();
+      Alert.alert('Validation Error', issueValidation.error);
+      return;
+    }
+    
+    // Validate description
+    const descriptionValidation = validateRequired(newTicket.description, 'Description');
+    if (!descriptionValidation.isValid) {
+      hapticService.onError();
+      Alert.alert('Validation Error', descriptionValidation.error);
+      return;
+    }
+    
+    const minLengthValidation = validateMinLength(newTicket.description, 20, 'Description');
+    if (!minLengthValidation.isValid) {
+      hapticService.onError();
+      Alert.alert('Validation Error', minLengthValidation.error);
+      return;
+    }
+    
+    // Validate request type
+    if (!newTicket.request_type) {
+      hapticService.onError();
+      Alert.alert('Validation Error', 'Please select a request type');
       return;
     }
 
     try {
       await apiService.post(APP_CONFIG.ENDPOINTS.TICKETS, {
-        title: newTicket.title.trim(),
-        issue: newTicket.issue.trim(),
-        description: newTicket.description.trim(),
+        title: sanitizeText(newTicket.title),
+        issue: sanitizeText(newTicket.issue),
+        description: sanitizeText(newTicket.description),
         request_type: newTicket.request_type,
         category: newTicket.request_type,
         photos: newTicket.photos,
       });
 
+      hapticService.onSuccess();
       Alert.alert('Success', 'Ticket created successfully');
       setShowCreateModal(false);
       setNewTicket({
@@ -122,8 +130,10 @@ export const TicketsScreen = ({ navigation, route }: any) => {
         photos: [],
       });
       fetchTickets();
-    } catch (error) {
-      Alert.alert('Error', 'Failed to create ticket');
+    } catch (err) {
+      hapticService.onError();
+      const errorDetails = errorHandler.handleError(err);
+      Alert.alert('Error', errorDetails.message);
     }
   };
 
@@ -134,11 +144,11 @@ export const TicketsScreen = ({ navigation, route }: any) => {
       case 'pending':
         return theme.colors.warning;
       case 'in_progress':
-        return '#FF9800';
+        return theme.colors.warning;
       case 'resolved':
-        return '#4CAF50';
+        return theme.colors.success;
       case 'closed':
-        return '#9E9E9E';
+        return theme.colors.textMuted;
       default:
         return theme.colors.textMuted;
     }
@@ -207,7 +217,11 @@ export const TicketsScreen = ({ navigation, route }: any) => {
         refreshControl={
           <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
         }>
-        {tickets.length === 0 ? (
+        {loading ? (
+          <LoadingState message="Loading tickets..." />
+        ) : error ? (
+          <ErrorState error={error} onRetry={fetchTickets} />
+        ) : tickets.length === 0 ? (
           <View style={styles.emptyState}>
             <Ionicons
               name="ticket-outline"

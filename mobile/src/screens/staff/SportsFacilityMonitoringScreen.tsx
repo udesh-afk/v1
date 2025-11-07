@@ -15,6 +15,8 @@ import { APP_CONFIG } from '../../config/app.config';
 import { format } from 'date-fns';
 import Ionicons from 'react-native-vector-icons/Ionicons';
 import { colors } from '../../theme/colors';
+import { errorHandler } from '../../utils/errorHandler';
+import { ErrorState } from '../../components/shared/ErrorState';
 
 interface SportsFacility {
   id: number;
@@ -93,19 +95,23 @@ export const SportsFacilityMonitoringScreen = ({ navigation }: any) => {
   const [waitlists, setWaitlists] = useState<EventWaitlist[]>([]);
   const [refreshing, setRefreshing] = useState(false);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<any>(null);
   const [tab, setTab] = useState<'facilities' | 'events' | 'alerts'>('facilities');
 
   const fetchFacilities = async () => {
     try {
+      setError(null);
       const response = await apiService.get<{ data: SportsFacility[] }>(
-        APP_CONFIG.ENDPOINTS.SPORTS_FACILITIES || `${APP_CONFIG.ENDPOINTS.SPORTS}/facilities`
+        APP_CONFIG.ENDPOINTS.SPORTS_FACILITIES
       );
       setFacilities(response.data || []);
       if (response.data && response.data.length > 0 && !selectedFacility) {
         setSelectedFacility(response.data[0].id);
       }
-    } catch (error) {
-      console.error('Failed to fetch facilities:', error);
+    } catch (err) {
+      console.error('Failed to fetch facilities:', err);
+      const errorDetails = errorHandler.handleError(err);
+      setError(errorDetails);
       setFacilities([]);
     }
   };
@@ -113,11 +119,12 @@ export const SportsFacilityMonitoringScreen = ({ navigation }: any) => {
   const fetchOccupancy = async (facilityId: number) => {
     try {
       const response = await apiService.get<{ data: FacilityOccupancy }>(
-        `${APP_CONFIG.ENDPOINTS.SPORTS_MONITORING || APP_CONFIG.ENDPOINTS.SPORTS_FACILITIES}/${facilityId}/occupancy`
+        `${APP_CONFIG.ENDPOINTS.SPORTS_FACILITIES}/${facilityId}/occupancy`
       );
       setOccupancy(response.data);
-    } catch (error) {
-      console.error('Failed to fetch occupancy:', error);
+    } catch (err) {
+      console.error('Failed to fetch occupancy:', err);
+      // Don't set error for occupancy, just set to null
       setOccupancy(null);
     }
   };
@@ -125,21 +132,27 @@ export const SportsFacilityMonitoringScreen = ({ navigation }: any) => {
   const fetchNoShowAlerts = async (facilityId: number) => {
     try {
       const response = await apiService.get<{ data: NoShowAlert[], count: number }>(
-        `${APP_CONFIG.ENDPOINTS.SPORTS_MONITORING || APP_CONFIG.ENDPOINTS.SPORTS_FACILITIES}/${facilityId}/no-show-alerts`
+        `${APP_CONFIG.ENDPOINTS.SPORTS_FACILITIES}/${facilityId}/no-show-alerts`
       );
       setNoShowAlerts(response.data || []);
-    } catch (error) {
-      console.error('Failed to fetch no-show alerts:', error);
+    } catch (err) {
+      console.error('Failed to fetch no-show alerts:', err);
+      // Don't set error for alerts, just set to empty
       setNoShowAlerts([]);
     }
   };
 
   const fetchEvents = async () => {
     try {
-      const response = await apiService.get<{ data: any[] }>(
+      const response = await apiService.get<{ data: any[] } | { data: { data: any[]; links: any; meta: any } }>(
         `${APP_CONFIG.ENDPOINTS.SPORTS_EVENTS || APP_CONFIG.ENDPOINTS.SPORTS}/events?status=active&per_page=20`
       );
-      setEvents(response.data || []);
+      // Handle Laravel pagination: response.data may be { data: [...], links: {...}, meta: {...} }
+      // Or direct array: { data: [...] }
+      const eventsData = Array.isArray(response.data) 
+        ? response.data 
+        : (response.data?.data || []);
+      setEvents(eventsData);
     } catch (error) {
       console.error('Failed to fetch events:', error);
       setEvents([]);
@@ -341,6 +354,8 @@ export const SportsFacilityMonitoringScreen = ({ navigation }: any) => {
           <ActivityIndicator size="large" color={colors.primary} />
           <Text style={styles.loadingText}>Loading...</Text>
         </View>
+      ) : error && tab === 'facilities' ? (
+        <ErrorState error={error} onRetry={fetchFacilities} />
       ) : (
         <ScrollView
           style={styles.content}

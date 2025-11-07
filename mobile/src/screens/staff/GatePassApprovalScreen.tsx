@@ -13,6 +13,7 @@ import Ionicons from 'react-native-vector-icons/Ionicons';
 import { useAuthStore } from '../../store/auth.store';
 import { apiService } from '../../services/api.service';
 import { stepUpOtpService } from '../../services/stepup-otp.service';
+import { APP_CONFIG } from '../../config/app.config';
 import { GatePass } from '../../types';
 import { format } from 'date-fns';
 import { theme } from '../../theme/theme';
@@ -30,7 +31,7 @@ export const GatePassApprovalScreen = ({ navigation }: any) => {
   const fetchPendingPasses = async () => {
     try {
       const response = await apiService.get<{ data: GatePass[] }>(
-        '/gate-passes?status=pending&limit=50'
+        `${APP_CONFIG.ENDPOINTS.RECTOR_APPROVALS}?status=pending&limit=50`
       );
       setPendingPasses(response.data);
     } catch (error) {
@@ -73,7 +74,7 @@ export const GatePassApprovalScreen = ({ navigation }: any) => {
 
           // Call API with session token
           return await apiService.post(
-            `/gate-passes/${pass.id}/approve`,
+            `${APP_CONFIG.ENDPOINTS.OUTPASSES}/${pass.id}/approve`,
             {
               approved_by: user?.name,
               approved_at: new Date().toISOString(),
@@ -164,9 +165,10 @@ export const GatePassApprovalScreen = ({ navigation }: any) => {
                     failed: number;
                     errors: string[];
                   }>(
-                    '/rector/approvals/bulk',
+                    `${APP_CONFIG.ENDPOINTS.RECTOR_APPROVALS}/bulk`,
                     {
                       outpass_ids: Array.from(selectedPassIds),
+                      action: 'approve',
                     },
                     {
                       headers: {
@@ -241,7 +243,7 @@ export const GatePassApprovalScreen = ({ navigation }: any) => {
                   const sessionToken = stepUpOtpService.getSessionToken();
 
                   return await apiService.post(
-                    `/gate-passes/${pass.id}/reject`,
+                    `${APP_CONFIG.ENDPOINTS.OUTPASSES}/${pass.id}/reject`,
                     {
                       rejected_by: user?.name,
                       rejection_reason: reason.trim(),

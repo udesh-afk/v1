@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState, useMemo, useCallback } from 'react';
 import {
   View,
   Text,
@@ -15,6 +15,7 @@ import { DashboardStats, GatePass, Notice } from '../../types';
 import { APP_CONFIG } from '../../config/app.config';
 import { theme } from '../../theme/theme';
 import { getGreeting } from '../../utils/greeting.util';
+import { errorHandler } from '../../utils/errorHandler';
 
 export const StudentDashboardScreen = ({ navigation }: any) => {
   const { user } = useAuthStore();
@@ -23,26 +24,68 @@ export const StudentDashboardScreen = ({ navigation }: any) => {
   const [notices, setNotices] = useState<Notice[]>([]);
   const [refreshing, setRefreshing] = useState(false);
   const [tenantLogoUrl, setTenantLogoUrl] = useState<string | null>(null);
+  const [errors, setErrors] = useState<{
+    dashboard?: string;
+    gatePass?: string;
+    notices?: string;
+    profile?: string;
+  }>({});
 
   const fetchDashboardData = async () => {
     try {
-      const [dashboardData, gatePasses, noticesData, profileData] = await Promise.all([
-        apiService.get<{ data: DashboardStats }>(APP_CONFIG.ENDPOINTS.DASHBOARD).catch(() => ({ data: null })),
-        apiService.get<{ data: GatePass[] }>(`${APP_CONFIG.ENDPOINTS.GATE_PASSES}?limit=1`).catch(() => ({ data: [] })),
-        apiService.get<{ data: Notice[] }>(`${APP_CONFIG.ENDPOINTS.NOTICES}?limit=3`).catch(() => ({ data: [] })),
-        apiService.get<{ data: any }>(APP_CONFIG.ENDPOINTS.PROFILE).catch(() => ({ data: null })),
+      setErrors({});
+      
+      // Fetch all data in parallel, but handle errors individually
+      const results = await Promise.allSettled([
+        apiService.get<{ data: DashboardStats }>(APP_CONFIG.ENDPOINTS.DASHBOARD),
+        apiService.get<{ data: GatePass[] }>(`${APP_CONFIG.ENDPOINTS.GATE_PASSES}?limit=1`),
+        apiService.get<{ data: Notice[] }>(`${APP_CONFIG.ENDPOINTS.NOTICES}?limit=3`),
+        apiService.get<{ data: any }>(APP_CONFIG.ENDPOINTS.PROFILE),
       ]);
 
-      setStats(dashboardData.data);
-      setRecentGatePass(gatePasses.data[0] || null);
-      setNotices(noticesData.data);
-      
-      // Extract tenant logo URL from profile
-      if (profileData.data?.tenant_logo_url) {
-        setTenantLogoUrl(profileData.data.tenant_logo_url);
+      // Handle dashboard stats
+      if (results[0].status === 'fulfilled') {
+        setStats(results[0].value.data);
+        setErrors(prev => ({ ...prev, dashboard: undefined }));
+      } else {
+        const errorDetails = errorHandler.handleError(results[0].reason);
+        setErrors(prev => ({ ...prev, dashboard: errorDetails.message }));
+        setStats(null);
+      }
+
+      // Handle gate passes
+      if (results[1].status === 'fulfilled') {
+        setRecentGatePass(results[1].value.data[0] || null);
+        setErrors(prev => ({ ...prev, gatePass: undefined }));
+      } else {
+        const errorDetails = errorHandler.handleError(results[1].reason);
+        setErrors(prev => ({ ...prev, gatePass: errorDetails.message }));
+        setRecentGatePass(null);
+      }
+
+      // Handle notices
+      if (results[2].status === 'fulfilled') {
+        setNotices(results[2].value.data || []);
+        setErrors(prev => ({ ...prev, notices: undefined }));
+      } else {
+        const errorDetails = errorHandler.handleError(results[2].reason);
+        setErrors(prev => ({ ...prev, notices: errorDetails.message }));
+        setNotices([]);
+      }
+
+      // Handle profile
+      if (results[3].status === 'fulfilled') {
+        if (results[3].value.data?.tenant_logo_url) {
+          setTenantLogoUrl(results[3].value.data.tenant_logo_url);
+        }
+        setErrors(prev => ({ ...prev, profile: undefined }));
+      } else {
+        const errorDetails = errorHandler.handleError(results[3].reason);
+        setErrors(prev => ({ ...prev, profile: errorDetails.message }));
       }
     } catch (error) {
-      console.error('Dashboard fetch error:', error);
+      const errorDetails = errorHandler.handleError(error);
+      console.error('Dashboard fetch error:', errorDetails.message);
     } finally {
       setRefreshing(false);
     }
@@ -52,12 +95,19 @@ export const StudentDashboardScreen = ({ navigation }: any) => {
     fetchDashboardData();
   }, []);
 
-  const onRefresh = () => {
+  const onRefresh = useCallback(() => {
     setRefreshing(true);
     fetchDashboardData();
-  };
+  }, []);
 
-  const getStatusColor = (status: string) => {
+  // Memoize greeting to avoid recalculation
+  const greeting = useMemo(() => getGreeting(), []);
+
+  // Memoize user name
+  const userName = useMemo(() => user?.name || 'Student', [user?.name]);
+
+  // Memoize status color function
+  const getStatusColor = useCallback((status: string) => {
     switch (status) {
       case 'approved':
       case 'active':
@@ -69,7 +119,7 @@ export const StudentDashboardScreen = ({ navigation }: any) => {
       default:
         return theme.colors.textMuted;
     }
-  };
+  }, []);
 
   return (
     <ScrollView
@@ -98,7 +148,7 @@ export const StudentDashboardScreen = ({ navigation }: any) => {
         {/* Greeting */}
         <View style={styles.greetingContainer}>
           <Text style={styles.greeting}>
-            {getGreeting()}, {user?.name || 'Student'}
+            {greeting}, {userName}
           </Text>
         </View>
       </View>
@@ -110,12 +160,16 @@ export const StudentDashboardScreen = ({ navigation }: any) => {
           {/* 1. Gate Pass */}
           <TouchableOpacity
             style={styles.serviceCard}
-            onPress={() => navigation.navigate('GatePass')}>
+            onPress={() => navigation.navigate('GatePass')}
+            accessibilityRole="button"
+            accessibilityLabel="Gate Pass - Create and manage gate pass requests"
+            accessibilityHint="Double tap to open gate pass screen">
             <Ionicons
               name="log-out-outline"
               size={28}
               color={theme.colors.primary}
               style={styles.serviceIcon}
+              accessibilityRole="image"
             />
             <Text style={styles.serviceLabel}>Gate Pass</Text>
           </TouchableOpacity>
@@ -123,12 +177,16 @@ export const StudentDashboardScreen = ({ navigation }: any) => {
           {/* 2. House Keeping */}
           <TouchableOpacity
             style={styles.serviceCard}
-            onPress={() => navigation.navigate('Tickets', { category: 'housekeeping' })}>
+            onPress={() => navigation.navigate('Tickets', { category: 'housekeeping' })}
+            accessibilityRole="button"
+            accessibilityLabel="House Keeping - Create housekeeping service tickets"
+            accessibilityHint="Double tap to open housekeeping tickets">
             <Ionicons
               name="home-outline"
               size={28}
               color={theme.colors.primary}
               style={styles.serviceIcon}
+              accessibilityRole="image"
             />
             <Text style={styles.serviceLabel}>House Keeping</Text>
           </TouchableOpacity>
@@ -136,12 +194,16 @@ export const StudentDashboardScreen = ({ navigation }: any) => {
           {/* 3. Repair and Maintenance */}
           <TouchableOpacity
             style={styles.serviceCard}
-            onPress={() => navigation.navigate('Tickets', { category: 'repair_maintenance' })}>
+            onPress={() => navigation.navigate('Tickets', { category: 'repair_maintenance' })}
+            accessibilityRole="button"
+            accessibilityLabel="Repair and Maintenance - Create repair and maintenance tickets"
+            accessibilityHint="Double tap to open repair tickets">
             <Ionicons
               name="construct-outline"
               size={28}
               color={theme.colors.primary}
               style={styles.serviceIcon}
+              accessibilityRole="image"
             />
             <Text style={styles.serviceLabel}>Repair and Maintenance</Text>
           </TouchableOpacity>
@@ -149,12 +211,16 @@ export const StudentDashboardScreen = ({ navigation }: any) => {
           {/* 4. Laundry */}
           <TouchableOpacity
             style={styles.serviceCard}
-            onPress={() => navigation.navigate('LaundryRequest')}>
+            onPress={() => navigation.navigate('LaundryRequest')}
+            accessibilityRole="button"
+            accessibilityLabel="Laundry - Create laundry service requests"
+            accessibilityHint="Double tap to open laundry requests">
             <Ionicons
               name="shirt-outline"
               size={28}
               color={theme.colors.primary}
               style={styles.serviceIcon}
+              accessibilityRole="image"
             />
             <Text style={styles.serviceLabel}>Laundry</Text>
           </TouchableOpacity>
@@ -162,12 +228,16 @@ export const StudentDashboardScreen = ({ navigation }: any) => {
           {/* 5. Sports */}
           <TouchableOpacity
             style={styles.serviceCard}
-            onPress={() => navigation.navigate('SportsBooking')}>
+            onPress={() => navigation.navigate('SportsBooking')}
+            accessibilityRole="button"
+            accessibilityLabel="Sports - Book sports facilities"
+            accessibilityHint="Double tap to open sports booking">
             <Ionicons
               name="football-outline"
               size={28}
               color={theme.colors.primary}
               style={styles.serviceIcon}
+              accessibilityRole="image"
             />
             <Text style={styles.serviceLabel}>Sports</Text>
           </TouchableOpacity>
@@ -175,12 +245,16 @@ export const StudentDashboardScreen = ({ navigation }: any) => {
           {/* 6. Sick Leave Token */}
           <TouchableOpacity
             style={styles.serviceCard}
-            onPress={() => navigation.navigate('SickLeavePreview')}>
+            onPress={() => navigation.navigate('SickLeavePreview')}
+            accessibilityRole="button"
+            accessibilityLabel="Sick Leave Token - View and create sick leave requests"
+            accessibilityHint="Double tap to open sick leave requests">
             <Ionicons
               name="medical-outline"
               size={28}
               color={theme.colors.primary}
               style={styles.serviceIcon}
+              accessibilityRole="image"
             />
             <Text style={styles.serviceLabel}>Sick Leave Token</Text>
           </TouchableOpacity>
@@ -188,12 +262,16 @@ export const StudentDashboardScreen = ({ navigation }: any) => {
           {/* 7. Leaves */}
           <TouchableOpacity
             style={styles.serviceCard}
-            onPress={() => navigation.navigate('LeavePreview')}>
+            onPress={() => navigation.navigate('LeavePreview')}
+            accessibilityRole="button"
+            accessibilityLabel="Leaves - View and create leave requests"
+            accessibilityHint="Double tap to open leave requests">
             <Ionicons
               name="calendar-outline"
               size={28}
               color={theme.colors.primary}
               style={styles.serviceIcon}
+              accessibilityRole="image"
             />
             <Text style={styles.serviceLabel}>Leaves</Text>
           </TouchableOpacity>
@@ -201,12 +279,16 @@ export const StudentDashboardScreen = ({ navigation }: any) => {
           {/* 8. Guest Entry */}
           <TouchableOpacity
             style={styles.serviceCard}
-            onPress={() => navigation.navigate('GuestEntryPreview')}>
+            onPress={() => navigation.navigate('GuestEntryPreview')}
+            accessibilityRole="button"
+            accessibilityLabel="Guest Entry - View and create guest entry requests"
+            accessibilityHint="Double tap to open guest entry requests">
             <Ionicons
               name="people-outline"
               size={28}
               color={theme.colors.primary}
               style={styles.serviceIcon}
+              accessibilityRole="image"
             />
             <Text style={styles.serviceLabel}>Guest Entry</Text>
           </TouchableOpacity>
@@ -214,12 +296,16 @@ export const StudentDashboardScreen = ({ navigation }: any) => {
           {/* 9. Room Change */}
           <TouchableOpacity
             style={styles.serviceCard}
-            onPress={() => navigation.navigate('RoomChangePreview')}>
+            onPress={() => navigation.navigate('RoomChangePreview')}
+            accessibilityRole="button"
+            accessibilityLabel="Room Change - View and create room change requests"
+            accessibilityHint="Double tap to open room change requests">
             <Ionicons
               name="swap-horizontal-outline"
               size={28}
               color={theme.colors.primary}
               style={styles.serviceIcon}
+              accessibilityRole="image"
             />
             <Text style={styles.serviceLabel}>Room Change</Text>
           </TouchableOpacity>
@@ -227,12 +313,16 @@ export const StudentDashboardScreen = ({ navigation }: any) => {
           {/* 10. Payment */}
           <TouchableOpacity
             style={styles.serviceCard}
-            onPress={() => navigation.navigate('PaymentStatus')}>
+            onPress={() => navigation.navigate('PaymentStatus')}
+            accessibilityRole="button"
+            accessibilityLabel="Payment - View payment status"
+            accessibilityHint="Double tap to open payment status">
             <Ionicons
               name="wallet-outline"
               size={28}
               color={theme.colors.primary}
               style={styles.serviceIcon}
+              accessibilityRole="image"
             />
             <Text style={styles.serviceLabel}>Payment</Text>
           </TouchableOpacity>
@@ -240,12 +330,16 @@ export const StudentDashboardScreen = ({ navigation }: any) => {
           {/* 11. Feedback */}
           <TouchableOpacity
             style={styles.serviceCard}
-            onPress={() => navigation.navigate('Feedback')}>
+            onPress={() => navigation.navigate('Feedback')}
+            accessibilityRole="button"
+            accessibilityLabel="Feedback - Submit feedback"
+            accessibilityHint="Double tap to open feedback">
             <Ionicons
               name="chatbubble-outline"
               size={28}
               color={theme.colors.primary}
               style={styles.serviceIcon}
+              accessibilityRole="image"
             />
             <Text style={styles.serviceLabel}>Feedback</Text>
           </TouchableOpacity>

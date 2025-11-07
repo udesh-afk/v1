@@ -16,6 +16,8 @@ import { APP_CONFIG } from '../../config/app.config';
 import { format, addDays, addHours, isBefore, isAfter, differenceInMinutes } from 'date-fns';
 import Ionicons from 'react-native-vector-icons/Ionicons';
 import { theme } from '../../theme/theme';
+import { errorHandler } from '../../utils/errorHandler';
+import { ErrorState, LoadingState } from '../../components';
 
 interface SportsBooking {
   id: number;
@@ -51,28 +53,21 @@ export const SportsBookingScreen = ({ navigation }: any) => {
   const [selectedFacility, setSelectedFacility] = useState<Facility | null>(null);
   const [selectedDate, setSelectedDate] = useState<Date>(new Date());
   const [selectedTimeSlot, setSelectedTimeSlot] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [facilitiesError, setFacilitiesError] = useState<string | null>(null);
 
   const fetchBookings = async () => {
     try {
+      setError(null);
+      setLoading(true);
       const response = await apiService.get<{ data: SportsBooking[] }>(
         `${APP_CONFIG.ENDPOINTS.SPORTS}/bookings`
       );
-      setBookings(response.data);
-    } catch (error) {
-      console.error('Error fetching bookings:', error);
-      // Mock data
-      setBookings([
-        {
-          id: 1,
-          facility_name: 'Basketball Court 1',
-          facility_type: 'Basketball',
-          booking_date: format(addDays(new Date(), 1), 'yyyy-MM-dd'),
-          start_time: '18:00',
-          end_time: '19:00',
-          status: 'upcoming',
-          created_at: new Date().toISOString(),
-        },
-      ]);
+      setBookings(response.data || []);
+    } catch (err) {
+      const errorDetails = errorHandler.handleError(err);
+      setError(errorDetails.message);
+      setBookings([]);
     } finally {
       setLoading(false);
       setRefreshing(false);
@@ -81,20 +76,15 @@ export const SportsBookingScreen = ({ navigation }: any) => {
 
   const fetchFacilities = async () => {
     try {
+      setFacilitiesError(null);
       const response = await apiService.get<{ data: Facility[] }>(
         `${APP_CONFIG.ENDPOINTS.SPORTS}/facilities`
       );
-      setFacilities(response.data);
-    } catch (error) {
-      console.error('Error fetching facilities:', error);
-      // Mock data
-      setFacilities([
-        { id: 1, name: 'Basketball Court 1', type: 'Basketball', available: true },
-        { id: 2, name: 'Basketball Court 2', type: 'Basketball', available: true },
-        { id: 3, name: 'Tennis Court 1', type: 'Tennis', available: true },
-        { id: 4, name: 'Badminton Court 1', type: 'Badminton', available: true },
-        { id: 5, name: 'Football Ground', type: 'Football', available: true },
-      ]);
+      setFacilities(response.data || []);
+    } catch (err) {
+      const errorDetails = errorHandler.handleError(err);
+      setFacilitiesError(errorDetails.message);
+      setFacilities([]);
     }
   };
 
@@ -290,7 +280,11 @@ export const SportsBookingScreen = ({ navigation }: any) => {
         {/* My Bookings */}
         <View style={styles.section}>
           <Text style={styles.sectionTitle}>My Bookings</Text>
-          {bookings.length === 0 ? (
+          {loading ? (
+            <LoadingState message="Loading bookings..." />
+          ) : error ? (
+            <ErrorState error={error} onRetry={fetchBookings} />
+          ) : bookings.length === 0 ? (
             <View style={styles.emptyState}>
               <Ionicons
                 name="barbell-outline"
@@ -524,9 +518,9 @@ const styles = StyleSheet.create({
     borderRadius: 8,
   },
   newBookingButtonText: {
-    color: '#fff',
-    fontSize: 16,
-    fontWeight: '600',
+    color: theme.colors.white,
+    fontSize: theme.fontSize.md,
+    fontWeight: theme.fontWeight.semibold,
   },
   content: {
     flex: 1,
@@ -534,22 +528,22 @@ const styles = StyleSheet.create({
   },
   infoBanner: {
     backgroundColor: '#E3F2FD',
-    borderRadius: 12,
-    padding: 16,
+    borderRadius: theme.borderRadius.sm,
+    padding: theme.spacing.md,
     flexDirection: 'row',
-    marginBottom: 20,
+    marginBottom: theme.spacing.lg,
   },
   infoIcon: {
-    fontSize: 24,
-    marginRight: 12,
+    fontSize: theme.fontSize.xxl,
+    marginRight: theme.spacing.sm,
   },
   infoContent: {
     flex: 1,
   },
   infoText: {
-    fontSize: 13,
+    fontSize: theme.fontSize.sm,
     color: '#1976D2',
-    marginBottom: 4,
+    marginBottom: theme.spacing.xs,
   },
   section: {
     marginBottom: theme.spacing.lg,
@@ -637,25 +631,25 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
   },
   detailLabel: {
-    fontSize: 14,
-    color: '#666',
+    fontSize: theme.fontSize.sm,
+    color: theme.colors.textSecondary,
   },
   detailValue: {
-    fontSize: 14,
-    fontWeight: '600',
-    color: '#333',
+    fontSize: theme.fontSize.sm,
+    fontWeight: theme.fontWeight.semibold,
+    color: theme.colors.text,
   },
   cancelButton: {
-    marginTop: 12,
-    backgroundColor: '#f44336',
-    paddingVertical: 10,
-    borderRadius: 8,
+    marginTop: theme.spacing.sm,
+    backgroundColor: theme.colors.error,
+    paddingVertical: theme.spacing.sm,
+    borderRadius: theme.borderRadius.sm,
     alignItems: 'center',
   },
   cancelButtonText: {
-    color: '#fff',
-    fontSize: 14,
-    fontWeight: '600',
+    color: theme.colors.white,
+    fontSize: theme.fontSize.sm,
+    fontWeight: theme.fontWeight.semibold,
   },
   modalContainer: {
     flex: 1,
@@ -676,8 +670,8 @@ const styles = StyleSheet.create({
     color: theme.colors.text,
   },
   modalClose: {
-    fontSize: 28,
-    color: '#666',
+    fontSize: theme.fontSize.xxxl,
+    color: theme.colors.textSecondary,
   },
   modalContent: {
     flex: 1,
@@ -693,46 +687,46 @@ const styles = StyleSheet.create({
   facilitiesGrid: {
     flexDirection: 'row',
     flexWrap: 'wrap',
-    gap: 12,
+    gap: theme.spacing.sm,
     marginBottom: theme.spacing.md,
   },
   facilityCard: {
     width: '31%',
-    backgroundColor: '#f9f9f9',
-    borderRadius: 12,
-    padding: 12,
+    backgroundColor: theme.colors.surface,
+    borderRadius: theme.borderRadius.sm,
+    padding: theme.spacing.sm,
     alignItems: 'center',
     borderWidth: 2,
     borderColor: 'transparent',
   },
   facilityCardSelected: {
     backgroundColor: '#E8F5E9',
-    borderColor: '#4CAF50',
+    borderColor: theme.colors.success,
   },
   facilityCardIcon: {
-    fontSize: 32,
-    marginBottom: 8,
+    fontSize: theme.fontSize.xxxl,
+    marginBottom: theme.spacing.sm,
   },
   facilityCardName: {
-    fontSize: 12,
-    fontWeight: '600',
-    color: '#333',
+    fontSize: theme.fontSize.xs,
+    fontWeight: theme.fontWeight.semibold,
+    color: theme.colors.text,
     textAlign: 'center',
-    marginBottom: 4,
+    marginBottom: theme.spacing.xs,
   },
   facilityCardType: {
-    fontSize: 10,
-    color: '#666',
+    fontSize: theme.fontSize.xxs,
+    color: theme.colors.textSecondary,
   },
   datesContainer: {
     flexDirection: 'row',
-    gap: 12,
+    gap: theme.spacing.sm,
     marginBottom: theme.spacing.md,
   },
   dateCard: {
-    backgroundColor: '#f9f9f9',
-    borderRadius: 12,
-    padding: 12,
+    backgroundColor: theme.colors.surface,
+    borderRadius: theme.borderRadius.sm,
+    padding: theme.spacing.sm,
     alignItems: 'center',
     minWidth: 70,
     borderWidth: 2,
@@ -740,77 +734,77 @@ const styles = StyleSheet.create({
   },
   dateCardSelected: {
     backgroundColor: '#E8F5E9',
-    borderColor: '#4CAF50',
+    borderColor: theme.colors.success,
   },
   dateDay: {
-    fontSize: 12,
-    color: '#666',
-    marginBottom: 4,
+    fontSize: theme.fontSize.xs,
+    color: theme.colors.textSecondary,
+    marginBottom: theme.spacing.xs,
   },
   dateNumber: {
-    fontSize: 24,
-    fontWeight: 'bold',
-    color: '#333',
-    marginBottom: 4,
+    fontSize: theme.fontSize.xxl,
+    fontWeight: theme.fontWeight.bold,
+    color: theme.colors.text,
+    marginBottom: theme.spacing.xs,
   },
   dateMonth: {
-    fontSize: 12,
-    color: '#666',
+    fontSize: theme.fontSize.xs,
+    color: theme.colors.textSecondary,
   },
   timeSlotsGrid: {
     flexDirection: 'row',
     flexWrap: 'wrap',
-    gap: 8,
+    gap: theme.spacing.sm,
     marginBottom: theme.spacing.md,
   },
   timeSlotCard: {
     width: '22%',
-    backgroundColor: '#f9f9f9',
-    borderRadius: 8,
-    paddingVertical: 12,
+    backgroundColor: theme.colors.surface,
+    borderRadius: theme.borderRadius.sm,
+    paddingVertical: theme.spacing.sm,
     alignItems: 'center',
     borderWidth: 2,
     borderColor: 'transparent',
   },
   timeSlotCardSelected: {
     backgroundColor: '#E8F5E9',
-    borderColor: '#4CAF50',
+    borderColor: theme.colors.success,
   },
   timeSlotCardUnavailable: {
-    backgroundColor: '#f0f0f0',
+    backgroundColor: theme.colors.divider,
     opacity: 0.5,
   },
   timeSlotText: {
-    fontSize: 14,
-    fontWeight: '500',
-    color: '#333',
+    fontSize: theme.fontSize.sm,
+    fontWeight: theme.fontWeight.medium,
+    color: theme.colors.text,
   },
   timeSlotTextSelected: {
-    fontWeight: '600',
-    color: '#4CAF50',
+    fontWeight: theme.fontWeight.semibold,
+    color: theme.colors.success,
   },
   confirmButton: {
-    backgroundColor: '#4CAF50',
-    padding: 16,
-    borderRadius: 8,
+    backgroundColor: theme.colors.success,
+    padding: theme.spacing.md,
+    borderRadius: theme.borderRadius.sm,
     alignItems: 'center',
-    marginBottom: 20,
+    marginBottom: theme.spacing.lg,
   },
   confirmButtonText: {
-    color: '#fff',
-    fontSize: 16,
-    fontWeight: '600',
+    color: theme.colors.white,
+    fontSize: theme.fontSize.md,
+    fontWeight: theme.fontWeight.semibold,
   },
   emptyButton: {
-    marginTop: 20,
+    marginTop: theme.spacing.lg,
     backgroundColor: theme.colors.primary,
-    paddingVertical: 12,
-    paddingHorizontal: 25,
-    borderRadius: 8,
+    paddingVertical: theme.spacing.sm,
+    paddingHorizontal: theme.spacing.lg,
+    borderRadius: theme.borderRadius.sm,
   },
   emptyButtonText: {
     color: theme.colors.white,
-    fontSize: 16,
-    fontWeight: '600',
+    fontSize: theme.fontSize.md,
+    fontWeight: theme.fontWeight.semibold,
   },
 });

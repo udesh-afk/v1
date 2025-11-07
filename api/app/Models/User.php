@@ -63,6 +63,7 @@ class User extends Authenticatable implements FilamentUser
         'archived',
         'archived_at',
         'is_active',
+        'is_map_staff',
     ];
 
     protected $casts = [
@@ -73,6 +74,7 @@ class User extends Authenticatable implements FilamentUser
         'archived' => 'boolean',
         'archived_at' => 'datetime',
         'is_active' => 'boolean',
+        'is_map_staff' => 'boolean',
         'password' => 'hashed',
     ];
 
@@ -98,6 +100,15 @@ class User extends Authenticatable implements FilamentUser
             ->wherePivotNull('revoked_at');
     }
 
+    /**
+     * Alias for staffHostels() for backward compatibility.
+     * Returns the same relation - staff assignments are stored via staffHostels() many-to-many.
+     */
+    public function staffAssignments()
+    {
+        return $this->staffHostels();
+    }
+
     public function canAccessPanel(Panel $panel): bool
     {
         // Normalize kinds/roles for safety
@@ -111,5 +122,49 @@ class User extends Authenticatable implements FilamentUser
             'college-mgmt' => $isSuper || $this->hasRole('College Management') || $this->hasRole('College Mgmt'),
             default => false,
         };
+    }
+
+    /**
+     * Check if user is MAP staff (assigned by Super Admin, requires hostel assignment)
+     */
+    public function isMapStaff(): bool
+    {
+        return $this->is_map_staff === true;
+    }
+
+    /**
+     * Check if user is college representative (Rector or College Management)
+     * These are created during onboarding and do NOT require hostel assignment
+     */
+    public function isCollegeRepresentative(): bool
+    {
+        return $this->hasAnyRole(['Rector', 'College Management']);
+    }
+
+    /**
+     * Get MAP staff roles (assigned by Super Admin, require hostel assignment)
+     */
+    public static function mapStaffRoles(): array
+    {
+        return [
+            'Campus Manager',
+            'Warden',
+            'Guard',
+            'HK Supervisor',
+            'RM Supervisor',
+            'Laundry Manager',
+            'Sports Manager',
+        ];
+    }
+
+    /**
+     * Get college representative roles (created during onboarding, no hostel assignment)
+     */
+    public static function collegeRepresentativeRoles(): array
+    {
+        return [
+            'Rector',
+            'College Management',
+        ];
     }
 }

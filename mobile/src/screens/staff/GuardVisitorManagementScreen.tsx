@@ -22,6 +22,9 @@ import { colors } from '../../theme/colors';
 import { format } from 'date-fns';
 import { useOfflineQueue } from '../../hooks/useOfflineQueue';
 import { OfflineIndicator } from '../../components/shared/OfflineIndicator';
+import { errorHandler } from '../../utils/errorHandler';
+import { ErrorState } from '../../components/shared/ErrorState';
+import { ActivityIndicator } from 'react-native';
 
 interface Visitor {
   id: number;
@@ -51,14 +54,17 @@ export const GuardVisitorManagementScreen = ({ navigation }: any) => {
   const [refreshing, setRefreshing] = useState(false);
   const [filter, setFilter] = useState<'all' | 'pending' | 'allowed' | 'denied'>('pending');
 
+  const [error, setError] = useState<any>(null);
+
   const fetchVisitors = async () => {
     try {
+      setError(null);
       const response = await apiService.get<{ data: Visitor[], visiting_hours?: VisitingHours }>(
-        `${APP_CONFIG.ENDPOINTS.GATE_ENTRIES}/visitors/today`
+        `${APP_CONFIG.ENDPOINTS.GUEST_ENTRIES}?today=true&status=all`
       );
       
-      setVisitors(response.data.data || response.data);
-      if (response.data.visiting_hours) {
+      setVisitors(response.data?.data || response.data || []);
+      if (response.data?.visiting_hours) {
         setVisitingHours(response.data.visiting_hours);
       } else {
         // Default visiting hours
@@ -68,40 +74,11 @@ export const GuardVisitorManagementScreen = ({ navigation }: any) => {
           is_active: isWithinVisitingHours('16:00', '19:00'),
         });
       }
-    } catch (error) {
-      console.error('Visitor fetch error:', error);
-      // Mock data
-      setVisitors([
-        {
-          id: 1,
-          visitor_name: 'Mr. John Smith',
-          visitor_phone: '+91 98765 43210',
-          student_id: 101,
-          student_name: 'Jane Doe',
-          hostel_name: 'Girls Hostel A',
-          purpose: 'Family visit',
-          status: 'pending',
-          created_at: new Date().toISOString(),
-        },
-        {
-          id: 2,
-          visitor_name: 'Mrs. Sarah Johnson',
-          visitor_phone: '+91 98765 43211',
-          student_id: 102,
-          student_name: 'Mike Wilson',
-          hostel_name: 'Boys Hostel B',
-          purpose: 'Drop off items',
-          status: 'allowed',
-          created_at: new Date(Date.now() - 3600000).toISOString(),
-          decided_at: new Date(Date.now() - 3000000).toISOString(),
-          decided_by: 'Guard John',
-        },
-      ]);
-      setVisitingHours({
-        start_time: '16:00',
-        end_time: '19:00',
-        is_active: isWithinVisitingHours('16:00', '19:00'),
-      });
+    } catch (err) {
+      console.error('Visitor fetch error:', err);
+      const errorDetails = errorHandler.handleError(err);
+      setError(errorDetails);
+      setVisitors([]);
     } finally {
       setLoading(false);
       setRefreshing(false);
@@ -146,7 +123,7 @@ export const GuardVisitorManagementScreen = ({ navigation }: any) => {
   const processAllow = async (visitor: Visitor) => {
     try {
       if (isOnline) {
-        await apiService.post(`/visitors/visitors/${visitor.id}/allow`);
+        await apiService.post(`${APP_CONFIG.ENDPOINTS.GUEST_ENTRIES}/${visitor.id}/allow`);
         Alert.alert('Success', 'Visitor allowed entry');
         fetchVisitors();
       } else {
@@ -185,7 +162,7 @@ export const GuardVisitorManagementScreen = ({ navigation }: any) => {
   const processDeny = async (visitor: Visitor) => {
     try {
       if (isOnline) {
-        await apiService.post(`/visitors/visitors/${visitor.id}/deny`, {
+        await apiService.post(`${APP_CONFIG.ENDPOINTS.GUEST_ENTRIES}/${visitor.id}/deny`, {
           denial_reason: 'Entry denied by guard'
         });
         Alert.alert('Success', 'Visitor entry denied');
@@ -280,7 +257,14 @@ export const GuardVisitorManagementScreen = ({ navigation }: any) => {
         style={styles.list}
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={fetchVisitors} />}
       >
-        {filteredVisitors.length === 0 ? (
+        {loading ? (
+          <View style={styles.loadingContainer}>
+            <ActivityIndicator size="large" color={colors.primary} />
+            <Text style={styles.loadingText}>Loading visitors...</Text>
+          </View>
+        ) : error ? (
+          <ErrorState error={error} onRetry={fetchVisitors} />
+        ) : filteredVisitors.length === 0 ? (
           <View style={styles.emptyState}>
             <Ionicons name="people-outline" size={64} color={colors.textMuted} />
             <Text style={styles.emptyText}>No {filter !== 'all' && filter} visitors today</Text>
@@ -477,5 +461,17 @@ const styles = StyleSheet.create({
     borderTopColor: colors.border,
   },
   decisionText: { fontSize: 12, color: colors.textMuted, fontStyle: 'italic' },
+  loadingContainer: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+    padding: 40,
+    marginTop: 100,
+  },
+  loadingText: {
+    fontSize: 16,
+    color: colors.textMuted,
+    marginTop: 16,
+  },
 });
 

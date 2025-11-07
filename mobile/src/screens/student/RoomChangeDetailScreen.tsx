@@ -13,12 +13,15 @@ import { RoomChange } from '../../types';
 import { APP_CONFIG } from '../../config/app.config';
 import { format } from 'date-fns';
 import { theme } from '../../theme/theme';
+import { errorHandler } from '../../utils/errorHandler';
+import { ErrorState, LoadingState } from '../../components';
 
 export const RoomChangeDetailScreen = ({ navigation, route }: any) => {
   const { user } = useAuthStore();
   const { roomChangeId } = route.params;
   const [roomChange, setRoomChange] = useState<RoomChange | null>(null);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
     fetchRoomChangeDetail();
@@ -26,27 +29,16 @@ export const RoomChangeDetailScreen = ({ navigation, route }: any) => {
 
   const fetchRoomChangeDetail = async () => {
     try {
+      setError(null);
+      setLoading(true);
       const response = await apiService.get<{ data: RoomChange }>(
         `${APP_CONFIG.ENDPOINTS.ROOM_CHANGES}/${roomChangeId}`
       );
-      setRoomChange(response.data);
-    } catch (error) {
-      console.error('Error fetching room change:', error);
-      // Mock data
-      setRoomChange({
-        id: roomChangeId,
-        unique_id: 'RMC-ABC12345',
-        title: 'Room Change Request',
-        description: 'Need to move to a different room due to personal reasons',
-        preferred_room_number: '205',
-        preferred_floor: '2nd Floor',
-        sharing_preference: 'double',
-        date_required: '2025-11-15',
-        status: 'pending',
-        rejection_reason: 'Rejected due to no availability',
-        submitted_date: '2025-11-03T10:30:00Z',
-        created_at: '2025-11-03T10:30:00Z',
-      });
+      setRoomChange(response.data || null);
+    } catch (err) {
+      const errorDetails = errorHandler.handleError(err);
+      setError(errorDetails.message);
+      setRoomChange(null);
     } finally {
       setLoading(false);
     }
@@ -76,14 +68,6 @@ export const RoomChangeDetailScreen = ({ navigation, route }: any) => {
     return labels[preference] || preference;
   };
 
-  if (loading || !roomChange) {
-    return (
-      <View style={styles.container}>
-        <Text style={styles.loadingText}>Loading...</Text>
-      </View>
-    );
-  }
-
   return (
     <View style={styles.container}>
       {/* Header */}
@@ -98,6 +82,18 @@ export const RoomChangeDetailScreen = ({ navigation, route }: any) => {
       </View>
 
       <ScrollView style={styles.content}>
+        {loading ? (
+          <LoadingState message="Loading room change details..." />
+        ) : error ? (
+          <ErrorState error={error} onRetry={fetchRoomChangeDetail} />
+        ) : !roomChange ? (
+          <ErrorState 
+            title="Room Change Not Found" 
+            message="The requested room change could not be found." 
+            onRetry={fetchRoomChangeDetail} 
+          />
+        ) : (
+          <>
         {/* Title "Room Change Request" - Status on right side */}
         <View style={styles.statusRow}>
           <Text style={styles.label}>Room Change Request</Text>
@@ -166,6 +162,8 @@ export const RoomChangeDetailScreen = ({ navigation, route }: any) => {
             {format(new Date(roomChange.submitted_date), 'MMM dd, yyyy HH:mm')}
           </Text>
         </View>
+          </>
+        )}
       </ScrollView>
     </View>
   );

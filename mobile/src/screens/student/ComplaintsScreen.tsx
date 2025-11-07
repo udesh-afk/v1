@@ -18,6 +18,8 @@ import { StatusBadge, FormInput, Card, CardContent, ComplaintSkeleton, EmptyStat
 import Ionicons from 'react-native-vector-icons/Ionicons';
 import { theme } from '../../theme/theme';
 import { hapticService } from '../../services/haptic.service';
+import { validateRequired, validateMinLength, sanitizeText } from '../../utils/validation';
+import { errorHandler } from '../../utils/errorHandler';
 
 export const ComplaintsScreen = ({ navigation }: any) => {
   const { user } = useAuthStore();
@@ -92,15 +94,32 @@ export const ComplaintsScreen = ({ navigation }: any) => {
   };
 
   const handleCreateComplaint = async () => {
-    if (!newComplaint.category || !newComplaint.description.trim()) {
-      Alert.alert('Error', 'Please fill in all fields');
+    // Validate category
+    if (!newComplaint.category) {
+      hapticService.onError();
+      Alert.alert('Validation Error', 'Please select a category');
+      return;
+    }
+    
+    // Validate description
+    const descriptionValidation = validateRequired(newComplaint.description, 'Description');
+    if (!descriptionValidation.isValid) {
+      hapticService.onError();
+      Alert.alert('Validation Error', descriptionValidation.error);
+      return;
+    }
+    
+    const minLengthValidation = validateMinLength(newComplaint.description, 20, 'Description');
+    if (!minLengthValidation.isValid) {
+      hapticService.onError();
+      Alert.alert('Validation Error', minLengthValidation.error);
       return;
     }
 
     try {
       await apiService.post(APP_CONFIG.ENDPOINTS.COMPLAINTS, {
         category: newComplaint.category,
-        description: newComplaint.description.trim(),
+        description: sanitizeText(newComplaint.description),
       });
 
       hapticService.onSuccess();
@@ -111,9 +130,10 @@ export const ComplaintsScreen = ({ navigation }: any) => {
         description: '',
       });
       fetchComplaints();
-    } catch (error) {
+    } catch (err) {
       hapticService.onError();
-      Alert.alert('Error', 'Failed to submit complaint');
+      const errorDetails = errorHandler.handleError(err);
+      Alert.alert('Error', errorDetails.message);
     }
   };
 
@@ -384,10 +404,10 @@ const styles = StyleSheet.create({
     color: theme.colors.textMuted,
   },
   resolvedContainer: {
-    marginTop: 12,
-    paddingTop: 12,
+    marginTop: theme.spacing.sm,
+    paddingTop: theme.spacing.sm,
     borderTopWidth: 1,
-    borderTopColor: '#f0f0f0',
+    borderTopColor: theme.colors.divider,
   },
   resolvedText: {
     fontSize: theme.fontSize.sm,
@@ -413,8 +433,8 @@ const styles = StyleSheet.create({
     color: theme.colors.text,
   },
   modalClose: {
-    fontSize: 24,
-    color: '#666',
+    fontSize: theme.fontSize.xxl,
+    color: theme.colors.textSecondary,
   },
   modalContent: {
     flex: 1,
@@ -432,7 +452,7 @@ const styles = StyleSheet.create({
   categoryGrid: {
     flexDirection: 'row',
     flexWrap: 'wrap',
-    gap: 8,
+    gap: theme.spacing.sm,
   },
   categoryOption: {
     paddingHorizontal: theme.spacing.md,

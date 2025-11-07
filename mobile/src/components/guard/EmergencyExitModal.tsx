@@ -19,7 +19,9 @@ import {
 } from 'react-native';
 import Ionicons from 'react-native-vector-icons/Ionicons';
 import { apiService } from '../../services/api.service';
+import { APP_CONFIG } from '../../config/app.config';
 import { colors } from '../../theme/colors';
+import { errorHandler } from '../../utils/errorHandler';
 
 interface Student {
   id: number;
@@ -64,27 +66,14 @@ export const EmergencyExitModal = ({
 
     try {
       setLoading(true);
-      const response = await apiService.get<{ data: Student[] }>('/students/search', {
-        params: { q: searchQuery, limit: 10 }
-      });
-      setStudents(response.data);
+      const response = await apiService.get<{ data: Student[] }>(
+        `${APP_CONFIG.ENDPOINTS.WARDEN_STUDENTS}?search=${encodeURIComponent(searchQuery)}&limit=10`
+      );
+      setStudents(response.data || []);
     } catch (error) {
       console.error('Error fetching students:', error);
-      // Mock data for demo
-      setStudents([
-        {
-          id: 1,
-          name: 'John Doe',
-          roll_no: 'CS2021001',
-          hostel_name: 'Hostel A',
-        },
-        {
-          id: 2,
-          name: 'Jane Smith',
-          roll_no: 'CS2021002',
-          hostel_name: 'Hostel B',
-        },
-      ]);
+      // Don't show error for search, just clear results
+      setStudents([]);
     } finally {
       setLoading(false);
     }

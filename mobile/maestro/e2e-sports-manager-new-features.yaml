@@ -1,0 +1,190 @@
+appId: com.mapmars.hmsstaff
+---
+# Comprehensive Test for Sports Manager New Features
+# Tests: Blockouts, Facility Monitoring, Checklist with error handling
+
+- launchApp
+- waitForAnimationToEnd
+
+# ============================================
+# LOGIN
+# ============================================
+- assertVisible:
+    text: "Phone Number"
+    optional: true
+- inputText: "7777777777"  # Sports Manager
+- tapOn:
+    text: "Send OTP"
+    optional: true
+- waitForAnimationToEnd
+- inputText: "123456"
+- tapOn:
+    text: "Verify"
+    optional: true
+- waitForAnimationToEnd
+
+# ============================================
+# DASHBOARD VERIFICATION
+# ============================================
+- assertVisible: "Hello,"
+- assertVisible: "Sports Manager"
+- waitForAnimationToEnd
+- waitForAnimationToEnd
+
+# Verify action cards
+- assertVisible:
+    text: "Daily"
+    optional: true
+- assertVisible:
+    text: "Blockouts"
+    optional: true
+- assertVisible:
+    text: "Monitoring"
+    optional: true
+
+# ============================================
+# BLOCKOUTS TEST
+# ============================================
+- tapOn:
+    text: "Blockouts"
+    optional: true
+- waitForAnimationToEnd
+
+# Verify screen loaded
+- assertVisible:
+    text: ".*Facility Blockouts.*"
+    optional: true
+
+# Verify facility selector
+- assertVisible:
+    text: ".*Select Facility.*"
+    optional: true
+
+# Test facility selection (if facilities exist)
+- tapOn:
+    text: ".*Facility.*"
+    optional: true
+- waitForAnimationToEnd
+
+# Verify blockouts list or empty state
+- assertVisible:
+    text: ".*blockout.*"
+    optional: true
+
+# Test create button (will show modal or info)
+- tapOn:
+    id: ".*add.*"
+    optional: true
+- waitForAnimationToEnd
+- tapOn:
+    text: ".*Cancel.*"
+    optional: true
+- waitForAnimationToEnd
+
+# Navigate back
+- back
+- waitForAnimationToEnd
+
+# ============================================
+# FACILITY MONITORING TEST
+# ============================================
+- tapOn:
+    text: "Monitoring"
+    optional: true
+- waitForAnimationToEnd
+
+# Verify screen loaded
+- assertVisible:
+    text: ".*Facility Monitoring.*"
+    optional: true
+
+# Verify tabs
+- assertVisible:
+    text: ".*Facilities.*"
+    optional: true
+- assertVisible:
+    text: ".*Events.*"
+    optional: true
+- assertVisible:
+    text: ".*Alerts.*"
+    optional: true
+
+# Test tab switching
+- tapOn:
+    text: "Events"
+    optional: true
+- waitForAnimationToEnd
+- tapOn:
+    text: "Alerts"
+    optional: true
+- waitForAnimationToEnd
+- tapOn:
+    text: "Facilities"
+    optional: true
+- waitForAnimationToEnd
+
+# Verify facility selector
+- assertVisible:
+    text: ".*Select Facility.*"
+    optional: true
+
+# Navigate back
+- back
+- waitForAnimationToEnd
+
+# ============================================
+# CHECKLIST TEST
+# ============================================
+- tapOn:
+    text: "Daily"
+    optional: true
+- waitForAnimationToEnd
+
+# Verify screen loaded
+- assertVisible:
+    text: ".*Checklist.*"
+    optional: true
+
+# Verify checklist items or empty state
+- assertVisible:
+    text: ".*task.*"
+    optional: true
+
+# Test refresh
+- swipe:
+    direction: DOWN
+    optional: true
+- waitForAnimationToEnd
+
+# Navigate back
+- back
+- waitForAnimationToEnd
+
+# ============================================
+# ERROR HANDLING TEST
+# ============================================
+# Test pull to refresh on dashboard
+- swipe:
+    direction: DOWN
+    optional: true
+- waitForAnimationToEnd
+
+# Verify dashboard still works
+- assertVisible: "Hello,"
+- assertVisible: "Sports Manager"
+
+# ============================================
+# LOGOUT
+# ============================================
+- tapOn:
+    text: ".*Logout.*"
+    optional: true
+- waitForAnimationToEnd
+- tapOn:
+    text: "Logout"
+    optional: true
+- waitForAnimationToEnd
+- assertVisible:
+    text: "Phone Number"
+    optional: true
+

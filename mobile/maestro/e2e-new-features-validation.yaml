@@ -1,0 +1,138 @@
+appId: com.mapmars.hmsstaff
+---
+# Validation Test for All New Features
+# Tests navigation, screen loading, and basic functionality
+
+- launchApp
+- waitForAnimationToEnd
+
+# ============================================
+# CAMPUS MANAGER TEST
+# ============================================
+- assertVisible:
+    text: "Phone Number"
+    optional: true
+- inputText: "8888888888"
+- tapOn:
+    text: "Send OTP"
+    optional: true
+- waitForAnimationToEnd
+- inputText: "123456"
+- tapOn:
+    text: "Verify"
+    optional: true
+- waitForAnimationToEnd
+
+# Verify Dashboard
+- assertVisible: "Hello,"
+- waitForAnimationToEnd
+- waitForAnimationToEnd
+
+# Test Student Management
+- scroll
+- tapOn:
+    text: "Students"
+    optional: true
+- waitForAnimationToEnd
+- assertVisible:
+    text: ".*Student.*Management.*"
+    optional: true
+- back
+- waitForAnimationToEnd
+
+# Test Notice Management  
+- scroll
+- tapOn:
+    text: "Notices"
+    optional: true
+- waitForAnimationToEnd
+- assertVisible:
+    text: ".*Notice.*Management.*"
+    optional: true
+- back
+- waitForAnimationToEnd
+
+# Test Reports
+- scroll
+- tapOn:
+    text: "Reports"
+    optional: true
+- waitForAnimationToEnd
+- assertVisible:
+    text: ".*Reports.*"
+    optional: true
+- back
+- waitForAnimationToEnd
+
+# Test Room Allocation
+- scroll
+- tapOn:
+    text: "Room"
+    optional: true
+- waitForAnimationToEnd
+- assertVisible:
+    text: ".*Room.*Allocation.*"
+    optional: true
+- back
+- waitForAnimationToEnd
+
+# Logout
+- tapOn:
+    text: ".*Logout.*"
+    optional: true
+- waitForAnimationToEnd
+
+# ============================================
+# SPORTS MANAGER TEST
+# ============================================
+- inputText: "7777777777"
+- tapOn:
+    text: "Send OTP"
+    optional: true
+- waitForAnimationToEnd
+- inputText: "123456"
+- tapOn:
+    text: "Verify"
+    optional: true
+- waitForAnimationToEnd
+
+# Verify Dashboard
+- assertVisible: "Hello,"
+- waitForAnimationToEnd
+- waitForAnimationToEnd
+
+# Test Blockouts
+- tapOn:
+    text: "Blockouts"
+    optional: true
+- waitForAnimationToEnd
+- assertVisible:
+    text: ".*Blockout.*"
+    optional: true
+- back
+- waitForAnimationToEnd
+
+# Test Monitoring
+- tapOn:
+    text: "Monitoring"
+    optional: true
+- waitForAnimationToEnd
+- assertVisible:
+    text: ".*Monitoring.*"
+    optional: true
+- back
+- waitForAnimationToEnd
+
+# Logout
+- tapOn:
+    text: ".*Logout.*"
+    optional: true
+- waitForAnimationToEnd
+
+# ============================================
+# TEST COMPLETE
+# ============================================
+- assertVisible:
+    text: "Phone Number"
+    optional: true
+

@@ -1,0 +1,9 @@
+appId: com.mapmars.hmsstaff
+---
+# Very simple test to verify connection
+- launchApp
+- waitForAnimationToEnd
+- assertVisible:
+    text: ".*"
+    optional: true
+

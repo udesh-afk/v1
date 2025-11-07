@@ -13,12 +13,15 @@ import { GuestEntry } from '../../types';
 import { APP_CONFIG } from '../../config/app.config';
 import { format } from 'date-fns';
 import { theme } from '../../theme/theme';
+import { errorHandler } from '../../utils/errorHandler';
+import { ErrorState, LoadingState } from '../../components';
 
 export const GuestEntryDetailScreen = ({ navigation, route }: any) => {
   const { user } = useAuthStore();
   const { guestEntryId } = route.params;
   const [guestEntry, setGuestEntry] = useState<GuestEntry | null>(null);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
     fetchGuestEntryDetail();
@@ -26,32 +29,16 @@ export const GuestEntryDetailScreen = ({ navigation, route }: any) => {
 
   const fetchGuestEntryDetail = async () => {
     try {
+      setError(null);
+      setLoading(true);
       const response = await apiService.get<{ data: GuestEntry }>(
         `${APP_CONFIG.ENDPOINTS.GUEST_ENTRIES}/${guestEntryId}`
       );
-      setGuestEntry(response.data);
-    } catch (error) {
-      console.error('Error fetching guest entry:', error);
-      // Mock data
-      setGuestEntry({
-        id: guestEntryId,
-        unique_id: 'GST-ABC12345',
-        title: 'Parents Visit',
-        description: 'Parents coming to visit',
-        guests: [
-          { name: 'John Doe', relationship: 'Father', id_type: 'aadhar_card', id_number: '123456789012' },
-          { name: 'Jane Doe', relationship: 'Mother', id_type: 'aadhar_card', id_number: '987654321098' },
-        ],
-        primary_contact_mobile: '9876543210',
-        visit_date: '2025-10-25',
-        check_in_time: '10:00',
-        check_out_time: '18:00',
-        purpose_to_visit: 'Family visit',
-        status: 'approved',
-        rejection_reason: 'Rejected due to incomplete documentation',
-        submitted_date: '2025-10-15T10:30:00Z',
-        created_at: '2025-10-15T10:30:00Z',
-      });
+      setGuestEntry(response.data || null);
+    } catch (err) {
+      const errorDetails = errorHandler.handleError(err);
+      setError(errorDetails.message);
+      setGuestEntry(null);
     } finally {
       setLoading(false);
     }
@@ -80,14 +67,6 @@ export const GuestEntryDetailScreen = ({ navigation, route }: any) => {
     return labels[idType] || idType;
   };
 
-  if (loading || !guestEntry) {
-    return (
-      <View style={styles.container}>
-        <Text style={styles.loadingText}>Loading...</Text>
-      </View>
-    );
-  }
-
   return (
     <View style={styles.container}>
       {/* Header */}
@@ -102,6 +81,18 @@ export const GuestEntryDetailScreen = ({ navigation, route }: any) => {
       </View>
 
       <ScrollView style={styles.content}>
+        {loading ? (
+          <LoadingState message="Loading guest entry details..." />
+        ) : error ? (
+          <ErrorState error={error} onRetry={fetchGuestEntryDetail} />
+        ) : !guestEntry ? (
+          <ErrorState 
+            title="Guest Entry Not Found" 
+            message="The requested guest entry could not be found." 
+            onRetry={fetchGuestEntryDetail} 
+          />
+        ) : (
+          <>
         {/* Title "Guest Entry" - Status on right side */}
         <View style={styles.statusRow}>
           <Text style={styles.label}>Guest Entry</Text>
@@ -174,6 +165,8 @@ export const GuestEntryDetailScreen = ({ navigation, route }: any) => {
             {format(new Date(guestEntry.submitted_date), 'MMM dd, yyyy HH:mm')}
           </Text>
         </View>
+          </>
+        )}
       </ScrollView>
     </View>
   );

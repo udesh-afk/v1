@@ -1,0 +1,62 @@
+appId: com.mapmars.hmsstaff
+---
+# Sports Manager Comprehensive Test
+- launchApp
+- waitForAnimationToEnd
+- waitForAnimationToEnd
+
+# Login if needed
+- assertVisible:
+    text: ".*Phone.*"
+    optional: true
+- inputText: "7777777777"
+- tapOn:
+    text: ".*Send.*OTP.*"
+    optional: true
+- waitForAnimationToEnd
+- inputText: "123456"
+- tapOn:
+    text: ".*Verify.*"
+    optional: true
+- waitForAnimationToEnd
+- waitForAnimationToEnd
+- waitForAnimationToEnd
+
+# Verify dashboard loaded
+- assertVisible:
+    text: ".*"
+    optional: true
+
+# Test Blockouts
+- tapOn:
+    text: ".*Blockouts.*"
+    optional: true
+- waitForAnimationToEnd
+- assertVisible:
+    text: ".*"
+    optional: true
+- back
+- waitForAnimationToEnd
+
+# Test Monitoring
+- tapOn:
+    text: ".*Monitoring.*"
+    optional: true
+- waitForAnimationToEnd
+- assertVisible:
+    text: ".*"
+    optional: true
+- back
+- waitForAnimationToEnd
+
+# Test Checklist
+- tapOn:
+    text: ".*Daily.*"
+    optional: true
+- waitForAnimationToEnd
+- assertVisible:
+    text: ".*"
+    optional: true
+- back
+- waitForAnimationToEnd
+

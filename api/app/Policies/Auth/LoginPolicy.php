@@ -25,16 +25,28 @@ class LoginPolicy
             return false;
         }
 
-        // Allow Students and mobile-enabled roles
-        $mobileRoles = ['student', 'guard', 'warden', 'hksupervisor', 'rmsupervisor', 'laundrymanager', 'sportsmanager'];
-        $kind = strtolower((string) $user->kind);
+        // Allow Students and mobile-enabled roles (use Spatie roles instead of kind)
+        // Note: MAP staff roles (Guard, Warden, etc.) should have active hostel assignment
+        // but we don't enforce it here - it's handled at the API endpoint level if needed
+        $mobileRoles = [
+            'Student',
+            'Guard',
+            'Warden',
+            'HK Supervisor',
+            'RM Supervisor',
+            'Laundry Manager',
+            'Sports Manager',
+        ];
         
-        if (in_array($kind, $mobileRoles, true)) {
+        if ($user->hasAnyRole($mobileRoles)) {
             return !$user->archived;
         }
 
         // Allow web-accessible roles for mobile app too (they have both web + mobile access)
-        if ($user->hasAnyRole(['Campus Manager', 'Rector', 'College Mgmt'])) {
+        // College representatives (Rector, College Management) do NOT require hostel assignment
+        // Campus Manager is MAP staff and should have hostel assignment, but we allow login here
+        // Actual hostel assignment validation should be done at the endpoint level for MAP staff
+        if ($user->hasAnyRole(['Campus Manager', 'Rector', 'College Management', 'College Mgmt'])) {
             return !$user->archived;
         }
 

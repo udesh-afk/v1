@@ -15,6 +15,9 @@ import { useAuthStore } from '../../store/auth.store';
 import { apiService } from '../../services/api.service';
 import { APP_CONFIG } from '../../config/app.config';
 import { theme } from '../../theme/theme';
+import { errorHandler } from '../../utils/errorHandler';
+import { hapticService } from '../../services/haptic.service';
+import { validateRequired, validateMinLength, validateDateRange, validateFutureDate, sanitizeText, sanitizePhone } from '../../utils/validation';
 
 export const LeaveFormScreen = ({ navigation, route }: any) => {
   const { user } = useAuthStore();
@@ -30,26 +33,65 @@ export const LeaveFormScreen = ({ navigation, route }: any) => {
   const [submitting, setSubmitting] = useState(false);
 
   const handleSubmit = async () => {
-    if (!formData.reason_for_leave.trim()) {
-      Alert.alert('Error', 'Please fill in reason for leave');
+    // Validate reason for leave
+    const reasonValidation = validateRequired(formData.reason_for_leave, 'Reason for leave');
+    if (!reasonValidation.isValid) {
+      hapticService.onError();
+      Alert.alert('Validation Error', reasonValidation.error);
       return;
+    }
+    
+    const minLengthValidation = validateMinLength(formData.reason_for_leave, 10, 'Reason for leave');
+    if (!minLengthValidation.isValid) {
+      hapticService.onError();
+      Alert.alert('Validation Error', minLengthValidation.error);
+      return;
+    }
+    
+    // Validate date range
+    const dateRangeValidation = validateDateRange(formData.from_date, formData.to_date);
+    if (!dateRangeValidation.isValid) {
+      hapticService.onError();
+      Alert.alert('Validation Error', dateRangeValidation.error);
+      return;
+    }
+    
+    // Validate future dates
+    const fromDateValidation = validateFutureDate(formData.from_date, 'From date');
+    if (!fromDateValidation.isValid) {
+      hapticService.onError();
+      Alert.alert('Validation Error', fromDateValidation.error);
+      return;
+    }
+    
+    // Validate emergency contact if provided
+    if (formData.emergency_contact && formData.emergency_contact.trim()) {
+      const phoneValidation = validatePhone(formData.emergency_contact);
+      if (!phoneValidation.isValid) {
+        hapticService.onError();
+        Alert.alert('Validation Error', phoneValidation.error);
+        return;
+      }
     }
 
     setSubmitting(true);
     try {
       await apiService.post(APP_CONFIG.ENDPOINTS.LEAVES, {
-        title: formData.reason_for_leave,
-        reason_for_leave: formData.reason_for_leave,
+        title: sanitizeText(formData.reason_for_leave),
+        reason_for_leave: sanitizeText(formData.reason_for_leave),
         from_date: formData.from_date.toISOString().split('T')[0],
         to_date: formData.to_date.toISOString().split('T')[0],
-        emergency_contact: formData.emergency_contact || null,
+        emergency_contact: formData.emergency_contact ? sanitizePhone(formData.emergency_contact) : null,
       });
 
+      hapticService.onSuccess();
       Alert.alert('Success', 'Leave request submitted successfully', [
         { text: 'OK', onPress: () => navigation.goBack() },
       ]);
-    } catch (error: any) {
-      Alert.alert('Error', error.response?.data?.message || 'Failed to submit leave request');
+    } catch (err: any) {
+      hapticService.onError();
+      const errorDetails = errorHandler.handleError(err);
+      Alert.alert('Error', errorDetails.message);
     } finally {
       setSubmitting(false);
     }
@@ -95,6 +137,9 @@ export const LeaveFormScreen = ({ navigation, route }: any) => {
             multiline
             numberOfLines={3}
             textAlignVertical="top"
+            accessibilityLabel="Reason for leave"
+            accessibilityHint="Enter the reason for your leave request"
+            accessibilityRole="text"
           />
         </View>
 
@@ -103,11 +148,14 @@ export const LeaveFormScreen = ({ navigation, route }: any) => {
           <Text style={styles.label}>From Date *</Text>
           <TouchableOpacity
             style={styles.dateButton}
-            onPress={() => setShowFromDatePicker(true)}>
+            onPress={() => setShowFromDatePicker(true)}
+            accessibilityRole="button"
+            accessibilityLabel={`From date: ${formData.from_date.toLocaleDateString()}`}
+            accessibilityHint="Double tap to select from date">
             <Text style={styles.dateButtonText}>
               {formData.from_date.toLocaleDateString()}
             </Text>
-            <Ionicons name="calendar-outline" size={20} color={theme.colors.primary} />
+            <Ionicons name="calendar-outline" size={20} color={theme.colors.primary} accessibilityRole="image" />
           </TouchableOpacity>
           {showFromDatePicker && (
             <DateTimePicker
@@ -130,11 +178,14 @@ export const LeaveFormScreen = ({ navigation, route }: any) => {
           <Text style={styles.label}>To Date *</Text>
           <TouchableOpacity
             style={styles.dateButton}
-            onPress={() => setShowToDatePicker(true)}>
+            onPress={() => setShowToDatePicker(true)}
+            accessibilityRole="button"
+            accessibilityLabel={`To date: ${formData.to_date.toLocaleDateString()}`}
+            accessibilityHint="Double tap to select to date">
             <Text style={styles.dateButtonText}>
               {formData.to_date.toLocaleDateString()}
             </Text>
-            <Ionicons name="calendar-outline" size={20} color={theme.colors.primary} />
+            <Ionicons name="calendar-outline" size={20} color={theme.colors.primary} accessibilityRole="image" />
           </TouchableOpacity>
           {showToDatePicker && (
             <DateTimePicker
@@ -163,6 +214,9 @@ export const LeaveFormScreen = ({ navigation, route }: any) => {
               setFormData({ ...formData, emergency_contact: text })
             }
             keyboardType="phone-pad"
+            accessibilityLabel="Emergency contact"
+            accessibilityHint="Enter emergency contact phone number (optional)"
+            accessibilityRole="text"
           />
         </View>
 
@@ -170,13 +224,20 @@ export const LeaveFormScreen = ({ navigation, route }: any) => {
         <View style={styles.actions}>
           <TouchableOpacity
             style={styles.closeButtonBottom}
-            onPress={() => navigation.goBack()}>
+            onPress={() => navigation.goBack()}
+            accessibilityRole="button"
+            accessibilityLabel="Close"
+            accessibilityHint="Double tap to cancel and go back">
             <Text style={styles.closeButtonText}>Close</Text>
           </TouchableOpacity>
           <TouchableOpacity
             style={[styles.submitButton, submitting && styles.submitButtonDisabled]}
             onPress={handleSubmit}
-            disabled={submitting}>
+            disabled={submitting}
+            accessibilityRole="button"
+            accessibilityLabel={submitting ? 'Submitting request' : 'Submit leave request'}
+            accessibilityHint="Double tap to submit your leave request"
+            accessibilityState={{ disabled: submitting }}>
             <Text style={styles.submitButtonText}>
               {submitting ? 'Submitting...' : 'Submit Request'}
             </Text>

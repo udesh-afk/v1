@@ -17,6 +17,8 @@ export {
 export { GatePassSkeleton } from './GatePassSkeleton';
 export { ComplaintSkeleton } from './ComplaintSkeleton';
 export { EmptyState, type EmptyStateVariant } from './EmptyState';
+export { ErrorState } from './ErrorState';
+export { LoadingState } from './LoadingState';
 export { Calendar } from './Calendar';
 export { AnimatedTabIcon } from './AnimatedTabIcon';
 export { BadgeIndicator } from './BadgeIndicator';

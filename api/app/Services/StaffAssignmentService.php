@@ -37,6 +37,17 @@ class StaffAssignmentService
      */
     public function assignStaff(User $staff, array $data): void
     {
+        // Validate user is MAP staff
+        if (!$staff->isMapStaff()) {
+            throw new \Exception('Only MAP staff can be assigned to hostels. Rector and College Management are college representatives and do not require hostel assignment.');
+        }
+
+        // Validate role is MAP staff role
+        $newRole = $data['role'];
+        if (!\App\Support\Roles::isMapStaffRole($newRole)) {
+            throw new \Exception("Role '{$newRole}' is not a MAP staff role. Only MAP staff require hostel assignment.");
+        }
+
         DB::transaction(function () use ($staff, $data) {
             $newTenantId = $data['tenant_id'];
             $newHostelId = $data['hostel_id'];

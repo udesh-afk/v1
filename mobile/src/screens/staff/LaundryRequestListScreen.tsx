@@ -16,6 +16,8 @@ import { APP_CONFIG } from '../../config/app.config';
 import { format } from 'date-fns';
 import Ionicons from 'react-native-vector-icons/Ionicons';
 import { colors } from '../../theme/colors';
+import { errorHandler } from '../../utils/errorHandler';
+import { ErrorState } from '../../components/shared/ErrorState';
 
 interface LaundryRequest {
   id: number;
@@ -55,11 +57,13 @@ export const LaundryRequestListScreen = ({ navigation }: any) => {
   const [filteredRequests, setFilteredRequests] = useState<LaundryRequest[]>([]);
   const [refreshing, setRefreshing] = useState(false);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<any>(null);
   const [filter, setFilter] = useState<'all' | 'pending' | 'collected' | 'ready' | 'delivered' | 'completed'>('all');
   const [searchQuery, setSearchQuery] = useState('');
 
   const fetchRequests = async () => {
     try {
+      setError(null);
       const statusParam = filter !== 'all' ? `&status=${filter}` : '';
       const response = await apiService.get<{ data: LaundryRequest[] }>(
         `${APP_CONFIG.ENDPOINTS.LAUNDRY_REQUESTS}?limit=100${statusParam}`
@@ -68,53 +72,10 @@ export const LaundryRequestListScreen = ({ navigation }: any) => {
       const requestList = response.data || [];
       setRequests(requestList);
       setFilteredRequests(requestList);
-    } catch (error) {
-      console.error('Failed to fetch laundry requests:', error);
-      // Mock data for demo
-      setRequests([
-        {
-          id: 1,
-          status: { value: 'pending', label: 'Pending', color: '#FF9800', is_active: true, is_in_progress: false, is_completed: false },
-          service_type: { value: 'regular', label: 'Regular Wash' },
-          bag_count: 2,
-          weight_kg: 5.5,
-          student: { name: 'John Doe', student_uid: 'STU001', hostel_name: 'Hostel A', room_no: '101' },
-          hostel: { name: 'Hostel A' },
-          requested_at: new Date().toISOString(),
-        },
-        {
-          id: 2,
-          status: { value: 'collected', label: 'Collected', color: '#2196F3', is_active: true, is_in_progress: true, is_completed: false },
-          service_type: { value: 'dry_clean', label: 'Dry Clean' },
-          bag_count: 1,
-          weight_kg: 3.2,
-          student: { name: 'Jane Smith', student_uid: 'STU002', hostel_name: 'Hostel B', room_no: '205' },
-          hostel: { name: 'Hostel B' },
-          requested_at: new Date().toISOString(),
-        },
-      ]);
-      setFilteredRequests([
-        {
-          id: 1,
-          status: { value: 'pending', label: 'Pending', color: '#FF9800', is_active: true, is_in_progress: false, is_completed: false },
-          service_type: { value: 'regular', label: 'Regular Wash' },
-          bag_count: 2,
-          weight_kg: 5.5,
-          student: { name: 'John Doe', student_uid: 'STU001', hostel_name: 'Hostel A', room_no: '101' },
-          hostel: { name: 'Hostel A' },
-          requested_at: new Date().toISOString(),
-        },
-        {
-          id: 2,
-          status: { value: 'collected', label: 'Collected', color: '#2196F3', is_active: true, is_in_progress: true, is_completed: false },
-          service_type: { value: 'dry_clean', label: 'Dry Clean' },
-          bag_count: 1,
-          weight_kg: 3.2,
-          student: { name: 'Jane Smith', student_uid: 'STU002', hostel_name: 'Hostel B', room_no: '205' },
-          hostel: { name: 'Hostel B' },
-          requested_at: new Date().toISOString(),
-        },
-      ]);
+    } catch (err) {
+      console.error('Failed to fetch laundry requests:', err);
+      const errorDetails = errorHandler.handleError(err);
+      setError(errorDetails);
     } finally {
       setLoading(false);
       setRefreshing(false);
@@ -295,11 +256,13 @@ export const LaundryRequestListScreen = ({ navigation }: any) => {
       </View>
 
       {/* Content */}
-      {loading ? (
+      {loading && !error ? (
         <View style={styles.loadingContainer}>
           <ActivityIndicator size="large" color={colors.primary} />
           <Text style={styles.loadingText}>Loading requests...</Text>
         </View>
+      ) : error ? (
+        <ErrorState error={error} onRetry={fetchRequests} />
       ) : (
         <ScrollView
           style={styles.content}

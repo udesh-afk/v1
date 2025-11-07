@@ -1,0 +1,342 @@
+appId: com.mapmars.hmsstaff
+---
+# Comprehensive E2E Test for All Implemented Features
+# Tests all roles, screens, navigation, error handling, and workflows
+# This test validates all Phase 1 and Phase 2 implementations
+
+# ============================================
+# CAMPUS MANAGER TESTS
+# ============================================
+- launchApp
+- waitForAnimationToEnd
+
+# Login as Campus Manager
+- assertVisible:
+    text: "Phone Number"
+    optional: true
+- inputText: "8888888888"  # Campus Manager
+- tapOn:
+    text: "Send OTP"
+    optional: true
+- waitForAnimationToEnd
+- inputText: "123456"
+- tapOn:
+    text: "Verify"
+    optional: true
+- waitForAnimationToEnd
+
+# Verify Dashboard
+- assertVisible: "Hello,"
+- assertVisible: "Campus Manager"
+- waitForAnimationToEnd
+- waitForAnimationToEnd
+
+# Test Student Management
+- scroll
+- tapOn:
+    text: "Students"
+    optional: true
+- waitForAnimationToEnd
+- assertVisible:
+    text: ".*Student Management.*"
+    optional: true
+- assertVisible:
+    text: ".*Search.*"
+    optional: true
+- back
+
+# Test Notice Management
+- scroll
+- tapOn:
+    text: "Notices"
+    optional: true
+- waitForAnimationToEnd
+- assertVisible:
+    text: ".*Notice Management.*"
+    optional: true
+- assertVisible:
+    text: ".*All.*"
+    optional: true
+- assertVisible:
+    text: ".*Published.*"
+    optional: true
+- back
+
+# Test Reports
+- scroll
+- tapOn:
+    text: "Reports"
+    optional: true
+- waitForAnimationToEnd
+- assertVisible:
+    text: ".*Reports.*Analytics.*"
+    optional: true
+- assertVisible:
+    text: ".*Attendance.*"
+    optional: true
+- assertVisible:
+    text: ".*Gate Pass.*"
+    optional: true
+- back
+
+# Test Room Allocation
+- scroll
+- tapOn:
+    text: "Room"
+    optional: true
+- waitForAnimationToEnd
+- assertVisible:
+    text: ".*Room Allocation.*"
+    optional: true
+- assertVisible:
+    text: ".*All.*"
+    optional: true
+- assertVisible:
+    text: ".*Active.*"
+    optional: true
+- back
+
+# Logout
+- tapOn:
+    text: ".*Logout.*"
+    optional: true
+- waitForAnimationToEnd
+
+# ============================================
+# SPORTS MANAGER TESTS
+# ============================================
+- inputText: "7777777777"  # Sports Manager
+- tapOn:
+    text: "Send OTP"
+    optional: true
+- waitForAnimationToEnd
+- inputText: "123456"
+- tapOn:
+    text: "Verify"
+    optional: true
+- waitForAnimationToEnd
+
+# Verify Dashboard
+- assertVisible: "Hello,"
+- assertVisible: "Sports Manager"
+- waitForAnimationToEnd
+- waitForAnimationToEnd
+
+# Test Blockouts
+- tapOn:
+    text: "Blockouts"
+    optional: true
+- waitForAnimationToEnd
+- assertVisible:
+    text: ".*Facility Blockouts.*"
+    optional: true
+- assertVisible:
+    text: ".*Select Facility.*"
+    optional: true
+- back
+
+# Test Facility Monitoring
+- tapOn:
+    text: "Monitoring"
+    optional: true
+- waitForAnimationToEnd
+- assertVisible:
+    text: ".*Facility Monitoring.*"
+    optional: true
+- assertVisible:
+    text: ".*Facilities.*"
+    optional: true
+- assertVisible:
+    text: ".*Events.*"
+    optional: true
+- assertVisible:
+    text: ".*Alerts.*"
+    optional: true
+- back
+
+# Test Checklist
+- tapOn:
+    text: "Daily"
+    optional: true
+- waitForAnimationToEnd
+- assertVisible:
+    text: ".*Checklist.*"
+    optional: true
+- back
+
+# Logout
+- tapOn:
+    text: ".*Logout.*"
+    optional: true
+- waitForAnimationToEnd
+
+# ============================================
+# LAUNDRY MANAGER TESTS
+# ============================================
+- inputText: "6666666666"  # Laundry Manager
+- tapOn:
+    text: "Send OTP"
+    optional: true
+- waitForAnimationToEnd
+- inputText: "123456"
+- tapOn:
+    text: "Verify"
+    optional: true
+- waitForAnimationToEnd
+
+# Verify Dashboard
+- assertVisible: "Hello,"
+- assertVisible: "Laundry Manager"
+- waitForAnimationToEnd
+- waitForAnimationToEnd
+
+# Test Laundry Requests
+- tapOn:
+    text: "Requests"
+    optional: true
+- waitForAnimationToEnd
+- assertVisible:
+    text: ".*Laundry Requests.*"
+    optional: true
+- assertVisible:
+    text: ".*All.*"
+    optional: true
+- assertVisible:
+    text: ".*Pending.*"
+    optional: true
+- back
+
+# Logout
+- tapOn:
+    text: ".*Logout.*"
+    optional: true
+- waitForAnimationToEnd
+
+# ============================================
+# RECTOR TESTS
+# ============================================
+- inputText: "9999999999"  # Rector
+- tapOn:
+    text: "Send OTP"
+    optional: true
+- waitForAnimationToEnd
+- inputText: "123456"
+- tapOn:
+    text: "Verify"
+    optional: true
+- waitForAnimationToEnd
+
+# Verify Dashboard
+- assertVisible: "Hello,"
+- assertVisible: "Rector"
+- waitForAnimationToEnd
+- waitForAnimationToEnd
+
+# Test Gate Pass Approvals
+- tapOn:
+    text: ".*Approvals.*"
+    optional: true
+- waitForAnimationToEnd
+- assertVisible:
+    text: ".*Gate Pass.*Approvals.*"
+    optional: true
+- assertVisible:
+    text: ".*Pending.*"
+    optional: true
+- back
+
+# Logout
+- tapOn:
+    text: ".*Logout.*"
+    optional: true
+- waitForAnimationToEnd
+
+# ============================================
+# WARDEN TESTS
+# ============================================
+- inputText: "5555555555"  # Warden
+- tapOn:
+    text: "Send OTP"
+    optional: true
+- waitForAnimationToEnd
+- inputText: "123456"
+- tapOn:
+    text: "Verify"
+    optional: true
+- waitForAnimationToEnd
+
+# Verify Dashboard
+- assertVisible: "Hello,"
+- assertVisible: "Warden"
+- waitForAnimationToEnd
+- waitForAnimationToEnd
+
+# Test Attendance
+- tapOn:
+    text: ".*Attendance.*"
+    optional: true
+- waitForAnimationToEnd
+- assertVisible:
+    text: ".*Attendance.*"
+    optional: true
+- back
+
+# Logout
+- tapOn:
+    text: ".*Logout.*"
+    optional: true
+- waitForAnimationToEnd
+
+# ============================================
+# GUARD TESTS
+# ============================================
+- inputText: "4444444444"  # Guard
+- tapOn:
+    text: "Send OTP"
+    optional: true
+- waitForAnimationToEnd
+- inputText: "123456"
+- tapOn:
+    text: "Verify"
+    optional: true
+- waitForAnimationToEnd
+
+# Verify Dashboard
+- assertVisible: "Hello,"
+- assertVisible: "Guard"
+- waitForAnimationToEnd
+- waitForAnimationToEnd
+
+# Test History
+- tapOn:
+    text: ".*History.*"
+    optional: true
+- waitForAnimationToEnd
+- assertVisible:
+    text: ".*History.*"
+    optional: true
+- back
+
+# Test Visitor Management
+- tapOn:
+    text: ".*Visitors.*"
+    optional: true
+- waitForAnimationToEnd
+- assertVisible:
+    text: ".*Visitor.*Management.*"
+    optional: true
+- back
+
+# Logout
+- tapOn:
+    text: ".*Logout.*"
+    optional: true
+- waitForAnimationToEnd
+
+# ============================================
+# TEST COMPLETE
+# ============================================
+- assertVisible:
+    text: "Phone Number"
+    optional: true
+

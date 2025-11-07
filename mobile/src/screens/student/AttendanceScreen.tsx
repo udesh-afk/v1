@@ -14,6 +14,8 @@ import { APP_CONFIG } from '../../config/app.config';
 import { format, startOfMonth, endOfMonth, eachDayOfInterval, isSameDay } from 'date-fns';
 import Ionicons from 'react-native-vector-icons/Ionicons';
 import { theme } from '../../theme/theme';
+import { errorHandler } from '../../utils/errorHandler';
+import { ErrorState, LoadingState } from '../../components';
 
 export const AttendanceScreen = ({ navigation }: any) => {
   const { user } = useAuthStore();
@@ -21,42 +23,20 @@ export const AttendanceScreen = ({ navigation }: any) => {
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
   const [selectedMonth, setSelectedMonth] = useState(new Date());
+  const [error, setError] = useState<string | null>(null);
 
   const fetchAttendance = async () => {
     try {
+      setError(null);
+      setLoading(true);
       const response = await apiService.get<{ data: Attendance[] }>(
         APP_CONFIG.ENDPOINTS.ATTENDANCE
       );
-      setAttendance(response.data);
-    } catch (error) {
-      console.error('Error fetching attendance:', error);
-      // Mock data for demo
-      setAttendance([
-        {
-          id: 1,
-          student_id: user?.id || 1,
-          date: '2025-10-01',
-          status: 'present',
-          marked_by: 'System',
-          marked_at: '2025-10-01T08:30:00Z',
-        },
-        {
-          id: 2,
-          student_id: user?.id || 1,
-          date: '2025-10-02',
-          status: 'present',
-          marked_by: 'System',
-          marked_at: '2025-10-02T08:25:00Z',
-        },
-        {
-          id: 3,
-          student_id: user?.id || 1,
-          date: '2025-10-03',
-          status: 'absent',
-          marked_by: 'System',
-          marked_at: '2025-10-03T08:30:00Z',
-        },
-      ]);
+      setAttendance(response.data || []);
+    } catch (err) {
+      const errorDetails = errorHandler.handleError(err);
+      setError(errorDetails.message);
+      setAttendance([]);
     } finally {
       setLoading(false);
       setRefreshing(false);
@@ -75,13 +55,13 @@ export const AttendanceScreen = ({ navigation }: any) => {
   const getStatusColor = (status: string) => {
     switch (status) {
       case 'present':
-        return '#4CAF50';
+        return theme.colors.success;
       case 'absent':
-        return '#f44336';
+        return theme.colors.error;
       case 'on_leave':
-        return '#FF9800';
+        return theme.colors.warning;
       default:
-        return '#999';
+        return theme.colors.textMuted;
     }
   };
 
@@ -215,8 +195,14 @@ export const AttendanceScreen = ({ navigation }: any) => {
         refreshControl={
           <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
         }>
-        {/* Monthly Statistics */}
-        <View style={styles.section}>
+        {loading ? (
+          <LoadingState message="Loading attendance..." />
+        ) : error ? (
+          <ErrorState error={error} onRetry={fetchAttendance} />
+        ) : (
+          <>
+            {/* Monthly Statistics */}
+            <View style={styles.section}>
           <Text style={styles.sectionTitle}>Monthly Overview</Text>
           <View style={styles.statsCard}>
             <View style={styles.statRow}>
@@ -296,6 +282,8 @@ export const AttendanceScreen = ({ navigation }: any) => {
             ))
           )}
         </View>
+          </>
+        )}
       </ScrollView>
     </View>
   );

@@ -1,14 +1,18 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, lazy, Suspense } from 'react';
 import { NavigationContainer } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
+import { View, ActivityIndicator } from 'react-native';
 import { useAuthStore } from '../store/auth.store';
 import { StorageService } from '../services/storage.service';
 import { LoginScreen } from '../screens/auth/LoginScreen';
 import { TenantSelectionScreen } from '../screens/auth/TenantSelectionScreen';
 import { StudentTabsNavigator } from './student.tabs';
-import { GatePassScreen } from '../screens/student/GatePassScreen';
-import { ComplaintsScreen } from '../screens/student/ComplaintsScreen';
-import { TicketsScreen } from '../screens/student/TicketsScreen';
+import { theme } from '../theme/theme';
+
+// Lazy load screens for better performance
+const GatePassScreen = lazy(() => import('../screens/student/GatePassScreen').then(module => ({ default: module.GatePassScreen })));
+const ComplaintsScreen = lazy(() => import('../screens/student/ComplaintsScreen').then(module => ({ default: module.ComplaintsScreen })));
+const TicketsScreen = lazy(() => import('../screens/student/TicketsScreen').then(module => ({ default: module.TicketsScreen })));
 import { TicketDetailScreen as StudentTicketDetailScreen } from '../screens/student/TicketDetailScreen';
 import { PaymentStatusScreen } from '../screens/student/PaymentStatusScreen';
 import { SportsBookingScreen } from '../screens/student/SportsBookingScreen';
@@ -31,13 +35,20 @@ import { WardenTabsNavigator } from './warden.tabs';
 import { WardenAttendanceDetailScreen } from '../screens/staff/WardenAttendanceDetailScreen';
 import { WardenRequestDetailScreen } from '../screens/staff/WardenRequestDetailScreen';
 import { WardenStudentDetailScreen } from '../screens/staff/WardenStudentDetailScreen';
-import { GuardDashboard } from '../screens/staff/GuardDashboard';
-import { HKSupervisorDashboard } from '../screens/staff/HKSupervisorDashboard';
-import { RMSupervisorDashboard } from '../screens/staff/RMSupervisorDashboard';
+import { GuardTabsNavigator } from './guard.tabs';
+import { GuardQRScannerScreen } from '../screens/staff/GuardQRScannerScreen';
+import { GuardGatePassScreen } from '../screens/staff/GuardGatePassScreen';
+import { GuardHistoryScreen } from '../screens/staff/GuardHistoryScreen';
+import { HKSupervisorTabsNavigator } from './hk-supervisor.tabs';
+import { HKSupervisorRequestsScreen } from '../screens/staff/HKSupervisorRequestsScreen';
+import { HKSupervisorChecklistScreen } from '../screens/staff/HKSupervisorChecklistScreen';
 import { RMSupervisorTabsNavigator } from './rm-supervisor.tabs';
-import { RMSupervisorRequestsScreen } from '../screens/staff/RMSupervisorRequestsScreen';
 import { RMSupervisorRequestDetailScreen } from '../screens/staff/RMSupervisorRequestDetailScreen';
-import { LaundryManagerDashboard } from '../screens/staff/LaundryManagerDashboard';
+import { LaundryManagerTabsNavigator } from './laundry-manager.tabs';
+import { LaundryManagerQRScannerScreen } from '../screens/staff/LaundryManagerQRScannerScreen';
+import { LaundryManagerGatePassScreen } from '../screens/staff/LaundryManagerGatePassScreen';
+import { AnnouncementsScreen } from '../screens/shared/AnnouncementsScreen';
+import { NotificationsScreen } from '../screens/shared/NotificationsScreen';
 import { SportsManagerDashboard } from '../screens/staff/SportsManagerDashboard';
 import { SportsManagerChecklistScreen } from '../screens/staff/SportsManagerChecklistScreen';
 import { StaffProfileScreen } from '../screens/staff/StaffProfileScreen';
@@ -59,6 +70,10 @@ import { LaundryRequestListScreen } from '../screens/staff/LaundryRequestListScr
 import { LaundryRequestDetailScreen } from '../screens/staff/LaundryRequestDetailScreen';
 import { SportsBlockoutScreen } from '../screens/staff/SportsBlockoutScreen';
 import { SportsFacilityMonitoringScreen } from '../screens/staff/SportsFacilityMonitoringScreen';
+import { StudentManagementScreen } from '../screens/staff/StudentManagementScreen';
+import { NoticeManagementScreen } from '../screens/staff/NoticeManagementScreen';
+import { ReportsScreen } from '../screens/staff/ReportsScreen';
+import { RoomAllocationScreen } from '../screens/staff/RoomAllocationScreen';
 
 const Stack = createNativeStackNavigator();
 
@@ -99,13 +114,13 @@ export const RootNavigator = () => {
       case 'warden':
         return WardenTabsNavigator;
       case 'guard':
-        return GuardDashboard;
+        return GuardTabsNavigator;
       case 'hk_supervisor':
-        return HKSupervisorDashboard;
+        return HKSupervisorTabsNavigator;
       case 'rm_supervisor':
         return RMSupervisorTabsNavigator;
       case 'laundry_manager':
-        return LaundryManagerDashboard;
+        return LaundryManagerTabsNavigator;
       case 'sports_manager':
         return SportsManagerDashboard;
       default:
@@ -172,37 +187,49 @@ export const RootNavigator = () => {
                 {/* Modal/Detail screens */}
                 <Stack.Screen
                   name="GatePass"
-                  component={GatePassScreen}
                   options={{ 
                     title: 'Gate Pass',
                     presentation: 'card',
-                    headerStyle: { backgroundColor: '#FF6B35' },
+                    headerStyle: { backgroundColor: theme.colors.primary },
                     headerTintColor: '#fff',
                     headerTitleStyle: { fontWeight: 'bold' },
-                  }}
-                />
+                  }}>
+                  {(props) => (
+                    <Suspense fallback={<View style={{ flex: 1, justifyContent: 'center', alignItems: 'center' }}><ActivityIndicator size="large" color={theme.colors.primary} /></View>}>
+                      <GatePassScreen {...props} />
+                    </Suspense>
+                  )}
+                </Stack.Screen>
                 <Stack.Screen
                   name="Complaints"
-                  component={ComplaintsScreen}
                   options={{ 
                     title: 'Complaints',
                     presentation: 'card',
-                    headerStyle: { backgroundColor: '#FF6B35' },
+                    headerStyle: { backgroundColor: theme.colors.primary },
                     headerTintColor: '#fff',
                     headerTitleStyle: { fontWeight: 'bold' },
-                  }}
-                />
+                  }}>
+                  {(props) => (
+                    <Suspense fallback={<View style={{ flex: 1, justifyContent: 'center', alignItems: 'center' }}><ActivityIndicator size="large" color={theme.colors.primary} /></View>}>
+                      <ComplaintsScreen {...props} />
+                    </Suspense>
+                  )}
+                </Stack.Screen>
                 <Stack.Screen
                   name="Tickets"
-                  component={TicketsScreen}
                   options={{ 
                     title: 'Tickets',
                     presentation: 'card',
-                    headerStyle: { backgroundColor: '#FF6B35' },
+                    headerStyle: { backgroundColor: theme.colors.primary },
                     headerTintColor: '#fff',
                     headerTitleStyle: { fontWeight: 'bold' },
-                  }}
-                />
+                  }}>
+                  {(props) => (
+                    <Suspense fallback={<View style={{ flex: 1, justifyContent: 'center', alignItems: 'center' }}><ActivityIndicator size="large" color={theme.colors.primary} /></View>}>
+                      <TicketsScreen {...props} />
+                    </Suspense>
+                  )}
+                </Stack.Screen>
                 <Stack.Screen
                   name="TicketDetail"
                   component={StudentTicketDetailScreen}
@@ -496,6 +523,81 @@ export const RootNavigator = () => {
                   name="SportsFacilityMonitoring"
                   component={SportsFacilityMonitoringScreen}
                   options={{ title: 'Facility Monitoring' }}
+                />
+                {/* Campus Manager Screens */}
+                <Stack.Screen
+                  name="StudentManagement"
+                  component={StudentManagementScreen}
+                  options={{ title: 'Student Management' }}
+                />
+                <Stack.Screen
+                  name="NoticeManagement"
+                  component={NoticeManagementScreen}
+                  options={{ title: 'Notice Management' }}
+                />
+                <Stack.Screen
+                  name="Reports"
+                  component={ReportsScreen}
+                  options={{ title: 'Reports & Analytics' }}
+                />
+                <Stack.Screen
+                  name="RoomAllocation"
+                  component={RoomAllocationScreen}
+                  options={{ title: 'Room Allocation' }}
+                />
+                {/* HK Supervisor Screens */}
+                <Stack.Screen
+                  name="HKSupervisorRequests"
+                  component={HKSupervisorRequestsScreen}
+                  options={{ title: 'Requests' }}
+                />
+                <Stack.Screen
+                  name="HKSupervisorChecklist"
+                  component={HKSupervisorChecklistScreen}
+                  options={{ title: 'Checklist' }}
+                />
+                {/* Guard Screens */}
+                <Stack.Screen
+                  name="GuardQRScanner"
+                  component={GuardQRScannerScreen}
+                  options={{ title: 'Scan QR' }}
+                />
+                <Stack.Screen
+                  name="GuardGatePass"
+                  component={GuardGatePassScreen}
+                  options={{ title: 'Gate Pass' }}
+                />
+                <Stack.Screen
+                  name="GuardHistory"
+                  component={GuardHistoryScreen}
+                  options={{ title: 'History' }}
+                />
+                {/* Laundry Manager Screens */}
+                <Stack.Screen
+                  name="LaundryManagerQRScanner"
+                  component={LaundryManagerQRScannerScreen}
+                  options={{ title: 'Scan QR' }}
+                />
+                <Stack.Screen
+                  name="LaundryManagerGatePass"
+                  component={LaundryManagerGatePassScreen}
+                  options={{ title: 'Gate Pass' }}
+                />
+                <Stack.Screen
+                  name="LaundryManagerHistory"
+                  component={GuardHistoryScreen}
+                  options={{ title: 'History' }}
+                />
+                {/* Shared Screens */}
+                <Stack.Screen
+                  name="Announcements"
+                  component={AnnouncementsScreen}
+                  options={{ title: 'Announcements' }}
+                />
+                <Stack.Screen
+                  name="Notifications"
+                  component={NotificationsScreen}
+                  options={{ title: 'Notifications' }}
                 />
                 {/* Add more staff screens as needed */}
               </>

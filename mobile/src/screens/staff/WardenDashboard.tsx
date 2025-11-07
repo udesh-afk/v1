@@ -23,6 +23,8 @@ import { useOfflineQueue } from '../../hooks/useOfflineQueue';
 import { OfflineIndicator } from '../../components/shared/OfflineIndicator';
 import { KebabMenu } from '../../components/shared/KebabMenu';
 import { getGreeting } from '../../utils/greeting.util';
+import { errorHandler } from '../../utils/errorHandler';
+import { ErrorState } from '../../components/shared/ErrorState';
 
 export const WardenDashboard = ({ navigation }: any) => {
   const { user, logout } = useAuthStore();
@@ -34,14 +36,16 @@ export const WardenDashboard = ({ navigation }: any) => {
   const [unmarkedCount, setUnmarkedCount] = useState<number>(0);
   const [refreshing, setRefreshing] = useState(false);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<any>(null);
 
   const fetchDashboardData = async () => {
     try {
+      setError(null);
       const [dashboardData, approvalsData, complaintsData, requestsData, unmarkedData] = await Promise.all([
         apiService.get<{ data: DashboardStats }>(APP_CONFIG.ENDPOINTS.DASHBOARD),
-        apiService.get<{ data: GatePass[] }>(`${APP_CONFIG.ENDPOINTS.OUTPASSES}?status=pending`),
-        apiService.get<{ data: Complaint[] }>(`${APP_CONFIG.ENDPOINTS.TICKETS}?limit=5`),
-        apiService.get<{ data: Request[] }>(`${APP_CONFIG.ENDPOINTS.WARDEN_REQUESTS}?today=true&limit=5`),
+        apiService.get<{ data: GatePass[] }>(`${APP_CONFIG.ENDPOINTS.OUTPASSES}?status=pending`).catch(() => ({ data: [] })),
+        apiService.get<{ data: Complaint[] }>(`${APP_CONFIG.ENDPOINTS.TICKETS}?limit=5`).catch(() => ({ data: [] })),
+        apiService.get<{ data: Request[] }>(`${APP_CONFIG.ENDPOINTS.WARDEN_REQUESTS}?today=true&limit=5`).catch(() => ({ data: [] })),
         apiService.get<{ data: any[], count?: number }>(APP_CONFIG.ENDPOINTS.WARDEN_UNMARKED).catch(() => ({ data: [], count: 0 })),
       ]);
 
@@ -50,18 +54,10 @@ export const WardenDashboard = ({ navigation }: any) => {
       setRecentComplaints(complaintsData.data);
       setTodayRequests(requestsData.data);
       setUnmarkedCount(unmarkedData.count ?? unmarkedData.data?.length ?? 0);
-    } catch (error) {
-      console.error('Dashboard fetch error:', error);
-      // Mock data for demo
-      setStats({
-        total_students: 50,
-        present_today: 48,
-        absent_today: 2,
-        active_gate_passes: 3,
-        pending_complaints: 2,
-        pending_approvals: 2,
-      });
-      setUnmarkedCount(0);
+    } catch (err) {
+      console.error('Dashboard fetch error:', err);
+      const errorDetails = errorHandler.handleError(err);
+      setError(errorDetails);
     } finally {
       setLoading(false);
       setRefreshing(false);
@@ -148,8 +144,23 @@ export const WardenDashboard = ({ navigation }: any) => {
       }>
       <OfflineIndicator />
       
-      {/* Header */}
-      <View style={styles.header}>
+      {/* Error State */}
+      {error && !loading && (
+        <ErrorState error={error} onRetry={fetchDashboardData} />
+      )}
+
+      {/* Loading State */}
+      {loading && !error && (
+        <View style={styles.loadingContainer}>
+          <Text style={styles.loadingText}>Loading dashboard...</Text>
+        </View>
+      )}
+
+      {/* Content */}
+      {!loading && !error && (
+        <>
+          {/* Header */}
+          <View style={styles.header}>
         <View style={styles.headerTop}>
           <View style={styles.logoContainer}>
             <Image
@@ -293,12 +304,8 @@ export const WardenDashboard = ({ navigation }: any) => {
         </View>
       )}
 
-      {/* Loading State */}
-      {loading && <ComplaintSkeleton count={6} />}
-
-
-      {/* Unmarked Students Badge - Phase 1.5 */}
-      {unmarkedCount > 0 && (
+          {/* Unmarked Students Badge - Phase 1.5 */}
+          {unmarkedCount > 0 && (
         <View style={styles.section}>
           <TouchableOpacity
             style={styles.unmarkedBadge}
@@ -318,10 +325,10 @@ export const WardenDashboard = ({ navigation }: any) => {
             </View>
           </TouchableOpacity>
         </View>
-      )}
+          )}
 
-      {/* Pending Approvals */}
-      {pendingApprovals.length > 0 && (
+          {/* Pending Approvals */}
+          {pendingApprovals.length > 0 && (
         <View style={styles.section}>
           <Text style={styles.sectionTitle}>Pending Gate Pass Approvals</Text>
           {pendingApprovals.slice(0, 3).map((pass) => (
@@ -362,10 +369,10 @@ export const WardenDashboard = ({ navigation }: any) => {
             </TouchableOpacity>
           )}
         </View>
-      )}
+          )}
 
-      {/* Recent Complaints */}
-      {recentComplaints.length > 0 && (
+          {/* Recent Complaints */}
+          {recentComplaints.length > 0 && (
         <View style={styles.section}>
           <Text style={styles.sectionTitle}>Recent Complaints</Text>
           {recentComplaints.map((complaint) => (
@@ -402,7 +409,8 @@ export const WardenDashboard = ({ navigation }: any) => {
           ))}
         </View>
       )}
-
+        </>
+      )}
     </ScrollView>
   );
 };
@@ -742,5 +750,16 @@ const styles = StyleSheet.create({
   unmarkedBadgeSubtitle: {
     fontSize: 14,
     color: colors.textMuted,
+  },
+  loadingContainer: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+    padding: 40,
+  },
+  loadingText: {
+    fontSize: 16,
+    color: colors.textSecondary,
+    marginTop: 16,
   },
 });

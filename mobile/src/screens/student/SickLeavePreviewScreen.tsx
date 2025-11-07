@@ -14,12 +14,15 @@ import { SickLeave } from '../../types';
 import { APP_CONFIG } from '../../config/app.config';
 import { format } from 'date-fns';
 import { theme } from '../../theme/theme';
+import { errorHandler } from '../../utils/errorHandler';
+import { ErrorState, LoadingState } from '../../components';
 
 export const SickLeavePreviewScreen = ({ navigation }: any) => {
   const { user } = useAuthStore();
   const [sickLeaves, setSickLeaves] = useState<SickLeave[]>([]);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
+  const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
     fetchSickLeaves();
@@ -27,42 +30,16 @@ export const SickLeavePreviewScreen = ({ navigation }: any) => {
 
   const fetchSickLeaves = async () => {
     try {
+      setError(null);
+      setLoading(true);
       const response = await apiService.get<{ data: SickLeave[] }>(
         APP_CONFIG.ENDPOINTS.SICK_LEAVES
       );
-      setSickLeaves(response.data);
-    } catch (error) {
-      console.error('Error fetching sick leaves:', error);
-      // Mock data
-      setSickLeaves([
-        {
-          id: 1,
-          unique_id: 'SLK-ABC12345',
-          title: 'Fever and Cold',
-          description: 'High fever and severe cold symptoms',
-          illness: 'Fever and Cold',
-          illness_details: 'High fever and severe cold symptoms',
-          need_medical_attention: true,
-          contact_parents: false,
-          status: 'approved',
-          rejection_reason: 'Rejected due to insufficient documentation',
-          submitted_date: '2025-10-15T10:30:00Z',
-          created_at: '2025-10-15T10:30:00Z',
-        },
-        {
-          id: 2,
-          unique_id: 'SLK-XYZ67890',
-          title: 'Stomach Pain',
-          description: 'Severe stomach pain',
-          illness: 'Stomach Pain',
-          illness_details: 'Severe stomach pain',
-          need_medical_attention: true,
-          contact_parents: true,
-          status: 'pending',
-          submitted_date: '2025-10-18T14:20:00Z',
-          created_at: '2025-10-18T14:20:00Z',
-        },
-      ]);
+      setSickLeaves(response.data || []);
+    } catch (err) {
+      const errorDetails = errorHandler.handleError(err);
+      setError(errorDetails.message);
+      setSickLeaves([]);
     } finally {
       setLoading(false);
       setRefreshing(false);
@@ -114,7 +91,11 @@ export const SickLeavePreviewScreen = ({ navigation }: any) => {
         refreshControl={
           <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
         }>
-        {sickLeaves.length === 0 ? (
+        {loading ? (
+          <LoadingState message="Loading sick leave requests..." />
+        ) : error ? (
+          <ErrorState error={error} onRetry={fetchSickLeaves} />
+        ) : sickLeaves.length === 0 ? (
           <View style={styles.emptyState}>
             <Ionicons
               name="medical-outline"
