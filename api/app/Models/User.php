@@ -125,6 +125,24 @@ class User extends Authenticatable implements FilamentUser
     }
 
     /**
+     * Get tenants that this user can access (for Filament tenancy)
+     * Since users belong to a single tenant, return that tenant
+     */
+    public function getTenants(): \Illuminate\Database\Eloquent\Collection
+    {
+        if ($this->tenant_id) {
+            return \App\Models\Tenant::where('id', $this->tenant_id)->get();
+        }
+
+        // For Super Admin, return all tenants
+        if ($this->hasRole('Super Admin')) {
+            return \App\Models\Tenant::all();
+        }
+
+        return collect();
+    }
+
+    /**
      * Check if user is MAP staff (assigned by Super Admin, requires hostel assignment)
      */
     public function isMapStaff(): bool

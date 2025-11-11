@@ -30,22 +30,7 @@ Route::get('/', function () {
     }
 })->middleware('web');
 
-Route::middleware([
-    InitializeTenancyByDomain::class,
-    PreventAccessFromCentralDomains::class,
-])->group(function () {
-    Route::prefix('campus-manager')->group(function () {
-        Route::get('/', fn () => redirect()->route('filament.campus-manager.pages.dashboard', ['tenant' => tenant()]))->name('campus-manager.home');
-    });
-
-    Route::prefix('rector')->group(function () {
-        Route::get('/', fn () => redirect()->route('filament.rector.pages.dashboard', ['tenant' => tenant()]))->name('rector.home');
-    });
-
-    Route::prefix('college-mgmt')->group(function () {
-        Route::get('/', fn () => redirect()->route('filament.college-mgmt.pages.dashboard', ['tenant' => tenant()]))->name('college-mgmt.home');
-    });
-});
+// Removed tenant-based redirects - Filament handles panel routing internally
 
 Route::get('/test', [TestController::class, 'index']);
 
@@ -145,6 +130,137 @@ if (app()->environment('local')) {
             ->get();
         return response()->json($tenants);
     })->name('dev.tenant.list');
+}
+
+// Automation SSO endpoint - ONLY available in local/testing environments
+if (app()->environment(['local', 'testing', 'staging'])) {
+    Route::match(['post', 'options'], '/automation/sso', function (\Illuminate\Http\Request $request) {
+        // Handle CORS preflight
+        if ($request->isMethod('options')) {
+            if (app()->environment('local')) {
+                return response('', 200)
+                    ->header('Access-Control-Allow-Origin', 'null')
+                    ->header('Access-Control-Allow-Methods', 'POST, OPTIONS')
+                    ->header('Access-Control-Allow-Headers', 'Content-Type, X-Automation-Secret, X-Tenant-Code')
+                    ->header('Access-Control-Allow-Credentials', 'true');
+            }
+            return response('', 200);
+        }
+
+        // Add CORS headers for local testing
+        if (app()->environment('local')) {
+            header('Access-Control-Allow-Origin: null');
+            header('Access-Control-Allow-Methods: POST, OPTIONS');
+            header('Access-Control-Allow-Headers: Content-Type, X-Automation-Secret, X-Tenant-Code');
+            header('Access-Control-Allow-Credentials: true');
+        }
+    $secret = config('otp.automation_secret');
+
+    if (! $secret || ! \hash_equals($secret, (string) $request->header('X-Automation-Secret'))) {
+        return response()->json([
+            'error' => 'forbidden',
+            'message' => 'Invalid automation secret.',
+        ], 403);
+    }
+
+    $panelId = $request->input('panel', 'campus-manager');
+    $tenantKey = $request->input('tenant');
+    $identifier = $request->input('identifier'); // email or phone
+
+
+    if (! $tenantKey || ! $identifier) {
+        return response()->json([
+            'error' => 'invalid_request',
+            'message' => 'Tenant and identifier are required.',
+        ], 422);
+    }
+
+    $tenant = \App\Models\Tenant::query()
+        ->where('id', $tenantKey)
+        ->orWhere('code', $tenantKey)
+        ->orWhere('data->code', $tenantKey)
+        ->first();
+
+    if (! $tenant) {
+        return response()->json([
+            'error' => 'tenant_not_found',
+            'message' => 'Tenant not found.',
+        ], 404);
+    }
+
+    $panel = \Filament\Facades\Filament::getPanel($panelId);
+    if (! $panel) {
+        return response()->json([
+            'error' => 'panel_not_found',
+            'message' => 'Panel not found.',
+        ], 404);
+    }
+
+    if (class_exists('Stancl\\Tenancy\\Facades\\Tenancy')) {
+        \Stancl\Tenancy\Facades\Tenancy::initialize($tenant);
+    }
+
+    $request->session()->put('dev_tenant_id', $tenant->id);
+
+    $user = \App\Models\User::query()
+        ->where('tenant_id', $tenant->id)
+        ->where(function ($query) use ($identifier) {
+            $query->where('email', $identifier)
+                ->orWhere('phone', $identifier);
+        })
+        ->first();
+
+    if (! $user) {
+        return response()->json([
+            'error' => 'user_not_found',
+            'message' => 'User not found for tenant.',
+        ], 404);
+    }
+
+    $guard = $panel->getAuthGuard() ?? 'web';
+    auth($guard)->login($user);
+
+    try {
+        \Filament\Facades\Filament::setCurrentPanel($panel);
+        
+        // Skip PostgreSQL tenant variable for local testing
+        if (!app()->environment('local')) {
+            \App\Http\Middleware\SetPostgresSessionTenant::setTenantSessionVariable($tenant->id);
+        }
+        
+        // Regenerate session to ensure it's properly saved
+        $request->session()->regenerate();
+        
+    } catch (\Throwable $e) {
+        \Log::error('SSO_PANEL_ERROR', [
+            'message' => $e->getMessage(),
+            'file' => $e->getFile(),
+            'line' => $e->getLine(),
+            'trace' => $e->getTraceAsString(),
+        ]);
+        throw $e;
+    }
+
+    // Always return JSON for automation
+    return response()->json([
+        'success' => true,
+        'panel' => $panelId,
+        'redirect_url' => "/{$panelId}",
+        'tenant' => [
+            'id' => $tenant->id,
+            'code' => $tenant->code,
+            'name' => $tenant->name,
+        ],
+        'user' => [
+            'id' => $user->id,
+            'name' => $user->name,
+            'email' => $user->email,
+            'phone' => $user->phone,
+        ],
+    ]);
+    })->middleware(['web'])
+        ->withoutMiddleware([\Illuminate\Foundation\Http\Middleware\VerifyCsrfToken::class])
+        ->name('automation.sso');
 }
 
 // Health check endpoint

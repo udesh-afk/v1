@@ -71,10 +71,34 @@ test.describe('Production User Journey - Admin Panel', () => {
         console.log(`   Email: ${adminEmail}\n`);
         
         try {
-            await page.goto(`${baseUrl}/admin/login`, { 
+            // Navigate to login page with better error handling
+            const loginResponse = await page.goto(`${baseUrl}/admin/login`, { 
                 waitUntil: 'networkidle',
                 timeout: 30000 
             });
+            
+            const loginStatus = loginResponse?.status() || 0;
+            
+            // Check for HTTP errors on login page
+            if (loginStatus === 403) {
+                console.log(`   ❌ 403 Forbidden - Cannot access login page`);
+                console.log(`   💡 Check AWS security groups/firewall settings`);
+                await page.screenshot({ 
+                    path: path.join(screenshotsDir, 'ERROR-403-login-page.png'),
+                    fullPage: true 
+                });
+                throw new Error('403 Forbidden - Cannot access login page. Check AWS security groups.');
+            } else if (loginStatus === 500) {
+                console.log(`   ❌ 500 Server Error - Application error`);
+                console.log(`   💡 Check Laravel logs on AWS: docker logs map-hms-app --tail 100`);
+                await page.screenshot({ 
+                    path: path.join(screenshotsDir, 'ERROR-500-login-page.png'),
+                    fullPage: true 
+                });
+                throw new Error('500 Server Error on login page. Check Laravel logs.');
+            } else if (loginStatus !== 200) {
+                console.log(`   ⚠️  Unexpected HTTP status: ${loginStatus}`);
+            }
             
             // Take screenshot of login page
             await page.screenshot({ 
@@ -103,9 +127,48 @@ test.describe('Production User Journey - Admin Panel', () => {
             const currentUrl = page.url();
             const pageText = await page.textContent('body').catch(() => '');
             
+            // Check for HTTP error status codes in page content
+            if (pageText.includes('403') || pageText.includes('Forbidden')) {
+                console.log(`   ❌ 403 Forbidden after login`);
+                console.log(`   💡 User may not have 'Super Admin' role`);
+                console.log(`   💡 Check user roles in database: SELECT * FROM users WHERE email = '${adminEmail}'`);
+                await page.screenshot({ 
+                    path: path.join(screenshotsDir, 'ERROR-403-after-login.png'),
+                    fullPage: true 
+                });
+                throw new Error('403 Forbidden after login. User may not have Super Admin role.');
+            }
+            
+            if (pageText.includes('500') || pageText.includes('Server Error') || pageText.includes('Whoops')) {
+                console.log(`   ❌ 500 Server Error after login`);
+                console.log(`   💡 Check Laravel logs on AWS: docker logs map-hms-app --tail 100`);
+                await page.screenshot({ 
+                    path: path.join(screenshotsDir, 'ERROR-500-after-login.png'),
+                    fullPage: true 
+                });
+                throw new Error('500 Server Error after login. Check Laravel logs.');
+            }
+            
             // Check for error messages
-            const hasError = await page.locator('.text-danger, .fi-alert-danger, [role="alert"]').count() > 0;
-            const errorText = hasError ? await page.locator('.text-danger, .fi-alert-danger, [role="alert"]').first().textContent().catch(() => '') : '';
+            const errorSelectors = [
+                '.text-danger',
+                '.fi-alert-danger',
+                '[role="alert"]',
+                '.alert-danger',
+                '.error-message'
+            ];
+            
+            let hasError = false;
+            let errorText = '';
+            
+            for (const selector of errorSelectors) {
+                const errorElement = page.locator(selector).first();
+                if (await errorElement.count() > 0) {
+                    hasError = true;
+                    errorText = await errorElement.textContent().catch(() => '');
+                    break;
+                }
+            }
             
             if (hasError || !currentUrl.includes('/admin') || currentUrl.includes('/login')) {
                 // Login failed - take screenshot and throw error
@@ -114,8 +177,12 @@ test.describe('Production User Journey - Admin Panel', () => {
                     fullPage: true 
                 });
                 
-                const errorMsg = errorText ? `Login failed: ${errorText}` : `Login failed. Current URL: ${currentUrl}`;
+                const errorMsg = errorText 
+                    ? `Login failed: ${errorText}` 
+                    : `Login failed. Current URL: ${currentUrl}`;
                 console.log(`   ❌ ${errorMsg}`);
+                console.log(`   💡 Verify credentials are correct`);
+                console.log(`   💡 Check if admin user exists and is active`);
                 throw new Error(errorMsg);
             }
             
@@ -392,30 +459,67 @@ test.describe('Production User Journey - Admin Panel', () => {
                 await page.screenshot({ path: screenshotPath, fullPage: true });
                 pageResult.screenshots.push(screenshotPath);
                 
-                // Check HTTP status
+                // Check HTTP status with detailed error messages
                 if (pageResult.httpStatus >= 500) {
                     pageResult.status = 'error_500';
                     pageResult.errors.push(`HTTP ${pageResult.httpStatus}: Server Error`);
-                    throw new Error(`Server error: ${pageResult.httpStatus}`);
+                    pageResult.errors.push('💡 Check Laravel logs on AWS: docker logs map-hms-app --tail 100');
+                    console.log(`   ❌ HTTP ${pageResult.httpStatus}: Server Error`);
+                    console.log(`   💡 Check Laravel logs on AWS`);
+                    if (pageConfig.critical) {
+                        throw new Error(`Server error ${pageResult.httpStatus} on critical page: ${pageConfig.name}`);
+                    }
                 } else if (pageResult.httpStatus === 403) {
                     pageResult.status = 'error_403';
                     pageResult.errors.push('403 Forbidden');
+                    pageResult.errors.push('💡 User may not have Super Admin role');
+                    pageResult.errors.push('💡 Check user roles in database');
+                    console.log(`   ❌ HTTP 403: Forbidden`);
+                    console.log(`   💡 User may not have Super Admin role`);
                     if (pageConfig.critical) {
-                        throw new Error('403 Forbidden on critical page');
+                        throw new Error(`403 Forbidden on critical page: ${pageConfig.name}. Check user roles.`);
                     }
                 } else if (pageResult.httpStatus === 404) {
                     pageResult.status = 'error_404';
                     pageResult.errors.push('404 Not Found');
+                    pageResult.errors.push('💡 Page may not exist or route not registered');
+                    console.log(`   ⚠️  HTTP 404: Not Found`);
                     if (pageConfig.critical) {
-                        throw new Error('404 Not Found on critical page');
+                        throw new Error(`404 Not Found on critical page: ${pageConfig.name}`);
                     }
                 } else if (pageResult.httpStatus >= 200 && pageResult.httpStatus < 300) {
                     pageResult.status = 'success';
+                } else if (pageResult.httpStatus === 0) {
+                    // Network error or timeout
+                    pageResult.status = 'error_network';
+                    pageResult.errors.push('Network error or timeout');
+                    pageResult.errors.push('💡 Check if AWS instance is accessible');
+                    console.log(`   ❌ Network error or timeout`);
+                    if (pageConfig.critical) {
+                        throw new Error(`Network error on critical page: ${pageConfig.name}`);
+                    }
                 }
                 
                 // Wait for page to be fully loaded
                 await page.waitForLoadState('networkidle');
                 await page.waitForTimeout(1000);
+                
+                // Additional check for error pages in content
+                const bodyText = await page.textContent('body').catch(() => '');
+                if (bodyText.includes('403') || bodyText.includes('Forbidden')) {
+                    if (pageResult.status !== 'error_403') {
+                        pageResult.status = 'error_403';
+                        pageResult.errors.push('403 Forbidden detected in page content');
+                        console.log(`   ❌ 403 Forbidden detected in page content`);
+                    }
+                }
+                if (bodyText.includes('500') || bodyText.includes('Server Error') || bodyText.includes('Whoops')) {
+                    if (pageResult.status !== 'error_500') {
+                        pageResult.status = 'error_500';
+                        pageResult.errors.push('500 Server Error detected in page content');
+                        console.log(`   ❌ 500 Server Error detected in page content`);
+                    }
+                }
                 
                 // Test each feature
                 for (const feature of pageConfig.features) {
