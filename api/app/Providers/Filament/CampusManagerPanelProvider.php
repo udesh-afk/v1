@@ -4,8 +4,9 @@ namespace App\Providers\Filament;
 
 use App\Filament\CampusManager\Pages\Auth\OtpLogin;
 use App\Filament\CampusManager\Pages\Dashboard;
+use App\Filament\CampusManager\Pages\RoomVisualization;
 use App\Filament\CampusManager\Widgets\CampusManager\StatsOverview;
-use Filament\Http\Middleware\Authenticate;
+use App\Http\Middleware\SkipAuthForLogin;
 use Filament\Http\Middleware\AuthenticateSession;
 use Filament\Http\Middleware\DisableBladeIconComponents;
 use Filament\Http\Middleware\DispatchServingFilamentEvent;
@@ -54,6 +55,7 @@ class CampusManagerPanelProvider extends PanelProvider
                 return asset('images/map-logo.svg');  // Default MAP logo
             })
             ->sidebarCollapsibleOnDesktop() // Match Super Admin panel
+            ->homeUrl(fn () => route('filament.campus-manager.pages.dashboard'))
             ->colors([
                 'primary' => Color::hex('#1E56D9'),
             ])
@@ -61,13 +63,13 @@ class CampusManagerPanelProvider extends PanelProvider
             ->discoverPages(in: app_path('Filament/CampusManager/Pages'), for: 'App\\Filament\\CampusManager\\Pages')
             ->pages([
                 Dashboard::class,
+                RoomVisualization::class,
             ])
             ->discoverWidgets(in: app_path('Filament/CampusManager/Widgets'), for: 'App\\Filament\\CampusManager\\Widgets')
             ->widgets([
                 Widgets\AccountWidget::class,
                 StatsOverview::class,
             ])
-            ->tenant(true)
             ->middleware([
                 DevExposeException::class,
                 EncryptCookies::class,
@@ -87,7 +89,7 @@ class CampusManagerPanelProvider extends PanelProvider
                 DispatchServingFilamentEvent::class,
             ])
             ->authMiddleware([
-                Authenticate::class,
+                SkipAuthForLogin::class,
             ]);
             // ->login() removed - already configured on line 34 with OtpLogin::class
         } catch (\Throwable $e) {
@@ -103,3 +105,4 @@ class CampusManagerPanelProvider extends PanelProvider
         }
     }
 }
+

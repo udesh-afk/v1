@@ -65,11 +65,22 @@ class StudentResource extends Resource
                 Forms\Components\Section::make('Student Details')
                     ->columns(2)
                     ->schema([
-                        Forms\Components\TextInput::make('student_uid')
+                        Forms\Components\Placeholder::make('student_uid_display')
                             ->label('Student UID')
-                            ->required()
-                            ->unique(ignoreRecord: true)
-                            ->maxLength(50),
+                            ->content(function (?Student $record) {
+                                if ($record && $record->student_uid) {
+                                    return $record->student_uid;
+                                }
+
+                                $tenantCode = function_exists('tenant') && tenant()?->code
+                                    ? strtoupper(tenant()->code)
+                                    : 'STD';
+
+                                $currentYear = now()->format('Y');
+
+                                return sprintf('%s-%s-###', $tenantCode, $currentYear);
+                            })
+                            ->helperText('Automatically generated when the student is saved'),
                         Forms\Components\TextInput::make('roll_no')
                             ->label('Roll Number')
                             ->maxLength(50),
@@ -359,6 +370,53 @@ class StudentResource extends Resource
                         $user = \App\Models\User::on('pgsql')->find($record->user_id);
                         return $user && $user->status === 'Active';
                     }),
+                Tables\Actions\Action::make('allocate_room')
+                    ->label('Allocate Room')
+                    ->icon('heroicon-o-home')
+                    ->color('success')
+                    ->modalHeading('Allocate Room for Student')
+                    ->modalDescription('Select an available room and bed for this student.')
+                    ->modalContent(function (Student $record) {
+                        return view('filament.campus-manager.modals.allocate-room', [
+                            'student' => $record,
+                            'availableRooms' => static::getAvailableRooms($record),
+                        ]);
+                    })
+                    ->form([
+                        Forms\Components\Select::make('room_id')
+                            ->label('Room')
+                            ->options(function (Student $record) {
+                                return static::getAvailableRooms($record)->pluck('label', 'id');
+                            })
+                            ->required()
+                            ->live()
+                            ->afterStateUpdated(function ($state, callable $set) {
+                                $set('bed_id', null);
+                            }),
+                        Forms\Components\Select::make('bed_id')
+                            ->label('Bed')
+                            ->options(function (callable $get, Student $record) {
+                                $roomId = $get('room_id');
+                                if (!$roomId) return [];
+
+                                $rooms = static::getAvailableRooms($record);
+                                $room = $rooms->firstWhere('id', $roomId);
+                                return collect($room['beds'] ?? [])->pluck('code', 'id');
+                            })
+                            ->required(),
+                        Forms\Components\DatePicker::make('effective_from')
+                            ->label('Effective From')
+                            ->default(now()->toDateString())
+                            ->required(),
+                        Forms\Components\Textarea::make('note')
+                            ->label('Note (Optional)')
+                            ->placeholder('Special requirements or allocation notes')
+                            ->maxLength(255),
+                    ])
+                    ->action(function (array $data, Student $record) {
+                        static::allocateRoom($record, $data);
+                    })
+                    ->visible(fn (Student $record) => !$record->roomAllocations()->active()->exists()),
             ])
             ->bulkActions([
                 Tables\Actions\BulkActionGroup::make([
@@ -396,6 +454,82 @@ class StudentResource extends Resource
         /** @var \App\Models\User|null $user */
         $user = Auth::user();
         return Auth::check() && $user && $user->hasAnyRole(['Campus Manager', 'Super Admin', 'Rector']);
+    }
+
+    private static function getAvailableRooms(Student $student): \Illuminate\Support\Collection
+    {
+        return Room::with(['beds', 'hostel'])
+            ->whereHas('hostel', function ($q) use ($student) {
+                $q->where('campus_id', $student->user->campus_id ?? null);
+            })
+            ->whereHas('beds', function ($q) {
+                $q->where('status', 'available');
+            })
+            ->get()
+            ->map(function ($room) {
+                $availableBeds = $room->beds->where('status', 'available');
+                return [
+                    'id' => $room->id,
+                    'label' => "Room {$room->number} ({$availableBeds->count()} available beds)",
+                    'hostel' => $room->hostel->name,
+                    'beds' => $availableBeds->map(fn($bed) => [
+                        'id' => $bed->id,
+                        'code' => $bed->code,
+                    ])->toArray(),
+                ];
+            });
+    }
+
+    private static function allocateRoom(Student $student, array $data): void
+    {
+        $bed = \App\Models\RoomBed::findOrFail($data['bed_id']);
+
+        // Check if bed is still available
+        if ($bed->status !== 'available') {
+            \Filament\Notifications\Notification::make()
+                ->title('Bed no longer available')
+                ->body('The selected bed is no longer available for allocation.')
+                ->danger()
+                ->send();
+            return;
+        }
+
+        // Check for existing active allocation
+        $existingAllocation = $student->roomAllocations()->active()->first();
+        if ($existingAllocation) {
+            \Filament\Notifications\Notification::make()
+                ->title('Student already has an active allocation')
+                ->body('Please deallocate the current room before assigning a new one.')
+                ->warning()
+                ->send();
+            return;
+        }
+
+        // Create the allocation using the existing API logic
+        $allocationController = app(\App\Http\Controllers\Api\V1\RoomAllocationController::class);
+
+        try {
+            $request = new \Illuminate\Http\Request([
+                'student_id' => $student->id,
+                'room_bed_id' => $bed->id,
+                'effective_from' => $data['effective_from'],
+                'note' => $data['note'] ?? null,
+            ]);
+
+            $allocationController->store($request);
+
+            \Filament\Notifications\Notification::make()
+                ->title('Room allocated successfully')
+                ->body("Student allocated to Room {$bed->room->number}, Bed {$bed->code}")
+                ->success()
+                ->send();
+        } catch (\Exception $e) {
+            \Filament\Notifications\Notification::make()
+                ->title('Allocation failed')
+                ->body('Failed to allocate room: ' . $e->getMessage())
+                ->danger()
+                ->send();
+        }
     }
 }
 
