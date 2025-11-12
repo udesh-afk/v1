@@ -21,7 +21,7 @@ class RoomBedFactory extends Factory
             'tenant_id' => Tenant::factory(),
             'room_id' => null,
             'hostel_id' => null,
-            'code' => strtoupper($this->faker->lexify('B??')),
+            'code' => 'B'.strtoupper($this->faker->randomLetter()).$this->faker->numberBetween(1, 9),
             'status' => 'available',
             'occupied_at' => null,
             'released_at' => null,

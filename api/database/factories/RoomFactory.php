@@ -23,7 +23,10 @@ class RoomFactory extends Factory
             'tenant_id' => Tenant::factory(),
             'campus_id' => null,
             'hostel_id' => null,
-            'block_code' => $this->faker->optional()->lexify('BL?'),
+            'block_code' => $this->faker->optional()->randomElement([
+                'BL'.strtoupper($this->faker->randomLetter()),
+                null,
+            ]),
             'floor_code' => $this->faker->optional()->numerify('F#'),
             'number' => $this->faker->unique()->numerify('10#'),
             'capacity' => 4,

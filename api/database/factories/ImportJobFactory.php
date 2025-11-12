@@ -18,7 +18,7 @@ class ImportJobFactory extends Factory
         return [
                         'kind' => $this->faker->randomElement(['students', 'room_allotments']),
             'status' => 'DryRun',
-            'filename' => $this->faker->lexify('import-??????.csv'),
+            'filename' => 'import-'.$this->faker->unique()->numerify('######').'.csv',
             'total_rows' => 0,
             'error_rows' => 0,
             'processed_rows' => 0,

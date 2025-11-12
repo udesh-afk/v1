@@ -19,8 +19,8 @@ class HostelFactory extends Factory
         return [
             'tenant_id' => Tenant::factory(),
             'campus_id' => null,
-            'code' => strtoupper($this->faker->unique()->lexify('HST???')),
-            'name' => $this->faker->company.' Hostel',
+            'code' => sprintf('HST%03d', $this->faker->unique()->numberBetween(1, 999)),
+            'name' => 'Hostel '.$this->faker->unique()->numberBetween(100, 999),
             'gender_mode' => $this->faker->randomElement(['Male', 'Female', 'Coed']),
             'curfew_time' => '22:00:00',
             'overnight_enabled' => false,

@@ -17,8 +17,8 @@ class CampusFactory extends Factory
     {
         return [
             'tenant_id' => Tenant::factory(),
-            'code' => strtoupper($this->faker->unique()->lexify('CMP???')),
-            'name' => $this->faker->company.' Campus',
+            'code' => sprintf('CMP%03d', $this->faker->unique()->numberBetween(1, 999)),
+            'name' => 'Campus '.$this->faker->unique()->numberBetween(100, 999),
             'address' => [
                 'line1' => $this->faker->streetAddress(),
                 'city' => $this->faker->city(),

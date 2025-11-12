@@ -7,7 +7,6 @@ use App\Models\Student;
 use App\Models\Tenant;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Factories\Factory;
-use Illuminate\Support\Str;
 
 /**
  * @extends Factory<Student>
@@ -20,7 +19,7 @@ class StudentFactory extends Factory
     {
         return [
             // tenant_id/user_id/hostel_id resolved in configure()
-            'map_student_id' => 'STD-'.Str::upper($this->faker->unique()->lexify('??????')),
+            'map_student_id' => 'STD-'.$this->faker->unique()->numerify('########'),
             'student_uid' => $this->faker->unique()->uuid(),
             'roll_no' => $this->faker->optional()->numerify('RN###'),
             'program' => $this->faker->optional()->randomElement(['B.Tech', 'MBA', 'BSc']),

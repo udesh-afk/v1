@@ -240,7 +240,10 @@ class KpisRepository
     }
 
     // Super Admin KPIs
-    public function totalHostels(?int $tenantId): int
+    /**
+     * @param  string|int|null  $tenantId
+     */
+    public function totalHostels(string|int|null $tenantId): int
     {
         if ($tenantId === null) {
             // Cross-tenant aggregation
@@ -255,7 +258,10 @@ class KpisRepository
         return \App\Models\Hostel::where('tenant_id', $tenantId)->count();
     }
 
-    public function bedsUtilizationPercent(?int $tenantId): float
+    /**
+     * @param  string|int|null  $tenantId
+     */
+    public function bedsUtilizationPercent(string|int|null $tenantId): float
     {
         if ($tenantId === null) {
             // Cross-tenant aggregation
@@ -274,7 +280,10 @@ class KpisRepository
         return $occupancy['utilization'];
     }
 
-    public function availableBeds(?int $tenantId): int
+    /**
+     * @param  string|int|null  $tenantId
+     */
+    public function availableBeds(string|int|null $tenantId): int
     {
         if ($tenantId === null) {
             // Cross-tenant aggregation
@@ -291,7 +300,10 @@ class KpisRepository
         return $occupancy['available'];
     }
 
-    public function outPassesToday(?int $tenantId): array
+    /**
+     * @param  string|int|null  $tenantId
+     */
+    public function outPassesToday(string|int|null $tenantId): array
     {
         $today = now()->startOfDay();
         $tomorrow = now()->addDay()->startOfDay();
@@ -330,7 +342,10 @@ class KpisRepository
         ];
     }
 
-    public function lateReturnsToday(?int $tenantId): int
+    /**
+     * @param  string|int|null  $tenantId
+     */
+    public function lateReturnsToday(string|int|null $tenantId): int
     {
         $today = now()->startOfDay();
         $tomorrow = now()->addDay()->startOfDay();
@@ -357,7 +372,10 @@ class KpisRepository
             ->count();
     }
 
-    public function ticketsOpenByPriority(?int $tenantId): array
+    /**
+     * @param  string|int|null  $tenantId
+     */
+    public function ticketsOpenByPriority(string|int|null $tenantId): array
     {
         if ($tenantId === null) {
             $p1 = $p2 = $p3 = 0;
@@ -394,7 +412,10 @@ class KpisRepository
         ];
     }
 
-    public function ticketsSlaBreachedOpen(?int $tenantId): int
+    /**
+     * @param  string|int|null  $tenantId
+     */
+    public function ticketsSlaBreachedOpen(string|int|null $tenantId): int
     {
         if ($tenantId === null) {
             $total = 0;
@@ -412,7 +433,10 @@ class KpisRepository
             ->count();
     }
 
-    public function attendanceClosure7dPercent(?int $tenantId): float
+    /**
+     * @param  string|int|null  $tenantId
+     */
+    public function attendanceClosure7dPercent(string|int|null $tenantId): float
     {
         $sevenDaysAgo = now()->subDays(7)->startOfDay();
         
@@ -439,7 +463,10 @@ class KpisRepository
         return $totalSessions > 0 ? round(($closedSessions / $totalSessions) * 100, 1) : 0;
     }
 
-    public function checklistOnTime7dPercent(?int $tenantId): float
+    /**
+     * @param  string|int|null  $tenantId
+     */
+    public function checklistOnTime7dPercent(string|int|null $tenantId): float
     {
         $sevenDaysAgo = now()->subDays(7)->startOfDay();
         
@@ -468,7 +495,10 @@ class KpisRepository
         return $totalInstances > 0 ? round(($onTimeInstances / $totalInstances) * 100, 1) : 0;
     }
 
-    public function deviceHealth(?int $tenantId): array
+    /**
+     * @param  string|int|null  $tenantId
+     */
+    public function deviceHealth(string|int|null $tenantId): array
     {
         if ($tenantId === null) {
             $total = $active = 0;
@@ -495,7 +525,10 @@ class KpisRepository
         ];
     }
 
-    public function attendanceClosure7dTrend(int $tenantId): array
+    /**
+     * @param  string|int  $tenantId
+     */
+    public function attendanceClosure7dTrend(string|int $tenantId): array
     {
         $dates = [];
         $percentages = [];
