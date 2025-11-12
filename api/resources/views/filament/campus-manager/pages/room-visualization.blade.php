@@ -2,19 +2,35 @@
     <div class="space-y-6">
         <!-- Filters -->
         <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <x-filament::select
-                wire:model.live="selectedHostel"
-                :options="$this->getHostels()"
-                placeholder="All Hostels"
-                label="Filter by Hostel"
-            />
-            <x-filament::select
-                wire:model.live="selectedFloor"
-                :options="$this->getFloors()"
-                placeholder="All Floors"
-                label="Filter by Floor"
-                :disabled="!$selectedHostel"
-            />
+            <div>
+                <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                    Filter by Hostel
+                </label>
+                <select
+                    wire:model.live="selectedHostel"
+                    class="w-full rounded-lg border-gray-300 dark:border-gray-700 dark:bg-gray-800 dark:text-white shadow-sm focus:border-primary-500 focus:ring-primary-500"
+                >
+                    <option value="">All Hostels</option>
+                    @foreach($this->getHostels() as $id => $name)
+                        <option value="{{ $id }}">{{ $name }}</option>
+                    @endforeach
+                </select>
+            </div>
+            <div>
+                <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                    Filter by Floor
+                </label>
+                <select
+                    wire:model.live="selectedFloor"
+                    class="w-full rounded-lg border-gray-300 dark:border-gray-700 dark:bg-gray-800 dark:text-white shadow-sm focus:border-primary-500 focus:ring-primary-500 disabled:opacity-50 disabled:cursor-not-allowed"
+                    @if(!$selectedHostel) disabled @endif
+                >
+                    <option value="">All Floors</option>
+                    @foreach($this->getFloors() as $floor)
+                        <option value="{{ $floor }}">{{ $floor }}</option>
+                    @endforeach
+                </select>
+            </div>
         </div>
 
         <!-- Room Visualization -->
