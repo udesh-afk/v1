@@ -98,7 +98,7 @@ export const RoomChangeFormScreen = ({ navigation, route }: any) => {
         <TouchableOpacity
           style={styles.closeButton}
           onPress={() => navigation.goBack()}>
-          <Ionicons name="close" size={24} color={theme.colors.white} />
+          <Ionicons name="close" size={24} color={theme.colors.black} />
         </TouchableOpacity>
         <Text style={styles.headerTitle}>Room Change Request</Text>
         <View style={{ width: 24 }} />
@@ -248,7 +248,7 @@ const styles = StyleSheet.create({
     padding: theme.spacing.xs,
   },
   headerTitle: {
-    color: theme.colors.white,
+    color: theme.colors.black, // Black text on yellow header
     fontSize: theme.fontSize.xl,
     fontWeight: theme.fontWeight.bold,
   },

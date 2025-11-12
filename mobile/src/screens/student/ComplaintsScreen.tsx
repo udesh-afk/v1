@@ -148,7 +148,7 @@ export const ComplaintsScreen = ({ navigation }: any) => {
             hapticService.onButtonPress();
             navigation.goBack();
           }}>
-          <Ionicons name="arrow-back" size={20} color={theme.colors.white} />
+          <Ionicons name="arrow-back" size={20} color={theme.colors.black} />
           <Text style={styles.backButtonText}>Back</Text>
         </TouchableOpacity>
         <Text style={styles.headerTitle}>Complaints</Text>
@@ -324,12 +324,12 @@ const styles = StyleSheet.create({
     padding: theme.spacing.sm,
   },
   backButtonText: {
-    color: theme.colors.white,
+    color: theme.colors.black, // Black text on yellow header
     fontSize: theme.fontSize.md,
     fontWeight: theme.fontWeight.semibold,
   },
   headerTitle: {
-    color: theme.colors.white,
+    color: theme.colors.black, // Black text on yellow header
     fontSize: theme.fontSize.xl,
     fontWeight: theme.fontWeight.bold,
   },

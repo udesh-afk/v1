@@ -86,7 +86,7 @@ export const SickLeaveFormScreen = ({ navigation, route }: any) => {
         <TouchableOpacity
           style={styles.closeButton}
           onPress={() => navigation.goBack()}>
-          <Ionicons name="close" size={24} color={theme.colors.white} />
+          <Ionicons name="close" size={24} color={theme.colors.black} />
         </TouchableOpacity>
         <Text style={styles.headerTitle}>Sick Leave Request</Text>
         <View style={{ width: 24 }} />
@@ -144,7 +144,7 @@ export const SickLeaveFormScreen = ({ navigation, route }: any) => {
                   false: theme.colors.border,
                   true: theme.colors.primary,
                 }}
-                thumbColor={theme.colors.white}
+                thumbcolor={theme.colors.black}
               />
             </View>
             <Text style={styles.toggleContext}>
@@ -167,7 +167,7 @@ export const SickLeaveFormScreen = ({ navigation, route }: any) => {
                   false: theme.colors.border,
                   true: theme.colors.primary,
                 }}
-                thumbColor={theme.colors.white}
+                thumbcolor={theme.colors.black}
               />
             </View>
             <Text style={styles.toggleContext}>
@@ -214,7 +214,7 @@ const styles = StyleSheet.create({
     padding: theme.spacing.xs,
   },
   headerTitle: {
-    color: theme.colors.white,
+    color: theme.colors.black, // Black text on yellow header
     fontSize: theme.fontSize.xl,
     fontWeight: theme.fontWeight.bold,
   },

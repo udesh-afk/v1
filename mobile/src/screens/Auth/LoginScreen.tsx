@@ -12,9 +12,9 @@ import {
   ScrollView,
   Image,
 } from 'react-native';
-import Ionicons from 'react-native-vector-icons/Ionicons';
 import { useAuthStore } from '../../store/auth.store';
 import { APP_CONFIG, isStudentApp } from '../../config/app.config';
+import { normalizePhone, validatePhoneFlexible } from '../../utils/validation';
 
 // Test credentials for development (bypass OTP)
 const TEST_CREDENTIALS = {
@@ -30,34 +30,28 @@ export const LoginScreen = () => {
   const { sendOTP, verifyOTP, isLoading, error, clearError } = useAuthStore();
 
   const handleSendOTP = async () => {
-    if (!phone || phone.length < 10) {
-      Alert.alert('Error', 'Please enter a valid 10-digit phone number');
+    // Validate phone number format
+    const validation = validatePhoneFlexible(phone);
+    if (!validation.isValid) {
+      Alert.alert('Error', validation.error || 'Please enter a valid phone number');
       return;
     }
 
-    // Test mode - bypass for all test phone numbers (for staff app)
-    const STAFF_TEST_NUMBERS = [
-      '8888888888', // Campus Manager
-      '8888888890', // Rector/Warden
-      '8888888891', // Guard
-      '8888888892', // HK Supervisor
-      '8888888893', // RM Supervisor
-      '8888888896', // Laundry Manager
-      '8888888897', // Sports Manager
-    ];
-    
+    // Normalize phone number to backend format (+911234567891)
+    const normalizedPhone = normalizePhone(phone);
+
+    // Test mode - bypass for specific phone numbers (check both original and normalized)
     const testCred = isStudentApp() ? TEST_CREDENTIALS.student : TEST_CREDENTIALS.staff;
-    
-    // Check if it's a test phone number (for staff app) or the default test number
-    if ((isStudentApp() && phone === testCred.phone) || 
-        (!isStudentApp() && (phone === testCred.phone || STAFF_TEST_NUMBERS.includes(phone)))) {
+    // Extract last 10 digits for test comparison
+    const phoneDigits = phone.replace(/\D/g, '').slice(-10);
+    if (phoneDigits === testCred.phone || normalizedPhone.endsWith(testCred.phone)) {
       setOtpSent(true);
-      Alert.alert('Test Mode', `Test OTP: 123456`);
+      Alert.alert('Test Mode', `Test OTP: ${testCred.otp}`);
       return;
     }
 
     try {
-      const response = await sendOTP(phone);
+      const response = await sendOTP(normalizedPhone);
       if (response.success) {
         setOtpSent(true);
         Alert.alert('Success', response.message || 'OTP sent successfully');
@@ -73,8 +67,11 @@ export const LoginScreen = () => {
       return;
     }
 
+    // Normalize phone number to backend format (+911234567891)
+    const normalizedPhone = normalizePhone(phone);
+
     try {
-      await verifyOTP(phone, otp);
+      await verifyOTP(normalizedPhone, otp);
       // Navigation will be handled by the root navigator
     } catch (error: any) {
       Alert.alert('Error', error.message);
@@ -94,7 +91,7 @@ export const LoginScreen = () => {
         <View style={styles.content}>
           {/* Header */}
           <View style={styles.header}>
-            {/* Logo */}
+            {/* Logo - Image Based */}
             <View style={styles.logoContainer}>
               <Image 
                 source={require('../../assets/map-logo.png')} 
@@ -107,9 +104,8 @@ export const LoginScreen = () => {
               {isStudentApp() ? 'Student App' : 'Staff App'}
             </Text>
             <View style={styles.testInfo}>
-              <Ionicons name="flask-outline" size={14} color="#666" style={{ marginRight: 6 }} />
               <Text style={styles.testInfoText}>
-                Test Login: {isStudentApp() ? '9999999999' : '8888888888'} / OTP: 123456
+                🧪 Test Login: +919876543211 / OTP: 123456
               </Text>
             </View>
           </View>
@@ -121,9 +117,8 @@ export const LoginScreen = () => {
               <Text style={styles.label}>Phone Number</Text>
               <TextInput
                 style={[styles.input, otpSent && styles.inputDisabled]}
-                placeholder="Enter 10-digit phone number"
+                placeholder="Enter phone number (+91 1234567891 or 1234567891)"
                 keyboardType="phone-pad"
-                maxLength={10}
                 value={phone}
                 onChangeText={setPhone}
                 editable={!otpSent && !isLoading}
@@ -159,8 +154,7 @@ export const LoginScreen = () => {
               <TouchableOpacity
                 style={[styles.button, isLoading && styles.buttonDisabled]}
                 onPress={handleSendOTP}
-                disabled={isLoading}
-                accessibilityLabel="Send OTP">
+                disabled={isLoading}>
                 {isLoading ? (
                   <ActivityIndicator color="#fff" />
                 ) : (
@@ -169,17 +163,16 @@ export const LoginScreen = () => {
               </TouchableOpacity>
             ) : (
               <>
-              <TouchableOpacity
-                style={[styles.button, isLoading && styles.buttonDisabled]}
-                onPress={handleVerifyOTP}
-                disabled={isLoading}
-                accessibilityLabel="Login">
-                {isLoading ? (
-                  <ActivityIndicator color="#fff" />
-                ) : (
-                  <Text style={styles.buttonText}>Verify & Login</Text>
-                )}
-              </TouchableOpacity>
+                <TouchableOpacity
+                  style={[styles.button, isLoading && styles.buttonDisabled]}
+                  onPress={handleVerifyOTP}
+                  disabled={isLoading}>
+                  {isLoading ? (
+                    <ActivityIndicator color="#fff" />
+                  ) : (
+                    <Text style={styles.buttonText}>Verify & Login</Text>
+                  )}
+                </TouchableOpacity>
 
                 <TouchableOpacity
                   style={styles.linkButton}
@@ -223,9 +216,18 @@ const styles = StyleSheet.create({
   logoContainer: {
     width: 120,
     height: 120,
+    borderRadius: 60,
+    overflow: 'hidden',
+    marginBottom: 24,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.2,
+    shadowRadius: 8,
+    elevation: 8,
+    backgroundColor: '#fff',
     justifyContent: 'center',
     alignItems: 'center',
-    marginBottom: 24,
+    padding: 10,
   },
   logoImage: {
     width: '100%',
@@ -250,9 +252,6 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: '#FFCBB8',
     marginTop: 16,
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
   },
   testInfoText: {
     fontSize: 12,

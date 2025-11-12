@@ -41,13 +41,23 @@ export const WardenDashboard = ({ navigation }: any) => {
   const fetchDashboardData = async () => {
     try {
       setError(null);
+      // Add .catch() to dashboard call to prevent Promise.all from failing
       const [dashboardData, approvalsData, complaintsData, requestsData, unmarkedData] = await Promise.all([
-        apiService.get<{ data: DashboardStats }>(APP_CONFIG.ENDPOINTS.DASHBOARD),
+        apiService.get<{ data: DashboardStats }>(APP_CONFIG.ENDPOINTS.DASHBOARD).catch((err) => {
+          console.error('[WardenDashboard] Dashboard call failed:', err);
+          throw err; // Re-throw to be caught by outer catch
+        }),
         apiService.get<{ data: GatePass[] }>(`${APP_CONFIG.ENDPOINTS.OUTPASSES}?status=pending`).catch(() => ({ data: [] })),
         apiService.get<{ data: Complaint[] }>(`${APP_CONFIG.ENDPOINTS.TICKETS}?limit=5`).catch(() => ({ data: [] })),
         apiService.get<{ data: Request[] }>(`${APP_CONFIG.ENDPOINTS.WARDEN_REQUESTS}?today=true&limit=5`).catch(() => ({ data: [] })),
         apiService.get<{ data: any[], count?: number }>(APP_CONFIG.ENDPOINTS.WARDEN_UNMARKED).catch(() => ({ data: [], count: 0 })),
       ]);
+
+      // Validate dashboard response structure
+      if (!dashboardData || !dashboardData.data) {
+        console.error('[WardenDashboard] Invalid dashboard response:', dashboardData);
+        throw new Error('Invalid dashboard response structure');
+      }
 
       setStats(dashboardData.data);
       setPendingApprovals(approvalsData.data);
@@ -55,7 +65,7 @@ export const WardenDashboard = ({ navigation }: any) => {
       setTodayRequests(requestsData.data);
       setUnmarkedCount(unmarkedData.count ?? unmarkedData.data?.length ?? 0);
     } catch (err) {
-      console.error('Dashboard fetch error:', err);
+      console.error('[WardenDashboard] Dashboard fetch error:', err);
       const errorDetails = errorHandler.handleError(err);
       setError(errorDetails);
     } finally {
@@ -235,7 +245,7 @@ export const WardenDashboard = ({ navigation }: any) => {
 
             const requestTypes = [
               'gate_pass', 'housekeeping', 'repair_maintenance', 'laundry',
-              'sports', 'sick_leave', 'leave', 'guest_entry', 'room_change'
+              'sports', 'sick_leave', 'leave', 'guest_entry'
             ];
 
             const getRequestTypeLabel = (type: string) => {
@@ -248,7 +258,6 @@ export const WardenDashboard = ({ navigation }: any) => {
                 'sick_leave': 'Sick Leave Token',
                 'leave': 'Leaves',
                 'guest_entry': 'Guest Entry',
-                'room_change': 'Room Change',
               };
               return labels[type] || type.replace('_', ' ').toUpperCase();
             };

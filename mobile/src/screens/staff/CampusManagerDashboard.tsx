@@ -73,11 +73,20 @@ export const CampusManagerDashboard = ({ navigation }: any) => {
     try {
       setError(null);
       const [dashboardData, approvalsData, complaintsData, noticesData] = await Promise.all([
-        apiService.get<{ data: DashboardStats }>(APP_CONFIG.ENDPOINTS.DASHBOARD),
+        apiService.get<{ data: DashboardStats }>(APP_CONFIG.ENDPOINTS.DASHBOARD).catch((err) => {
+          console.error('[CampusManagerDashboard] Dashboard call failed:', err);
+          throw err; // Re-throw to be caught by outer catch
+        }),
         apiService.get<{ data: GatePass[] }>(`${APP_CONFIG.ENDPOINTS.OUTPASSES}?status=pending`).catch(() => ({ data: [] })),
         apiService.get<{ data: Complaint[] }>(`${APP_CONFIG.ENDPOINTS.TICKETS}?limit=5`).catch(() => ({ data: [] })),
         apiService.get<{ data: Notice[] }>(`${APP_CONFIG.ENDPOINTS.NOTICES}?limit=3`).catch(() => ({ data: [] })),
       ]);
+
+      // Validate dashboard response structure
+      if (!dashboardData || !dashboardData.data) {
+        console.error('[CampusManagerDashboard] Invalid dashboard response:', dashboardData);
+        throw new Error('Invalid dashboard response structure');
+      }
 
       setStats(dashboardData.data || {
         total_students: 0,
@@ -91,7 +100,7 @@ export const CampusManagerDashboard = ({ navigation }: any) => {
       setRecentComplaints(complaintsData.data || []);
       setNotices(noticesData.data || []);
     } catch (err) {
-      console.error('Dashboard fetch error:', err);
+      console.error('[CampusManagerDashboard] Dashboard fetch error:', err);
       const errorDetails = errorHandler.handleError(err);
       setError(errorDetails);
     } finally {

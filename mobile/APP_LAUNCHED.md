@@ -126,3 +126,18 @@ maestro test maestro/student-app-smoke-test.yaml --app-id com.mapmars.hmsstudent
 
 
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

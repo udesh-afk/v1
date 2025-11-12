@@ -4,9 +4,9 @@ import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { View, ActivityIndicator } from 'react-native';
 import { useAuthStore } from '../store/auth.store';
 import { StorageService } from '../services/storage.service';
-import { LoginScreen } from '../screens/auth/LoginScreen';
-import { TenantSelectionScreen } from '../screens/auth/TenantSelectionScreen';
-import { StudentTabsNavigator } from './student.tabs';
+import { APP_CONFIG, isStudentApp } from '../config/app.config';
+import { LoginScreen, TenantSelectionScreen } from '../screens/Auth';
+import { StudentDashboardScreen } from '../screens/student/DashboardScreen';
 import { theme } from '../theme/theme';
 
 // Lazy load screens for better performance
@@ -14,7 +14,6 @@ const GatePassScreen = lazy(() => import('../screens/student/GatePassScreen').th
 const ComplaintsScreen = lazy(() => import('../screens/student/ComplaintsScreen').then(module => ({ default: module.ComplaintsScreen })));
 const TicketsScreen = lazy(() => import('../screens/student/TicketsScreen').then(module => ({ default: module.TicketsScreen })));
 import { TicketDetailScreen as StudentTicketDetailScreen } from '../screens/student/TicketDetailScreen';
-import { PaymentStatusScreen } from '../screens/student/PaymentStatusScreen';
 import { SportsBookingScreen } from '../screens/student/SportsBookingScreen';
 import { LaundryRequestScreen } from '../screens/student/LaundryRequestScreen';
 import { LeavePreviewScreen } from '../screens/student/LeavePreviewScreen';
@@ -36,24 +35,31 @@ import { WardenAttendanceDetailScreen } from '../screens/staff/WardenAttendanceD
 import { WardenRequestDetailScreen } from '../screens/staff/WardenRequestDetailScreen';
 import { WardenStudentDetailScreen } from '../screens/staff/WardenStudentDetailScreen';
 import { GuardTabsNavigator } from './guard.tabs';
-import { GuardQRScannerScreen } from '../screens/staff/GuardQRScannerScreen';
-import { GuardGatePassScreen } from '../screens/staff/GuardGatePassScreen';
+// import { GuardQRScannerScreen } from '../screens/staff/GuardQRScannerScreen';
+// import { GuardGatePassScreen } from '../screens/staff/GuardGatePassScreen';
 import { GuardHistoryScreen } from '../screens/staff/GuardHistoryScreen';
 import { HKSupervisorTabsNavigator } from './hk-supervisor.tabs';
-import { HKSupervisorRequestsScreen } from '../screens/staff/HKSupervisorRequestsScreen';
-import { HKSupervisorChecklistScreen } from '../screens/staff/HKSupervisorChecklistScreen';
+// import { HKSupervisorRequestsScreen } from '../screens/staff/HKSupervisorRequestsScreen';
+// import { HKSupervisorChecklistScreen } from '../screens/staff/HKSupervisorChecklistScreen';
 import { RMSupervisorTabsNavigator } from './rm-supervisor.tabs';
 import { RMSupervisorRequestDetailScreen } from '../screens/staff/RMSupervisorRequestDetailScreen';
 import { LaundryManagerTabsNavigator } from './laundry-manager.tabs';
-import { LaundryManagerQRScannerScreen } from '../screens/staff/LaundryManagerQRScannerScreen';
-import { LaundryManagerGatePassScreen } from '../screens/staff/LaundryManagerGatePassScreen';
-import { AnnouncementsScreen } from '../screens/shared/AnnouncementsScreen';
-import { NotificationsScreen } from '../screens/shared/NotificationsScreen';
+// import { LaundryManagerQRScannerScreen } from '../screens/staff/LaundryManagerQRScannerScreen';
+// import { LaundryManagerGatePassScreen } from '../screens/staff/LaundryManagerGatePassScreen';
+// TODO: Create shared screens
+// import { AnnouncementsScreen } from '../screens/shared/AnnouncementsScreen';
+// import { NotificationsScreen } from '../screens/shared/NotificationsScreen';
+import { NoticesScreen } from '../screens/student/NoticesScreen';
+import { NotificationsScreen } from '../screens/student/NotificationsScreen';
+import { ConnBoxScreen } from '../screens/student/ConnBoxScreen';
+import { AttendanceScreen } from '../screens/student/AttendanceScreen';
+import { ProfileScreen } from '../screens/student/ProfileScreen';
+import { CreateTicketScreen } from '../screens/student/CreateTicketScreen';
+import { APITestScreen } from '../screens/student/APITestScreen';
 import { SportsManagerDashboard } from '../screens/staff/SportsManagerDashboard';
 import { SportsManagerChecklistScreen } from '../screens/staff/SportsManagerChecklistScreen';
 import { StaffProfileScreen } from '../screens/staff/StaffProfileScreen';
-import { isStudentApp } from '../config/app.config';
-import { UnsupportedRoleScreen } from '../screens/auth/UnsupportedRoleScreen';
+import { UnsupportedRoleScreen } from '../screens/Auth';
 import { QRScannerScreen } from '../screens/staff/QRScannerScreen';
 import { GatePassApprovalScreen } from '../screens/staff/GatePassApprovalScreen';
 import { RectorInsightsScreen } from '../screens/staff/RectorInsightsScreen';
@@ -91,11 +97,53 @@ export const RootNavigator = () => {
   } = useAuthStore();
 
   useEffect(() => {
-    loadStoredAuth();
+    console.log('[RootNavigator] Initializing...');
     
     // Set default test tenant for testing
-    if (!selectedTenant) {
+    // Also update if tenant code is wrong (e.g., old DEMO instead of DEMO-COLLEGE)
+    if (!selectedTenant || selectedTenant.code === 'DEMO') {
+      console.log('[RootNavigator] Setting default test tenant');
       setDefaultTestTenant();
+    }
+    
+    // BYPASS LOGIN: Auto-authenticate with mock student user for development
+    if (isStudentApp() && !isAuthenticated) {
+      console.log('[RootNavigator] Bypassing login - auto-authenticating with mock student');
+      const mockStudent = {
+        id: 1,
+        name: 'Test Student',
+        phone: '+919876543211',
+        email: 'test.student@example.com',
+        role: 'student' as const,
+        tenant_id: selectedTenant?.id || '7426ab14-f215-4d9e-b4e8-ed615fe54ac0',
+        student_uid: 'STU001',
+        hostel_id: 1,
+        hostel_name: 'Demo Hostel',
+        campus_id: 1,
+        campus_name: 'Demo Campus',
+      };
+      
+      // Set mock authentication
+      useAuthStore.setState({
+        user: mockStudent,
+        token: 'mock-token-bypass-login',
+        isAuthenticated: true,
+        roleValidation: {
+          mismatch: false,
+          expected: 'student',
+          actual: 'student',
+        },
+      });
+      
+      // Store in storage for persistence
+      StorageService.set(APP_CONFIG.STORAGE_KEYS.AUTH_TOKEN, 'mock-token-bypass-login');
+      StorageService.setObject(APP_CONFIG.STORAGE_KEYS.USER_DATA, mockStudent);
+      
+      // Load feature flags
+      useAuthStore.getState().loadFeatureFlags();
+    } else {
+      // Normal flow: load stored auth
+      loadStoredAuth();
     }
   }, []);
 
@@ -142,16 +190,26 @@ export const RootNavigator = () => {
 
   // Show tenant selection if not authenticated or no tenant selected
   if (!isAuthenticated || !selectedTenant) {
+    console.log('[RootNavigator] Showing login/tenant selection', { isAuthenticated, selectedTenant });
     return (
-      <NavigationContainer>
+      <NavigationContainer
+        onReady={() => console.log('[RootNavigator] NavigationContainer ready')}
+        onStateChange={() => console.log('[RootNavigator] Navigation state changed')}>
         <Stack.Navigator
           screenOptions={{
             headerShown: false,
-          }}>
+          }}
+          initialRouteName={!isAuthenticated ? "Login" : "TenantSelection"}>
           {!isAuthenticated ? (
-            <Stack.Screen name="Login" component={LoginScreen} />
+            <Stack.Screen 
+              name="Login" 
+              component={LoginScreen}
+              options={{ title: 'Login' }}
+            />
           ) : (
-            <Stack.Screen name="TenantSelection">
+            <Stack.Screen 
+              name="TenantSelection"
+              options={{ title: 'Select Tenant' }}>
               {() => (
                 <TenantSelectionScreen
                   onTenantSelected={(tenant) => {
@@ -166,6 +224,8 @@ export const RootNavigator = () => {
     );
   }
 
+  console.log('[RootNavigator] Rendering main app', { isAuthenticated, userRole: user?.role, isStudentApp: isStudentApp() });
+
   return (
     <NavigationContainer>
       <Stack.Navigator
@@ -178,10 +238,10 @@ export const RootNavigator = () => {
           <>
             {isStudentApp() ? (
               <>
-                {/* Bottom Tab Navigator for main screens */}
+                {/* Student Dashboard - No bottom tabs */}
                 <Stack.Screen
-                  name="StudentTabs"
-                  component={StudentTabsNavigator}
+                  name="StudentDashboard"
+                  component={StudentDashboardScreen}
                   options={{ headerShown: false }}
                 />
                 {/* Modal/Detail screens */}
@@ -191,8 +251,8 @@ export const RootNavigator = () => {
                     title: 'Gate Pass',
                     presentation: 'card',
                     headerStyle: { backgroundColor: theme.colors.primary },
-                    headerTintColor: '#fff',
-                    headerTitleStyle: { fontWeight: 'bold' },
+                    headerTintColor: theme.colors.black,
+                    headerTitleStyle: { fontWeight: 'bold', color: theme.colors.black },
                   }}>
                   {(props) => (
                     <Suspense fallback={<View style={{ flex: 1, justifyContent: 'center', alignItems: 'center' }}><ActivityIndicator size="large" color={theme.colors.primary} /></View>}>
@@ -206,8 +266,8 @@ export const RootNavigator = () => {
                     title: 'Complaints',
                     presentation: 'card',
                     headerStyle: { backgroundColor: theme.colors.primary },
-                    headerTintColor: '#fff',
-                    headerTitleStyle: { fontWeight: 'bold' },
+                    headerTintColor: theme.colors.black,
+                    headerTitleStyle: { fontWeight: 'bold', color: theme.colors.black },
                   }}>
                   {(props) => (
                     <Suspense fallback={<View style={{ flex: 1, justifyContent: 'center', alignItems: 'center' }}><ActivityIndicator size="large" color={theme.colors.primary} /></View>}>
@@ -221,8 +281,8 @@ export const RootNavigator = () => {
                     title: 'Tickets',
                     presentation: 'card',
                     headerStyle: { backgroundColor: theme.colors.primary },
-                    headerTintColor: '#fff',
-                    headerTitleStyle: { fontWeight: 'bold' },
+                    headerTintColor: theme.colors.black,
+                    headerTitleStyle: { fontWeight: 'bold', color: theme.colors.black },
                   }}>
                   {(props) => (
                     <Suspense fallback={<View style={{ flex: 1, justifyContent: 'center', alignItems: 'center' }}><ActivityIndicator size="large" color={theme.colors.primary} /></View>}>
@@ -236,20 +296,9 @@ export const RootNavigator = () => {
                   options={{ 
                     title: 'Ticket Details',
                     presentation: 'card',
-                    headerStyle: { backgroundColor: '#FF6B35' },
-                    headerTintColor: '#fff',
-                    headerTitleStyle: { fontWeight: 'bold' },
-                  }}
-                />
-                <Stack.Screen
-                  name="PaymentStatus"
-                  component={PaymentStatusScreen}
-                  options={{ 
-                    title: 'Payment Status',
-                    presentation: 'card',
-                    headerStyle: { backgroundColor: '#FF6B35' },
-                    headerTintColor: '#fff',
-                    headerTitleStyle: { fontWeight: 'bold' },
+                    headerStyle: { backgroundColor: theme.colors.primary },
+                    headerTintColor: theme.colors.black,
+                    headerTitleStyle: { fontWeight: 'bold', color: theme.colors.black },
                   }}
                 />
                 <Stack.Screen
@@ -258,9 +307,9 @@ export const RootNavigator = () => {
                   options={{ 
                     title: 'Sports Booking',
                     presentation: 'card',
-                    headerStyle: { backgroundColor: '#FF6B35' },
-                    headerTintColor: '#fff',
-                    headerTitleStyle: { fontWeight: 'bold' },
+                    headerStyle: { backgroundColor: theme.colors.primary },
+                    headerTintColor: theme.colors.black,
+                    headerTitleStyle: { fontWeight: 'bold', color: theme.colors.black },
                   }}
                 />
                 <Stack.Screen
@@ -269,9 +318,9 @@ export const RootNavigator = () => {
                   options={{ 
                     title: 'Laundry Service',
                     presentation: 'card',
-                    headerStyle: { backgroundColor: '#FF6B35' },
-                    headerTintColor: '#fff',
-                    headerTitleStyle: { fontWeight: 'bold' },
+                    headerStyle: { backgroundColor: theme.colors.primary },
+                    headerTintColor: theme.colors.black,
+                    headerTitleStyle: { fontWeight: 'bold', color: theme.colors.black },
                   }}
                 />
                 <Stack.Screen
@@ -280,9 +329,9 @@ export const RootNavigator = () => {
                   options={{ 
                     title: 'Leaves',
                     presentation: 'card',
-                    headerStyle: { backgroundColor: '#FF6B35' },
-                    headerTintColor: '#fff',
-                    headerTitleStyle: { fontWeight: 'bold' },
+                    headerStyle: { backgroundColor: theme.colors.primary },
+                    headerTintColor: theme.colors.black,
+                    headerTitleStyle: { fontWeight: 'bold', color: theme.colors.black },
                   }}
                 />
                 <Stack.Screen
@@ -291,9 +340,9 @@ export const RootNavigator = () => {
                   options={{ 
                     title: 'Leave Details',
                     presentation: 'card',
-                    headerStyle: { backgroundColor: '#FF6B35' },
-                    headerTintColor: '#fff',
-                    headerTitleStyle: { fontWeight: 'bold' },
+                    headerStyle: { backgroundColor: theme.colors.primary },
+                    headerTintColor: theme.colors.black,
+                    headerTitleStyle: { fontWeight: 'bold', color: theme.colors.black },
                   }}
                 />
                 <Stack.Screen
@@ -302,9 +351,9 @@ export const RootNavigator = () => {
                   options={{ 
                     title: 'Leave Request',
                     presentation: 'card',
-                    headerStyle: { backgroundColor: '#FF6B35' },
-                    headerTintColor: '#fff',
-                    headerTitleStyle: { fontWeight: 'bold' },
+                    headerStyle: { backgroundColor: theme.colors.primary },
+                    headerTintColor: theme.colors.black,
+                    headerTitleStyle: { fontWeight: 'bold', color: theme.colors.black },
                   }}
                 />
                 <Stack.Screen
@@ -313,9 +362,9 @@ export const RootNavigator = () => {
                   options={{ 
                     title: 'Sick Leave',
                     presentation: 'card',
-                    headerStyle: { backgroundColor: '#FF6B35' },
-                    headerTintColor: '#fff',
-                    headerTitleStyle: { fontWeight: 'bold' },
+                    headerStyle: { backgroundColor: theme.colors.primary },
+                    headerTintColor: theme.colors.black,
+                    headerTitleStyle: { fontWeight: 'bold', color: theme.colors.black },
                   }}
                 />
                 <Stack.Screen
@@ -324,9 +373,9 @@ export const RootNavigator = () => {
                   options={{ 
                     title: 'Sick Leave Details',
                     presentation: 'card',
-                    headerStyle: { backgroundColor: '#FF6B35' },
-                    headerTintColor: '#fff',
-                    headerTitleStyle: { fontWeight: 'bold' },
+                    headerStyle: { backgroundColor: theme.colors.primary },
+                    headerTintColor: theme.colors.black,
+                    headerTitleStyle: { fontWeight: 'bold', color: theme.colors.black },
                   }}
                 />
                 <Stack.Screen
@@ -335,9 +384,9 @@ export const RootNavigator = () => {
                   options={{ 
                     title: 'Sick Leave Request',
                     presentation: 'card',
-                    headerStyle: { backgroundColor: '#FF6B35' },
-                    headerTintColor: '#fff',
-                    headerTitleStyle: { fontWeight: 'bold' },
+                    headerStyle: { backgroundColor: theme.colors.primary },
+                    headerTintColor: theme.colors.black,
+                    headerTitleStyle: { fontWeight: 'bold', color: theme.colors.black },
                   }}
                 />
                 <Stack.Screen
@@ -346,9 +395,9 @@ export const RootNavigator = () => {
                   options={{ 
                     title: 'Guest Entry',
                     presentation: 'card',
-                    headerStyle: { backgroundColor: '#FF6B35' },
-                    headerTintColor: '#fff',
-                    headerTitleStyle: { fontWeight: 'bold' },
+                    headerStyle: { backgroundColor: theme.colors.primary },
+                    headerTintColor: theme.colors.black,
+                    headerTitleStyle: { fontWeight: 'bold', color: theme.colors.black },
                   }}
                 />
                 <Stack.Screen
@@ -357,9 +406,9 @@ export const RootNavigator = () => {
                   options={{ 
                     title: 'Guest Entry Details',
                     presentation: 'card',
-                    headerStyle: { backgroundColor: '#FF6B35' },
-                    headerTintColor: '#fff',
-                    headerTitleStyle: { fontWeight: 'bold' },
+                    headerStyle: { backgroundColor: theme.colors.primary },
+                    headerTintColor: theme.colors.black,
+                    headerTitleStyle: { fontWeight: 'bold', color: theme.colors.black },
                   }}
                 />
                 <Stack.Screen
@@ -368,9 +417,9 @@ export const RootNavigator = () => {
                   options={{ 
                     title: 'Guest Entry Request',
                     presentation: 'card',
-                    headerStyle: { backgroundColor: '#FF6B35' },
-                    headerTintColor: '#fff',
-                    headerTitleStyle: { fontWeight: 'bold' },
+                    headerStyle: { backgroundColor: theme.colors.primary },
+                    headerTintColor: theme.colors.black,
+                    headerTitleStyle: { fontWeight: 'bold', color: theme.colors.black },
                   }}
                 />
                 <Stack.Screen
@@ -379,9 +428,9 @@ export const RootNavigator = () => {
                   options={{ 
                     title: 'Room Change',
                     presentation: 'card',
-                    headerStyle: { backgroundColor: '#FF6B35' },
-                    headerTintColor: '#fff',
-                    headerTitleStyle: { fontWeight: 'bold' },
+                    headerStyle: { backgroundColor: theme.colors.primary },
+                    headerTintColor: theme.colors.black,
+                    headerTitleStyle: { fontWeight: 'bold', color: theme.colors.black },
                   }}
                 />
                 <Stack.Screen
@@ -390,9 +439,9 @@ export const RootNavigator = () => {
                   options={{ 
                     title: 'Room Change Details',
                     presentation: 'card',
-                    headerStyle: { backgroundColor: '#FF6B35' },
-                    headerTintColor: '#fff',
-                    headerTitleStyle: { fontWeight: 'bold' },
+                    headerStyle: { backgroundColor: theme.colors.primary },
+                    headerTintColor: theme.colors.black,
+                    headerTitleStyle: { fontWeight: 'bold', color: theme.colors.black },
                   }}
                 />
                 <Stack.Screen
@@ -401,9 +450,80 @@ export const RootNavigator = () => {
                   options={{ 
                     title: 'Room Change Request',
                     presentation: 'card',
-                    headerStyle: { backgroundColor: '#FF6B35' },
-                    headerTintColor: '#fff',
-                    headerTitleStyle: { fontWeight: 'bold' },
+                    headerStyle: { backgroundColor: theme.colors.primary },
+                    headerTintColor: theme.colors.black,
+                    headerTitleStyle: { fontWeight: 'bold', color: theme.colors.black },
+                  }}
+                />
+                <Stack.Screen
+                  name="Notifications"
+                  component={NotificationsScreen}
+                  options={{ 
+                    title: 'Notifications',
+                    presentation: 'card',
+                    headerShown: false,
+                  }}
+                />
+                <Stack.Screen
+                  name="Notices"
+                  component={NoticesScreen}
+                  options={{ 
+                    title: 'Notices',
+                    presentation: 'card',
+                    headerStyle: { backgroundColor: theme.colors.primary },
+                    headerTintColor: theme.colors.black,
+                    headerTitleStyle: { fontWeight: 'bold', color: theme.colors.black },
+                  }}
+                />
+                <Stack.Screen
+                  name="ConnBox"
+                  component={ConnBoxScreen}
+                  options={{ 
+                    title: 'Conn-Box',
+                    presentation: 'card',
+                    headerShown: false,
+                  }}
+                />
+                <Stack.Screen
+                  name="Attendance"
+                  component={AttendanceScreen}
+                  options={{ 
+                    title: 'Attendance',
+                    presentation: 'card',
+                    headerStyle: { backgroundColor: theme.colors.primary },
+                    headerTintColor: theme.colors.black,
+                    headerTitleStyle: { fontWeight: 'bold', color: theme.colors.black },
+                  }}
+                />
+                <Stack.Screen
+                  name="Profile"
+                  component={ProfileScreen}
+                  options={{ 
+                    title: 'Profile',
+                    presentation: 'card',
+                    headerStyle: { backgroundColor: theme.colors.primary },
+                    headerTintColor: theme.colors.black,
+                    headerTitleStyle: { fontWeight: 'bold', color: theme.colors.black },
+                  }}
+                />
+                <Stack.Screen
+                  name="APITest"
+                  component={APITestScreen}
+                  options={{ 
+                    title: 'API Testing',
+                    presentation: 'card',
+                    headerStyle: { backgroundColor: theme.colors.primary },
+                    headerTintColor: theme.colors.black,
+                    headerTitleStyle: { fontWeight: 'bold', color: theme.colors.black },
+                  }}
+                />
+                <Stack.Screen
+                  name="CreateTicket"
+                  component={CreateTicketScreen}
+                  options={{ 
+                    title: 'Create Ticket',
+                    presentation: 'card',
+                    headerShown: false,
                   }}
                 />
               </>
@@ -546,6 +666,7 @@ export const RootNavigator = () => {
                   options={{ title: 'Room Allocation' }}
                 />
                 {/* HK Supervisor Screens */}
+                {/* TODO: Create these screens
                 <Stack.Screen
                   name="HKSupervisorRequests"
                   component={HKSupervisorRequestsScreen}
@@ -556,7 +677,9 @@ export const RootNavigator = () => {
                   component={HKSupervisorChecklistScreen}
                   options={{ title: 'Checklist' }}
                 />
+                */}
                 {/* Guard Screens */}
+                {/* TODO: Create these screens
                 <Stack.Screen
                   name="GuardQRScanner"
                   component={GuardQRScannerScreen}
@@ -567,12 +690,14 @@ export const RootNavigator = () => {
                   component={GuardGatePassScreen}
                   options={{ title: 'Gate Pass' }}
                 />
+                */}
                 <Stack.Screen
                   name="GuardHistory"
                   component={GuardHistoryScreen}
                   options={{ title: 'History' }}
                 />
                 {/* Laundry Manager Screens */}
+                {/* TODO: Create these screens
                 <Stack.Screen
                   name="LaundryManagerQRScanner"
                   component={LaundryManagerQRScannerScreen}
@@ -583,21 +708,40 @@ export const RootNavigator = () => {
                   component={LaundryManagerGatePassScreen}
                   options={{ title: 'Gate Pass' }}
                 />
+                */}
                 <Stack.Screen
                   name="LaundryManagerHistory"
                   component={GuardHistoryScreen}
                   options={{ title: 'History' }}
                 />
                 {/* Shared Screens */}
+                {/* TODO: Create AnnouncementsScreen
                 <Stack.Screen
                   name="Announcements"
                   component={AnnouncementsScreen}
                   options={{ title: 'Announcements' }}
                 />
+                */}
+                <Stack.Screen
+                  name="Announcements"
+                  component={NoticesScreen}
+                  options={{ title: 'Announcements' }}
+                />
+                {/* TODO: Create NotificationsScreen
                 <Stack.Screen
                   name="Notifications"
                   component={NotificationsScreen}
                   options={{ title: 'Notifications' }}
+                />
+                */}
+                <Stack.Screen
+                  name="Notifications"
+                  component={NotificationsScreen}
+                  options={{ 
+                    title: 'Notifications',
+                    presentation: 'card',
+                    headerShown: false,
+                  }}
                 />
                 {/* Add more staff screens as needed */}
               </>

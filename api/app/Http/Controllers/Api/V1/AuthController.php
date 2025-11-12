@@ -17,10 +17,15 @@ class AuthController extends Controller
     {
         $credentials = $request->validated();
 
+        // Find user by email, then load relationships separately to avoid SQL issues with tenant scoping
         $user = User::query()
-            ->with(['student', 'tenant'])
             ->where('email', $credentials['email'])
             ->first();
+        
+        if ($user) {
+            // Eager load relationships after finding the user
+            $user->load(['student', 'tenant']);
+        }
 
         if (! $user || ! Hash::check($credentials['password'], $user->password)) {
             return response()->json([
@@ -260,7 +265,13 @@ class AuthController extends Controller
         ]);
 
         // Find user by phone
-        $user = User::with(['student', 'tenant'])->where('phone', $validated['phone'])->first();
+        // Load relationships separately to avoid SQL issues with tenant scoping
+        $user = User::where('phone', $validated['phone'])->first();
+        
+        if ($user) {
+            // Eager load relationships after finding the user
+            $user->load(['student', 'tenant']);
+        }
 
         if (!$user) {
             return response()->json([

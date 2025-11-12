@@ -20,17 +20,18 @@ export const StudentTabsNavigator = () => {
       screenOptions={({ route }) => ({
         headerShown: true,
         headerStyle: {
-          backgroundColor: theme.colors.primary,
+          backgroundColor: theme.colors.primary, // Bright yellow header
         },
-        headerTintColor: theme.colors.white,
+        headerTintColor: theme.colors.black, // Black icons/text on yellow
         headerTitleStyle: {
           fontWeight: theme.fontWeight.bold,
           fontSize: theme.fontSize.xl,
           letterSpacing: 0.15,
+          color: theme.colors.black, // Black text on yellow
         },
-        tabBarActiveTintColor: theme.colors.primary,
+        tabBarActiveTintColor: theme.colors.primary, // Yellow for active tabs
         tabBarInactiveTintColor: theme.colors.textMuted,
-        tabBarActiveBackgroundColor: 'rgba(255, 107, 53, 0.08)',
+        tabBarActiveBackgroundColor: 'rgba(255, 215, 0, 0.1)', // Light yellow background for active tab
         tabBarStyle: {
           backgroundColor: theme.colors.white,
           borderTopWidth: 0, // Remove border for cleaner look
@@ -74,7 +75,7 @@ export const StudentTabsNavigator = () => {
         component={StudentDashboardScreen}
         options={{
           tabBarLabel: 'Home',
-          headerTitle: 'MAP - HMS',
+          headerShown: false, // Hide navigation header, use custom header in DashboardScreen
         }}
       />
       <Tab.Screen

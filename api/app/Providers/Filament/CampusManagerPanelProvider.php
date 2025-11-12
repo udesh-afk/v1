@@ -2,7 +2,7 @@
 
 namespace App\Providers\Filament;
 
-use App\Filament\CampusManager\Pages\Auth\OtpLogin;
+use App\Filament\CampusManager\Pages\Auth\PasswordLogin;
 use App\Filament\CampusManager\Pages\Dashboard;
 use App\Filament\CampusManager\Pages\RoomVisualization;
 use App\Filament\CampusManager\Widgets\CampusManager\StatsOverview;
@@ -36,7 +36,7 @@ class CampusManagerPanelProvider extends PanelProvider
             ->id('campus-manager')
             ->path('campus-manager')
             ->authGuard('web') // Use web guard that queries central database
-            ->login(OtpLogin::class) // Use custom OTP-based login
+            ->login(PasswordLogin::class) // Use password-based login
             // No domain restriction - accessible on any tenant subdomain
             ->brandName(fn () => tenant() ? tenant()->name . ' - MAP HMS (Campus Manager)' : 'MAP - HMS (Campus Manager)')
             ->brandLogo(function () {

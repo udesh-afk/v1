@@ -178,6 +178,86 @@ export const sanitizePhone = (phone: string): string => {
 };
 
 /**
+ * Normalizes phone number to backend format (+911234567891)
+ * Accepts various formats:
+ * - 1234567891 -> +911234567891
+ * - +91 1234567891 -> +911234567891
+ * - +911234567891 -> +911234567891
+ * - 91 1234567891 -> +911234567891
+ * - 911234567891 -> +911234567891
+ */
+export const normalizePhone = (phone: string): string => {
+  if (!phone || !phone.trim()) {
+    return phone;
+  }
+
+  // Remove all non-digit characters except +
+  let cleaned = phone.replace(/[^\d+]/g, '');
+
+  // Remove leading + if present
+  if (cleaned.startsWith('+')) {
+    cleaned = cleaned.substring(1);
+  }
+
+  // Extract the last 10 digits (the actual phone number)
+  const digits = cleaned.replace(/\D/g, '');
+  
+  // If we have exactly 10 digits, add +91 prefix
+  if (digits.length === 10) {
+    return `+91${digits}`;
+  }
+  
+  // If we have 12 digits and starts with 91, it's already in the right format
+  if (digits.length === 12 && digits.startsWith('91')) {
+    return `+${digits}`;
+  }
+  
+  // If we have 13 characters and starts with +91, return as is
+  if (cleaned.length === 13 && cleaned.startsWith('91')) {
+    return `+${cleaned}`;
+  }
+
+  // If we have 10 digits after removing country code, use them
+  if (digits.length >= 10) {
+    const last10 = digits.slice(-10);
+    return `+91${last10}`;
+  }
+
+  // Return original if we can't normalize
+  return phone;
+};
+
+/**
+ * Validates phone number format (flexible - accepts with/without +91)
+ */
+export const validatePhoneFlexible = (phone: string): ValidationResult => {
+  if (!phone || !phone.trim()) {
+    return { isValid: false, error: 'Phone number is required' };
+  }
+  
+  // Remove all non-digit characters except +
+  const cleaned = phone.replace(/[^\d+]/g, '');
+  const digits = cleaned.replace(/\D/g, '');
+  
+  // Check if we have 10 digits (with or without country code)
+  if (digits.length === 10) {
+    return { isValid: true };
+  }
+  
+  // Check if we have 12 digits starting with 91
+  if (digits.length === 12 && digits.startsWith('91')) {
+    return { isValid: true };
+  }
+  
+  // Check if we have 13 characters with +91 prefix
+  if (cleaned.length === 13 && cleaned.startsWith('+91')) {
+    return { isValid: true };
+  }
+  
+  return { isValid: false, error: 'Please enter a valid 10-digit phone number (with or without +91)' };
+};
+
+/**
  * Sanitizes ID number (removes spaces)
  */
 export const sanitizeIDNumber = (idNumber: string): string => {

@@ -12,7 +12,7 @@ const BUILD_VARIANT = (BUILD_VARIANT_FROM_NATIVE || 'student') as 'student' | 's
 // Environment-specific configuration
 const ENV_CONFIG = {
   production: {
-    API_BASE_DOMAIN: 'mapservices.in',
+    API_BASE_DOMAIN: 'doceframework.com',
     API_PROTOCOL: 'https' as const,
   },
   development: {
@@ -21,17 +21,19 @@ const ENV_CONFIG = {
   },
 };
 
-const IS_PRODUCTION = !__DEV__;
+// Production: Use production API at doceframework.com
+const IS_PRODUCTION = true; // Use production API (https://api.doceframework.com/api/v1)
+// const IS_PRODUCTION = false; // Use local backend (http://localhost:8000) for development
 const ENV = IS_PRODUCTION ? ENV_CONFIG.production : ENV_CONFIG.development;
 
 export const APP_CONFIG = {
   // Environment configuration
   API_BASE_DOMAIN: ENV.API_BASE_DOMAIN,
   API_PROTOCOL: ENV.API_PROTOCOL,
-  // In development, use localhost:8000/api/v1 directly (no api.localhost subdomain needed)
-  // In production, use api.mapservices.in/v1
+  // Central API URL: https://api.doceframework.com/api/v1 (production)
+  // or http://localhost:8000/api/v1 (development)
   CENTRAL_API_URL: IS_PRODUCTION 
-    ? `${ENV.API_PROTOCOL}://api.${ENV.API_BASE_DOMAIN}/v1`
+    ? `${ENV.API_PROTOCOL}://api.${ENV.API_BASE_DOMAIN}/api/v1`
     : `${ENV.API_PROTOCOL}://${ENV.API_BASE_DOMAIN}/api/v1`,
   
   APP_NAME: 'MAP HMS',
@@ -42,11 +44,12 @@ export const APP_CONFIG = {
   
   // API Endpoints
   ENDPOINTS: {
-    // Authentication
-    SEND_OTP: '/auth/send-otp',
-    VERIFY_OTP: '/auth/verify-otp',
+    // Authentication (mobile routes require /mobile prefix)
+    SEND_OTP: '/mobile/auth/send-otp',
+    VERIFY_OTP: '/mobile/auth/verify-otp',
     LOGOUT: '/auth/logout',
-    PROFILE: '/auth/me',  // Use /auth/me endpoint (also available as /profile alias)
+    // Profile endpoint - use /auth/me which is the standard endpoint
+    PROFILE: '/auth/me',
     
     // Common endpoints
     DASHBOARD: '/dashboard',

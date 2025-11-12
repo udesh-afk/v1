@@ -18,6 +18,8 @@ import Ionicons from 'react-native-vector-icons/Ionicons';
 import { theme } from '../../theme/theme';
 import { errorHandler } from '../../utils/errorHandler';
 import { ErrorState, LoadingState } from '../../components';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { wp, hp, rf } from '../../utils/responsive.util';
 
 interface SportsBooking {
   id: number;
@@ -44,6 +46,7 @@ interface TimeSlot {
 }
 
 export const SportsBookingScreen = ({ navigation }: any) => {
+  const insets = useSafeAreaInsets();
   const { user } = useAuthStore();
   const [bookings, setBookings] = useState<SportsBooking[]>([]);
   const [facilities, setFacilities] = useState<Facility[]>([]);
@@ -190,28 +193,28 @@ export const SportsBookingScreen = ({ navigation }: any) => {
   const getStatusColor = (status: string) => {
     switch (status) {
       case 'upcoming':
-        return theme.colors.success;
+        return '#4A90E2'; // Light blue for upcoming
       case 'completed':
-        return theme.colors.info;
+        return theme.colors.success;
       case 'cancelled':
-        return theme.colors.gray;
+        return theme.colors.textMuted;
       case 'no_show':
-        return theme.colors.danger;
+        return theme.colors.error;
       default:
-        return theme.colors.gray;
+        return theme.colors.textMuted;
     }
   };
 
   const getStatusIcon = (status: string) => {
     switch (status) {
       case 'upcoming':
-        return 'checkmark-circle';
+        return 'information-circle';
       case 'completed':
         return 'checkmark-circle';
       case 'cancelled':
-        return 'close-circle-outline';
+        return 'close-circle';
       case 'no_show':
-        return 'alert-circle-outline';
+        return 'alert-circle';
       default:
         return 'help-circle-outline';
     }
@@ -237,20 +240,23 @@ export const SportsBookingScreen = ({ navigation }: any) => {
   return (
     <View style={styles.container}>
       {/* Header */}
-      <View style={styles.header}>
+      <View style={[styles.header, { paddingTop: Math.max(insets.top, hp(20)) + hp(theme.spacing.lg) }]}>
         <TouchableOpacity
           style={styles.backButton}
           onPress={() => navigation.goBack()}>
-          <Ionicons name="arrow-back" size={20} color={theme.colors.white} />
+          <Ionicons name="arrow-back" size={wp(20)} color={theme.colors.black} />
           <Text style={styles.backButtonText}>Back</Text>
         </TouchableOpacity>
-        <Text style={styles.headerTitle}>Sports Booking</Text>
-        <TouchableOpacity
-          style={styles.createButton}
-          onPress={() => setShowBookingModal(true)}>
-          <Ionicons name="add" size={18} color={theme.colors.primary} />
-          <Text style={styles.createButtonText}>New</Text>
-        </TouchableOpacity>
+        <Text style={styles.headerTitle}>Sports Booking Slot</Text>
+        <View style={styles.placeholder} />
+      </View>
+
+      {/* Section Header */}
+      <View style={styles.sectionHeader}>
+        <Text style={styles.sectionHeaderTitle}>Sports Booking Slot</Text>
+        <Text style={styles.sectionHeaderSubtitle}>
+          {bookings.length} bookings found
+        </Text>
       </View>
 
       <ScrollView
@@ -258,28 +264,8 @@ export const SportsBookingScreen = ({ navigation }: any) => {
         refreshControl={
           <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
         }>
-        {/* Info Banner */}
-        <View style={styles.infoBanner}>
-          <Ionicons name="information-circle-outline" size={24} color={theme.colors.info} />
-          <View style={styles.infoContent}>
-            <Text style={styles.infoText}>
-              • Booking hours: 06:00 - 22:00
-            </Text>
-            <Text style={styles.infoText}>
-              • 60-minute slots
-            </Text>
-            <Text style={styles.infoText}>
-              • 1 active booking allowed
-            </Text>
-            <Text style={styles.infoText}>
-              • Cancel at least 1 hour before
-            </Text>
-          </View>
-        </View>
-
         {/* My Bookings */}
         <View style={styles.section}>
-          <Text style={styles.sectionTitle}>My Bookings</Text>
           {loading ? (
             <LoadingState message="Loading bookings..." />
           ) : error ? (
@@ -288,7 +274,7 @@ export const SportsBookingScreen = ({ navigation }: any) => {
             <View style={styles.emptyState}>
               <Ionicons
                 name="barbell-outline"
-                size={64}
+                size={wp(64)}
                 color={theme.colors.textSecondary}
                 style={styles.emptyIcon}
               />
@@ -304,19 +290,17 @@ export const SportsBookingScreen = ({ navigation }: any) => {
             </View>
           ) : (
             bookings.map((booking) => (
-              <View key={booking.id} style={styles.bookingCard}>
-                <View style={styles.bookingHeader}>
-                  <View style={styles.bookingInfo}>
-                    <Ionicons
-                      name="basketball-outline"
-                      size={20}
-                      color={theme.colors.primary}
-                      style={styles.bookingIcon}
-                    />
-                    <View>
-                      <Text style={styles.bookingTitle}>{booking.facility_name}</Text>
-                      <Text style={styles.bookingSubtitle}>{booking.facility_type}</Text>
-                    </View>
+              <TouchableOpacity
+                key={booking.id}
+                style={styles.bookingCard}
+                onPress={() => {
+                  // Navigate to detail if needed
+                }}>
+                {/* Title and Status */}
+                <View style={styles.bookingHeaderRow}>
+                  <View style={styles.bookingTitleContainer}>
+                    <Text style={styles.bookingTitle}>{booking.facility_name}</Text>
+                    <Text style={styles.bookingId}>ID: REQ{booking.id?.toString().padStart(3, '0') || '000'}</Text>
                   </View>
                   <View
                     style={[
@@ -325,7 +309,7 @@ export const SportsBookingScreen = ({ navigation }: any) => {
                     ]}>
                     <Ionicons
                       name={getStatusIcon(booking.status)}
-                      size={16}
+                      size={wp(14)}
                       color={theme.colors.white}
                       style={styles.statusIcon}
                     />
@@ -335,39 +319,29 @@ export const SportsBookingScreen = ({ navigation }: any) => {
                   </View>
                 </View>
 
-                <View style={styles.bookingDetails}>
-                  <View style={styles.detailRow}>
-                    <View style={{ flexDirection: 'row', alignItems: 'center', flex: 1 }}>
-                      <Ionicons name="calendar-outline" size={16} color={theme.colors.textSecondary} style={{ marginRight: 8 }} />
-                      <Text style={styles.detailLabel}>Date:</Text>
-                    </View>
-                    <Text style={styles.detailValue}>
-                      {format(new Date(booking.booking_date), 'MMMM dd, yyyy')}
-                    </Text>
-                  </View>
-                  <View style={styles.detailRow}>
-                    <View style={{ flexDirection: 'row', alignItems: 'center', flex: 1 }}>
-                      <Ionicons name="time-outline" size={16} color={theme.colors.textSecondary} style={{ marginRight: 8 }} />
-                      <Text style={styles.detailLabel}>Time:</Text>
-                    </View>
-                    <Text style={styles.detailValue}>
-                      {booking.start_time} - {booking.end_time}
-                    </Text>
-                  </View>
-                </View>
+                {/* Description */}
+                <Text style={styles.bookingDescription} numberOfLines={2}>
+                  {booking.facility_type} - {format(new Date(booking.booking_date), 'MMM dd, yyyy')} at {booking.start_time} - {booking.end_time}
+                </Text>
 
-                {booking.status === 'upcoming' && canCancelBooking(booking) && (
-                  <TouchableOpacity
-                    style={styles.cancelButton}
-                    onPress={() => handleCancelBooking(booking.id)}>
-                    <Text style={styles.cancelButtonText}>Cancel Booking</Text>
-                  </TouchableOpacity>
-                )}
-              </View>
+                {/* Submitted Date */}
+                <Text style={styles.bookingSubmittedDate}>
+                  Submitted: {format(new Date(booking.created_at), 'MMM dd, yyyy')}
+                </Text>
+              </TouchableOpacity>
             ))
           )}
         </View>
       </ScrollView>
+
+      {/* Floating Action Button */}
+      <TouchableOpacity
+        style={styles.fab}
+        onPress={() => setShowBookingModal(true)}
+        accessibilityRole="button"
+        accessibilityLabel="Create new sports booking">
+        <Ionicons name="add" size={wp(28)} color={theme.colors.black} />
+      </TouchableOpacity>
 
       {/* Booking Modal */}
       <Modal
@@ -376,10 +350,10 @@ export const SportsBookingScreen = ({ navigation }: any) => {
         presentationStyle="pageSheet"
         onRequestClose={() => setShowBookingModal(false)}>
         <View style={styles.modalContainer}>
-          <View style={styles.modalHeader}>
+          <View style={[styles.modalHeader, { paddingTop: Math.max(insets.top, hp(20)) + hp(theme.spacing.lg) }]}>
             <Text style={styles.modalTitle}>New Booking</Text>
             <TouchableOpacity onPress={() => setShowBookingModal(false)}>
-              <Ionicons name="close" size={24} color={theme.colors.textSecondary} />
+              <Ionicons name="close" size={wp(24)} color={theme.colors.black} />
             </TouchableOpacity>
           </View>
 
@@ -470,8 +444,7 @@ const styles = StyleSheet.create({
   },
   header: {
     backgroundColor: theme.colors.primary,
-    padding: theme.spacing.lg,
-    paddingTop: theme.spacing.xl * 2,
+    padding: wp(theme.spacing.lg),
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
@@ -479,18 +452,36 @@ const styles = StyleSheet.create({
   backButton: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: theme.spacing.xs,
-    padding: theme.spacing.sm,
+    gap: wp(theme.spacing.xs),
+    padding: wp(theme.spacing.sm),
   },
   backButtonText: {
-    color: theme.colors.white,
-    fontSize: theme.fontSize.md,
+    color: theme.colors.black,
+    fontSize: rf(theme.fontSize.md),
     fontWeight: theme.fontWeight.semibold,
   },
   headerTitle: {
-    color: theme.colors.white,
-    fontSize: theme.fontSize.xl,
+    color: theme.colors.black,
+    fontSize: rf(theme.fontSize.xl),
     fontWeight: theme.fontWeight.bold,
+  },
+  placeholder: {
+    width: wp(theme.spacing.xxl * 1.5),
+  },
+  sectionHeader: {
+    padding: wp(theme.spacing.lg),
+    paddingBottom: hp(theme.spacing.md),
+    backgroundColor: theme.colors.background,
+  },
+  sectionHeaderTitle: {
+    fontSize: rf(theme.fontSize.xl),
+    fontWeight: theme.fontWeight.bold,
+    color: theme.colors.text,
+    marginBottom: hp(theme.spacing.xs),
+  },
+  sectionHeaderSubtitle: {
+    fontSize: rf(theme.fontSize.sm),
+    color: theme.colors.textSecondary,
   },
   createButton: {
     flexDirection: 'row',
@@ -506,11 +497,6 @@ const styles = StyleSheet.create({
     fontSize: theme.fontSize.md,
     fontWeight: theme.fontWeight.semibold,
   },
-  headerTitle: {
-    color: theme.colors.white,
-    fontSize: theme.fontSize.xl,
-    fontWeight: theme.fontWeight.bold,
-  },
   newBookingButton: {
     backgroundColor: 'rgba(255,255,255,0.2)',
     paddingHorizontal: 16,
@@ -524,7 +510,23 @@ const styles = StyleSheet.create({
   },
   content: {
     flex: 1,
-    padding: theme.spacing.md,
+    padding: wp(theme.spacing.md),
+  },
+  fab: {
+    position: 'absolute',
+    right: wp(theme.spacing.lg),
+    bottom: hp(theme.spacing.xl * 1.5),
+    width: wp(56),
+    height: wp(56),
+    borderRadius: wp(28),
+    backgroundColor: theme.colors.primary,
+    justifyContent: 'center',
+    alignItems: 'center',
+    elevation: 8,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.3,
+    shadowRadius: 4,
   },
   infoBanner: {
     backgroundColor: '#E3F2FD',
@@ -558,124 +560,104 @@ const styles = StyleSheet.create({
     flex: 1,
     justifyContent: 'center',
     alignItems: 'center',
-    paddingVertical: theme.spacing.xxl,
+    paddingVertical: hp(theme.spacing.xxl),
   },
   emptyIcon: {
-    marginBottom: theme.spacing.md,
+    marginBottom: hp(theme.spacing.md),
   },
   emptyTitle: {
-    fontSize: theme.fontSize.xl,
+    fontSize: rf(theme.fontSize.xl),
     fontWeight: theme.fontWeight.bold,
     color: theme.colors.text,
-    marginBottom: theme.spacing.sm,
+    marginBottom: hp(theme.spacing.sm),
   },
   emptySubtitle: {
-    fontSize: theme.fontSize.md,
+    fontSize: rf(theme.fontSize.md),
     color: theme.colors.textSecondary,
     textAlign: 'center',
-    marginBottom: theme.spacing.lg,
+    marginBottom: hp(theme.spacing.lg),
   },
   bookingCard: {
     backgroundColor: theme.colors.card,
-    borderRadius: theme.borderRadius.lg,
-    padding: theme.spacing.md,
-    marginBottom: theme.spacing.md,
+    borderRadius: wp(theme.borderRadius.lg),
+    padding: wp(theme.spacing.md),
+    marginBottom: hp(theme.spacing.md),
     borderWidth: 1,
     borderColor: theme.colors.border,
     ...theme.shadows.small,
   },
-  bookingHeader: {
+  bookingHeaderRow: {
     flexDirection: 'row',
     justifyContent: 'space-between',
-    alignItems: 'center',
-    marginBottom: theme.spacing.sm,
+    alignItems: 'flex-start',
+    marginBottom: hp(theme.spacing.sm),
+    gap: wp(theme.spacing.sm),
   },
-  bookingInfo: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: theme.spacing.sm,
-  },
-  bookingIcon: {
-    marginRight: theme.spacing.xs,
+  bookingTitleContainer: {
+    flex: 1,
   },
   bookingTitle: {
-    fontSize: theme.fontSize.lg,
-    fontWeight: theme.fontWeight.semibold,
+    fontSize: rf(theme.fontSize.lg),
+    fontWeight: theme.fontWeight.bold,
     color: theme.colors.text,
+    marginBottom: hp(theme.spacing.xs / 2),
   },
-  bookingSubtitle: {
-    fontSize: theme.fontSize.sm,
+  bookingId: {
+    fontSize: rf(theme.fontSize.sm),
     color: theme.colors.textSecondary,
   },
   statusBadge: {
     flexDirection: 'row',
     alignItems: 'center',
-    paddingHorizontal: theme.spacing.sm,
-    paddingVertical: theme.spacing.xs,
-    borderRadius: theme.borderRadius.xl,
+    paddingHorizontal: wp(theme.spacing.sm),
+    paddingVertical: hp(theme.spacing.xs),
+    borderRadius: wp(theme.borderRadius.xl),
+    alignSelf: 'flex-start',
+    gap: wp(4),
   },
   statusIcon: {
-    marginRight: theme.spacing.xs,
+    marginRight: wp(2),
   },
   statusText: {
     color: theme.colors.white,
-    fontSize: theme.fontSize.xs,
+    fontSize: rf(theme.fontSize.xs),
     fontWeight: theme.fontWeight.semibold,
   },
-  bookingDetails: {
-    marginTop: theme.spacing.sm,
-    gap: theme.spacing.xs,
-  },
-  detailRow: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-  },
-  detailLabel: {
-    fontSize: theme.fontSize.sm,
+  bookingDescription: {
+    fontSize: rf(theme.fontSize.md),
     color: theme.colors.textSecondary,
+    marginBottom: hp(theme.spacing.sm),
+    lineHeight: hp(20),
   },
-  detailValue: {
-    fontSize: theme.fontSize.sm,
-    fontWeight: theme.fontWeight.semibold,
-    color: theme.colors.text,
-  },
-  cancelButton: {
-    marginTop: theme.spacing.sm,
-    backgroundColor: theme.colors.error,
-    paddingVertical: theme.spacing.sm,
-    borderRadius: theme.borderRadius.sm,
-    alignItems: 'center',
-  },
-  cancelButtonText: {
-    color: theme.colors.white,
-    fontSize: theme.fontSize.sm,
-    fontWeight: theme.fontWeight.semibold,
+  bookingSubmittedDate: {
+    fontSize: rf(theme.fontSize.sm),
+    color: theme.colors.textMuted,
   },
   modalContainer: {
     flex: 1,
-    backgroundColor: theme.colors.card,
+    backgroundColor: theme.colors.background,
   },
   modalHeader: {
+    backgroundColor: theme.colors.primary,
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    padding: theme.spacing.lg,
-    paddingTop: theme.spacing.xl * 2,
-    borderBottomWidth: 1,
-    borderBottomColor: theme.colors.divider,
+    padding: wp(theme.spacing.lg),
+    borderBottomWidth: wp(1),
+    borderBottomColor: theme.colors.border,
   },
   modalTitle: {
-    fontSize: theme.fontSize.xl,
+    fontSize: rf(theme.fontSize.xl),
     fontWeight: theme.fontWeight.bold,
-    color: theme.colors.text,
+    color: theme.colors.black,
   },
   modalClose: {
-    fontSize: theme.fontSize.xxxl,
-    color: theme.colors.textSecondary,
+    fontSize: rf(theme.fontSize.xxxl),
+    color: theme.colors.black,
   },
   modalContent: {
     flex: 1,
-    padding: theme.spacing.lg,
+    padding: wp(theme.spacing.lg),
   },
   inputLabel: {
     fontSize: theme.fontSize.md,
@@ -700,8 +682,9 @@ const styles = StyleSheet.create({
     borderColor: 'transparent',
   },
   facilityCardSelected: {
-    backgroundColor: '#E8F5E9',
-    borderColor: theme.colors.success,
+    backgroundColor: theme.colors.primary,
+    borderColor: theme.colors.primary,
+    opacity: 0.8,
   },
   facilityCardIcon: {
     fontSize: theme.fontSize.xxxl,
@@ -733,22 +716,22 @@ const styles = StyleSheet.create({
     borderColor: 'transparent',
   },
   dateCardSelected: {
-    backgroundColor: '#E8F5E9',
-    borderColor: theme.colors.success,
+    backgroundColor: theme.colors.primary,
+    borderColor: theme.colors.primary,
   },
   dateDay: {
-    fontSize: theme.fontSize.xs,
+    fontSize: rf(theme.fontSize.xs),
     color: theme.colors.textSecondary,
-    marginBottom: theme.spacing.xs,
+    marginBottom: hp(theme.spacing.xs),
   },
   dateNumber: {
-    fontSize: theme.fontSize.xxl,
+    fontSize: rf(theme.fontSize.xxl),
     fontWeight: theme.fontWeight.bold,
     color: theme.colors.text,
-    marginBottom: theme.spacing.xs,
+    marginBottom: hp(theme.spacing.xs),
   },
   dateMonth: {
-    fontSize: theme.fontSize.xs,
+    fontSize: rf(theme.fontSize.xs),
     color: theme.colors.textSecondary,
   },
   timeSlotsGrid: {
@@ -767,8 +750,8 @@ const styles = StyleSheet.create({
     borderColor: 'transparent',
   },
   timeSlotCardSelected: {
-    backgroundColor: '#E8F5E9',
-    borderColor: theme.colors.success,
+    backgroundColor: theme.colors.primary,
+    borderColor: theme.colors.primary,
   },
   timeSlotCardUnavailable: {
     backgroundColor: theme.colors.divider,
@@ -781,30 +764,31 @@ const styles = StyleSheet.create({
   },
   timeSlotTextSelected: {
     fontWeight: theme.fontWeight.semibold,
-    color: theme.colors.success,
+    color: theme.colors.black,
   },
   confirmButton: {
-    backgroundColor: theme.colors.success,
-    padding: theme.spacing.md,
-    borderRadius: theme.borderRadius.sm,
+    backgroundColor: theme.colors.primary,
+    padding: wp(theme.spacing.md),
+    borderRadius: wp(theme.borderRadius.md),
     alignItems: 'center',
-    marginBottom: theme.spacing.lg,
+    marginTop: hp(theme.spacing.lg),
+    marginBottom: hp(theme.spacing.lg),
   },
   confirmButtonText: {
-    color: theme.colors.white,
-    fontSize: theme.fontSize.md,
+    color: theme.colors.black,
+    fontSize: rf(theme.fontSize.md),
     fontWeight: theme.fontWeight.semibold,
   },
   emptyButton: {
-    marginTop: theme.spacing.lg,
+    marginTop: hp(theme.spacing.lg),
     backgroundColor: theme.colors.primary,
-    paddingVertical: theme.spacing.sm,
-    paddingHorizontal: theme.spacing.lg,
-    borderRadius: theme.borderRadius.sm,
+    paddingVertical: hp(theme.spacing.sm),
+    paddingHorizontal: wp(theme.spacing.lg),
+    borderRadius: wp(theme.borderRadius.sm),
   },
   emptyButtonText: {
     color: theme.colors.white,
-    fontSize: theme.fontSize.md,
+    fontSize: rf(theme.fontSize.md),
     fontWeight: theme.fontWeight.semibold,
   },
 });

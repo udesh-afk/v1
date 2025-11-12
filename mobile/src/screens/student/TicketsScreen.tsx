@@ -21,6 +21,10 @@ import { errorHandler } from '../../utils/errorHandler';
 import { ErrorState, LoadingState } from '../../components';
 import { validateRequired, validateMinLength, sanitizeText } from '../../utils/validation';
 import { hapticService } from '../../services/haptic.service';
+import { wp, hp, rf } from '../../utils/responsive.util';
+import { HousekeepingIcon } from '../../components/HousekeepingIcon';
+import { RepairIcon } from '../../components/RepairIcon';
+import { SportsIcon } from '../../components/SportsIcon';
 
 export const TicketsScreen = ({ navigation, route }: any) => {
   const { user } = useAuthStore();
@@ -120,7 +124,7 @@ export const TicketsScreen = ({ navigation, route }: any) => {
       });
 
       hapticService.onSuccess();
-      Alert.alert('Success', 'Ticket created successfully');
+      Alert.alert('Success', 'Request created successfully');
       setShowCreateModal(false);
       setNewTicket({
         title: '',
@@ -140,13 +144,12 @@ export const TicketsScreen = ({ navigation, route }: any) => {
   const getStatusColor = (status: string) => {
     switch (status) {
       case 'done':
-        return theme.colors.success;
-      case 'pending':
-        return theme.colors.warning;
-      case 'in_progress':
-        return theme.colors.warning;
       case 'resolved':
         return theme.colors.success;
+      case 'pending':
+        return '#FFA500'; // Orange/yellow for pending
+      case 'in_progress':
+        return '#4A90E2'; // Light blue for in progress
       case 'closed':
         return theme.colors.textMuted;
       default:
@@ -195,48 +198,110 @@ export const TicketsScreen = ({ navigation, route }: any) => {
         <TouchableOpacity
           style={styles.backButton}
           onPress={() => navigation.goBack()}>
-          <Ionicons name="arrow-back" size={20} color={theme.colors.white} />
+          <Ionicons name="arrow-back" size={20} color={theme.colors.black} />
           <Text style={styles.backButtonText}>Back</Text>
         </TouchableOpacity>
         <Text style={styles.headerTitle}>
-          {categoryFilter === 'housekeeping' ? 'House Keeping' : 
-           categoryFilter === 'repair_maintenance' ? 'Repair & Maintenance' : 
-           'Tickets'}
+          {categoryFilter === 'housekeeping' ? 'House Keeping' :
+           categoryFilter === 'repair_maintenance' ? 'Repair & Maintenance' :
+           'Requests'}
         </Text>
-        <TouchableOpacity
-          style={styles.createButton}
-          onPress={() => setShowCreateModal(true)}>
-          <Ionicons name="add" size={18} color={theme.colors.primary} />
-          <Text style={styles.createButtonText}>New</Text>
-        </TouchableOpacity>
+        <View style={styles.placeholder} />
       </View>
 
-      {/* Tickets List */}
+      {/* Category Selection (when no category filter) */}
+      {!categoryFilter && (
+        <View style={styles.categorySelection}>
+          <Text style={styles.categorySelectionTitle}>Select Request Type</Text>
+          <View style={styles.categoryButtons}>
+            <TouchableOpacity
+              style={styles.categoryButton}
+              onPress={() => navigation.navigate('Tickets', { category: 'repair_maintenance' })}>
+              <View style={styles.categoryIcon}>
+                <RepairIcon size={wp(24)} />
+              </View>
+              <Text style={styles.categoryButtonText}>Repair & Maintenance</Text>
+            </TouchableOpacity>
+            <TouchableOpacity
+              style={styles.categoryButton}
+              onPress={() => navigation.navigate('Tickets', { category: 'housekeeping' })}>
+              <View style={styles.categoryIcon}>
+                <HousekeepingIcon size={wp(24)} />
+              </View>
+              <Text style={styles.categoryButtonText}>Housekeeping</Text>
+            </TouchableOpacity>
+            <TouchableOpacity
+              style={styles.categoryButton}
+              onPress={() => {
+                hapticService.onButtonPress();
+                navigation.navigate('GuestEntryPreview');
+              }}>
+              <View style={styles.categoryIcon}>
+                <Ionicons name="people-outline" size={wp(24)} color="#000000" />
+              </View>
+              <Text style={styles.categoryButtonText}>Guest Entry</Text>
+            </TouchableOpacity>
+            <TouchableOpacity
+              style={styles.categoryButton}
+              onPress={() => {
+                hapticService.onButtonPress();
+                navigation.navigate('SportsBooking');
+              }}>
+              <View style={styles.categoryIcon}>
+                <SportsIcon size={wp(24)} />
+              </View>
+              <Text style={styles.categoryButtonText}>Sports Booking Slot</Text>
+            </TouchableOpacity>
+          </View>
+        </View>
+      )}
+
+      {/* Section Header for Repair & Maintenance */}
+      {categoryFilter === 'repair_maintenance' && (
+        <View style={styles.sectionHeader}>
+          <Text style={styles.sectionHeaderTitle}>Repair & Maintenance</Text>
+          <Text style={styles.sectionHeaderSubtitle}>
+            {tickets.filter((t) => t.request_type === 'repair_maintenance').length} requests found
+          </Text>
+        </View>
+      )}
+
+      {/* Section Header for Housekeeping */}
+      {categoryFilter === 'housekeeping' && (
+        <View style={styles.sectionHeader}>
+          <Text style={styles.sectionHeaderTitle}>Housekeeping</Text>
+          <Text style={styles.sectionHeaderSubtitle}>
+            {tickets.filter((t) => t.request_type === 'housekeeping').length} requests found
+          </Text>
+        </View>
+      )}
+
+      {/* Requests List */}
       <ScrollView
         style={styles.content}
         refreshControl={
           <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
         }>
         {loading ? (
-          <LoadingState message="Loading tickets..." />
+          <LoadingState message="Loading requests..." />
         ) : error ? (
           <ErrorState error={error} onRetry={fetchTickets} />
         ) : tickets.length === 0 ? (
           <View style={styles.emptyState}>
             <Ionicons
               name="ticket-outline"
-              size={64}
+              size={wp(64)}
               color={theme.colors.textSecondary}
               style={styles.emptyIcon}
             />
-            <Text style={styles.emptyTitle}>No Tickets</Text>
+            <Text style={styles.emptyTitle}>No Requests</Text>
             <Text style={styles.emptySubtitle}>
-              You haven't created any tickets yet
+              You haven't created any requests yet
             </Text>
             <TouchableOpacity
               style={styles.emptyButton}
-              onPress={() => setShowCreateModal(true)}>
-              <Text style={styles.emptyButtonText}>Create First Ticket</Text>
+              onPress={() => navigation.navigate('CreateTicket', { category: 'repair_maintenance' })}>
+              <Text style={styles.emptyButtonText}>Create First Request</Text>
             </TouchableOpacity>
           </View>
         ) : (
@@ -247,48 +312,64 @@ export const TicketsScreen = ({ navigation, route }: any) => {
               key={ticket.id}
               style={styles.ticketCard}
               onPress={() => navigation.navigate('TicketDetail', { ticketId: ticket.id })}>
-              {/* Student Name and Room */}
-              <View style={styles.ticketStudentInfo}>
-                <Text style={styles.ticketStudentName}>{ticket.student_name || user?.name}</Text>
-                {ticket.student_room && (
-                  <Text style={styles.ticketRoom}>Room: {ticket.student_room}</Text>
-                )}
-              </View>
-
-              {/* Title and Status (right side) */}
+              {/* Title and Status */}
               <View style={styles.ticketHeaderRow}>
-                <Text style={styles.ticketTitle} numberOfLines={2}>{ticket.title}</Text>
+                <View style={styles.ticketTitleContainer}>
+                  <Text style={styles.ticketTitle}>{ticket.title || ticket.issue}</Text>
+                  <Text style={styles.ticketId}>ID: REQ{ticket.id?.toString().padStart(3, '0') || '000'}</Text>
+                </View>
                 <View
                   style={[
                     styles.statusBadge,
                     { backgroundColor: getStatusColor(ticket.status) },
                   ]}>
+                  <Ionicons 
+                    name={ticket.status === 'in_progress' ? 'information-circle' : ticket.status === 'pending' ? 'time-outline' : 'checkmark-circle'} 
+                    size={wp(14)} 
+                    color={theme.colors.white} 
+                    style={styles.statusIcon}
+                  />
                   <Text style={styles.statusText}>
                     {getStatusLabel(ticket.status)}
                   </Text>
                 </View>
               </View>
 
-              {/* Default Department */}
-              {ticket.department && (
-                <View style={styles.ticketDepartment}>
-                  <Text style={styles.ticketDepartmentLabel}>Department:</Text>
-                  <Text style={styles.ticketDepartmentValue}>{ticket.department}</Text>
-                </View>
-              )}
+              {/* Description */}
+              <Text style={styles.ticketDescription} numberOfLines={2}>
+                {ticket.description || ticket.issue}
+              </Text>
 
-              {/* Ticket Raised Time */}
-              <View style={styles.ticketTimeRow}>
-                <Ionicons name="time-outline" size={14} color={theme.colors.textSecondary} />
-                <Text style={styles.ticketTimeText}>
-                  Raised: {format(new Date(ticket.created_at), 'MMM dd, yyyy HH:mm')}
-                  {ticket.time_elapsed && ` (${ticket.time_elapsed} ago)`}
-                </Text>
-              </View>
+              {/* Submitted Date */}
+              <Text style={styles.ticketSubmittedDate}>
+                Submitted: {format(new Date(ticket.created_at), 'MMM dd, yyyy')}
+              </Text>
             </TouchableOpacity>
           ))
         )}
       </ScrollView>
+
+      {/* Floating Action Button for Repair & Maintenance */}
+      {categoryFilter === 'repair_maintenance' && (
+        <TouchableOpacity
+          style={styles.fab}
+          onPress={() => navigation.navigate('CreateTicket', { category: 'repair_maintenance' })}
+          accessibilityRole="button"
+          accessibilityLabel="Create new repair and maintenance request">
+          <Ionicons name="add" size={wp(28)} color={theme.colors.black} />
+        </TouchableOpacity>
+      )}
+
+      {/* Floating Action Button for Housekeeping */}
+      {categoryFilter === 'housekeeping' && (
+        <TouchableOpacity
+          style={styles.fab}
+          onPress={() => navigation.navigate('CreateTicket', { category: 'housekeeping' })}
+          accessibilityRole="button"
+          accessibilityLabel="Create new housekeeping request">
+          <Ionicons name="add" size={wp(28)} color={theme.colors.black} />
+        </TouchableOpacity>
+      )}
 
       {/* Create Ticket Modal */}
       <Modal
@@ -300,7 +381,7 @@ export const TicketsScreen = ({ navigation, route }: any) => {
             <TouchableOpacity onPress={() => setShowCreateModal(false)}>
               <Ionicons name="arrow-back" size={24} color={theme.colors.text} />
             </TouchableOpacity>
-            <Text style={styles.modalTitle}>Create Ticket</Text>
+            <Text style={styles.modalTitle}>Create Request</Text>
             <View style={{ width: 24 }} />
           </View>
 
@@ -404,32 +485,52 @@ const styles = StyleSheet.create({
     padding: theme.spacing.sm,
   },
   backButtonText: {
-    color: theme.colors.white,
+    color: theme.colors.black, // Black text on yellow header
     fontSize: theme.fontSize.md,
     fontWeight: theme.fontWeight.semibold,
   },
   headerTitle: {
-    color: theme.colors.white,
+    color: theme.colors.black, // Black text on yellow header
     fontSize: theme.fontSize.xl,
     fontWeight: theme.fontWeight.bold,
   },
-  createButton: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: theme.spacing.xs,
-    backgroundColor: theme.colors.white,
-    paddingHorizontal: theme.spacing.lg,
-    paddingVertical: theme.spacing.sm,
-    borderRadius: theme.borderRadius.md,
+  placeholder: {
+    width: theme.spacing.xxl * 1.5,
   },
-  createButtonText: {
-    color: theme.colors.primary,
-    fontSize: theme.fontSize.md,
-    fontWeight: theme.fontWeight.semibold,
+  sectionHeader: {
+    padding: wp(theme.spacing.lg),
+    paddingBottom: hp(theme.spacing.md),
+    backgroundColor: theme.colors.background,
+  },
+  sectionHeaderTitle: {
+    fontSize: rf(theme.fontSize.xl),
+    fontWeight: theme.fontWeight.bold,
+    color: theme.colors.text,
+    marginBottom: hp(theme.spacing.xs),
+  },
+  sectionHeaderSubtitle: {
+    fontSize: rf(theme.fontSize.sm),
+    color: theme.colors.textSecondary,
   },
   content: {
     flex: 1,
-    padding: theme.spacing.md,
+    padding: wp(theme.spacing.md),
+  },
+  fab: {
+    position: 'absolute',
+    right: wp(theme.spacing.lg),
+    bottom: hp(theme.spacing.xl * 1.5),
+    width: wp(56),
+    height: wp(56),
+    borderRadius: wp(28),
+    backgroundColor: theme.colors.primary,
+    justifyContent: 'center',
+    alignItems: 'center',
+    elevation: 8,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.3,
+    shadowRadius: 4,
   },
   emptyState: {
     flex: 1,
@@ -465,38 +566,42 @@ const styles = StyleSheet.create({
   },
   ticketCard: {
     backgroundColor: theme.colors.card,
-    borderRadius: theme.borderRadius.lg,
-    padding: theme.spacing.md,
-    marginBottom: theme.spacing.md,
+    borderRadius: wp(theme.borderRadius.lg),
+    padding: wp(theme.spacing.md),
+    marginBottom: hp(theme.spacing.md),
     borderWidth: 1,
     borderColor: theme.colors.border,
     ...theme.shadows.small,
-  },
-  ticketStudentInfo: {
-    marginBottom: theme.spacing.sm,
-  },
-  ticketStudentName: {
-    fontSize: theme.fontSize.md,
-    fontWeight: theme.fontWeight.bold,
-    color: theme.colors.text,
-    marginBottom: theme.spacing.xs,
-  },
-  ticketRoom: {
-    fontSize: theme.fontSize.sm,
-    color: theme.colors.textSecondary,
   },
   ticketHeaderRow: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'flex-start',
-    marginBottom: theme.spacing.sm,
-    gap: theme.spacing.sm,
+    marginBottom: hp(theme.spacing.sm),
+    gap: wp(theme.spacing.sm),
+  },
+  ticketTitleContainer: {
+    flex: 1,
   },
   ticketTitle: {
-    fontSize: theme.fontSize.lg,
-    fontWeight: theme.fontWeight.semibold,
+    fontSize: rf(theme.fontSize.lg),
+    fontWeight: theme.fontWeight.bold,
     color: theme.colors.text,
-    flex: 1,
+    marginBottom: hp(theme.spacing.xs / 2),
+  },
+  ticketId: {
+    fontSize: rf(theme.fontSize.sm),
+    color: theme.colors.textSecondary,
+  },
+  ticketDescription: {
+    fontSize: rf(theme.fontSize.md),
+    color: theme.colors.textSecondary,
+    marginBottom: hp(theme.spacing.sm),
+    lineHeight: hp(20),
+  },
+  ticketSubmittedDate: {
+    fontSize: rf(theme.fontSize.sm),
+    color: theme.colors.textMuted,
   },
   ticketDepartment: {
     flexDirection: 'row',
@@ -542,14 +647,20 @@ const styles = StyleSheet.create({
     fontWeight: theme.fontWeight.semibold,
   },
   statusBadge: {
-    paddingHorizontal: theme.spacing.sm,
-    paddingVertical: theme.spacing.xs,
-    borderRadius: theme.borderRadius.xl,
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingHorizontal: wp(theme.spacing.sm),
+    paddingVertical: hp(theme.spacing.xs),
+    borderRadius: wp(theme.borderRadius.xl),
     alignSelf: 'flex-start',
+    gap: wp(4),
+  },
+  statusIcon: {
+    marginRight: wp(2),
   },
   statusText: {
     color: theme.colors.white,
-    fontSize: theme.fontSize.xs,
+    fontSize: rf(theme.fontSize.xs),
     fontWeight: theme.fontWeight.semibold,
   },
   ticketDescription: {
@@ -734,5 +845,50 @@ const styles = StyleSheet.create({
     color: theme.colors.white,
     fontSize: theme.fontSize.md,
     fontWeight: theme.fontWeight.semibold,
+  },
+  categorySelection: {
+    backgroundColor: theme.colors.white,
+    padding: wp(theme.spacing.lg),
+    borderBottomWidth: 1,
+    borderBottomColor: theme.colors.border,
+  },
+  categorySelectionTitle: {
+    fontSize: rf(theme.fontSize.lg),
+    fontWeight: theme.fontWeight.bold,
+    color: theme.colors.text,
+    marginBottom: hp(theme.spacing.md),
+  },
+  categoryButtons: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    justifyContent: 'space-between',
+  },
+  categoryButton: {
+    backgroundColor: theme.colors.card,
+    width: '48%',
+    padding: wp(theme.spacing.md),
+    borderRadius: wp(theme.borderRadius.lg),
+    alignItems: 'center',
+    marginBottom: hp(theme.spacing.md),
+    borderWidth: 1,
+    borderColor: theme.colors.border,
+    ...theme.shadows.small,
+  },
+  categoryIcon: {
+    fontSize: rf(36),
+    marginBottom: hp(theme.spacing.xs),
+    backgroundColor: 'rgba(255, 215, 0, 0.15)', // Light yellow circular background for icons
+    padding: wp(theme.spacing.sm),
+    borderRadius: wp(theme.borderRadius.full), // Circular background
+    width: wp(50),
+    height: wp(50),
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  categoryButtonText: {
+    fontSize: rf(theme.fontSize.sm),
+    fontWeight: theme.fontWeight.semibold,
+    color: theme.colors.text,
+    textAlign: 'center',
   },
 });

@@ -19,6 +19,8 @@ import { theme } from '../../theme/theme';
 import { errorHandler } from '../../utils/errorHandler';
 import { ErrorState, LoadingState } from '../../components';
 import { hapticService } from '../../services/haptic.service';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { wp, hp, rf } from '../../utils/responsive.util';
 
 interface LaundryRequest {
   id: number;
@@ -40,6 +42,7 @@ interface LaundryRequest {
 }
 
 export const LaundryRequestScreen = ({ navigation }: any) => {
+  const insets = useSafeAreaInsets();
   const { user } = useAuthStore();
   const [requests, setRequests] = useState<LaundryRequest[]>([]);
   const [loading, setLoading] = useState(true);
@@ -191,20 +194,17 @@ export const LaundryRequestScreen = ({ navigation }: any) => {
   return (
     <View style={styles.container}>
       {/* Header */}
-      <View style={styles.header}>
-        <TouchableOpacity
-          style={styles.backButton}
-          onPress={() => navigation.goBack()}>
-          <Ionicons name="arrow-back" size={20} color={theme.colors.white} />
-          <Text style={styles.backButtonText}>Back</Text>
-        </TouchableOpacity>
+      <View style={[styles.header, { paddingTop: Math.max(insets.top, hp(20)) + hp(theme.spacing.lg) }]}>
+        <View style={styles.headerLeft}>
+          <TouchableOpacity
+            style={styles.backButton}
+            onPress={() => navigation.goBack()}>
+            <Ionicons name="arrow-back" size={wp(20)} color={theme.colors.black} />
+            <Text style={styles.backButtonText}>Back</Text>
+          </TouchableOpacity>
+        </View>
         <Text style={styles.headerTitle}>Laundry Service</Text>
-        <TouchableOpacity
-          style={styles.createButton}
-          onPress={() => setShowCreateModal(true)}>
-          <Ionicons name="add" size={18} color={theme.colors.primary} />
-          <Text style={styles.createButtonText}>New</Text>
-        </TouchableOpacity>
+        <View style={styles.headerRight} />
       </View>
 
       <ScrollView
@@ -220,7 +220,7 @@ export const LaundryRequestScreen = ({ navigation }: any) => {
           <View style={styles.emptyState}>
             <Ionicons
               name="shirt-outline"
-              size={64}
+              size={wp(64)}
               color={theme.colors.textSecondary}
               style={styles.emptyIcon}
             />
@@ -276,7 +276,7 @@ export const LaundryRequestScreen = ({ navigation }: any) => {
                     <Ionicons
                       name={getStatusIcon(request.status)}
                       size={16}
-                      color={theme.colors.white}
+                      color={theme.colors.black}
                       style={styles.statusIcon}
                     />
                     <Text style={styles.statusText}>
@@ -383,7 +383,7 @@ export const LaundryRequestScreen = ({ navigation }: any) => {
                     <Ionicons
                       name={getStatusIcon(request.status)}
                       size={16}
-                      color={theme.colors.white}
+                      color={theme.colors.black}
                       style={styles.statusIcon}
                     />
                     <Text style={styles.statusText}>COMPLETED</Text>
@@ -461,6 +461,15 @@ export const LaundryRequestScreen = ({ navigation }: any) => {
           </>
         )}
       </ScrollView>
+
+      {/* Floating Action Button */}
+      <TouchableOpacity
+        style={styles.fab}
+        onPress={() => setShowCreateModal(true)}
+        accessibilityRole="button"
+        accessibilityLabel="Create new laundry request">
+        <Ionicons name="add" size={wp(28)} color={theme.colors.black} />
+      </TouchableOpacity>
 
       {/* Create Request Modal */}
       <Modal
@@ -625,45 +634,56 @@ const styles = StyleSheet.create({
   },
   header: {
     backgroundColor: theme.colors.primary,
-    padding: theme.spacing.lg,
-    paddingTop: theme.spacing.xl * 2,
+    padding: wp(theme.spacing.lg),
     flexDirection: 'row',
     justifyContent: 'space-between',
+    alignItems: 'center',
+  },
+  headerLeft: {
+    flex: 1,
+    flexDirection: 'row',
     alignItems: 'center',
   },
   backButton: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: theme.spacing.xs,
-    padding: theme.spacing.sm,
+    gap: wp(theme.spacing.xs),
+    padding: wp(theme.spacing.sm),
   },
   backButtonText: {
-    color: theme.colors.white,
-    fontSize: theme.fontSize.md,
+    color: theme.colors.black,
+    fontSize: rf(theme.fontSize.md),
     fontWeight: theme.fontWeight.semibold,
   },
   headerTitle: {
-    color: theme.colors.white,
-    fontSize: theme.fontSize.xl,
+    color: theme.colors.black,
+    fontSize: rf(theme.fontSize.xl),
     fontWeight: theme.fontWeight.bold,
+    textAlign: 'center',
+    flex: 1,
   },
-  createButton: {
-    flexDirection: 'row',
+  headerRight: {
+    flex: 1,
+  },
+  fab: {
+    position: 'absolute',
+    right: wp(theme.spacing.lg),
+    bottom: hp(theme.spacing.xl * 1.5),
+    width: wp(56),
+    height: wp(56),
+    borderRadius: wp(28),
+    backgroundColor: theme.colors.primary,
+    justifyContent: 'center',
     alignItems: 'center',
-    gap: theme.spacing.xs,
-    backgroundColor: theme.colors.white,
-    paddingHorizontal: theme.spacing.lg,
-    paddingVertical: theme.spacing.sm,
-    borderRadius: theme.borderRadius.md,
-  },
-  createButtonText: {
-    color: theme.colors.primary,
-    fontSize: theme.fontSize.md,
-    fontWeight: theme.fontWeight.semibold,
+    elevation: 8,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.3,
+    shadowRadius: 4,
   },
   content: {
     flex: 1,
-    padding: theme.spacing.md,
+    padding: wp(theme.spacing.md),
   },
   infoBanner: {
     flexDirection: 'row',
@@ -820,35 +840,35 @@ const styles = StyleSheet.create({
   },
   emptyState: {
     backgroundColor: theme.colors.white,
-    borderRadius: theme.borderRadius.lg,
-    padding: theme.spacing.xl,
+    borderRadius: wp(theme.borderRadius.lg),
+    padding: wp(theme.spacing.xl),
     alignItems: 'center',
     ...theme.shadows.small,
   },
   emptyIcon: {
-    marginBottom: theme.spacing.md,
+    marginBottom: hp(theme.spacing.md),
   },
   emptyTitle: {
-    fontSize: theme.fontSize.xl,
+    fontSize: rf(theme.fontSize.xl),
     fontWeight: theme.fontWeight.bold,
     color: theme.colors.text,
-    marginBottom: theme.spacing.xs,
+    marginBottom: hp(theme.spacing.xs),
   },
   emptySubtitle: {
-    fontSize: theme.fontSize.md,
+    fontSize: rf(theme.fontSize.md),
     color: theme.colors.textSecondary,
     textAlign: 'center',
-    marginBottom: theme.spacing.lg,
+    marginBottom: hp(theme.spacing.lg),
   },
   emptyButton: {
     backgroundColor: theme.colors.primary,
-    paddingHorizontal: theme.spacing.lg,
-    paddingVertical: theme.spacing.md,
-    borderRadius: theme.borderRadius.md,
+    paddingHorizontal: wp(theme.spacing.lg),
+    paddingVertical: hp(theme.spacing.md),
+    borderRadius: wp(theme.borderRadius.md),
   },
   emptyButtonText: {
     color: theme.colors.white,
-    fontSize: theme.fontSize.md,
+    fontSize: rf(theme.fontSize.md),
     fontWeight: theme.fontWeight.semibold,
   },
   modalContainer: {

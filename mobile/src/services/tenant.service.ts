@@ -33,17 +33,31 @@ class TenantService {
         return cached.tenants;
       }
 
-      // Fetch from API
+      // Fetch from central API
       const response = await fetch(`${APP_CONFIG.CENTRAL_API_URL}/tenants`);
+      
       if (!response.ok) {
         throw new Error('Failed to fetch tenants');
       }
 
-      const data: TenantListResponse = await response.json();
-      const tenants = data.tenants.map(tenant => ({
-        ...tenant,
-        apiUrl: `${APP_CONFIG.API_PROTOCOL}://${tenant.domain}.${APP_CONFIG.API_BASE_DOMAIN}/v1`
-      }));
+      const data = await response.json();
+      
+      // Parse response - API returns { success: true, data: { tenants: [...] } }
+      const tenantsList = data.data?.tenants || data.tenants || [];
+      
+      const tenants = tenantsList.map((tenant: any) => {
+        // API provides both 'domain' (string) and 'domains' (array), plus 'apiUrl'
+        const domain = tenant.domain || tenant.domains?.[0]?.domain || `${tenant.code.toLowerCase()}.doceframework.com`;
+        
+        return {
+          id: tenant.id,
+          code: tenant.code,
+          name: tenant.name,
+          domain: domain,
+          // Use apiUrl from API response (already includes https://domain/api/v1)
+          apiUrl: tenant.apiUrl || `https://${domain}/api/v1`
+        };
+      });
 
       // Cache the result
       StorageService.setObject(this.CACHE_KEY, {

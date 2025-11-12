@@ -1,20 +1,20 @@
 // Theme matching Super Admin Panel
 export const theme = {
   colors: {
-    // Primary - Orange theme matching super admin
-    primary: '#FF6B35',
-    primaryLight: '#FFA98A',
-    primaryDark: '#E55A2B',
+    // Primary - Bright Yellow theme for Student App
+    primary: '#FFD700', // Bright yellow
+    primaryLight: '#FFEB3B', // Light yellow
+    primaryDark: '#FFC107', // Amber yellow
     
     // Backgrounds
-    background: '#fff',
-    surface: '#f8f9fa',
-    card: '#fff',
+    background: '#FFFFFF', // Pure white
+    surface: '#FFFFFF', // White for cards
+    card: '#FFFFFF', // White cards
     
     // Text
-    text: '#1a1a1a',
-    textSecondary: '#666',
-    textMuted: '#999',
+    text: '#000000', // Black for titles
+    textSecondary: '#666666', // Grey for secondary info
+    textMuted: '#999999', // Light grey
     
     // Borders
     border: '#e0e0e0',
@@ -181,11 +181,12 @@ export const theme = {
   },
   
   header: {
-    backgroundColor: '#FF6B35',
-    tintColor: '#fff',
+    backgroundColor: '#FFD700', // Bright yellow header
+    tintColor: '#000', // Black icons/text on yellow
     titleStyle: {
       fontWeight: 'bold' as const,
       fontSize: 20,
+      color: '#000', // Black text on yellow
     },
   },
 

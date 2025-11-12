@@ -15,23 +15,104 @@ import { User } from '../../types';
 import { APP_CONFIG } from '../../config/app.config';
 import Ionicons from 'react-native-vector-icons/Ionicons';
 import { theme } from '../../theme/theme';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { wp, hp, rf } from '../../utils/responsive.util';
+import { errorHandler } from '../../utils/errorHandler';
+import { ErrorState, LoadingState } from '../../components';
+import { tenantService } from '../../services/tenant.service';
+import { StorageService } from '../../services/storage.service';
 
 export const ProfileScreen = ({ navigation }: any) => {
+  const insets = useSafeAreaInsets();
   const { user, logout } = useAuthStore();
   const [profile, setProfile] = useState<User | null>(null);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
+  const [error, setError] = useState<string | null>(null);
 
   const fetchProfile = async () => {
+    // Declare variables outside try block for use in catch
+    const selectedTenant = tenantService.getSelectedTenant();
+    const token = StorageService.get(APP_CONFIG.STORAGE_KEYS.AUTH_TOKEN);
+    
     try {
-      const response = await apiService.get<{ data: User }>(
+      setError(null);
+      setLoading(true);
+
+      // Check if tenant is selected
+      if (!selectedTenant) {
+        setError('No tenant selected. Please select a tenant first.');
+        setLoading(false);
+        setRefreshing(false);
+        return;
+      }
+
+      // Check if user is authenticated
+      if (!token) {
+        setError('Not authenticated. Please login first.');
+        setLoading(false);
+        setRefreshing(false);
+        return;
+      }
+
+      // Ensure API base URL is updated
+      apiService.updateBaseUrl();
+
+      // Make the API call
+      const response = await apiService.get<{ data: any } | any>(
         APP_CONFIG.ENDPOINTS.PROFILE
       );
-      setProfile(response.data);
-    } catch (error) {
-      console.error('Error fetching profile:', error);
-      // Fallback to user data from auth store
-      setProfile(user);
+      
+      // Handle both response structures: { data: User } or User directly
+      // Also handle nested user object: { data: { user: User } } or { user: User }
+      let profileData = (response as any).data || response;
+      if (profileData?.user) {
+        profileData = profileData.user;
+      }
+      
+      // Store the full profile data (including all student fields from API)
+      setProfile(profileData as any);
+      console.log('Profile data fetched:', profileData);
+    } catch (err: any) {
+      const errorDetails = errorHandler.handleError(err);
+      
+      // Better error messages for different error types
+      let errorMessage = 'Failed to fetch profile. Please try again.';
+      
+      if (!err.response) {
+        // Network error (no response from server)
+        if (err.code === 'ECONNABORTED' || err.message?.includes('timeout')) {
+          errorMessage = 'Request timeout. Please check your internet connection and try again.';
+        } else if (err.message?.includes('Network') || err.code === 'ERR_NETWORK') {
+          errorMessage = 'Network error. Please check your internet connection and ensure the API server is reachable.';
+        } else {
+          errorMessage = `Network error: ${err.message || 'Unable to connect to server'}`;
+        }
+      } else if (err.response?.status === 401) {
+        errorMessage = 'Authentication failed. Your session may have expired. Please login again.';
+      } else if (err.response?.status === 403) {
+        errorMessage = 'Access forbidden. You may not have permission to access this resource.';
+      } else if (err.response?.status === 404) {
+        errorMessage = 'Profile endpoint not found. Please check API configuration.';
+      } else if (err.response?.status === 500) {
+        errorMessage = 'Server error. Please try again later.';
+      } else {
+        errorMessage = errorDetails.message || `Error: ${err.response?.status || 'Unknown error'}`;
+      }
+      
+      setError(errorMessage);
+      console.error('Error fetching profile from API:', {
+        message: err?.message,
+        code: err?.code,
+        status: err?.response?.status,
+        statusText: err?.response?.statusText,
+        data: err?.response?.data,
+        endpoint: APP_CONFIG.ENDPOINTS.PROFILE,
+        baseURL: apiService.getBaseUrl(),
+        tenant: selectedTenant?.code,
+        hasToken: !!token,
+        fullError: err
+      });
     } finally {
       setLoading(false);
       setRefreshing(false);
@@ -64,10 +145,6 @@ export const ProfileScreen = ({ navigation }: any) => {
     );
   };
 
-  const handleEditProfile = () => {
-    Alert.alert('Coming Soon', 'Profile editing will be available soon!');
-  };
-
   const handleChangePassword = () => {
     Alert.alert('Coming Soon', 'Password change will be available soon!');
   };
@@ -97,23 +174,30 @@ export const ProfileScreen = ({ navigation }: any) => {
     }
   };
 
-  const profileData = profile || user;
+  // Only use profile data from API, fallback to user store if profile is not yet loaded
+  const profileData = profile || (loading ? null : user);
+  
+  // Helper to safely get nested values
+  const getField = (field: string, defaultValue: string = 'N/A') => {
+    if (!profileData) return defaultValue;
+    const value = (profileData as any)[field];
+    return value !== null && value !== undefined && value !== '' ? String(value) : defaultValue;
+  };
 
   return (
     <View style={styles.container}>
       {/* Header */}
-      <View style={styles.header}>
-        <TouchableOpacity
-          style={styles.backButton}
-          onPress={() => navigation.goBack()}>
-          <Ionicons name="arrow-back" size={20} color={theme.colors.white} />
-          <Text style={styles.backButtonText}>Back</Text>
-        </TouchableOpacity>
+      <View style={[styles.header, { paddingTop: Math.max(insets.top, hp(20)) + hp(theme.spacing.lg) }]}>
+        <View style={styles.headerLeft}>
+          <TouchableOpacity
+            style={styles.backButton}
+            onPress={() => navigation.goBack()}>
+            <Ionicons name="arrow-back" size={wp(20)} color={theme.colors.black} />
+            <Text style={styles.backButtonText}>Back</Text>
+          </TouchableOpacity>
+        </View>
         <Text style={styles.headerTitle}>Profile</Text>
-        <TouchableOpacity style={styles.editButton} onPress={handleEditProfile}>
-          <Ionicons name="create-outline" size={18} color={theme.colors.white} />
-          <Text style={styles.editButtonText}>Edit</Text>
-        </TouchableOpacity>
+        <View style={styles.headerRight} />
       </View>
 
       <ScrollView
@@ -121,6 +205,12 @@ export const ProfileScreen = ({ navigation }: any) => {
         refreshControl={
           <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
         }>
+        {loading ? (
+          <LoadingState message="Loading profile..." />
+        ) : error ? (
+          <ErrorState error={error} onRetry={fetchProfile} />
+        ) : (
+          <>
         {/* Profile Header */}
         <View style={styles.profileHeader}>
           <View style={styles.avatarContainer}>
@@ -146,16 +236,52 @@ export const ProfileScreen = ({ navigation }: any) => {
           <View style={styles.infoCard}>
             <View style={styles.infoRow}>
               <Text style={styles.infoLabel}>Name</Text>
-              <Text style={styles.infoValue}>{profileData?.name}</Text>
+              <Text style={styles.infoValue}>{getField('name')}</Text>
             </View>
             <View style={styles.infoRow}>
               <Text style={styles.infoLabel}>Phone</Text>
-              <Text style={styles.infoValue}>{profileData?.phone}</Text>
+              <Text style={styles.infoValue}>{getField('phone')}</Text>
             </View>
-            {profileData?.email && (
+            {getField('email') !== 'N/A' && (
               <View style={styles.infoRow}>
                 <Text style={styles.infoLabel}>Email</Text>
-                <Text style={styles.infoValue}>{profileData.email}</Text>
+                <Text style={styles.infoValue}>{getField('email')}</Text>
+              </View>
+            )}
+            {getField('student_uid') !== 'N/A' && (
+              <View style={styles.infoRow}>
+                <Text style={styles.infoLabel}>Student ID</Text>
+                <Text style={styles.infoValue}>{getField('student_uid')}</Text>
+              </View>
+            )}
+            {getField('room_number') !== 'N/A' && (
+              <View style={styles.infoRow}>
+                <Text style={styles.infoLabel}>Room Number</Text>
+                <Text style={styles.infoValue}>{getField('room_number')}</Text>
+              </View>
+            )}
+            {getField('hostel_name') !== 'N/A' && (
+              <View style={styles.infoRow}>
+                <Text style={styles.infoLabel}>Hostel</Text>
+                <Text style={styles.infoValue}>{getField('hostel_name')}</Text>
+              </View>
+            )}
+            {getField('campus_name') !== 'N/A' && (
+              <View style={styles.infoRow}>
+                <Text style={styles.infoLabel}>Campus</Text>
+                <Text style={styles.infoValue}>{getField('campus_name')}</Text>
+              </View>
+            )}
+            {getField('admission_number') !== 'N/A' && (
+              <View style={styles.infoRow}>
+                <Text style={styles.infoLabel}>Admission Number</Text>
+                <Text style={styles.infoValue}>{getField('admission_number')}</Text>
+              </View>
+            )}
+            {getField('roll_number') !== 'N/A' && (
+              <View style={styles.infoRow}>
+                <Text style={styles.infoLabel}>Roll Number</Text>
+                <Text style={styles.infoValue}>{getField('roll_number')}</Text>
               </View>
             )}
             <View style={styles.infoRow}>
@@ -167,23 +293,49 @@ export const ProfileScreen = ({ navigation }: any) => {
           </View>
         </View>
 
+        {/* Academic Information */}
+        {(getField('course') !== 'N/A' || getField('batch') !== 'N/A' || getField('department') !== 'N/A') && (
+          <View style={styles.section}>
+            <Text style={styles.sectionTitle}>Academic Information</Text>
+            <View style={styles.infoCard}>
+              {getField('course') !== 'N/A' && (
+                <View style={styles.infoRow}>
+                  <Text style={styles.infoLabel}>Course</Text>
+                  <Text style={styles.infoValue}>{getField('course')}</Text>
+                </View>
+              )}
+              {getField('department') !== 'N/A' && (
+                <View style={styles.infoRow}>
+                  <Text style={styles.infoLabel}>Department</Text>
+                  <Text style={styles.infoValue}>{getField('department')}</Text>
+                </View>
+              )}
+              {getField('batch') !== 'N/A' && (
+                <View style={styles.infoRow}>
+                  <Text style={styles.infoLabel}>Batch</Text>
+                  <Text style={styles.infoValue}>{getField('batch')}</Text>
+                </View>
+              )}
+              {getField('year') !== 'N/A' && (
+                <View style={styles.infoRow}>
+                  <Text style={styles.infoLabel}>Year</Text>
+                  <Text style={styles.infoValue}>{getField('year')}</Text>
+                </View>
+              )}
+              {getField('semester') !== 'N/A' && (
+                <View style={styles.infoRow}>
+                  <Text style={styles.infoLabel}>Semester</Text>
+                  <Text style={styles.infoValue}>{getField('semester')}</Text>
+                </View>
+              )}
+            </View>
+          </View>
+        )}
+
         {/* Quick Actions */}
         <View style={styles.section}>
           <Text style={styles.sectionTitle}>Quick Actions</Text>
           <View style={styles.actionsCard}>
-            <TouchableOpacity
-              style={styles.actionItem}
-              onPress={handleEditProfile}>
-              <View style={styles.actionIcon}>
-                <Ionicons name="create-outline" size={18} color={theme.colors.primary} />
-              </View>
-              <View style={styles.actionContent}>
-                <Text style={styles.actionTitle}>Edit Profile</Text>
-                <Text style={styles.actionSubtitle}>Update your information</Text>
-              </View>
-              <Ionicons name="chevron-forward" size={18} color={theme.colors.textSecondary} />
-            </TouchableOpacity>
-
             <TouchableOpacity
               style={styles.actionItem}
               onPress={handleChangePassword}>
@@ -193,6 +345,19 @@ export const ProfileScreen = ({ navigation }: any) => {
               <View style={styles.actionContent}>
                 <Text style={styles.actionTitle}>Change Password</Text>
                 <Text style={styles.actionSubtitle}>Update your password</Text>
+              </View>
+              <Ionicons name="chevron-forward" size={18} color={theme.colors.textSecondary} />
+            </TouchableOpacity>
+
+            <TouchableOpacity
+              style={styles.actionItem}
+              onPress={() => navigation.navigate('RoomChangePreview')}>
+              <View style={styles.actionIcon}>
+                <Ionicons name="home-outline" size={18} color={theme.colors.primary} />
+              </View>
+              <View style={styles.actionContent}>
+                <Text style={styles.actionTitle}>Room Change</Text>
+                <Text style={styles.actionSubtitle}>Request a room change</Text>
               </View>
               <Ionicons name="chevron-forward" size={18} color={theme.colors.textSecondary} />
             </TouchableOpacity>
@@ -229,7 +394,7 @@ export const ProfileScreen = ({ navigation }: any) => {
 
         {/* Logout Button */}
         <TouchableOpacity style={styles.logoutButton} onPress={handleLogout}>
-          <Ionicons name="log-out-outline" size={18} color={theme.colors.white} />
+          <Ionicons name="log-out-outline" size={18} color={theme.colors.black} />
           <Text style={styles.logoutButtonText}>Logout</Text>
         </TouchableOpacity>
 
@@ -239,6 +404,8 @@ export const ProfileScreen = ({ navigation }: any) => {
             © 2025 MAP HMS. All rights reserved.
           </Text>
         </View>
+          </>
+        )}
       </ScrollView>
     </View>
   );
@@ -251,41 +418,36 @@ const styles = StyleSheet.create({
   },
   header: {
     backgroundColor: theme.colors.primary,
-    padding: theme.spacing.lg,
-    paddingTop: theme.spacing.xxl * 1.5,
+    padding: wp(theme.spacing.lg),
     flexDirection: 'row',
     justifyContent: 'space-between',
+    alignItems: 'center',
+  },
+  headerLeft: {
+    flex: 1,
+    flexDirection: 'row',
     alignItems: 'center',
   },
   backButton: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: theme.spacing.xs,
-    padding: theme.spacing.sm,
+    gap: wp(theme.spacing.xs),
+    padding: wp(theme.spacing.sm),
   },
   backButtonText: {
-    color: theme.colors.white,
-    fontSize: theme.fontSize.md,
+    color: theme.colors.black,
+    fontSize: rf(theme.fontSize.md),
     fontWeight: theme.fontWeight.semibold,
   },
   headerTitle: {
-    color: theme.colors.white,
-    fontSize: theme.fontSize.xl,
+    color: theme.colors.black,
+    fontSize: rf(theme.fontSize.xl),
     fontWeight: theme.fontWeight.bold,
+    textAlign: 'center',
+    flex: 1,
   },
-  editButton: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: theme.spacing.xs,
-    backgroundColor: 'rgba(255,255,255,0.2)',
-    paddingHorizontal: theme.spacing.md,
-    paddingVertical: theme.spacing.sm,
-    borderRadius: theme.borderRadius.sm,
-  },
-  editButtonText: {
-    color: theme.colors.white,
-    fontSize: theme.fontSize.md,
-    fontWeight: theme.fontWeight.semibold,
+  headerRight: {
+    flex: 1,
   },
   content: {
     flex: 1,

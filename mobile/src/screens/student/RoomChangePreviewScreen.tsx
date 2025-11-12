@@ -71,7 +71,7 @@ export const RoomChangePreviewScreen = ({ navigation }: any) => {
         <TouchableOpacity
           style={styles.backButton}
           onPress={() => navigation.goBack()}>
-          <Ionicons name="arrow-back" size={20} color={theme.colors.white} />
+          <Ionicons name="arrow-back" size={20} color={theme.colors.black} />
           <Text style={styles.backButtonText}>Back</Text>
         </TouchableOpacity>
         <Text style={styles.headerTitle}>
@@ -178,12 +178,12 @@ const styles = StyleSheet.create({
     gap: theme.spacing.xs,
   },
   backButtonText: {
-    color: theme.colors.white,
+    color: theme.colors.black, // Black text on yellow header
     fontSize: theme.fontSize.md,
     fontWeight: theme.fontWeight.medium,
   },
   headerTitle: {
-    color: theme.colors.white,
+    color: theme.colors.black, // Black text on yellow header
     fontSize: theme.fontSize.xl,
     fontWeight: theme.fontWeight.bold,
   },

@@ -5,6 +5,7 @@ import { StorageService } from '../services/storage.service';
 import { APP_CONFIG, isStudentApp } from '../config/app.config';
 import { featureFlagsService, TenantFeatureFlags } from '../services/feature-flags.service';
 import { tenantService, Tenant } from '../services/tenant.service';
+import { normalizePhone } from '../utils/validation';
 
 interface AuthState {
   user: User | null;
@@ -52,14 +53,31 @@ export const useAuthStore = create<AuthState>((set, get) => ({
   sendOTP: async (phone: string) => {
     set({ isLoading: true, error: null });
     try {
+      // Normalize phone number to backend format (+911234567891)
+      const normalizedPhone = normalizePhone(phone);
       const response = await apiService.post<OTPResponse>(
         APP_CONFIG.ENDPOINTS.SEND_OTP,
-        { phone }
+        { phone: normalizedPhone }
       );
       set({ isLoading: false });
       return response;
     } catch (error: any) {
-      const errorMessage = error.response?.data?.message || 'Failed to send OTP';
+      // Handle different error response formats
+      let errorMessage = 'Failed to send OTP';
+      if (error.response?.data) {
+        // Check for backend cache errors
+        if (error.response.data.message && error.response.data.message.includes('cache store does not support tagging')) {
+          errorMessage = 'Server configuration error. Please contact support.';
+        } else if (error.response.data.errors?.detail) {
+          errorMessage = error.response.data.errors.detail;
+        } else if (error.response.data.errors?.title) {
+          errorMessage = error.response.data.errors.title;
+        } else if (error.response.data.message) {
+          errorMessage = error.response.data.message;
+        }
+      } else if (error.message) {
+        errorMessage = error.message;
+      }
       set({ isLoading: false, error: errorMessage });
       throw new Error(errorMessage);
     }
@@ -67,6 +85,12 @@ export const useAuthStore = create<AuthState>((set, get) => ({
 
   verifyOTP: async (phone: string, otp: string) => {
     set({ isLoading: true, error: null, roleValidation: { mismatch: false, expected: get().roleValidation.expected, actual: null } });
+    
+    // Normalize phone number first
+    const normalizedPhone = normalizePhone(phone);
+    // Extract last 10 digits for test comparison (handles both normalized and non-normalized formats)
+    const phoneDigits = phone.replace(/\D/g, '').slice(-10);
+    const normalizedPhoneDigits = normalizedPhone.replace(/\D/g, '').slice(-10);
     
     // Test mode - bypass for specific credentials
     // Match TEST_CREDENTIALS.md: https://github.com/paragmasteh/mapmars/blob/main/mobile/TEST_CREDENTIALS.md
@@ -80,8 +104,8 @@ export const useAuthStore = create<AuthState>((set, get) => ({
       '8888888897': 'sports_manager', // Sports Manager
     };
 
-    const isStudentTest = phone === '9999999999';
-    const isStaffTest = STAFF_TEST_ROLES[phone];
+    const isStudentTest = phoneDigits === '9876543211' || normalizedPhoneDigits === '9876543211';
+    const isStaffTest = STAFF_TEST_ROLES[phoneDigits] || STAFF_TEST_ROLES[normalizedPhoneDigits];
 
     if ((isStudentTest || isStaffTest) && otp === '123456') {
       const roleMap: Record<string, string> = {
@@ -108,10 +132,10 @@ export const useAuthStore = create<AuthState>((set, get) => ({
 
       // Map phone to role - handle special cases
       let userRole = 'campus_manager';
-      const roleKey = STAFF_TEST_ROLES[phone];
+      const roleKey = STAFF_TEST_ROLES[phoneDigits] || STAFF_TEST_ROLES[normalizedPhoneDigits];
       if (roleKey) {
         userRole = roleMap[roleKey] || 'campus_manager';
-      } else if (phone === '8888888890') {
+      } else if (phoneDigits === '8888888890' || normalizedPhoneDigits === '8888888890') {
         // Special case: 8888888890 can be either Rector or Warden
         // Default to warden as per TEST_CREDENTIALS.md
         userRole = 'warden';
@@ -120,7 +144,7 @@ export const useAuthStore = create<AuthState>((set, get) => ({
       const mockUser: User = {
         id: 1,
         name: isStudentTest ? 'Test Student' : displayNameMap[roleKey || ''] || 'Test Staff',
-        phone: phone,
+        phone: normalizedPhone,
         email: isStudentTest ? 'student@test.com' : 'staff@test.com',
         role: isStudentTest ? 'student' : userRole,
         tenant_id: '1',
@@ -144,7 +168,7 @@ export const useAuthStore = create<AuthState>((set, get) => ({
       StorageService.set(APP_CONFIG.STORAGE_KEYS.AUTH_TOKEN, mockToken);
       StorageService.setObject(APP_CONFIG.STORAGE_KEYS.USER_DATA, mockUser);
       StorageService.set(APP_CONFIG.STORAGE_KEYS.USER_ROLE, mockUser.role);
-      StorageService.set(APP_CONFIG.STORAGE_KEYS.PHONE_NUMBER, phone);
+      StorageService.set(APP_CONFIG.STORAGE_KEYS.PHONE_NUMBER, normalizedPhone);
 
       set({
         user: mockUser,
@@ -167,54 +191,83 @@ export const useAuthStore = create<AuthState>((set, get) => ({
     }
     
     try {
-      const response = await apiService.post<AuthResponse>(
+      // Normalize phone number to backend format (+911234567891)
+      const normalizedPhone = normalizePhone(phone);
+      const response = await apiService.post<AuthResponse | any>(
         APP_CONFIG.ENDPOINTS.VERIFY_OTP,
         {
-          phone,
+          phone: normalizedPhone,
           otp,
           device_name: isStudentApp() ? 'student-app' : 'staff-app',
         }
       );
 
-      // Backend returns { data: { token, user } } not { success: true, data: { token, user } }
-      if (response.data) {
-        const { token, user } = response.data;
+      // Handle different response structures:
+      // 1. { success: true, data: { token, user } }
+      // 2. { token, user } (direct)
+      // 3. { data: { token, user } }
+      let token: string | null = null;
+      let user: User | null = null;
 
-        if (!get().validateRole(user)) {
-          set({
-            isLoading: false,
-            roleValidation: {
-              mismatch: true,
-              expected: isStudentApp() ? 'student' : 'staff',
-              actual: user.role,
-            },
-          });
-          throw new Error('ROLE_MISMATCH');
-        }
-        
-        // Save to storage
-        StorageService.set(APP_CONFIG.STORAGE_KEYS.AUTH_TOKEN, token);
-        StorageService.setObject(APP_CONFIG.STORAGE_KEYS.USER_DATA, user);
-        StorageService.set(APP_CONFIG.STORAGE_KEYS.USER_ROLE, user.role);
-        StorageService.set(APP_CONFIG.STORAGE_KEYS.PHONE_NUMBER, phone);
+      if (response.success && response.data) {
+        // Structure: { success: true, data: { token, user } }
+        token = response.data.token;
+        user = response.data.user;
+      } else if ((response as any).token) {
+        // Structure: { token, user } (direct)
+        token = (response as any).token;
+        user = (response as any).user;
+      } else if ((response as any).data) {
+        // Structure: { data: { token, user } }
+        token = (response as any).data.token;
+        user = (response as any).data.user;
+      }
 
-            set({
-              user,
-              token,
-              isAuthenticated: true,
-              isLoading: false,
-              error: null,
-            });
+      if (!token || !user) {
+        console.error('[Auth Store] Invalid verifyOTP response structure:', response);
+        throw new Error('Invalid response format from server');
+      }
 
-            // Load feature flags after successful login
-            get().loadFeatureFlags();
-      } else {
-        // Backend returns errors in 'errors' array format, not 'message'
-        const errorMessage = (response as any).errors?.[0]?.detail || 
-                           (response as any).errors?.[0]?.title || 
-                           (response as any).message || 
-                           'Invalid OTP';
-        throw new Error(errorMessage);
+      if (!get().validateRole(user)) {
+        set({
+          isLoading: false,
+          roleValidation: {
+            mismatch: true,
+            expected: isStudentApp() ? 'student' : 'staff',
+            actual: user.role,
+          },
+        });
+        throw new Error('ROLE_MISMATCH');
+      }
+      
+      // Save to storage
+      StorageService.set(APP_CONFIG.STORAGE_KEYS.AUTH_TOKEN, token);
+      StorageService.setObject(APP_CONFIG.STORAGE_KEYS.USER_DATA, user);
+      StorageService.set(APP_CONFIG.STORAGE_KEYS.USER_ROLE, user.role);
+      StorageService.set(APP_CONFIG.STORAGE_KEYS.PHONE_NUMBER, normalizedPhone);
+
+      // Update auth store state
+      set({
+        user,
+        token,
+        isAuthenticated: true,
+        isLoading: false,
+        error: null,
+      });
+
+      // Ensure API service base URL is updated after login
+      apiService.updateBaseUrl();
+
+      // Load feature flags after successful login
+      get().loadFeatureFlags();
+
+      if (__DEV__) {
+        console.log('[Auth Store] OTP verified successfully:', {
+          user: user.name,
+          phone: user.phone,
+          role: user.role,
+          tokenPreview: token.substring(0, 20) + '...',
+        });
       }
     } catch (error: any) {
       if (error.message === 'ROLE_MISMATCH') {
@@ -236,12 +289,21 @@ export const useAuthStore = create<AuthState>((set, get) => ({
     } finally {
       // Clear storage and state
       StorageService.clear();
+      // Clear selected tenant
+      tenantService.clearSelectedTenant();
       set({
         user: null,
         token: null,
         isAuthenticated: false,
         isLoading: false,
         error: null,
+        selectedTenant: null,
+        featureFlags: null,
+        roleValidation: {
+          mismatch: false,
+          expected: isStudentApp() ? 'student' : 'staff',
+          actual: null,
+        },
       });
     }
   },
@@ -331,12 +393,14 @@ export const useAuthStore = create<AuthState>((set, get) => ({
   // Helper to set default tenant for testing
   setDefaultTestTenant: () => {
     const defaultTenant: Tenant = {
-      id: '1',
-      code: 'DEMO',
-      name: 'Demo College',
-      domain: 'demo-college',
-      apiUrl: 'http://10.0.2.2:8000/v1'  // Android emulator localhost
+      id: '7426ab14-f215-4d9e-b4e8-ed615fe54ac0',
+      code: 'DEMO-COLLEGE',
+      name: 'Demo College Hostel',
+      domain: 'demo-college.yourapp.com',
+      apiUrl: APP_CONFIG.CENTRAL_API_URL  // Use production API URL
     };
+    tenantService.setSelectedTenant(defaultTenant);
+    apiService.updateBaseUrl();
     set({ selectedTenant: defaultTenant });
     return defaultTenant;
   },

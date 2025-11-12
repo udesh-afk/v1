@@ -4,8 +4,9 @@
   "private": true,
   "scripts": {
     "android": "react-native run-android",
-    "android:student": "react-native run-android --variant=studentDebug",
-    "android:staff": "react-native run-android --variant=staffDebug",
+    "android:student": "react-native run-android --appId=com.mapmars.hmsstudent",
+    "android:staff": "react-native run-android --appId=com.mapmars.hmsstaff",
+    "dev:student": "powershell -ExecutionPolicy Bypass -File ./run-student-dev.ps1",
     "ios": "react-native run-ios",
     "lint": "eslint .",
     "start": "react-native start",

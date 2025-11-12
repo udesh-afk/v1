@@ -20,8 +20,11 @@ import { theme } from '../../theme/theme';
 import { hapticService } from '../../services/haptic.service';
 import { validateGatePass, sanitizeText } from '../../utils/validation';
 import { errorHandler } from '../../utils/errorHandler';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { wp, hp, rf } from '../../utils/responsive.util';
 
 export const GatePassScreen = ({ navigation }: any) => {
+  const insets = useSafeAreaInsets();
   const { user } = useAuthStore();
   const [gatePasses, setGatePasses] = useState<GatePass[]>([]);
   const [loading, setLoading] = useState(true);
@@ -115,23 +118,25 @@ export const GatePassScreen = ({ navigation }: any) => {
   return (
     <View style={styles.container}>
       {/* Header */}
-      <View style={styles.header}>
-        <TouchableOpacity
-          style={styles.backButton}
-          onPress={() => {
-            hapticService.onButtonPress();
-            navigation.goBack();
-          }}
-          accessibilityRole="button"
-          accessibilityLabel="Back"
-          accessibilityHint="Double tap to go back">
-          <Ionicons name="arrow-back" size={20} color={theme.colors.white} accessibilityRole="image" />
-          <Text style={styles.backButtonText}>Back</Text>
-        </TouchableOpacity>
-        <Text style={styles.headerTitle} accessibilityRole="header">Gate Pass</Text>
-        <View style={styles.headerActions}>
+      <View style={[styles.header, { paddingTop: Math.max(insets.top, hp(20)) + hp(theme.spacing.lg) }]}>
+        <View style={styles.headerLeft}>
           <TouchableOpacity
-            style={styles.iconButton}
+            style={styles.backButton}
+            onPress={() => {
+              hapticService.onButtonPress();
+              navigation.goBack();
+            }}
+            accessibilityRole="button"
+            accessibilityLabel="Back"
+            accessibilityHint="Double tap to go back">
+            <Ionicons name="arrow-back" size={wp(20)} color={theme.colors.black} accessibilityRole="image" />
+            <Text style={styles.backButtonText}>Back</Text>
+          </TouchableOpacity>
+        </View>
+        <Text style={styles.headerTitle} accessibilityRole="header">Gate Pass</Text>
+        <View style={styles.headerRight}>
+          <TouchableOpacity
+            style={styles.qrButton}
             onPress={() => {
               hapticService.onButtonPress();
               setShowQRModal(true);
@@ -139,21 +144,8 @@ export const GatePassScreen = ({ navigation }: any) => {
             accessibilityRole="button"
             accessibilityLabel="Show QR Code"
             accessibilityHint="Double tap to view your QR code">
-            <Ionicons name="qr-code-outline" size={18} color={theme.colors.white} accessibilityRole="image" />
-            <Text style={styles.iconButtonText}>QR</Text>
+            <Ionicons name="qr-code" size={wp(24)} color={theme.colors.black} accessibilityRole="image" />
           </TouchableOpacity>
-          <TouchableOpacity
-            style={styles.createButton}
-            onPress={() => {
-              hapticService.onButtonPress();
-              setShowCreateModal(true);
-            }}
-            accessibilityRole="button"
-            accessibilityLabel="Create new gate pass"
-            accessibilityHint="Double tap to create a new gate pass request">
-              <Ionicons name="add" size={18} color={theme.colors.primary} accessibilityRole="image" />
-              <Text style={styles.createButtonText}>New</Text>
-            </TouchableOpacity>
         </View>
       </View>
 
@@ -247,6 +239,18 @@ export const GatePassScreen = ({ navigation }: any) => {
           ))
         )}
       </ScrollView>
+
+      {/* Floating Action Button */}
+      <TouchableOpacity
+        style={styles.fab}
+        onPress={() => {
+          hapticService.onButtonPress();
+          setShowCreateModal(true);
+        }}
+        accessibilityRole="button"
+        accessibilityLabel="Create new gate pass">
+        <Ionicons name="add" size={wp(28)} color={theme.colors.black} />
+      </TouchableOpacity>
 
       {/* QR Code Modal */}
       <Modal
@@ -355,63 +359,65 @@ const styles = StyleSheet.create({
   },
   header: {
     backgroundColor: theme.colors.primary,
-    padding: theme.spacing.lg,
-    paddingTop: theme.spacing.xl * 2,
+    padding: wp(theme.spacing.lg),
     flexDirection: 'row',
     justifyContent: 'space-between',
+    alignItems: 'center',
+  },
+  headerLeft: {
+    flex: 1,
+    flexDirection: 'row',
     alignItems: 'center',
   },
   backButton: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: theme.spacing.xs,
-    padding: theme.spacing.sm,
+    gap: wp(theme.spacing.xs),
+    padding: wp(theme.spacing.sm),
   },
   backButtonText: {
-    color: theme.colors.white,
-    fontSize: theme.fontSize.md,
+    color: theme.colors.black,
+    fontSize: rf(theme.fontSize.md),
     fontWeight: theme.fontWeight.semibold,
   },
   headerTitle: {
-    color: theme.colors.white,
-    fontSize: theme.fontSize.xl,
+    color: theme.colors.black,
+    fontSize: rf(theme.fontSize.xl),
     fontWeight: theme.fontWeight.bold,
+    textAlign: 'left',
+    flex: 1,
+    marginLeft: wp(theme.spacing.md),
   },
-  headerActions: {
+  headerRight: {
+    flex: 1,
     flexDirection: 'row',
-    gap: theme.spacing.sm,
-  },
-  iconButton: {
-    flexDirection: 'row',
+    justifyContent: 'flex-end',
     alignItems: 'center',
-    gap: theme.spacing.xs,
-    backgroundColor: 'rgba(255,255,255,0.2)',
-    paddingHorizontal: theme.spacing.md,
-    paddingVertical: theme.spacing.sm,
-    borderRadius: theme.borderRadius.md,
   },
-  iconButtonText: {
-    color: theme.colors.white,
-    fontSize: theme.fontSize.sm,
-    fontWeight: theme.fontWeight.semibold,
-  },
-  createButton: {
-    flexDirection: 'row',
+  qrButton: {
+    padding: wp(theme.spacing.sm),
+    justifyContent: 'center',
     alignItems: 'center',
-    gap: theme.spacing.xs,
-    backgroundColor: theme.colors.white,
-    paddingHorizontal: theme.spacing.lg,
-    paddingVertical: theme.spacing.sm,
-    borderRadius: theme.borderRadius.md,
   },
-  createButtonText: {
-    color: theme.colors.primary,
-    fontSize: theme.fontSize.md,
-    fontWeight: theme.fontWeight.semibold,
+  fab: {
+    position: 'absolute',
+    right: wp(theme.spacing.lg),
+    bottom: hp(theme.spacing.xl * 1.5),
+    width: wp(56),
+    height: wp(56),
+    borderRadius: wp(28),
+    backgroundColor: theme.colors.primary,
+    justifyContent: 'center',
+    alignItems: 'center',
+    elevation: 8,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.3,
+    shadowRadius: 4,
   },
   content: {
     flex: 1,
-    padding: theme.spacing.md,
+    padding: wp(theme.spacing.md),
   },
   passCard: {
     backgroundColor: theme.colors.card,

@@ -7,7 +7,10 @@ import {
   StyleSheet,
   RefreshControl,
   Image,
+  StatusBar,
+  Alert,
 } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Ionicons from 'react-native-vector-icons/Ionicons';
 import { useAuthStore } from '../../store/auth.store';
 import { apiService } from '../../services/api.service';
@@ -16,20 +19,29 @@ import { APP_CONFIG } from '../../config/app.config';
 import { theme } from '../../theme/theme';
 import { getGreeting } from '../../utils/greeting.util';
 import { errorHandler } from '../../utils/errorHandler';
+import { wp, hp, rf } from '../../utils/responsive.util';
+import { ProfileIcon } from '../../components/ProfileIcon';
+import { LaundryIcon } from '../../components/LaundryIcon';
+import { LeaveIcon } from '../../components/LeaveIcon';
+import { OutpassIcon } from '../../components/OutpassIcon';
 
 export const StudentDashboardScreen = ({ navigation }: any) => {
-  const { user } = useAuthStore();
+  const insets = useSafeAreaInsets();
+  const { user, logout } = useAuthStore();
   const [_stats, setStats] = useState<DashboardStats | null>(null);
   const [recentGatePass, setRecentGatePass] = useState<GatePass | null>(null);
   const [notices, setNotices] = useState<Notice[]>([]);
   const [refreshing, setRefreshing] = useState(false);
   const [tenantLogoUrl, setTenantLogoUrl] = useState<string | null>(null);
+  const [profileData, setProfileData] = useState<any>(null);
   const [errors, setErrors] = useState<{
     dashboard?: string;
     gatePass?: string;
     notices?: string;
     profile?: string;
   }>({});
+  const [apiStatus, setApiStatus] = useState<'checking' | 'online' | 'offline'>('checking');
+  const [apiStatusMessage, setApiStatusMessage] = useState<string>('Checking API...');
 
   const fetchDashboardData = async () => {
     try {
@@ -78,6 +90,8 @@ export const StudentDashboardScreen = ({ navigation }: any) => {
         if (results[3].value.data?.tenant_logo_url) {
           setTenantLogoUrl(results[3].value.data.tenant_logo_url);
         }
+        // Store full profile data for use in welcome card
+        setProfileData(results[3].value.data);
         setErrors(prev => ({ ...prev, profile: undefined }));
       } else {
         const errorDetails = errorHandler.handleError(results[3].reason);
@@ -91,13 +105,43 @@ export const StudentDashboardScreen = ({ navigation }: any) => {
     }
   };
 
+  // Check API status
+  const checkApiStatus = async () => {
+    setApiStatus('checking');
+    setApiStatusMessage('Checking API connectivity...');
+    try {
+      // Quick test: Get tenant list from central API
+      const response = await fetch(`${APP_CONFIG.CENTRAL_API_URL}/tenants`, {
+        method: 'GET',
+        headers: {
+          'Accept': 'application/json',
+        },
+      });
+      
+      if (response.ok) {
+        const data = await response.json();
+        const tenantCount = data.data?.tenants?.length || data.tenants?.length || 0;
+        setApiStatus('online');
+        setApiStatusMessage(`✅ API Online - ${tenantCount} tenants available`);
+      } else {
+        setApiStatus('offline');
+        setApiStatusMessage(`⚠️ API Response: ${response.status}`);
+      }
+    } catch (error: any) {
+      setApiStatus('offline');
+      setApiStatusMessage(`❌ API Offline - ${error.message}`);
+    }
+  };
+
   useEffect(() => {
     fetchDashboardData();
+    checkApiStatus();
   }, []);
 
   const onRefresh = useCallback(() => {
     setRefreshing(true);
     fetchDashboardData();
+    checkApiStatus();
   }, []);
 
   // Memoize greeting to avoid recalculation
@@ -121,228 +165,236 @@ export const StudentDashboardScreen = ({ navigation }: any) => {
     }
   }, []);
 
+  // Handle logout
+  const handleLogout = () => {
+    Alert.alert(
+      'Logout',
+      'Are you sure you want to logout?',
+      [
+        { text: 'Cancel', style: 'cancel' },
+        {
+          text: 'Logout',
+          style: 'destructive',
+          onPress: async () => {
+            await logout();
+          },
+        },
+      ]
+    );
+  };
+
   return (
-    <ScrollView
-      style={styles.container}
-      refreshControl={
-        <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
-      }>
-      {/* Header */}
-      <View style={styles.header}>
-        {/* Logo Row - MAP Logo + Tenant Logo */}
-        <View style={styles.logoRow}>
-          <Image
-            source={require('../../assets/map-logo.png')}
-            style={styles.logoImage}
-            resizeMode="contain"
-          />
-          {tenantLogoUrl && (
-            <Image
-              source={{ uri: tenantLogoUrl }}
-              style={styles.logoImage}
-              resizeMode="contain"
-            />
-          )}
+    <>
+      <StatusBar barStyle="dark-content" backgroundColor={theme.colors.primary} translucent={false} />
+      <ScrollView
+        style={styles.container}
+        contentContainerStyle={{ paddingTop: 0 }}
+        refreshControl={
+          <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
+        }>
+        {/* Header */}
+        <View style={[styles.header, { paddingTop: Math.max(insets.top, hp(20)) + hp(theme.spacing.lg) }]}>
+        <View style={styles.headerContent}>
+          <View style={styles.headerLeft}>
+            <View style={styles.logoContainer}>
+              <Image 
+                source={require('../../assets/map-logo.png')} 
+                style={styles.logoImage}
+                resizeMode="contain"
+              />
+            </View>
+            <View style={styles.headerTitleContainer}>
+              <Text style={styles.headerTitle}>BMS Hostel</Text>
+              <Text style={styles.headerSubtitle}>Student Portal</Text>
+            </View>
+          </View>
+          <View style={styles.headerRight}>
+            <TouchableOpacity 
+              style={styles.bellButton}
+              onPress={() => navigation.navigate('ConnBox')}
+              accessibilityRole="button"
+              accessibilityLabel="Conn-Box"
+              accessibilityHint="Double tap to view announcements and notices">
+              <Ionicons name="notifications-outline" size={wp(24)} color={theme.colors.black} />
+              <View style={styles.notificationBadge}>
+                <Text style={styles.notificationText}>3</Text>
+              </View>
+            </TouchableOpacity>
+            <TouchableOpacity 
+              style={styles.logoutButton}
+              onPress={handleLogout}
+              accessibilityRole="button"
+              accessibilityLabel="Logout"
+              accessibilityHint="Double tap to logout">
+              <Ionicons name="log-out-outline" size={wp(24)} color={theme.colors.black} />
+            </TouchableOpacity>
+          </View>
         </View>
-        
-        {/* Greeting */}
-        <View style={styles.greetingContainer}>
-          <Text style={styles.greeting}>
-            {greeting}, {userName}
+      </View>
+
+      {/* Live API Status Banner */}
+      <TouchableOpacity
+        style={[
+          styles.apiStatusBanner,
+          apiStatus === 'online' && styles.apiStatusBannerOnline,
+          apiStatus === 'offline' && styles.apiStatusBannerOffline,
+          apiStatus === 'checking' && styles.apiStatusBannerChecking,
+        ]}
+        onPress={() => {
+          checkApiStatus();
+          navigation.navigate('APITest', { autoRun: false });
+        }}
+        accessibilityRole="button"
+        accessibilityLabel="API Status - Tap to test APIs">
+        <View style={styles.apiStatusContent}>
+          <Ionicons
+            name={
+              apiStatus === 'online'
+                ? 'checkmark-circle'
+                : apiStatus === 'offline'
+                ? 'close-circle'
+                : 'time-outline'
+            }
+            size={wp(24)}
+            color={theme.colors.black}
+          />
+          <Text style={styles.apiStatusText}>{apiStatusMessage}</Text>
+          <Ionicons name="chevron-forward" size={wp(20)} color={theme.colors.black} />
+        </View>
+      </TouchableOpacity>
+
+      {/* Greeting Card */}
+      <View style={styles.greetingCard}>
+        <Text style={styles.greetingText}>{getGreeting()}</Text>
+        <Text style={styles.studentName}>{userName}</Text>
+        <View style={styles.studentInfoRow}>
+          <Text style={styles.studentInfoLabel}>Student ID:</Text>
+          <Text style={styles.studentInfoValue}>
+            {profileData?.student_uid || user?.student_uid || 'N/A'}
+          </Text>
+        </View>
+        <View style={styles.studentInfoRow}>
+          <Text style={styles.studentInfoLabel}>Room:</Text>
+          <Text style={styles.studentInfoValue}>
+            {profileData?.room_number || (user as any)?.room_number || profileData?.hostel_name || user?.hostel_name || 'N/A'}
           </Text>
         </View>
       </View>
 
-      {/* Additional Services */}
+      {/* Services Grid */}
       <View style={styles.section}>
-        <Text style={styles.sectionTitle}>Additional Services</Text>
+        <Text style={styles.sectionTitle}>Submit New Request</Text>
         <View style={styles.servicesGrid}>
-          {/* 1. Gate Pass */}
+          {/* Row 1: Profile, Requests */}
+          {/* 1. Profile */}
+          <TouchableOpacity
+            style={styles.serviceCard}
+            onPress={() => navigation.navigate('Profile')}
+            accessibilityRole="button"
+            accessibilityLabel="Profile - View and manage your profile"
+            accessibilityHint="Double tap to open profile">
+            <View style={styles.serviceIcon}>
+              <ProfileIcon size={wp(32)} />
+            </View>
+            <Text style={styles.serviceLabel}>Profile</Text>
+          </TouchableOpacity>
+
+          {/* 2. Requests */}
+          <TouchableOpacity
+            style={styles.serviceCard}
+            onPress={() => navigation.navigate('Tickets')}
+            accessibilityRole="button"
+            accessibilityLabel="Requests - Create and manage requests"
+            accessibilityHint="Double tap to open requests">
+            <View style={styles.serviceIcon}>
+              <Ionicons
+                name="ticket-outline"
+                size={wp(32)}
+                color="#000000"
+                accessibilityRole="image"
+              />
+            </View>
+            <Text style={styles.serviceLabel}>Requests</Text>
+          </TouchableOpacity>
+
+          {/* Row 2: Out-pass, Leave */}
+          {/* 3. Out-pass */}
           <TouchableOpacity
             style={styles.serviceCard}
             onPress={() => navigation.navigate('GatePass')}
             accessibilityRole="button"
-            accessibilityLabel="Gate Pass - Create and manage gate pass requests"
+            accessibilityLabel="Out-pass - Create and manage gate pass requests"
             accessibilityHint="Double tap to open gate pass screen">
-            <Ionicons
-              name="log-out-outline"
-              size={28}
-              color={theme.colors.primary}
-              style={styles.serviceIcon}
-              accessibilityRole="image"
-            />
-            <Text style={styles.serviceLabel}>Gate Pass</Text>
+            <View style={styles.serviceIcon}>
+              <OutpassIcon size={wp(32)} />
+            </View>
+            <Text style={styles.serviceLabel}>Out-pass</Text>
           </TouchableOpacity>
 
-          {/* 2. House Keeping */}
-          <TouchableOpacity
-            style={styles.serviceCard}
-            onPress={() => navigation.navigate('Tickets', { category: 'housekeeping' })}
-            accessibilityRole="button"
-            accessibilityLabel="House Keeping - Create housekeeping service tickets"
-            accessibilityHint="Double tap to open housekeeping tickets">
-            <Ionicons
-              name="home-outline"
-              size={28}
-              color={theme.colors.primary}
-              style={styles.serviceIcon}
-              accessibilityRole="image"
-            />
-            <Text style={styles.serviceLabel}>House Keeping</Text>
-          </TouchableOpacity>
-
-          {/* 3. Repair and Maintenance */}
-          <TouchableOpacity
-            style={styles.serviceCard}
-            onPress={() => navigation.navigate('Tickets', { category: 'repair_maintenance' })}
-            accessibilityRole="button"
-            accessibilityLabel="Repair and Maintenance - Create repair and maintenance tickets"
-            accessibilityHint="Double tap to open repair tickets">
-            <Ionicons
-              name="construct-outline"
-              size={28}
-              color={theme.colors.primary}
-              style={styles.serviceIcon}
-              accessibilityRole="image"
-            />
-            <Text style={styles.serviceLabel}>Repair and Maintenance</Text>
-          </TouchableOpacity>
-
-          {/* 4. Laundry */}
-          <TouchableOpacity
-            style={styles.serviceCard}
-            onPress={() => navigation.navigate('LaundryRequest')}
-            accessibilityRole="button"
-            accessibilityLabel="Laundry - Create laundry service requests"
-            accessibilityHint="Double tap to open laundry requests">
-            <Ionicons
-              name="shirt-outline"
-              size={28}
-              color={theme.colors.primary}
-              style={styles.serviceIcon}
-              accessibilityRole="image"
-            />
-            <Text style={styles.serviceLabel}>Laundry</Text>
-          </TouchableOpacity>
-
-          {/* 5. Sports */}
-          <TouchableOpacity
-            style={styles.serviceCard}
-            onPress={() => navigation.navigate('SportsBooking')}
-            accessibilityRole="button"
-            accessibilityLabel="Sports - Book sports facilities"
-            accessibilityHint="Double tap to open sports booking">
-            <Ionicons
-              name="football-outline"
-              size={28}
-              color={theme.colors.primary}
-              style={styles.serviceIcon}
-              accessibilityRole="image"
-            />
-            <Text style={styles.serviceLabel}>Sports</Text>
-          </TouchableOpacity>
-
-          {/* 6. Sick Leave Token */}
-          <TouchableOpacity
-            style={styles.serviceCard}
-            onPress={() => navigation.navigate('SickLeavePreview')}
-            accessibilityRole="button"
-            accessibilityLabel="Sick Leave Token - View and create sick leave requests"
-            accessibilityHint="Double tap to open sick leave requests">
-            <Ionicons
-              name="medical-outline"
-              size={28}
-              color={theme.colors.primary}
-              style={styles.serviceIcon}
-              accessibilityRole="image"
-            />
-            <Text style={styles.serviceLabel}>Sick Leave Token</Text>
-          </TouchableOpacity>
-
-          {/* 7. Leaves */}
+          {/* 4. Leave */}
           <TouchableOpacity
             style={styles.serviceCard}
             onPress={() => navigation.navigate('LeavePreview')}
             accessibilityRole="button"
-            accessibilityLabel="Leaves - View and create leave requests"
+            accessibilityLabel="Leave - View and create leave requests"
             accessibilityHint="Double tap to open leave requests">
-            <Ionicons
-              name="calendar-outline"
-              size={28}
-              color={theme.colors.primary}
-              style={styles.serviceIcon}
-              accessibilityRole="image"
-            />
-            <Text style={styles.serviceLabel}>Leaves</Text>
+            <View style={styles.serviceIcon}>
+              <LeaveIcon size={wp(32)} />
+            </View>
+            <Text style={styles.serviceLabel}>Leave</Text>
           </TouchableOpacity>
 
-          {/* 8. Guest Entry */}
+          {/* Row 3: Laundry */}
+          {/* 5. Laundry */}
           <TouchableOpacity
             style={styles.serviceCard}
-            onPress={() => navigation.navigate('GuestEntryPreview')}
+            onPress={() => navigation.navigate('LaundryRequest')}
             accessibilityRole="button"
-            accessibilityLabel="Guest Entry - View and create guest entry requests"
-            accessibilityHint="Double tap to open guest entry requests">
-            <Ionicons
-              name="people-outline"
-              size={28}
-              color={theme.colors.primary}
-              style={styles.serviceIcon}
-              accessibilityRole="image"
-            />
-            <Text style={styles.serviceLabel}>Guest Entry</Text>
+            accessibilityLabel="Laundry - Request laundry service"
+            accessibilityHint="Double tap to open laundry service">
+            <View style={styles.serviceIcon}>
+              <LaundryIcon size={wp(32)} />
+            </View>
+            <Text style={styles.serviceLabel}>Laundry</Text>
           </TouchableOpacity>
 
-          {/* 9. Room Change */}
+          {/* 7. Conn-Box */}
           <TouchableOpacity
             style={styles.serviceCard}
-            onPress={() => navigation.navigate('RoomChangePreview')}
+            onPress={() => navigation.navigate('ConnBox')}
             accessibilityRole="button"
-            accessibilityLabel="Room Change - View and create room change requests"
-            accessibilityHint="Double tap to open room change requests">
-            <Ionicons
-              name="swap-horizontal-outline"
-              size={28}
-              color={theme.colors.primary}
-              style={styles.serviceIcon}
-              accessibilityRole="image"
-            />
-            <Text style={styles.serviceLabel}>Room Change</Text>
+            accessibilityLabel="Conn-Box - Communication box"
+            accessibilityHint="Double tap to open conn-box">
+            <View style={styles.serviceIcon}>
+              <Ionicons
+                name="mailbox-outline"
+                size={wp(32)}
+                color="#000000"
+                accessibilityRole="image"
+              />
+            </View>
+            <Text style={styles.serviceLabel}>Conn-Box</Text>
           </TouchableOpacity>
 
-          {/* 10. Payment */}
-          <TouchableOpacity
-            style={styles.serviceCard}
-            onPress={() => navigation.navigate('PaymentStatus')}
-            accessibilityRole="button"
-            accessibilityLabel="Payment - View payment status"
-            accessibilityHint="Double tap to open payment status">
-            <Ionicons
-              name="wallet-outline"
-              size={28}
-              color={theme.colors.primary}
-              style={styles.serviceIcon}
-              accessibilityRole="image"
-            />
-            <Text style={styles.serviceLabel}>Payment</Text>
-          </TouchableOpacity>
-
-          {/* 11. Feedback */}
-          <TouchableOpacity
-            style={styles.serviceCard}
-            onPress={() => navigation.navigate('Feedback')}
-            accessibilityRole="button"
-            accessibilityLabel="Feedback - Submit feedback"
-            accessibilityHint="Double tap to open feedback">
-            <Ionicons
-              name="chatbubble-outline"
-              size={28}
-              color={theme.colors.primary}
-              style={styles.serviceIcon}
-              accessibilityRole="image"
-            />
-            <Text style={styles.serviceLabel}>Feedback</Text>
-          </TouchableOpacity>
+          {/* 8. API Test (Development) */}
+          {__DEV__ && (
+            <TouchableOpacity
+              style={styles.serviceCard}
+              onPress={() => navigation.navigate('APITest')}
+              accessibilityRole="button"
+              accessibilityLabel="API Test - Test API endpoints"
+              accessibilityHint="Double tap to open API test screen">
+              <View style={styles.serviceIcon}>
+                <Ionicons
+                  name="bug-outline"
+                  size={wp(32)}
+                  color="#000000"
+                  accessibilityRole="image"
+                />
+              </View>
+              <Text style={styles.serviceLabel}>API Test</Text>
+            </TouchableOpacity>
+          )}
         </View>
       </View>
 
@@ -392,6 +444,7 @@ export const StudentDashboardScreen = ({ navigation }: any) => {
         </View>
       )}
     </ScrollView>
+    </>
   );
 };
 
@@ -401,38 +454,123 @@ const styles = StyleSheet.create({
     backgroundColor: theme.colors.background,
   },
   header: {
-    backgroundColor: theme.colors.surface,
-    padding: theme.spacing.lg,
-    borderBottomWidth: 1,
-    borderBottomColor: theme.colors.border,
+    backgroundColor: theme.colors.primary, // Bright yellow header
+    padding: wp(theme.spacing.lg),
   },
-  logoRow: {
+  headerContent: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+  },
+  headerLeft: {
     flexDirection: 'row',
     alignItems: 'center',
-    justifyContent: 'flex-start',
-    gap: theme.spacing.md,
-    marginBottom: theme.spacing.md,
+    flex: 1,
+  },
+  logoContainer: {
+    width: wp(50),
+    height: wp(50),
+    borderRadius: wp(25), // Make it circular
+    overflow: 'hidden', // Ensure circular clipping
+    marginRight: wp(theme.spacing.md),
+    backgroundColor: 'transparent',
+    justifyContent: 'center',
+    alignItems: 'center',
+    padding: wp(5),
   },
   logoImage: {
-    width: 60,
-    height: 60,
+    width: '100%',
+    height: '100%',
   },
-  greetingContainer: {
-    marginTop: theme.spacing.xs,
+  headerTitleContainer: {
+    flexDirection: 'column',
+    marginLeft: wp(-10),
   },
-  greeting: {
+  headerTitle: {
+    fontSize: rf(theme.fontSize.xxl),
+    fontWeight: theme.fontWeight.bold,
+    color: theme.colors.black, // Black text on yellow
+  },
+  headerSubtitle: {
+    fontSize: rf(theme.fontSize.sm),
+    fontWeight: theme.fontWeight.medium,
+    color: theme.colors.black, // Black text on yellow
+    marginTop: hp(2),
+  },
+  headerRight: {
+    flexDirection: 'row',
+    alignItems: 'center',
+  },
+  bellButton: {
+    position: 'relative',
+    marginRight: wp(theme.spacing.md),
+  },
+  logoutButton: {
+    padding: wp(theme.spacing.xs),
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  notificationBadge: {
+    backgroundColor: theme.colors.error,
+    borderRadius: wp(10),
+    minWidth: wp(20),
+    height: wp(20),
+    justifyContent: 'center',
+    alignItems: 'center',
+    paddingHorizontal: wp(6),
+    position: 'absolute',
+    top: wp(-8),
+    right: wp(-8),
+    zIndex: 1,
+  },
+  notificationText: {
+    color: theme.colors.white,
+    fontSize: rf(theme.fontSize.xs),
+    fontWeight: theme.fontWeight.bold,
+  },
+  greetingCard: {
+    backgroundColor: theme.colors.white,
+    margin: wp(theme.spacing.md),
+    marginTop: hp(theme.spacing.md),
+    padding: wp(theme.spacing.md),
+    borderRadius: wp(theme.borderRadius.lg),
+    ...theme.shadows.small,
+  },
+  greetingText: {
+    fontSize: rf(theme.fontSize.xl),
+    fontWeight: theme.fontWeight.bold,
     color: theme.colors.text,
-    fontSize: theme.fontSize.lg,
+    marginBottom: hp(theme.spacing.xs / 2),
+  },
+  studentName: {
+    fontSize: rf(theme.fontSize.sm),
+    color: theme.colors.textSecondary,
+    fontWeight: theme.fontWeight.regular,
+  },
+  studentInfoRow: {
+    flexDirection: 'row',
+    marginTop: hp(theme.spacing.xs / 2),
+    alignItems: 'center',
+  },
+  studentInfoLabel: {
+    fontSize: rf(theme.fontSize.xs),
+    color: theme.colors.textSecondary,
+    fontWeight: theme.fontWeight.medium,
+    marginRight: wp(theme.spacing.xs),
+  },
+  studentInfoValue: {
+    fontSize: rf(theme.fontSize.xs),
+    color: theme.colors.text,
     fontWeight: theme.fontWeight.semibold,
   },
   section: {
-    padding: theme.spacing.lg,
+    padding: wp(theme.spacing.lg),
   },
   sectionTitle: {
-    fontSize: theme.fontSize.xl,
+    fontSize: rf(theme.fontSize.lg),
     fontWeight: theme.fontWeight.bold,
     color: theme.colors.text,
-    marginBottom: theme.spacing.md,
+    marginBottom: hp(theme.spacing.md),
   },
   servicesGrid: {
     flexDirection: 'row',
@@ -442,28 +580,35 @@ const styles = StyleSheet.create({
   serviceCard: {
     backgroundColor: theme.colors.card,
     width: '48%',
-    padding: theme.spacing.lg,
-    borderRadius: theme.borderRadius.lg,
+    padding: wp(theme.spacing.md),
+    borderRadius: wp(theme.borderRadius.lg),
     alignItems: 'center',
-    marginBottom: theme.spacing.md,
+    marginBottom: hp(theme.spacing.md),
     borderWidth: 1,
     borderColor: theme.colors.border,
     ...theme.shadows.small,
   },
   serviceIcon: {
-    fontSize: 36,
-    marginBottom: theme.spacing.sm,
+    fontSize: rf(36),
+    marginBottom: hp(theme.spacing.xs),
+    backgroundColor: 'rgba(255, 215, 0, 0.15)', // Light yellow circular background for icons
+    padding: wp(theme.spacing.sm),
+    borderRadius: wp(theme.borderRadius.full), // Circular background
+    width: wp(60),
+    height: wp(60),
+    justifyContent: 'center',
+    alignItems: 'center',
   },
   serviceLabel: {
-    fontSize: theme.fontSize.sm,
+    fontSize: rf(theme.fontSize.sm),
     fontWeight: theme.fontWeight.semibold,
     color: theme.colors.text,
     textAlign: 'center',
   },
   card: {
     backgroundColor: theme.colors.card,
-    padding: theme.spacing.md,
-    borderRadius: theme.borderRadius.lg,
+    padding: wp(theme.spacing.md),
+    borderRadius: wp(theme.borderRadius.lg),
     borderWidth: 1,
     borderColor: theme.colors.border,
     ...theme.shadows.small,
@@ -472,52 +617,85 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    marginBottom: theme.spacing.sm,
+    marginBottom: hp(theme.spacing.sm),
   },
   cardTitle: {
-    fontSize: theme.fontSize.lg,
+    fontSize: rf(theme.fontSize.lg),
     fontWeight: theme.fontWeight.semibold,
     color: theme.colors.text,
     flex: 1,
   },
   statusBadge: {
-    paddingHorizontal: theme.spacing.sm,
-    paddingVertical: theme.spacing.xs,
-    borderRadius: theme.borderRadius.xl,
+    paddingHorizontal: wp(theme.spacing.sm),
+    paddingVertical: hp(theme.spacing.xs),
+    borderRadius: wp(theme.borderRadius.xl),
   },
   statusText: {
     color: theme.colors.white,
-    fontSize: theme.fontSize.xs,
+    fontSize: rf(theme.fontSize.xs),
     fontWeight: theme.fontWeight.semibold,
   },
   cardDetail: {
-    fontSize: theme.fontSize.sm,
+    fontSize: rf(theme.fontSize.sm),
     color: theme.colors.textSecondary,
-    marginBottom: theme.spacing.xs,
+    marginBottom: hp(theme.spacing.xs),
   },
   noticeCard: {
     backgroundColor: theme.colors.card,
-    padding: theme.spacing.md,
-    borderRadius: theme.borderRadius.lg,
-    marginBottom: theme.spacing.sm,
+    padding: wp(theme.spacing.md),
+    borderRadius: wp(theme.borderRadius.lg),
+    marginBottom: hp(theme.spacing.sm),
     borderWidth: 1,
     borderColor: theme.colors.border,
     ...theme.shadows.small,
   },
   noticeTitle: {
-    fontSize: theme.fontSize.lg,
+    fontSize: rf(theme.fontSize.lg),
     fontWeight: theme.fontWeight.semibold,
     color: theme.colors.text,
-    marginBottom: theme.spacing.xs,
+    marginBottom: hp(theme.spacing.xs),
   },
   noticeDescription: {
-    fontSize: theme.fontSize.sm,
+    fontSize: rf(theme.fontSize.sm),
     color: theme.colors.textSecondary,
-    marginBottom: theme.spacing.xs,
+    marginBottom: hp(theme.spacing.xs),
   },
   noticeDate: {
-    fontSize: theme.fontSize.xs,
+    fontSize: rf(theme.fontSize.xs),
     color: theme.colors.textMuted,
+  },
+  apiStatusBanner: {
+    marginHorizontal: wp(theme.spacing.lg),
+    marginTop: hp(theme.spacing.sm),
+    marginBottom: hp(theme.spacing.sm),
+    padding: wp(theme.spacing.lg),
+    borderRadius: wp(theme.borderRadius.md),
+    borderWidth: 2,
+    ...theme.shadows.medium,
+    minHeight: hp(50),
+  },
+  apiStatusBannerOnline: {
+    backgroundColor: '#E8F5E9',
+    borderColor: '#4CAF50',
+  },
+  apiStatusBannerOffline: {
+    backgroundColor: '#FFEBEE',
+    borderColor: '#F44336',
+  },
+  apiStatusBannerChecking: {
+    backgroundColor: '#FFF9C4',
+    borderColor: '#FFC107',
+  },
+  apiStatusContent: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: wp(theme.spacing.sm),
+  },
+  apiStatusText: {
+    flex: 1,
+    fontSize: rf(theme.fontSize.md),
+    fontWeight: theme.fontWeight.semibold,
+    color: theme.colors.text,
   },
 });
 

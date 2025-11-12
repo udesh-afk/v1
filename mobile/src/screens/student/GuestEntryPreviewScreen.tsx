@@ -16,8 +16,11 @@ import { format } from 'date-fns';
 import { theme } from '../../theme/theme';
 import { errorHandler } from '../../utils/errorHandler';
 import { ErrorState, LoadingState } from '../../components';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { wp, hp, rf } from '../../utils/responsive.util';
 
 export const GuestEntryPreviewScreen = ({ navigation }: any) => {
+  const insets = useSafeAreaInsets();
   const { user } = useAuthStore();
   const [guestEntries, setGuestEntries] = useState<GuestEntry[]>([]);
   const [loading, setLoading] = useState(true);
@@ -56,7 +59,7 @@ export const GuestEntryPreviewScreen = ({ navigation }: any) => {
       case 'approved':
         return theme.colors.success;
       case 'pending':
-        return theme.colors.warning;
+        return '#FFA500'; // Orange/yellow for pending
       case 'rejected':
         return theme.colors.error;
       default:
@@ -64,25 +67,39 @@ export const GuestEntryPreviewScreen = ({ navigation }: any) => {
     }
   };
 
+  const getStatusIcon = (status: string) => {
+    switch (status) {
+      case 'approved':
+        return 'checkmark-circle';
+      case 'pending':
+        return 'time-outline';
+      case 'rejected':
+        return 'close-circle';
+      default:
+        return 'help-circle-outline';
+    }
+  };
+
   return (
     <View style={styles.container}>
       {/* Header */}
-      <View style={styles.header}>
+      <View style={[styles.header, { paddingTop: Math.max(insets.top, hp(20)) + hp(theme.spacing.lg) }]}>
         <TouchableOpacity
           style={styles.backButton}
           onPress={() => navigation.goBack()}>
-          <Ionicons name="arrow-back" size={20} color={theme.colors.white} />
+          <Ionicons name="arrow-back" size={wp(20)} color={theme.colors.black} />
           <Text style={styles.backButtonText}>Back</Text>
         </TouchableOpacity>
-        <Text style={styles.headerTitle}>
-          Guest Entry ({guestEntries.length} requests)
+        <Text style={styles.headerTitle}>Guest Entry</Text>
+        <View style={styles.placeholder} />
+      </View>
+
+      {/* Section Header */}
+      <View style={styles.sectionHeader}>
+        <Text style={styles.sectionHeaderTitle}>Guest Entry</Text>
+        <Text style={styles.sectionHeaderSubtitle}>
+          {guestEntries.length} requests found
         </Text>
-        <TouchableOpacity
-          style={styles.createButton}
-          onPress={() => navigation.navigate('GuestEntryForm')}>
-          <Ionicons name="add" size={18} color={theme.colors.primary} />
-          <Text style={styles.createButtonText}>New</Text>
-        </TouchableOpacity>
       </View>
 
       {/* Guest Entries List */}
@@ -99,7 +116,7 @@ export const GuestEntryPreviewScreen = ({ navigation }: any) => {
           <View style={styles.emptyState}>
             <Ionicons
               name="people-outline"
-              size={64}
+              size={wp(64)}
               color={theme.colors.textSecondary}
               style={styles.emptyIcon}
             />
@@ -119,42 +136,51 @@ export const GuestEntryPreviewScreen = ({ navigation }: any) => {
               key={guestEntry.id}
               style={styles.guestEntryCard}
               onPress={() => navigation.navigate('GuestEntryDetail', { guestEntryId: guestEntry.id })}>
-              {/* Title "Parents Visit" */}
-              <Text style={styles.guestEntryTitle}>{guestEntry.title}</Text>
-
-              <View style={styles.guestEntryRow}>
-                {/* Unique ID */}
-                <View style={styles.guestEntryInfo}>
-                  <Text style={styles.guestEntryLabel}>Unique ID:</Text>
-                  <Text style={styles.guestEntryValue}>{guestEntry.unique_id}</Text>
+              {/* Title and Status */}
+              <View style={styles.guestEntryHeaderRow}>
+                <View style={styles.guestEntryTitleContainer}>
+                  <Text style={styles.guestEntryTitle}>{guestEntry.title || 'Guest Entry'}</Text>
+                  <Text style={styles.guestEntryId}>ID: REQ{guestEntry.id?.toString().padStart(3, '0') || '000'}</Text>
                 </View>
-
-                {/* Status on right side (with reason if rejected) */}
                 <View
                   style={[
                     styles.statusBadge,
                     { backgroundColor: getStatusColor(guestEntry.status) },
                   ]}>
+                  <Ionicons 
+                    name={getStatusIcon(guestEntry.status)} 
+                    size={wp(14)} 
+                    color={theme.colors.white} 
+                    style={styles.statusIcon}
+                  />
                   <Text style={styles.statusText}>
                     {guestEntry.status.toUpperCase()}
-                    {guestEntry.rejection_reason && ' (with reason)'}
                   </Text>
                 </View>
               </View>
 
               {/* Description */}
               <Text style={styles.guestEntryDescription} numberOfLines={2}>
-                {guestEntry.description}
+                {guestEntry.description || guestEntry.purpose_to_visit || 'No description'}
               </Text>
 
-              {/* Date on submitted */}
+              {/* Submitted Date */}
               <Text style={styles.guestEntryDate}>
-                Submitted: {format(new Date(guestEntry.submitted_date), 'MMM dd, yyyy')}
+                Submitted: {format(new Date(guestEntry.submitted_date || guestEntry.created_at), 'MMM dd, yyyy')}
               </Text>
             </TouchableOpacity>
           ))
         )}
       </ScrollView>
+
+      {/* Floating Action Button */}
+      <TouchableOpacity
+        style={styles.fab}
+        onPress={() => navigation.navigate('GuestEntryForm')}
+        accessibilityRole="button"
+        accessibilityLabel="Create new guest entry request">
+        <Ionicons name="add" size={wp(28)} color={theme.colors.black} />
+      </TouchableOpacity>
     </View>
   );
 };
@@ -166,130 +192,151 @@ const styles = StyleSheet.create({
   },
   header: {
     backgroundColor: theme.colors.primary,
+    padding: wp(theme.spacing.lg),
     flexDirection: 'row',
-    alignItems: 'center',
     justifyContent: 'space-between',
-    padding: theme.spacing.lg,
-    paddingTop: theme.spacing.xl * 2,
+    alignItems: 'center',
   },
   backButton: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: theme.spacing.xs,
+    gap: wp(theme.spacing.xs),
+    padding: wp(theme.spacing.sm),
   },
   backButtonText: {
-    color: theme.colors.white,
-    fontSize: theme.fontSize.md,
-    fontWeight: theme.fontWeight.medium,
+    color: theme.colors.black,
+    fontSize: rf(theme.fontSize.md),
+    fontWeight: theme.fontWeight.semibold,
   },
   headerTitle: {
-    color: theme.colors.white,
-    fontSize: theme.fontSize.xl,
+    color: theme.colors.black,
+    fontSize: rf(theme.fontSize.xl),
     fontWeight: theme.fontWeight.bold,
   },
-  createButton: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: theme.spacing.xs,
-    backgroundColor: theme.colors.white,
-    paddingHorizontal: theme.spacing.md,
-    paddingVertical: theme.spacing.sm,
-    borderRadius: theme.borderRadius.md,
+  placeholder: {
+    width: wp(theme.spacing.xxl * 1.5),
   },
-  createButtonText: {
-    color: theme.colors.primary,
-    fontSize: theme.fontSize.sm,
-    fontWeight: theme.fontWeight.semibold,
+  sectionHeader: {
+    padding: wp(theme.spacing.lg),
+    paddingBottom: hp(theme.spacing.md),
+    backgroundColor: theme.colors.background,
+  },
+  sectionHeaderTitle: {
+    fontSize: rf(theme.fontSize.xl),
+    fontWeight: theme.fontWeight.bold,
+    color: theme.colors.text,
+    marginBottom: hp(theme.spacing.xs),
+  },
+  sectionHeaderSubtitle: {
+    fontSize: rf(theme.fontSize.sm),
+    color: theme.colors.textSecondary,
   },
   content: {
     flex: 1,
-    padding: theme.spacing.lg,
+    padding: wp(theme.spacing.md),
+  },
+  fab: {
+    position: 'absolute',
+    right: wp(theme.spacing.lg),
+    bottom: hp(theme.spacing.xl * 1.5),
+    width: wp(56),
+    height: wp(56),
+    borderRadius: wp(28),
+    backgroundColor: theme.colors.primary,
+    justifyContent: 'center',
+    alignItems: 'center',
+    elevation: 8,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.3,
+    shadowRadius: 4,
   },
   emptyState: {
     flex: 1,
     justifyContent: 'center',
     alignItems: 'center',
-    paddingVertical: theme.spacing.xxl,
+    paddingVertical: hp(theme.spacing.xxl),
   },
   emptyIcon: {
-    marginBottom: theme.spacing.md,
+    marginBottom: hp(theme.spacing.md),
   },
   emptyTitle: {
-    fontSize: theme.fontSize.xl,
+    fontSize: rf(theme.fontSize.xl),
     fontWeight: theme.fontWeight.bold,
     color: theme.colors.text,
-    marginBottom: theme.spacing.sm,
+    marginBottom: hp(theme.spacing.sm),
   },
   emptySubtitle: {
-    fontSize: theme.fontSize.md,
+    fontSize: rf(theme.fontSize.md),
     color: theme.colors.textSecondary,
     textAlign: 'center',
-    marginBottom: theme.spacing.lg,
+    marginBottom: hp(theme.spacing.lg),
   },
   emptyButton: {
     backgroundColor: theme.colors.primary,
-    paddingHorizontal: theme.spacing.xl,
-    paddingVertical: theme.spacing.md,
-    borderRadius: theme.borderRadius.md,
+    paddingHorizontal: wp(theme.spacing.xl),
+    paddingVertical: hp(theme.spacing.md),
+    borderRadius: wp(theme.borderRadius.md),
   },
   emptyButtonText: {
     color: theme.colors.white,
-    fontSize: theme.fontSize.md,
+    fontSize: rf(theme.fontSize.md),
     fontWeight: theme.fontWeight.semibold,
   },
   guestEntryCard: {
     backgroundColor: theme.colors.card,
-    borderRadius: theme.borderRadius.lg,
-    padding: theme.spacing.md,
-    marginBottom: theme.spacing.md,
+    borderRadius: wp(theme.borderRadius.lg),
+    padding: wp(theme.spacing.md),
+    marginBottom: hp(theme.spacing.md),
     borderWidth: 1,
     borderColor: theme.colors.border,
     ...theme.shadows.small,
   },
-  guestEntryTitle: {
-    fontSize: theme.fontSize.lg,
-    fontWeight: theme.fontWeight.semibold,
-    color: theme.colors.text,
-    marginBottom: theme.spacing.sm,
-  },
-  guestEntryRow: {
+  guestEntryHeaderRow: {
     flexDirection: 'row',
     justifyContent: 'space-between',
-    alignItems: 'center',
-    marginBottom: theme.spacing.sm,
+    alignItems: 'flex-start',
+    marginBottom: hp(theme.spacing.sm),
+    gap: wp(theme.spacing.sm),
   },
-  guestEntryInfo: {
+  guestEntryTitleContainer: {
     flex: 1,
   },
-  guestEntryLabel: {
-    fontSize: theme.fontSize.sm,
-    color: theme.colors.textMuted,
-    marginBottom: theme.spacing.xs,
-  },
-  guestEntryValue: {
-    fontSize: theme.fontSize.md,
+  guestEntryTitle: {
+    fontSize: rf(theme.fontSize.lg),
+    fontWeight: theme.fontWeight.bold,
     color: theme.colors.text,
-    fontWeight: theme.fontWeight.medium,
+    marginBottom: hp(theme.spacing.xs / 2),
+  },
+  guestEntryId: {
+    fontSize: rf(theme.fontSize.sm),
+    color: theme.colors.textSecondary,
   },
   statusBadge: {
-    paddingHorizontal: theme.spacing.md,
-    paddingVertical: theme.spacing.sm,
-    borderRadius: theme.borderRadius.xl,
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingHorizontal: wp(theme.spacing.sm),
+    paddingVertical: hp(theme.spacing.xs),
+    borderRadius: wp(theme.borderRadius.xl),
     alignSelf: 'flex-start',
+    gap: wp(4),
+  },
+  statusIcon: {
+    marginRight: wp(2),
   },
   statusText: {
     color: theme.colors.white,
-    fontSize: theme.fontSize.xs,
+    fontSize: rf(theme.fontSize.xs),
     fontWeight: theme.fontWeight.semibold,
   },
   guestEntryDescription: {
-    fontSize: theme.fontSize.sm,
+    fontSize: rf(theme.fontSize.md),
     color: theme.colors.textSecondary,
-    marginBottom: theme.spacing.sm,
-    lineHeight: 20,
+    marginBottom: hp(theme.spacing.sm),
+    lineHeight: hp(20),
   },
   guestEntryDate: {
-    fontSize: theme.fontSize.xs,
+    fontSize: rf(theme.fontSize.sm),
     color: theme.colors.textMuted,
   },
 });
