@@ -35,6 +35,9 @@ export const LoginScreen = () => {
       return;
     }
 
+    // Normalize phone number (remove + and spaces, get last 10 digits)
+    const phoneDigits = phone.replace(/\D/g, '').slice(-10);
+
     // Test mode - bypass for all test phone numbers (for staff app)
     const STAFF_TEST_NUMBERS = [
       '8888888888', // Campus Manager
@@ -45,12 +48,22 @@ export const LoginScreen = () => {
       '8888888896', // Laundry Manager
       '8888888897', // Sports Manager
     ];
+
+    // KTC Student phone numbers (last 10 digits)
+    const KTC_STUDENT_PHONES = [
+      '9876543210', '9876543211', '9876543212', '9876543213', '9876543214',
+      '9876543215', '9876543216', '9876543217', '9876543218', '9876543219',
+      '9900111001', '9900111002', '9900111003',
+    ];
     
     const testCred = isStudentApp() ? TEST_CREDENTIALS.student : TEST_CREDENTIALS.staff;
     
-    // Check if it's a test phone number (for staff app) or the default test number
-    if ((isStudentApp() && phone === testCred.phone) || 
-        (!isStudentApp() && (phone === testCred.phone || STAFF_TEST_NUMBERS.includes(phone)))) {
+    // Check if it's a test phone number
+    const isTestNumber = 
+      (isStudentApp() && (phone === testCred.phone || phoneDigits === testCred.phone || KTC_STUDENT_PHONES.includes(phoneDigits))) ||
+      (!isStudentApp() && (phone === testCred.phone || phoneDigits === testCred.phone || STAFF_TEST_NUMBERS.includes(phone) || STAFF_TEST_NUMBERS.includes(phoneDigits)));
+    
+    if (isTestNumber) {
       setOtpSent(true);
       Alert.alert('Test Mode', `Test OTP: 123456`);
       return;

@@ -29,7 +29,7 @@ class CheckKtcStudentsLogin extends Command
 
         $this->info("✅ Found tenant: {$tenant->name} ({$tenant->code})");
         $this->line("   Tenant ID: {$tenant->id}");
-        $this->line("   Status: {$tenant->status}");
+        $this->line("   Status: " . ($tenant->status instanceof \App\Enums\TenantStatus ? $tenant->status->value : (string)$tenant->status));
         $this->line("   Can Access: " . ($tenant->canAccess() ? 'Yes ✅' : 'No ❌'));
         $this->newLine();
 

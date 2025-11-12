@@ -68,6 +68,9 @@ export const useAuthStore = create<AuthState>((set, get) => ({
   verifyOTP: async (phone: string, otp: string) => {
     set({ isLoading: true, error: null, roleValidation: { mismatch: false, expected: get().roleValidation.expected, actual: null } });
     
+    // Normalize phone number (remove + and spaces, get last 10 digits)
+    const phoneDigits = phone.replace(/\D/g, '').slice(-10);
+    
     // Test mode - bypass for specific credentials
     // Match TEST_CREDENTIALS.md: https://github.com/paragmasteh/mapmars/blob/main/mobile/TEST_CREDENTIALS.md
     const STAFF_TEST_ROLES: Record<string, string> = {
@@ -80,8 +83,42 @@ export const useAuthStore = create<AuthState>((set, get) => ({
       '8888888897': 'sports_manager', // Sports Manager
     };
 
-    const isStudentTest = phone === '9999999999';
-    const isStaffTest = STAFF_TEST_ROLES[phone];
+    // KTC Student phone numbers (last 10 digits)
+    const KTC_STUDENT_PHONES = [
+      '9876543210', // Rajesh Kumar
+      '9876543211', // Priya Sharma
+      '9876543212', // Amit Patel
+      '9876543213', // Sneha Reddy
+      '9876543214', // Vikram Singh
+      '9876543215', // Anjali Mehta
+      '9876543216', // Rahul Verma
+      '9876543217', // Kavya Nair
+      '9876543218', // Arjun Desai
+      '9876543219', // Divya Joshi
+      '9900111001', // Pranav Kulkarni
+      '9900111002', // Aditi Menon
+      '9900111003', // Rahul Verma (duplicate name)
+    ];
+
+    // Map KTC student phone numbers to names
+    const ktcStudentNames: Record<string, string> = {
+      '9876543210': 'Rajesh Kumar',
+      '9876543211': 'Priya Sharma',
+      '9876543212': 'Amit Patel',
+      '9876543213': 'Sneha Reddy',
+      '9876543214': 'Vikram Singh',
+      '9876543215': 'Anjali Mehta',
+      '9876543216': 'Rahul Verma',
+      '9876543217': 'Kavya Nair',
+      '9876543218': 'Arjun Desai',
+      '9876543219': 'Divya Joshi',
+      '9900111001': 'Pranav Kulkarni',
+      '9900111002': 'Aditi Menon',
+      '9900111003': 'Rahul Verma',
+    };
+
+    const isStudentTest = phone === '9999999999' || phoneDigits === '9999999999' || KTC_STUDENT_PHONES.includes(phoneDigits);
+    const isStaffTest = STAFF_TEST_ROLES[phone] || STAFF_TEST_ROLES[phoneDigits];
 
     if ((isStudentTest || isStaffTest) && otp === '123456') {
       const roleMap: Record<string, string> = {
@@ -108,18 +145,24 @@ export const useAuthStore = create<AuthState>((set, get) => ({
 
       // Map phone to role - handle special cases
       let userRole = 'campus_manager';
-      const roleKey = STAFF_TEST_ROLES[phone];
+      const roleKey = STAFF_TEST_ROLES[phone] || STAFF_TEST_ROLES[phoneDigits];
       if (roleKey) {
         userRole = roleMap[roleKey] || 'campus_manager';
-      } else if (phone === '8888888890') {
+      } else if (phone === '8888888890' || phoneDigits === '8888888890') {
         // Special case: 8888888890 can be either Rector or Warden
         // Default to warden as per TEST_CREDENTIALS.md
         userRole = 'warden';
       }
 
+      // Get student name if it's a KTC student
+      let studentName = 'Test Student';
+      if (isStudentTest && ktcStudentNames[phoneDigits]) {
+        studentName = ktcStudentNames[phoneDigits];
+      }
+
       const mockUser: User = {
         id: 1,
-        name: isStudentTest ? 'Test Student' : displayNameMap[roleKey || ''] || 'Test Staff',
+        name: isStudentTest ? studentName : displayNameMap[roleKey || ''] || 'Test Staff',
         phone: phone,
         email: isStudentTest ? 'student@test.com' : 'staff@test.com',
         role: isStudentTest ? 'student' : userRole,
