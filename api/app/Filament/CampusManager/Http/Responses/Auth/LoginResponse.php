@@ -4,7 +4,6 @@ namespace App\Filament\CampusManager\Http\Responses\Auth;
 
 use Filament\Http\Responses\Auth\Contracts\LoginResponse as LoginResponseContract;
 use Illuminate\Http\RedirectResponse;
-use Illuminate\Support\Facades\Redirect;
 
 class LoginResponse implements LoginResponseContract
 {
@@ -12,7 +11,7 @@ class LoginResponse implements LoginResponseContract
     {
         $url = $this->resolveTargetUrl();
 
-        return Redirect::to($url);
+        return redirect($url);
     }
 
     protected function resolveTargetUrl(): string
