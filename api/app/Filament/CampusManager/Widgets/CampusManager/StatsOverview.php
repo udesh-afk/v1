@@ -42,8 +42,8 @@ class StatsOverview extends BaseWidget
                         ->description('Awaiting approval')
                         ->descriptionIcon('heroicon-m-clock')
                         ->color($pendingOutPasses > 0 ? 'warning' : 'success'),
-                    Stat::make('Open Tickets', number_format($pendingTickets))
-                        ->description('Maintenance requests')
+                    Stat::make('Open Requests', number_format($pendingTickets))
+                        ->description('Maintenance requests in progress')
                         ->descriptionIcon('heroicon-m-wrench-screwdriver')
                         ->color($pendingTickets > 5 ? 'danger' : ($pendingTickets > 0 ? 'warning' : 'success')),
                     Stat::make('Recent Incidents', number_format($incidentsLast7d))
@@ -62,8 +62,8 @@ class StatsOverview extends BaseWidget
                         ->description('Across your hostels')
                         ->descriptionIcon('heroicon-m-users')
                         ->color('success'),
-                    Stat::make('Pending Requests', '0')
-                        ->description('Awaiting approval')
+                    Stat::make('Open Requests', '0')
+                        ->description('Maintenance requests in progress')
                         ->descriptionIcon('heroicon-m-clock')
                         ->color('success'),
                 ];

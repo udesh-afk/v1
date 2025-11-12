@@ -28,17 +28,17 @@ test('dashboard KPIs return non-empty values', function () {
     expect(\App\Domain\OutPass\Models\OutPass::count())->toBeGreaterThan(0);
 });
 
-test('tickets list API returns sufficient data for campus manager', function () {
+test('requests list UI returns sufficient data for campus manager', function () {
     $campusManager = User::where('email', 'campus@demo.map.ac.in')->first();
     
-    $response = $this->actingAs($campusManager)->get('/campus-manager/tickets');
+    $response = $this->actingAs($campusManager)->get('/campus-manager/requests');
     $response->assertStatus(200);
     
-    // Verify we have enough tickets for meaningful testing
-    $tickets = \App\Domain\Tickets\Models\Ticket::count();
-    expect($tickets)->toBeGreaterThanOrEqual(10);
+    // Verify we have enough requests for meaningful testing
+    $requestsCount = \App\Domain\Tickets\Models\Ticket::count();
+    expect($requestsCount)->toBeGreaterThanOrEqual(10);
     
-    // Verify tickets have different statuses
+    // Verify requests have different statuses
     $statuses = \App\Domain\Tickets\Models\Ticket::distinct()->pluck('status');
     expect($statuses->count())->toBeGreaterThan(2);
 });

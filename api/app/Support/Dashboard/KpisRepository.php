@@ -129,7 +129,9 @@ class KpisRepository
                 }
 
                 $totalSessions = $sessionsQuery->count();
-                $closedSessions = $sessionsQuery->where('status', 'closed')->count();
+                $closedSessions = (clone $sessionsQuery)
+                    ->whereIn('status', ['closed', 'completed'])
+                    ->count();
 
                 $compliance = $totalSessions > 0 ? round(($closedSessions / $totalSessions) * 100, 1) : 0;
                 $data[$date] = $compliance;
@@ -240,7 +242,7 @@ class KpisRepository
     }
 
     // Super Admin KPIs
-    public function totalHostels(?int $tenantId): int
+    public function totalHostels(?string $tenantId): int
     {
         if ($tenantId === null) {
             // Cross-tenant aggregation
@@ -255,7 +257,7 @@ class KpisRepository
         return \App\Models\Hostel::where('tenant_id', $tenantId)->count();
     }
 
-    public function bedsUtilizationPercent(?int $tenantId): float
+    public function bedsUtilizationPercent(?string $tenantId): float
     {
         if ($tenantId === null) {
             // Cross-tenant aggregation
@@ -274,7 +276,7 @@ class KpisRepository
         return $occupancy['utilization'];
     }
 
-    public function availableBeds(?int $tenantId): int
+    public function availableBeds(?string $tenantId): int
     {
         if ($tenantId === null) {
             // Cross-tenant aggregation
@@ -291,7 +293,7 @@ class KpisRepository
         return $occupancy['available'];
     }
 
-    public function outPassesToday(?int $tenantId): array
+    public function outPassesToday(?string $tenantId): array
     {
         $today = now()->startOfDay();
         $tomorrow = now()->addDay()->startOfDay();
@@ -330,7 +332,7 @@ class KpisRepository
         ];
     }
 
-    public function lateReturnsToday(?int $tenantId): int
+    public function lateReturnsToday(?string $tenantId): int
     {
         $today = now()->startOfDay();
         $tomorrow = now()->addDay()->startOfDay();
@@ -357,7 +359,7 @@ class KpisRepository
             ->count();
     }
 
-    public function ticketsOpenByPriority(?int $tenantId): array
+    public function ticketsOpenByPriority(?string $tenantId): array
     {
         if ($tenantId === null) {
             $p1 = $p2 = $p3 = 0;
@@ -394,7 +396,7 @@ class KpisRepository
         ];
     }
 
-    public function ticketsSlaBreachedOpen(?int $tenantId): int
+    public function ticketsSlaBreachedOpen(?string $tenantId): int
     {
         if ($tenantId === null) {
             $total = 0;
@@ -412,7 +414,7 @@ class KpisRepository
             ->count();
     }
 
-    public function attendanceClosure7dPercent(?int $tenantId): float
+    public function attendanceClosure7dPercent(?string $tenantId): float
     {
         $sevenDaysAgo = now()->subDays(7)->startOfDay();
         
@@ -421,7 +423,10 @@ class KpisRepository
             \Tenancy::all()->each(function ($tenant) use (&$totalSessions, &$closedSessions, $sevenDaysAgo) {
                 $tenant->run(function () use (&$totalSessions, &$closedSessions, $sevenDaysAgo) {
                     $totalSessions += AttendanceSession::where('created_at', '>=', $sevenDaysAgo)->count();
-                    $closedSessions += AttendanceSession::where('created_at', '>=', $sevenDaysAgo)->whereNotNull('closed_at')->count();
+                    $closedSessions += AttendanceSession::where('created_at', '>=', $sevenDaysAgo)
+                        ->whereIn('status', ['closed', 'completed'])
+                        ->whereNotNull('completed_at')
+                        ->count();
                 });
             });
             return $totalSessions > 0 ? round(($closedSessions / $totalSessions) * 100, 1) : 0;
@@ -433,13 +438,14 @@ class KpisRepository
             
         $closedSessions = AttendanceSession::where('tenant_id', $tenantId)
             ->where('created_at', '>=', $sevenDaysAgo)
-            ->whereNotNull('closed_at')
+            ->whereIn('status', ['closed', 'completed'])
+            ->whereNotNull('completed_at')
             ->count();
             
         return $totalSessions > 0 ? round(($closedSessions / $totalSessions) * 100, 1) : 0;
     }
 
-    public function checklistOnTime7dPercent(?int $tenantId): float
+    public function checklistOnTime7dPercent(?string $tenantId): float
     {
         $sevenDaysAgo = now()->subDays(7)->startOfDay();
         
@@ -468,7 +474,7 @@ class KpisRepository
         return $totalInstances > 0 ? round(($onTimeInstances / $totalInstances) * 100, 1) : 0;
     }
 
-    public function deviceHealth(?int $tenantId): array
+    public function deviceHealth(?string $tenantId): array
     {
         if ($tenantId === null) {
             $total = $active = 0;
@@ -495,7 +501,7 @@ class KpisRepository
         ];
     }
 
-    public function attendanceClosure7dTrend(int $tenantId): array
+    public function attendanceClosure7dTrend(?string $tenantId): array
     {
         $dates = [];
         $percentages = [];
@@ -504,15 +510,29 @@ class KpisRepository
             $date = now()->subDays($i)->startOfDay();
             $nextDate = $date->copy()->addDay();
             
-            $totalSessions = AttendanceSession::where('tenant_id', $tenantId)
-                ->whereBetween('created_at', [$date, $nextDate])
-                ->count();
-                
-            $closedSessions = AttendanceSession::where('tenant_id', $tenantId)
-                ->whereBetween('created_at', [$date, $nextDate])
-                ->whereNotNull('closed_at')
-                ->count();
-                
+            if ($tenantId === null) {
+                $totalSessions = $closedSessions = 0;
+                \Tenancy::all()->each(function ($tenant) use (&$totalSessions, &$closedSessions, $date, $nextDate) {
+                    $tenant->run(function () use (&$totalSessions, &$closedSessions, $date, $nextDate) {
+                        $totalSessions += AttendanceSession::whereBetween('created_at', [$date, $nextDate])->count();
+                        $closedSessions += AttendanceSession::whereBetween('created_at', [$date, $nextDate])
+                            ->whereIn('status', ['closed', 'completed'])
+                            ->whereNotNull('completed_at')
+                            ->count();
+                    });
+                });
+            } else {
+                $totalSessions = AttendanceSession::where('tenant_id', $tenantId)
+                    ->whereBetween('created_at', [$date, $nextDate])
+                    ->count();
+                    
+                $closedSessions = AttendanceSession::where('tenant_id', $tenantId)
+                    ->whereBetween('created_at', [$date, $nextDate])
+                    ->whereIn('status', ['closed', 'completed'])
+                    ->whereNotNull('completed_at')
+                    ->count();
+            }
+
             $percentage = $totalSessions > 0 ? round(($closedSessions / $totalSessions) * 100, 1) : 0;
             
             $dates[] = $date->format('M j');

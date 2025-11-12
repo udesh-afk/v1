@@ -535,9 +535,9 @@ class RectorDashboardController extends Controller
             $attendanceStats = \App\Domain\Attendance\Models\AttendanceSession::where('scheduled_at', '>=', $startDate)
                 ->selectRaw('
                     COUNT(*) as total_sessions,
-                    COUNT(CASE WHEN status = ? THEN 1 END) as closed_sessions,
-                    AVG(EXTRACT(EPOCH FROM (closed_at - scheduled_at))/3600) as avg_closure_time_hours
-                ', ['closed'])
+                    COUNT(CASE WHEN status IN (?, ?) THEN 1 END) as closed_sessions,
+                    AVG(EXTRACT(EPOCH FROM (completed_at - scheduled_at))/3600) as avg_closure_time_hours
+                ', ['closed', 'completed'])
                 ->first();
         } catch (\Exception $e) {
             Log::debug('Attendance module not available', ['error' => $e->getMessage()]);

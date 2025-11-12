@@ -101,20 +101,20 @@ test.describe('Campus Manager - strict flows', () => {
     }
   });
 
-  test('Tickets: list and close/resolve', async ({ page, baseURL }) => {
+  test('Requests: list and close/resolve', async ({ page, baseURL }) => {
     const tid = await tenantId(page, baseURL!);
     await sso(page, baseURL!, tid);
 
-    const url = `/campus-manager/${tid}/tickets`;
+    const url = `/campus-manager/${tid}/requests`;
     const resp = await page.goto(route(baseURL!, url));
     expect(resp?.status() ?? 0).toBeLessThan(500);
     await expectNo500(page);
 
     await expectListOrEmpty(page);
 
-    const firstTicket = page.locator('table tbody tr a, .fi-ta table tbody tr a').first();
-    if (await firstTicket.count()) {
-      await firstTicket.click();
+    const firstRequest = page.locator('table tbody tr a, .fi-ta table tbody tr a').first();
+    if (await firstRequest.count()) {
+      await firstRequest.click();
       await page.waitForLoadState('load');
       await expectNo500(page);
       const action = page.locator('button:has-text("Close"), button:has-text("Resolve"), button:has-text("Reopen"), button:has-text("Update")').first();

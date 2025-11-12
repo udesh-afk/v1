@@ -31,26 +31,26 @@ class GuestVisitResource extends Resource
     {
         return $table
             ->columns([
-                Tables\Columns\TextColumn::make('visit_date')
+                Tables\Columns\TextColumn::make('visiting_date')
                     ->label('Visit Date')
                     ->date('Y-m-d')
                     ->sortable(),
                 Tables\Columns\TextColumn::make('student.user.name')
                     ->label('Student')
                     ->searchable(),
-                Tables\Columns\TextColumn::make('name')
+                Tables\Columns\TextColumn::make('visitor_name')
                     ->label('Guest Name')
                     ->searchable(),
-                Tables\Columns\TextColumn::make('phone')
+                Tables\Columns\TextColumn::make('visitor_phone')
                     ->label('Phone')
                     ->searchable(),
-                Tables\Columns\TextColumn::make('whom_to_meet')
-                    ->label('Whom to Meet')
+                Tables\Columns\TextColumn::make('purpose')
+                    ->label('Purpose')
                     ->limit(30),
                 Tables\Columns\BadgeColumn::make('status')
                     ->label('Status')
                     ->colors([
-                        'warning' => 'pre_registered',
+                        'warning' => 'pending',
                         'success' => 'allowed',
                         'danger' => 'denied',
                     ]),
@@ -62,9 +62,10 @@ class GuestVisitResource extends Resource
             ->filters([
                 Tables\Filters\SelectFilter::make('status')
                     ->options([
-                        'pre_registered' => 'Pre-Registered',
-                        'allowed' => 'Allowed',
-                        'denied' => 'Denied',
+                        GuestVisit::STATUS_PENDING => 'Pending',
+                        GuestVisit::STATUS_ALLOWED => 'Allowed',
+                        GuestVisit::STATUS_DENIED => 'Denied',
+                        GuestVisit::STATUS_COMPLETED => 'Completed',
                     ]),
                 Tables\Filters\Filter::make('visit_date')
                     ->form([
@@ -75,7 +76,7 @@ class GuestVisitResource extends Resource
                     ->query(function (Builder $query, array $data): Builder {
                         return $query->when(
                             $data['date'],
-                            fn (Builder $query, $date): Builder => $query->whereDate('visit_date', $date),
+                            fn (Builder $query, $date): Builder => $query->whereDate('visiting_date', $date),
                         );
                     }),
             ])
@@ -95,10 +96,8 @@ class GuestVisitResource extends Resource
 
     public static function getEloquentQuery(): Builder
     {
-        $user = auth()->user();
         return parent::getEloquentQuery()
-            ->where('tenant_id', $user->tenant_id)
-            ->whereDate('visit_date', '>=', today()->subDays(7)); // Show last 7 days
+            ->whereDate('visiting_date', '>=', today()->subDays(7)); // Show last 7 days
     }
 
     public static function canCreate(): bool

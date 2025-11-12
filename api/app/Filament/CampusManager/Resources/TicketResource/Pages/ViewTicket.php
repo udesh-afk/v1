@@ -100,7 +100,7 @@ class ViewTicket extends ViewRecord
     {
         return $infolist
             ->schema([
-                Section::make('Ticket Information')
+                Section::make('Request Information')
                     ->schema([
                         TextEntry::make('title'),
                         TextEntry::make('description'),

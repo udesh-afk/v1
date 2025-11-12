@@ -26,7 +26,7 @@ Route::middleware([
     PreventAccessFromCentralDomains::class,
     \App\Http\Middleware\SetPostgresSessionTenant::class, // Set PostgreSQL session variable for RLS
     'tenant.validate',
-])->prefix('v1')->group(function () {
+])->prefix('api/v1')->group(function () {
     
     // Health check
     Route::get('/healthz', function () {
@@ -45,6 +45,7 @@ Route::middleware([
     require __DIR__.'/api/sports.php';
     require __DIR__.'/api/tickets.php';
     require __DIR__.'/api/outpass.php';
+    require __DIR__.'/api/notifications.php';
 
     // Dashboard - role-specific metrics
     Route::get('/dashboard', [App\Http\Controllers\Api\V1\DashboardController::class, 'index']);

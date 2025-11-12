@@ -16,7 +16,7 @@ class ApiService {
       },
     });
 
-    // Request interceptor to add auth token and tenant code
+    // Request interceptor to add auth token
     this.client.interceptors.request.use(
       (config) => {
         const token = StorageService.get(APP_CONFIG.STORAGE_KEYS.AUTH_TOKEN);
@@ -24,11 +24,7 @@ class ApiService {
           config.headers.Authorization = `Bearer ${token}`;
         }
         
-        // Add tenant code header
-        const selectedTenant = tenantService.getSelectedTenant();
-        if (selectedTenant && config.headers) {
-          config.headers['X-Tenant-Code'] = selectedTenant.code;
-        }
+        // Note: X-Tenant-Code header removed - tenant is determined by subdomain in URL
         
         return config;
       },

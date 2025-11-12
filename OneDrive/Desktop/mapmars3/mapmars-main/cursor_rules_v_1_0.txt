@@ -1,0 +1,89 @@
+# Cursor Rules — MAP‑HMS (v1.0)
+# Place this file at repo root as `.cursorrules`. Cursor should show it as Active.
+# Purpose: guardrails for AI edits so output stays aligned with our PRD, security, and DX.
+
+## GOLDEN PRINCIPLES
+- Obey the specs: **PRD_v1.1.md**, **API_Spec_v1.1.yaml**, **ERD_v1.1.mmd**, **DataDictionary_v1.1.md**, **SecurityPlan_MASVS_v1.0.md**, **DesignSystem_v1.0.md**.
+- If a user request conflicts with those docs → **STOP** and propose a short diff to the docs or open a TODO comment, do not silently diverge.
+- Prefer **small, reviewable patches**. Always propose a **Plan** (files & changes) before code.
+- Every change must include or update **tests**. No feature without tests.
+- Never introduce secrets or production data. Use placeholders in examples and tests.
+
+## SCOPE & TENANCY
+- All business tables must include `tenant_id`, `created_at`, `updated_at`. Enforce tenant isolation in **Policies** & **Global TenantScope**.
+- Restrict data by `tenant_id` and, where applicable, `campus_id` / `hostel_id`.
+- Add **feature flag checks** where modules are add‑ons (Security/Sports/Laundry) or payments/SMS toggles.
+
+## LARAVEL (API) RULES
+- For any endpoint: create/update **Migration**, **Model**, **Policy**, **Controller**, **Routes**, **Resources/DTOs**, **Tests**.
+- **Policies:** use Spatie `laravel-permission` and check scopes (campus/hostel) from `USER_SCOPE`.
+- **Validation:** backend validates all inputs; return RFC7807‑style JSON errors; never trust client.
+- **Idempotency:** write endpoints that create orders/long‑running jobs must accept `Idempotency-Key` and dedupe on server.
+- **Webhooks:** verify HMAC signatures (Razorpay/MSG91/SendGrid), store `event_id` in `WEBHOOK_LOG` (unique), and ignore duplicates.
+- **Uploads:** presigned S3 PUT only, MIME allowlist (images/pdf), size caps, AV scan, EXIF strip; never accept base64 blobs.
+- **Logging:** redact PII; do not log OTP codes, tokens, medical text, or secrets.
+- **Errors:** use central error codes (see API spec). Do not expose framework traces to clients.
+- **Performance:** avoid N+1 via eager loads; paginate; add `(tenant_id, …)` indexes per DataDictionary.
+- **Migrations:** backwards compatible; avoid destructive schema changes without a 2‑step migration plan.
+
+## FILAMENT (WEB) RULES
+- Light theme only; primary `#1E56D9`; use rounded‑xl & `shadow-card`.
+- Resources must implement: filters, search, pagination, soft actions (confirmations), and respect policies.
+- Export downloads use async jobs + presigned URLs; never stream large CSVs inline.
+
+## REACT NATIVE (MOBILE) RULES
+- TypeScript only. Use **Zustand** for state; **react-hook-form + zod** for forms.
+- Respect **DesignSystem** spacing/typography; ensure 44px+ tap targets.
+- Guard/Warden must support **offline** queues with visible “Pending Sync: N” banner.
+- Push (FCM): store token per `device_id`; remove invalid tokens.
+- Never store PII/Medical data unencrypted or longer than needed; clear caches on logout.
+
+## SECURITY & PRIVACY
+- Step‑up OTP required for: approvals (Rector), PII/Medical reveal, Mark‑as‑Paid.
+- Block screenshots on OTP/PII screens (mobile). Tap‑to‑reveal must emit **AUDIT_LOG**.
+- Medical notes never in notifications, exports, logs, or analytics properties.
+
+## TESTING MINIMUMS
+- **API:** Pest tests for request validation, policy enforcement, happy path.
+- **Mobile:** Jest unit tests for reducers/stores and critical components; Detox E2E for login + one core flow.
+- Keep test data synthetic; include multi‑tenant fixtures.
+
+## COMMITS & PRS
+- Use Conventional Commits, e.g., `feat(api): outpass approve endpoint`.
+- Each PR includes: screenshots (if UI), migrations noted, flags toggled, security impact, and links to updated docs.
+
+## WHEN UNSURE
+- Ask for confirmation with a short **Options** list (trade‑offs). Default to **simpler** implementation if unblocked.
+
+## TEMPLATES
+### Plan Template
+- Files to edit/create (paths)
+- Data model changes (if any)
+- Endpoints & methods
+- Policies/permissions
+- Tests to add/update
+- Risks / migrations / flags
+
+### Commit Template
+`<type>(<area>): <short>`
+
+### PR Checklist
+- [ ] Tests added/updated & passing
+- [ ] Lint/format clean
+- [ ] Policies enforce tenant & roles
+- [ ] Feature flags respected
+- [ ] Docs (OpenAPI/PRD) updated
+
+## DO NOT
+- Do **not** change package IDs, app IDs, or bundle identifiers.
+- Do **not** modify signing configs or CI deploy steps unless asked.
+- Do **not** create random tables without `tenant_id`.
+- Do **not** add new dependencies without explaining why and evaluating size/security.
+
+## REFERENCES
+- PRD_v1.1.md (requirements)
+- ERD_v1.1.mmd, DataDictionary_v1.1.md (schema)
+- API_Spec_v1.1.yaml (contracts)
+- SecurityPlan_MASVS_v1.0.md (controls)
+- DesignSystem_v1.0.md (UI)
+- TestStrategy_v1.0.md (coverage & E2E)

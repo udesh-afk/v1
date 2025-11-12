@@ -90,7 +90,7 @@ test.describe('Rector Web App - UAT Readiness Test', () => {
         { name: 'Rooms', url: '/campus-manager/rooms', expected: 200 },
         { name: 'Sports Events', url: '/campus-manager/sports-events', expected: 200 },
         { name: 'Students', url: '/campus-manager/students', expected: 200 },
-        { name: 'Tickets', url: '/campus-manager/tickets', expected: 200 },
+        { name: 'Requests', url: '/campus-manager/requests', expected: 200 },
         { name: 'Attendance Sessions', url: '/campus-manager/attendance-sessions', expected: 200 },
         { name: 'Import Jobs', url: '/campus-manager/import-jobs', expected: 200 },
     ];

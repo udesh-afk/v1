@@ -1,0 +1,13 @@
+{
+  "data": {
+    "id": "gate-entry-001",
+    "student_id": "STD-DEMO-0001",
+    "event": "out",
+    "occurred_at": "2025-10-06T10:15:00Z",
+    "method": "manual",
+    "verified": true,
+    "outpass_id": "outpass-001",
+    "note": "Recorded via mobile app"
+  },
+  "message": "Student OUT recorded successfully"
+}

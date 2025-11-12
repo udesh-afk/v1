@@ -4,8 +4,10 @@ namespace App\Filament\Rector\Resources;
 
 use App\Enums\OutPassStatus;
 use App\Filament\Rector\Resources\OutPassResource\Pages;
+use App\Enums\OutPassType;
 use App\Filament\Rector\Resources\OutPassResource\RelationManagers\HistoriesRelationManager;
 use App\Models\Domain\OutPass\OutPass;
+use App\Services\OutPassExpiryService;
 use App\Services\StepUpOtpService;
 use Filament\Forms\Components\Section;
 use Filament\Forms\Components\Select;
@@ -64,6 +66,8 @@ class OutPassResource extends Resource
     {
         $tenantId = Auth::user()?->tenant_id;
 
+        app(OutPassExpiryService::class)->expirePendingOlderThan($tenantId);
+
         return $table
             ->modifyQueryUsing(fn (Builder $query) => $query
                 ->with(['student.user', 'hostel'])
@@ -84,11 +88,14 @@ class OutPassResource extends Resource
                     ->toggleable(isToggledHiddenByDefault: true),
                 BadgeColumn::make('reason')
                     ->label('Reason')
-                    ->colors([
-                        'primary' => 'normal',
-                        'warning' => 'leave',
-                        'danger' => 'sick',
-                    ]),
+                    ->formatStateUsing(fn (?OutPassType $state) => $state?->label() ?? '—')
+                    ->color(fn (?OutPassType $state): string => match ($state) {
+                        OutPassType::NORMAL => 'primary',
+                        OutPassType::LEAVE => 'warning',
+                        OutPassType::SICK => 'danger',
+                        OutPassType::EMERGENCY_EXIT => 'gray',
+                        default => 'secondary',
+                    }),
                 IconColumn::make('overnight')
                     ->label('Overnight')
                     ->boolean(),
@@ -125,11 +132,11 @@ class OutPassResource extends Resource
                 TernaryFilter::make('overnight')
                     ->label('Overnight'),
                 SelectFilter::make('reason')
-                    ->options([
-                        'normal' => 'Normal',
-                        'leave' => 'Leave',
-                        'sick' => 'Sick',
-                    ])
+                    ->options(
+                        collect(OutPassType::cases())
+                            ->mapWithKeys(fn (OutPassType $type) => [$type->value => $type->label()])
+                            ->toArray()
+                    )
                     ->label('Reason'),
             ])
             ->actions([
@@ -156,7 +163,7 @@ class OutPassResource extends Resource
                             Notification::make()
                                 ->danger()
                                 ->title('Step-Up Authentication Required')
-                                ->body('Please verify OTP before approving. Use the "Verify OTP" action first.')
+                                ->body('E_STEPUP_REQUIRED: Please verify OTP before approving. Use the "Verify OTP" action first.')
                                 ->send();
                             return;
                         }
@@ -175,20 +182,28 @@ class OutPassResource extends Resource
                             
                             Notification::make()
                                 ->warning()
-                                ->title('Out-Pass Expired')
+                                ->title('409 Conflict: Out-Pass Expired')
                                 ->body('This out-pass has expired and cannot be approved.')
                                 ->send();
                             return;
                         }
 
+                        $wasEmergency = $record->reason === OutPassType::EMERGENCY_EXIT;
                         $previous = $record->status;
+                        $note = $data['note'] ?? 'Approved by Rector';
+
+                        if ($wasEmergency) {
+                            $note .= ' • Emergency Exit converted to Approved Leave';
+                        }
+
                         $record->forceFill([
                             'status' => OutPassStatus::APPROVED,
                             'decided_at' => now(),
-                            'note' => $data['note'] ?? 'Approved by Rector',
+                            'note' => $note,
                             'decision_by' => $user->id,
+                            'reason' => $wasEmergency ? OutPassType::LEAVE : $record->reason,
                         ])->save();
-                        $record->recordHistory($previous, OutPassStatus::APPROVED, $data['note'] ?? 'Approved by Rector', actorId: $user->id);
+                        $record->recordHistory($previous, OutPassStatus::APPROVED, $note, actorId: $user->id);
                         
                         Notification::make()
                             ->success()
@@ -304,7 +319,7 @@ class OutPassResource extends Resource
                                 Notification::make()
                                     ->danger()
                                     ->title('Step-Up Authentication Required')
-                                    ->body('Please verify OTP before bulk approving. Use the "Request OTP" action first.')
+                                    ->body('E_STEPUP_REQUIRED: Please verify OTP before bulk approving. Use the "Request OTP" action first.')
                                     ->send();
                                 return;
                             }
@@ -338,13 +353,20 @@ class OutPassResource extends Resource
 
                                 try {
                                     $previous = $record->status;
+                                    $wasEmergency = $record->reason === OutPassType::EMERGENCY_EXIT;
+                                    $note = $data['note'] ?? 'Bulk approved by Rector';
+                                    if ($wasEmergency) {
+                                        $note .= ' • Emergency Exit converted to Approved Leave';
+                                    }
+
                                     $record->forceFill([
                                         'status' => OutPassStatus::APPROVED,
                                         'decided_at' => now(),
-                                        'note' => $data['note'] ?? 'Bulk approved by Rector',
+                                        'note' => $note,
                                         'decision_by' => $user->id,
+                                        'reason' => $wasEmergency ? OutPassType::LEAVE : $record->reason,
                                     ])->save();
-                                    $record->recordHistory($previous, OutPassStatus::APPROVED, $data['note'] ?? 'Bulk approved by Rector', actorId: $user->id);
+                                    $record->recordHistory($previous, OutPassStatus::APPROVED, $note, actorId: $user->id);
                                     $approved++;
                                 } catch (\Exception $e) {
                                     $failed++;

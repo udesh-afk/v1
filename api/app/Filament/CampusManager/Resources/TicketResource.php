@@ -22,11 +22,13 @@ class TicketResource extends Resource
 
     protected static ?string $navigationIcon = 'heroicon-o-ticket';
 
-    protected static ?string $navigationLabel = 'Tickets';
+    protected static ?string $navigationLabel = 'Requests';
 
-    protected static ?string $modelLabel = 'Ticket';
+    protected static ?string $modelLabel = 'Request';
 
-    protected static ?string $pluralModelLabel = 'Tickets';
+    protected static ?string $pluralModelLabel = 'Requests';
+
+    protected static ?string $slug = 'requests';
 
     protected static ?int $navigationSort = 3;
 
@@ -34,7 +36,7 @@ class TicketResource extends Resource
     {
         return $form
             ->schema([
-                Forms\Components\Section::make('Ticket Details')
+                Forms\Components\Section::make('Request Details')
                     ->schema([
                         Forms\Components\TextInput::make('title')
                             ->required()
@@ -217,7 +219,7 @@ class TicketResource extends Resource
     {
         return $infolist
             ->schema([
-                Infolists\Components\Section::make('Ticket Information')
+                Infolists\Components\Section::make('Request Information')
                     ->schema([
                         Infolists\Components\TextEntry::make('title'),
                         Infolists\Components\TextEntry::make('description'),

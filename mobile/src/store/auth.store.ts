@@ -176,7 +176,8 @@ export const useAuthStore = create<AuthState>((set, get) => ({
         }
       );
 
-      if (response.success && response.data) {
+      // Backend returns { data: { token, user } } not { success: true, data: { token, user } }
+      if (response.data) {
         const { token, user } = response.data;
 
         if (!get().validateRole(user)) {
@@ -208,7 +209,12 @@ export const useAuthStore = create<AuthState>((set, get) => ({
             // Load feature flags after successful login
             get().loadFeatureFlags();
       } else {
-        throw new Error(response.message || 'Invalid OTP');
+        // Backend returns errors in 'errors' array format, not 'message'
+        const errorMessage = (response as any).errors?.[0]?.detail || 
+                           (response as any).errors?.[0]?.title || 
+                           (response as any).message || 
+                           'Invalid OTP';
+        throw new Error(errorMessage);
       }
     } catch (error: any) {
       if (error.message === 'ROLE_MISMATCH') {

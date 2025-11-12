@@ -25,15 +25,18 @@ class AttendanceComplianceReport
                 ->whereBetween('created_at', [$fromDate, $toDate]);
 
             $totalSessions = $query->count();
-            $closedSessions = (clone $query)->whereNotNull('closed_at')->count();
+            $closedSessions = (clone $query)
+                ->whereIn('status', ['closed', 'completed'])
+                ->whereNotNull('completed_at')
+                ->count();
             $complianceRate = $totalSessions > 0 ? round(($closedSessions / $totalSessions) * 100, 1) : 0;
 
             // Calculate average closure time using DB aggregation
             // Using selectRaw to calculate hours difference in database
-            // PostgreSQL: EXTRACT(EPOCH FROM (closed_at - created_at))/3600 converts difference to hours
+            // PostgreSQL: EXTRACT(EPOCH FROM (completed_at - created_at))/3600 converts difference to hours
             $avgClosureTimeResult = (clone $query)
-                ->whereNotNull('closed_at')
-                ->selectRaw('AVG(EXTRACT(EPOCH FROM (closed_at - created_at))/3600) as avg_hours')
+                ->whereNotNull('completed_at')
+                ->selectRaw('AVG(EXTRACT(EPOCH FROM (completed_at - created_at))/3600) as avg_hours')
                 ->first();
 
             $avgClosureTime = $avgClosureTimeResult?->avg_hours

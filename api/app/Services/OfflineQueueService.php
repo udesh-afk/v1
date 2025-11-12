@@ -2,6 +2,8 @@
 
 namespace App\Services;
 
+use App\Enums\OutPassStatus;
+use App\Enums\OutPassType;
 use App\Models\OfflineAction;
 use App\Models\User;
 use Illuminate\Support\Facades\DB;
@@ -308,15 +310,16 @@ class OfflineQueueService
             throw new \Exception('student_id and note are required for emergency_exit');
         }
 
-        // Create OutPass with emergency_exit status
+        // Create OutPass with emergency_exit reason so Rector can review
         $outpassId = DB::table('out_passes')->insertGetId([
             'tenant_id' => $user->tenant_id,
             'student_id' => $payload['student_id'],
             'hostel_id' => $payload['hostel_id'] ?? null,
-            'reason' => 'Emergency Exit: ' . $payload['note'],
+            'reason' => OutPassType::EMERGENCY_EXIT->value,
             'overnight' => false,
-            'status' => 'emergency_exit',
+            'status' => OutPassStatus::PENDING->value,
             'requested_at' => $data['client_timestamp'] ?? now(),
+            'note' => 'Emergency exit triggered: ' . $payload['note'],
             'valid_until' => isset($data['client_timestamp']) 
                 ? Carbon::parse($data['client_timestamp'])->addHours(24) 
                 : now()->addHours(24),

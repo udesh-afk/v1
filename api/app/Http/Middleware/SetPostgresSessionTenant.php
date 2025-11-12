@@ -29,12 +29,12 @@ class SetPostgresSessionTenant
      */
     public function handle(Request $request, Closure $next): Response
     {
-        $this->setTenantSessionVariable();
+        $this->setTenantSessionVariableInstance();
 
         try {
             return $next($request);
         } finally {
-            $this->clearTenantSessionVariable();
+            $this->clearTenantSessionVariableInstance();
         }
     }
 
@@ -65,14 +65,15 @@ class SetPostgresSessionTenant
     public static function clearTenantSessionVariable(): void
     {
         if (DB::getDriverName() === 'pgsql') {
-            DB::statement("SET app.current_tenant_id = NULL");
+            // Use set_config with empty string or RESET command
+            DB::statement("SELECT set_config('app.current_tenant_id', '', true)");
         }
     }
 
     /**
      * Set session variable from current tenant context.
      */
-    protected function setTenantSessionVariable(): void
+    protected function setTenantSessionVariableInstance(): void
     {
         static::setTenantSessionVariable();
     }
@@ -80,7 +81,7 @@ class SetPostgresSessionTenant
     /**
      * Clear session variable after request.
      */
-    protected function clearTenantSessionVariable(): void
+    protected function clearTenantSessionVariableInstance(): void
     {
         static::clearTenantSessionVariable();
     }

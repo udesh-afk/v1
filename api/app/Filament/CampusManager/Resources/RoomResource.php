@@ -86,6 +86,41 @@ class RoomResource extends Resource
                             ->inline(false)
                             ->columnSpan(1),
                     ]),
+                Section::make('Room Layout & Type')
+                    ->description('Choose a room type and layout template for better visualization.')
+                    ->columns(2)
+                    ->schema([
+                        Select::make('room_type')
+                            ->label('Room Category')
+                            ->options([
+                                'single' => 'Single Occupancy',
+                                'double' => 'Double Occupancy',
+                                'triple' => 'Triple Occupancy',
+                                'suite' => 'Suite (4+ beds)',
+                                'dormitory' => 'Dormitory',
+                            ])
+                            ->placeholder('Select room category')
+                            ->helperText('Helps categorize rooms for allocation preferences'),
+                        Select::make('layout_template')
+                            ->label('Layout Template')
+                            ->options([
+                                'standard_double' => 'Standard Double (2 beds - A&B)',
+                                'triple_room' => 'Triple Room (3 beds - A, B, C)',
+                                'quadruple_suite' => 'Suite (4 beds - A, B, C, D)',
+                                'dorm_style' => 'Dormitory (Side by side beds)',
+                                'custom' => 'Custom Layout',
+                            ])
+                            ->default('standard_double')
+                            ->live()
+                            ->afterStateUpdated(function ($state, callable $set, callable $get) {
+                                if ($state !== 'custom') {
+                                    $template = static::getLayoutTemplate($state);
+                                    $set('capacity', $template['capacity']);
+                                    $set('beds', $template['beds']);
+                                }
+                            })
+                            ->helperText('Automatically configures beds based on selected layout'),
+                    ]),
                 Section::make('Beds')
                     ->description('Maintain bed inventory for allocations.')
                     ->schema([
@@ -224,5 +259,54 @@ class RoomResource extends Resource
             ->orderBy('name')
             ->pluck('name', 'id')
             ->toArray();
+    }
+
+    protected static function getLayoutTemplate(string $template): array
+    {
+        return match ($template) {
+            'standard_double' => [
+                'capacity' => 2,
+                'beds' => [
+                    ['code' => 'A', 'status' => 'available'],
+                    ['code' => 'B', 'status' => 'available'],
+                ],
+            ],
+            'triple_room' => [
+                'capacity' => 3,
+                'beds' => [
+                    ['code' => 'A', 'status' => 'available'],
+                    ['code' => 'B', 'status' => 'available'],
+                    ['code' => 'C', 'status' => 'available'],
+                ],
+            ],
+            'quadruple_suite' => [
+                'capacity' => 4,
+                'beds' => [
+                    ['code' => 'A', 'status' => 'available'],
+                    ['code' => 'B', 'status' => 'available'],
+                    ['code' => 'C', 'status' => 'available'],
+                    ['code' => 'D', 'status' => 'available'],
+                ],
+            ],
+            'dorm_style' => [
+                'capacity' => 8,
+                'beds' => [
+                    ['code' => 'A1', 'status' => 'available'],
+                    ['code' => 'A2', 'status' => 'available'],
+                    ['code' => 'B1', 'status' => 'available'],
+                    ['code' => 'B2', 'status' => 'available'],
+                    ['code' => 'C1', 'status' => 'available'],
+                    ['code' => 'C2', 'status' => 'available'],
+                    ['code' => 'D1', 'status' => 'available'],
+                    ['code' => 'D2', 'status' => 'available'],
+                ],
+            ],
+            default => [
+                'capacity' => 1,
+                'beds' => [
+                    ['code' => 'A', 'status' => 'available'],
+                ],
+            ],
+        };
     }
 }

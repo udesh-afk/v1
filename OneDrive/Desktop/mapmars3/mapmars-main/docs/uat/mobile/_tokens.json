@@ -1,0 +1,44 @@
+{
+  "guard": {
+    "token": "1|TP99XCfrzgmrxMpBUpC6HFFce9TYr9dkmYpxiCpr37f154d4",
+    "email": "guard@demo.map.ac.in",
+    "role": "Guard",
+    "user_id": "8"
+  },
+  "warden_h1": {
+    "token": "2|p5FaAkazyf4jc26yxi8MqSPuRjwhf6yjV28qIwon96d49a42", 
+    "email": "warden.h1@demo.map.ac.in",
+    "role": "Warden",
+    "user_id": "4"
+  },
+  "hk_supervisor": {
+    "token": "3|4gHaNPngpPKp612313aHlb5Oi7vYdP9EGWgMOgaue6ad1648",
+    "email": "hk@demo.map.ac.in", 
+    "role": "HKSupervisor",
+    "user_id": "6"
+  },
+  "rm_supervisor": {
+    "token": "4|RM_TOKEN_PLACEHOLDER",
+    "email": "rm@demo.map.ac.in",
+    "role": "RMSupervisor", 
+    "user_id": "7"
+  },
+  "laundry_manager": {
+    "token": "5|LAUNDRY_TOKEN_PLACEHOLDER",
+    "email": "laundry@demo.map.ac.in",
+    "role": "LaundryManager",
+    "user_id": "9"
+  },
+  "sports_manager": {
+    "token": "6|SPORTS_TOKEN_PLACEHOLDER", 
+    "email": "sports@demo.map.ac.in",
+    "role": "SportsManager",
+    "user_id": "10"
+  },
+  "student1": {
+    "token": "7|STUDENT_TOKEN_PLACEHOLDER",
+    "email": "student1@demo.map.ac.in",
+    "role": "Student",
+    "user_id": "11"
+  }
+}

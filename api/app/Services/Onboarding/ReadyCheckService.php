@@ -11,29 +11,14 @@ class ReadyCheckService
 {
     public function flags(OnboardingWizard $wizard): array
     {
-        $staffPlanned = (bool) count(data_get($wizard->payload, 'wizard.staff', []));
-        
-        // Query central database directly - all data is in single shared database
-        // Staff users are created with role-specific kinds (Rector, CampusManager, Warden, etc.)
-        // Check for any non-student users with staff roles instead of kind='staff'
-        $staffProvisioned = $wizard->tenant_id ? User::query()
-            ->where('tenant_id', $wizard->tenant_id)
-            ->where('kind', '!=', 'student')  // Exclude students
-            ->whereHas('roles', function ($query) {
-                // Check for common staff roles
-                $query->whereIn('name', [
-                    'Rector',
-                    'Campus Manager',
-                    'Warden',
-                    'Guard',
-                    'Laundry Manager',
-                    'Sports Manager',
-                    'HK Supervisor',
-                    'RM Supervisor',
-                    'College Management',
-                ]);
-            })
-            ->exists() : false;
+        $requirements = app(StaffRequirementService::class);
+        $staffPayload = data_get($wizard->payload, 'wizard.staff', []);
+        $staffPlanned = $requirements->missingFromPayload($staffPayload)->isEmpty();
+
+        $staffProvisioned = false;
+        if ($wizard->tenant_id) {
+            $staffProvisioned = $requirements->missingForTenant($wizard->tenant_id)->isEmpty();
+        }
 
         return [
             'staff_planned' => $staffPlanned,

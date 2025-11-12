@@ -41,7 +41,7 @@ class ExportData extends Page
                                 'students' => 'Students',
                                 'outpasses' => 'Out-Passes',
                                 'attendance' => 'Attendance Sessions',
-                                'tickets' => 'Tickets',
+                                'tickets' => 'Requests',
                                 'rooms' => 'Rooms & Allocations',
                                 'notices' => 'Notices',
                                 'gate_entries' => 'Gate Entries',

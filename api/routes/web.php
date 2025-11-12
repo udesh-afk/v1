@@ -1,6 +1,7 @@
 <?php
 
 use Illuminate\Support\Facades\Route;
+use Illuminate\Support\Facades\Auth;
 use Laravel\Horizon\Horizon;
 use App\Http\Controllers\TestController;
 use Stancl\Tenancy\Middleware\InitializeTenancyByDomain;
@@ -30,20 +31,57 @@ Route::get('/', function () {
     }
 })->middleware('web');
 
+
 Route::middleware([
     InitializeTenancyByDomain::class,
     PreventAccessFromCentralDomains::class,
 ])->group(function () {
-    Route::prefix('campus-manager')->group(function () {
-        Route::get('/', fn () => redirect()->route('filament.campus-manager.pages.dashboard', ['tenant' => tenant()]))->name('campus-manager.home');
-    });
-
     Route::prefix('rector')->group(function () {
-        Route::get('/', fn () => redirect()->route('filament.rector.pages.dashboard', ['tenant' => tenant()]))->name('rector.home');
+        Route::get('/', function () {
+            $user = Auth::user();
+
+            if ($user && $user->hasRole('Rector')) {
+                return redirect()->route('filament.rector.pages.dashboard');
+            }
+
+            if ($user) {
+                Auth::logout();
+                request()->session()->invalidate();
+                request()->session()->regenerateToken();
+            }
+
+            return redirect()->route('filament.rector.auth.login');
+        })->name('rector.home');
     });
 
     Route::prefix('college-mgmt')->group(function () {
-        Route::get('/', fn () => redirect()->route('filament.college-mgmt.pages.dashboard', ['tenant' => tenant()]))->name('college-mgmt.home');
+        Route::get('/dashboard', function () {
+            $user = Auth::user();
+
+            if ($user && $user->hasRole('College Management')) {
+                // Let Filament handle the dashboard
+                return redirect()->route('filament.college-mgmt.pages.dashboard');
+            }
+
+            return redirect()->route('filament.college-mgmt.auth.login');
+        })->name('filament.college-mgmt.pages.dashboard');
+
+        Route::get('/', function () {
+            $user = Auth::user();
+
+            if ($user && $user->hasRole('College Management')) {
+                // User is authenticated and has the right role, let Filament handle the dashboard
+                return redirect()->route('filament.college-mgmt.pages.dashboard');
+            }
+
+            if ($user) {
+                Auth::logout();
+                request()->session()->invalidate();
+                request()->session()->regenerateToken();
+            }
+
+            return redirect()->route('filament.college-mgmt.auth.login');
+        })->name('college-mgmt.home');
     });
 });
 

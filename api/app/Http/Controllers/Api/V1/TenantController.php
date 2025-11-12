@@ -18,12 +18,14 @@ class TenantController extends Controller
             ->get()
             ->map(function ($tenant) {
                 $domain = $tenant->domains->first();
+                $domainName = $domain ? $domain->domain : null;
                 return [
                     'id' => $tenant->id,
                     'code' => $tenant->code,
                     'name' => $tenant->name,
-                    'domain' => $domain ? $domain->domain : null,
-                    'apiUrl' => $domain ? "http://{$domain->domain}:8000/api/v1" : null,
+                    'domain' => $domainName,
+                    'domains' => $tenant->domains->map(fn($d) => ['domain' => $d->domain])->toArray(),
+                    'apiUrl' => $domainName ? "https://{$domainName}/api/v1" : null,
                 ];
             });
 
