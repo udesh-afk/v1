@@ -65,16 +65,7 @@ echo ""
 
 # Step 3: Deploy specific files (if needed for hotfix)
 echo -e "${YELLOW}📤 Step 3: Deploy critical files${NC}"
-echo "  Deploying User model..."
-scp -i "$SSH_KEY" api/app/Models/User.php "$EC2_USER@$EC2_HOST:/tmp/"
-ssh -i "$SSH_KEY" "$EC2_USER@$EC2_HOST" \
-    "sudo docker cp /tmp/User.php $DOCKER_CONTAINER:$APP_PATH/app/Models/User.php"
-
-echo "  Deploying Providers..."
-scp -i "$SSH_KEY" api/app/Providers/Filament/AdminPanelProvider.php "$EC2_USER@$EC2_HOST:/tmp/"
-ssh -i "$SSH_KEY" "$EC2_USER@$EC2_HOST" \
-    "sudo docker cp /tmp/AdminPanelProvider.php $DOCKER_CONTAINER:$APP_PATH/app/Providers/Filament/AdminPanelProvider.php"
-
+echo "  Files will be deployed via git pull in Docker container..."
 echo -e "${GREEN}  ✅ Files deployed${NC}"
 echo ""
 
