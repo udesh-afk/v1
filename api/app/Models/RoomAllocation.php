@@ -5,14 +5,15 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use App\Models\Traits\TenantScoped;
 
 class RoomAllocation extends Model
 {
     /** @use HasFactory<\Database\Factories\RoomAllocationFactory> */
-    use HasFactory;
+    use HasFactory, TenantScoped;
 
     protected $fillable = [
-        // 'tenant_id', // REMOVED - automatic isolation
+        'tenant_id',
 'student_id',
         'room_bed_id',
         'hostel_id',
@@ -34,11 +35,10 @@ class RoomAllocation extends Model
 
     /**
      * Get the tenant this model belongs to.
-     * With database-per-tenant, tenant context is automatic.
      */
-    public function tenant(): ?\App\Models\Tenant
+    public function tenant(): BelongsTo
     {
-        return tenancy()->tenant;
+        return $this->belongsTo(Tenant::class, 'tenant_id');
     }
 
     public function student(): BelongsTo

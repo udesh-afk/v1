@@ -169,6 +169,11 @@ class AuthController extends Controller
 
     /**
      * Send OTP to phone number for login
+     * 
+     * Rate limiting:
+     * - 10-minute TTL
+     * - 60s resend cooldown
+     * - Max 5 sends per day per user
      */
     public function sendOtp(\Illuminate\Http\Request $request): JsonResponse
     {
@@ -219,12 +224,50 @@ class AuthController extends Controller
             }
         }
 
+        // Rate limiting: Check daily send count (max 5 per day)
+        $dailySendKey = "otp:daily_sends:{$user->id}:" . now()->format('Y-m-d');
+        $dailySends = \Illuminate\Support\Facades\Cache::get($dailySendKey, 0);
+        
+        if ($dailySends >= 5) {
+            return response()->json([
+                'errors' => [
+                    'status' => 429,
+                    'code' => 'RATE_LIMIT_EXCEEDED',
+                    'title' => 'Rate Limit Exceeded',
+                    'detail' => 'Maximum OTP requests per day exceeded. Please try again tomorrow.',
+                ],
+            ], 429);
+        }
+
+        // Rate limiting: Check resend cooldown (60 seconds)
+        $resendCooldownKey = "otp:resend_cooldown:{$user->id}";
+        if (\Illuminate\Support\Facades\Cache::has($resendCooldownKey)) {
+            $secondsRemaining = \Illuminate\Support\Facades\Cache::get($resendCooldownKey) - now()->timestamp;
+            return response()->json([
+                'errors' => [
+                    'status' => 429,
+                    'code' => 'RESEND_COOLDOWN',
+                    'title' => 'Resend Cooldown',
+                    'detail' => "Please wait {$secondsRemaining} seconds before requesting a new OTP.",
+                ],
+            ], 429);
+        }
+
         // Generate 6-digit OTP
         $otp = sprintf('%06d', mt_rand(0, 999999));
         
-        // Store OTP in cache for 5 minutes
+        // Store OTP in cache for 10 minutes with attempt counter
         $cacheKey = "otp:login:{$user->id}";
-        \Illuminate\Support\Facades\Cache::put($cacheKey, password_hash($otp, PASSWORD_DEFAULT), now()->addMinutes(5));
+        \Illuminate\Support\Facades\Cache::put($cacheKey, [
+            'hash' => password_hash($otp, PASSWORD_DEFAULT),
+            'attempts' => 0,
+        ], now()->addMinutes(10));
+
+        // Increment daily send count
+        \Illuminate\Support\Facades\Cache::put($dailySendKey, $dailySends + 1, now()->endOfDay());
+
+        // Set resend cooldown (60 seconds)
+        \Illuminate\Support\Facades\Cache::put($resendCooldownKey, now()->addSeconds(60)->timestamp, now()->addSeconds(60));
 
         // Send OTP via SMS (use OtpService for production)
         // Log OTP only in local environment for debugging
@@ -241,7 +284,7 @@ class AuthController extends Controller
         return response()->json([
             'data' => [
                 'message' => 'OTP sent successfully',
-                'expires_in' => 300, // 5 minutes
+                'expires_in' => 600, // 10 minutes
                 // In development, include OTP for testing
                 'otp' => app()->environment('local') ? $otp : null,
             ],
@@ -273,17 +316,50 @@ class AuthController extends Controller
             ], 404);
         }
 
-        // Verify OTP
+        // Verify OTP with attempt tracking (max 3 attempts)
         $cacheKey = "otp:login:{$user->id}";
-        $storedHash = \Illuminate\Support\Facades\Cache::get($cacheKey);
+        $otpData = \Illuminate\Support\Facades\Cache::get($cacheKey);
 
-        if (!$storedHash || !password_verify($validated['otp'], $storedHash)) {
+        if (!$otpData || !is_array($otpData)) {
             return response()->json([
                 'errors' => [
                     'status' => 401,
                     'code' => 'INVALID_OTP',
                     'title' => 'Invalid OTP',
                     'detail' => 'The provided OTP is invalid or expired.',
+                ],
+            ], 401);
+        }
+
+        $storedHash = $otpData['hash'] ?? null;
+        $attempts = $otpData['attempts'] ?? 0;
+
+        // Check attempt limit (max 3 attempts)
+        if ($attempts >= 3) {
+            \Illuminate\Support\Facades\Cache::forget($cacheKey);
+            return response()->json([
+                'errors' => [
+                    'status' => 401,
+                    'code' => 'OTP_MAX_ATTEMPTS',
+                    'title' => 'Maximum Attempts Exceeded',
+                    'detail' => 'Maximum OTP verification attempts exceeded. Please request a new OTP.',
+                ],
+            ], 401);
+        }
+
+        // Verify OTP
+        if (!$storedHash || !password_verify($validated['otp'], $storedHash)) {
+            // Increment attempt counter
+            $otpData['attempts'] = $attempts + 1;
+            \Illuminate\Support\Facades\Cache::put($cacheKey, $otpData, now()->addMinutes(10));
+
+            $remainingAttempts = 3 - $otpData['attempts'];
+            return response()->json([
+                'errors' => [
+                    'status' => 401,
+                    'code' => 'INVALID_OTP',
+                    'title' => 'Invalid OTP',
+                    'detail' => "The provided OTP is invalid. {$remainingAttempts} attempt(s) remaining.",
                 ],
             ], 401);
         }

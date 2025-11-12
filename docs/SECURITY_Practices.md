@@ -314,6 +314,29 @@ class TenantRateLimiter
 ],
 ```
 
+### Controlled Production API Access (Demo Builds)
+
+To support internal and client-facing demos that require full production parity for the staff app, we permit limited use of production APIs against the AWS-hosted sample dataset under the following guarded workflow:
+
+1. **Scope**
+   - Access is restricted to the read-only `demo` tenant seeded via the Production India dataset.
+   - Only demo/sandbox feature flags may be enabled; live payment/SMS integrations remain disabled.
+2. **Approvals**
+   - Product Owner (or delegate) authorizes the demo scenario and target tenant.
+   - Security Lead reviews the request for data-exposure risk and records the decision in the security change log.
+3. **Credentials**
+   - Generate time-bound demo credentials through Vault (or equivalent secret manager) with the `demo` tenant scope.
+   - Share credentials out-of-band; embed clear expiry (default 14 days) and revocation procedure.
+4. **Controls**
+   - Enable API rate limits suitable for demo loads and monitor via SecurityMonitor.
+   - Ensure all interactions are captured in `AUDIT_LOG` and tagged with `context=demo`.
+   - Client builds must ship with certificate pinning and disable data export endpoints.
+5. **Review & Revocation**
+   - Review access after expiry or demo completion; rotate credentials immediately.
+   - Capture a post-demo security note summarizing usage, issues, and revocation confirmation.
+
+Any request that exceeds these guardrails (e.g., full-tenant production data or long-lived credentials) must escalate to the full security/privacy approval process defined in SecurityPlan MASVS controls.
+
 ## Webhook Security
 
 ### HMAC Verification

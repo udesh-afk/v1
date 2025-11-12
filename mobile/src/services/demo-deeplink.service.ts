@@ -42,25 +42,62 @@ export class DemoDeepLinkService {
 
       // Handle demo auth deep link
       if (urlObj.host === 'auth' && urlObj.pathname === '/demo') {
-        const token = urlObj.searchParams.get('token');
-        const tenantCode = urlObj.searchParams.get('tenant');
-        const role = urlObj.searchParams.get('role');
-        const apiUrl = urlObj.searchParams.get('api');
-        const tenantId = urlObj.searchParams.get('tenantId');
-        const tenantName = urlObj.searchParams.get('tenantName');
-        const tenantDomain = urlObj.searchParams.get('tenantDomain');
-        const userId = urlObj.searchParams.get('userId');
-        const userName = urlObj.searchParams.get('userName');
-        const userPhone = urlObj.searchParams.get('userPhone');
-        const userEmail = urlObj.searchParams.get('userEmail');
+        const decodeParam = (value?: string | null): string | null => {
+          if (value == null || value === '') {
+            return value ?? null;
+          }
+
+          let decoded = value;
+
+          try {
+            decoded = decodeURIComponent(decoded);
+          } catch (error) {
+            console.warn('[DemoDeepLink] Failed primary decode', { value, error });
+          }
+
+          try {
+            if (decoded.includes('%')) {
+              decoded = decodeURIComponent(decoded);
+            }
+          } catch (error) {
+            // Ignore if secondary decode fails (not needed)
+          }
+
+          return decoded;
+        };
+
+        const token = decodeParam(urlObj.searchParams.get('token')) ?? undefined;
+        const tenantCode = decodeParam(urlObj.searchParams.get('tenant')) ?? undefined;
+        const role = decodeParam(urlObj.searchParams.get('role')) ?? undefined;
+        const apiUrl = decodeParam(urlObj.searchParams.get('api')) ?? undefined;
+        const tenantId = decodeParam(urlObj.searchParams.get('tenantId')) ?? undefined;
+        const tenantName = decodeParam(urlObj.searchParams.get('tenantName')) ?? undefined;
+        const tenantDomain = decodeParam(urlObj.searchParams.get('tenantDomain')) ?? undefined;
+        const userId = decodeParam(urlObj.searchParams.get('userId')) ?? undefined;
+        const userName = decodeParam(urlObj.searchParams.get('userName')) ?? undefined;
+        const userPhone = decodeParam(urlObj.searchParams.get('userPhone')) ?? undefined;
+        const userEmail = decodeParam(urlObj.searchParams.get('userEmail')) ?? undefined;
 
         if (!token || !tenantCode || !apiUrl || !role) {
           console.warn('[DemoDeepLink] Missing required parameters:', { token: !!token, tenantCode, apiUrl: !!apiUrl, role });
           return false;
         }
 
-        // Decode API URL
-        const decodedApiUrl = decodeURIComponent(apiUrl);
+        // Ensure API URL is correctly decoded and normalized
+        const sanitizedApiUrl = (() => {
+          let value = apiUrl;
+
+          if (!value.startsWith('http')) {
+            value = `https://${value.replace(/^https?:\/\//, '')}`;
+          }
+
+          // Append /v1 if missing
+          if (!/\/(api\/)?v1$/.test(value)) {
+            value = value.endsWith('/') ? `${value}v1` : `${value}/v1`;
+          }
+
+          return value.replace('/api/v1/v1', '/api/v1');
+        })();
 
         // Construct tenant object
         const tenant: Tenant = {
@@ -68,7 +105,7 @@ export class DemoDeepLinkService {
           code: tenantCode,
           name: tenantName || tenantCode,
           domain: tenantDomain || tenantCode.toLowerCase().replace('_', '-'),
-          apiUrl: decodedApiUrl,
+          apiUrl: sanitizedApiUrl,
         };
 
         // Construct user object

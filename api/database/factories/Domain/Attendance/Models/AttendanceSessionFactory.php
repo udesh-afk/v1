@@ -17,19 +17,21 @@ class AttendanceSessionFactory extends Factory
     public function definition(): array
     {
         $tenant = Tenant::factory()->create();
+
+        // HostelFactory will auto-create campus via configure() method
         $hostel = Hostel::factory()->create([
+            'tenant_id' => $tenant->id,
+        ]);
+
         return [
-                        'campus_id' => $hostel->campus_id,
+            'tenant_id' => $tenant->id,
             'hostel_id' => $hostel->id,
-            'name' => 'Night Check - ' . $hostel->name,
-            'kind' => 'night_check',
-            'scheduled_at' => now(),
-            'status' => 'Open',
-            'metadata' => [
-                'open_at' => now()->subHour()->toISOString(),
-                'close_at' => now()->addHour()->toISOString(),
-                'session_date' => now()->toDateString(),
-            ],
+            'session_date' => now()->toDateString(), // Required column
+            'session_time' => now()->toTimeString(), // Required column
+            'status' => 'in_progress', // Must be one of: pending, in_progress, completed
+            'started_by' => null,
+            'started_at' => now()->subMinutes(10),
+            'completed_at' => null,
         ];
     }
 }

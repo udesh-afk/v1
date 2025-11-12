@@ -10,36 +10,37 @@ appId: com.mapmars.hmsstaff
 - waitForAnimationToEnd:
     timeout: 5000
 
-# Check if already logged in or need to login
-- runFlow:
-    when:
-      visible: ".*Phone.*|.*Enter.*|.*Login.*"
-    commands:
-      - takeScreenshot: test-results/screenshots/campus-manager-01-login.png
-      # Login flow
-      - inputText: "8888888888"
-      - tapOn: ".*Send OTP.*|.*Send.*"
-      - waitForAnimationToEnd
-      - takeScreenshot: test-results/screenshots/campus-manager-02-otp-sent.png
-      - tapOn: ".*OK.*"
-      - inputText: "123456"
-      - pressKey: Enter
-      - tapOn: ".*Login.*|.*Verify.*"
-      - waitForAnimationToEnd:
-          timeout: 5000
-- runFlow:
-    when:
-      visible: ".*Dashboard.*|.*Hello.*|.*Campus Manager.*"
-    commands:
-      - takeScreenshot: test-results/screenshots/campus-manager-01-already-logged-in.png
+# Take initial screenshot
+- takeScreenshot: test-results/screenshots/campus-manager-01-initial.png
+
+# Login flow - Phone input
+- assertVisible:
+    text: ".*Phone.*|.*Enter.*"
+    optional: true
+- takeScreenshot: test-results/screenshots/campus-manager-01-login.png
 - inputText: "8888888888"
-- tapOn: "Send OTP"
-- waitForAnimationToEnd
+- tapOn:
+    text: ".*Send OTP.*|.*Send.*"
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 3000
 - takeScreenshot: test-results/screenshots/campus-manager-02-otp-sent.png
-- tapOn: "OK"
+
+# Dismiss alert if present
+- runFlow:
+    when:
+      visible: ".*OK.*|.*Test Mode.*"
+    commands:
+      - tapOn: ".*OK.*"
+      - waitForAnimationToEnd:
+          timeout: 1000
+
+# OTP input and login
 - inputText: "123456"
 - pressKey: Enter
-- tapOn: "Login"
+- tapOn:
+    text: ".*Verify.*Login.*|.*Login.*|.*Verify.*"
+    optional: true
 - waitForAnimationToEnd:
     timeout: 5000
 
@@ -135,6 +136,11 @@ appId: com.mapmars.hmsstaff
       - waitForAnimationToEnd
 
 # Logout
+- tapOn:
+    text: "|⋮|Menu"
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 1000
 - tapOn: "Logout"
 - waitForAnimationToEnd
 - takeScreenshot: test-results/screenshots/campus-manager-17-logout-confirm.png

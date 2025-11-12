@@ -39,11 +39,25 @@ class TenantService {
         throw new Error('Failed to fetch tenants');
       }
 
-      const data: TenantListResponse = await response.json();
-      const tenants = data.tenants.map(tenant => ({
-        ...tenant,
-        apiUrl: `${APP_CONFIG.API_PROTOCOL}://${tenant.domain}.${APP_CONFIG.API_BASE_DOMAIN}/v1`
-      }));
+      const json = await response.json();
+      const tenantPayload: TenantListResponse | undefined = json?.tenants
+        ? json
+        : json?.data?.tenants
+          ? json.data
+          : undefined;
+
+      if (!tenantPayload?.tenants) {
+        throw new Error('Malformed tenant response');
+      }
+
+      // Use server-provided apiUrl verbatim instead of overwriting it
+      const tenants = tenantPayload.tenants.map(tenant => {
+        const normalized = {
+          ...tenant,
+          apiUrl: this.normalizeApiUrl(tenant)
+        };
+        return normalized;
+      });
 
       // Cache the result
       StorageService.setObject(this.CACHE_KEY, {
@@ -69,14 +83,31 @@ class TenantService {
    * Get currently selected tenant
    */
   getSelectedTenant(): Tenant | null {
-    return StorageService.getObject<Tenant>(this.STORAGE_KEY);
+    const tenant = StorageService.getObject<Tenant>(this.STORAGE_KEY);
+
+    if (!tenant) {
+      return null;
+    }
+
+    const normalized = {
+        ...tenant,
+        apiUrl: this.normalizeApiUrl(tenant),
+    };
+
+    StorageService.setObject(this.STORAGE_KEY, normalized);
+
+    return normalized;
   }
 
   /**
    * Set the selected tenant
    */
   setSelectedTenant(tenant: Tenant): void {
-    StorageService.setObject(this.STORAGE_KEY, tenant);
+    const normalized = {
+      ...tenant,
+      apiUrl: this.normalizeApiUrl(tenant),
+    };
+    StorageService.setObject(this.STORAGE_KEY, normalized);
   }
 
   /**
@@ -107,6 +138,26 @@ class TenantService {
   async getTenantByCode(code: string): Promise<Tenant | null> {
     const tenants = await this.getTenantList();
     return tenants.find(tenant => tenant.code === code) || null;
+  }
+
+  private normalizeApiUrl(tenant: Tenant): string {
+    if (tenant.apiUrl && !/localhost|10\.0\.2\.2/.test(tenant.apiUrl)) {
+      let url = tenant.apiUrl.trim();
+      url = url.replace('http://', 'https://');
+      url = url.replace(':8000', '');
+      url = url.replace('/api/v1', '/v1');
+      if (!url.endsWith('/v1')) {
+        url = url.endsWith('/') ? `${url}v1` : `${url}/v1`;
+      }
+      return url;
+    }
+
+    const domain = tenant.domain?.replace('http://', '').replace('https://', '') || '';
+    if (domain) {
+      return `${APP_CONFIG.API_PROTOCOL}://${domain}/v1`;
+    }
+
+    return `${APP_CONFIG.API_PROTOCOL}://api.${APP_CONFIG.API_BASE_DOMAIN}/v1`;
   }
 }
 

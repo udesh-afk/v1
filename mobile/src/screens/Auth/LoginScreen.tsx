@@ -121,22 +121,27 @@ export const LoginScreen = () => {
               <Text style={styles.label}>Phone Number</Text>
               <TextInput
                 style={[styles.input, otpSent && styles.inputDisabled]}
-                placeholder="Enter 10-digit phone number"
+                placeholder="Enter your registered phone number"
                 keyboardType="phone-pad"
                 maxLength={10}
                 value={phone}
                 onChangeText={setPhone}
                 editable={!otpSent && !isLoading}
               />
+              {!otpSent && (
+                <Text style={styles.helperText}>
+                  We'll send a 6-digit OTP to this number
+                </Text>
+              )}
             </View>
 
             {/* OTP Input */}
             {otpSent && (
               <View style={styles.inputContainer}>
-                <Text style={styles.label}>OTP</Text>
+                <Text style={styles.label}>Verification Code</Text>
                 <TextInput
                   style={styles.input}
-                  placeholder="Enter 6-digit OTP"
+                  placeholder="Enter 6-digit code"
                   keyboardType="number-pad"
                   maxLength={6}
                   value={otp}
@@ -144,6 +149,9 @@ export const LoginScreen = () => {
                   editable={!isLoading}
                   autoFocus
                 />
+                <Text style={styles.helperText}>
+                  Check your SMS for the verification code
+                </Text>
               </View>
             )}
 
@@ -271,6 +279,11 @@ const styles = StyleSheet.create({
     fontWeight: '600',
     color: '#333',
     marginBottom: 8,
+  },
+  helperText: {
+    fontSize: 12,
+    color: '#666',
+    marginTop: 4,
   },
   input: {
     backgroundColor: '#fff',

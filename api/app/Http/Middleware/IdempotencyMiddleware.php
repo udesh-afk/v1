@@ -4,82 +4,104 @@ namespace App\Http\Middleware;
 
 use Closure;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
+use Symfony\Component\HttpFoundation\Response;
 
 class IdempotencyMiddleware
 {
+    /**
+     * Handle idempotent requests using database storage (24h TTL)
+     */
     public function handle(Request $request, Closure $next)
     {
-        // only for POST/PUT/PATCH on API routes
-        if (!in_array($request->method(), ['POST','PUT','PATCH'])) {
+        // Only for POST/PUT/PATCH on API routes
+        if (!in_array($request->method(), ['POST', 'PUT', 'PATCH'])) {
             return $next($request);
         }
 
         $key = $request->header('Idempotency-Key');
         if (!$key || !is_string($key) || Str::length($key) > 128) {
-            return $next($request); // key is optional; no-op if missing
+            return $next($request); // Key is optional; no-op if missing
         }
 
-        $tenantId = (string)($request->user()->tenant_id ?? '0');
-        $userId   = (string)($request->user()->id ?? '0');
-        $cacheKey = "idemp:{$tenantId}:{$userId}:{$key}";
+        // Hash the key for storage
+        $keyHash = hash('sha256', $key);
 
-        // Calculate request hash to prevent key reuse with different bodies
+        // Calculate request fingerprint
         $requestBody = $request->getContent();
-        $reqHash = hash('sha256', $request->method()."\n".$request->path()."\n".$requestBody);
+        $requestFingerprint = hash('sha256', $request->method() . "\n" . $request->path() . "\n" . $requestBody);
 
-        if ($cached = Cache::get($cacheKey)) {
-            if (($cached['req_hash'] ?? '') !== $reqHash) {
+        // Check for existing idempotency key
+        $existing = DB::table('idempotency_keys')
+            ->where('key_hash', $keyHash)
+            ->where('expires_at', '>', now())
+            ->first();
+
+        if ($existing) {
+            // Check if request fingerprint matches
+            if ($existing->request_fingerprint !== $requestFingerprint) {
                 Log::warning('Idempotency key reused with different request', [
-                    'idempotency_key' => $key,
-                    'user_id' => $userId,
-                    'tenant_id' => $tenantId,
+                    'idempotency_key_hash' => substr($keyHash, 0, 8),
+                    'user_id' => $request->user()?->id,
+                    'tenant_id' => $request->user()?->tenant_id,
                     'request_id' => $request->header('X-Request-ID'),
                     'method' => $request->method(),
                     'path' => $request->path(),
                 ]);
                 
                 return response()->json([
-                    'message' => 'Idempotency key re-used with different request.',
-                    'code' => 'IDEMPOTENCY_MISMATCH',
-                ], 409);
+                    'type' => 'https://api.map-hms/errors/idempotency/mismatch',
+                    'title' => 'Idempotency Key Mismatch',
+                    'status' => Response::HTTP_CONFLICT,
+                    'detail' => 'Idempotency key re-used with different request.',
+                    'code' => 'idempotency/mismatch',
+                ], Response::HTTP_CONFLICT);
             }
             
+            // Return cached response
             Log::info('Idempotency replay', [
-                'idempotency_key' => $key,
-                'user_id' => $userId,
-                'tenant_id' => $tenantId,
+                'idempotency_key_hash' => substr($keyHash, 0, 8),
+                'user_id' => $request->user()?->id,
+                'tenant_id' => $request->user()?->tenant_id,
                 'request_id' => $request->header('X-Request-ID'),
                 'method' => $request->method(),
                 'path' => $request->path(),
             ]);
             
-            return response($cached['body'], $cached['status'], $cached['headers'])
-                ->header('X-Idempotency-Replayed', 'true');
+            $responseData = json_decode($existing->response_json, true);
+            $statusCode = $existing->status_code ?? Response::HTTP_OK;
+
+            return response()->json($responseData, $statusCode)
+                ->header('X-Idempotency-Replayed', 'true')
+                ->header('X-Idempotency-Key', $key);
         }
 
+        // Process request
         $response = $next($request);
 
-        // store minimal response (5–15 min TTL)
-        $ttl = (int)config('app.idempotency_ttl', 900);
-        Cache::put($cacheKey, [
-            'status'  => $response->getStatusCode(),
-            'headers' => array_filter($response->headers->all(), fn($h) => !in_array(strtolower($h[0] ?? ''), ['set-cookie'])),
-            'body'    => $response->getContent(),
-            'req_hash'=> $reqHash,
-        ], $ttl);
+        // Store response in database (24h TTL)
+        $expiresAt = now()->addHours(24);
+        
+        DB::table('idempotency_keys')->insert([
+            'key_hash' => $keyHash,
+            'request_fingerprint' => $requestFingerprint,
+            'response_json' => json_encode(json_decode($response->getContent(), true)),
+            'status_code' => $response->getStatusCode(),
+            'first_seen_at' => now(),
+            'expires_at' => $expiresAt,
+        ]);
 
-        Log::info('Idempotency response cached', [
-            'idempotency_key' => $key,
-            'user_id' => $userId,
-            'tenant_id' => $tenantId,
+        Log::info('Idempotency response stored', [
+            'idempotency_key_hash' => substr($keyHash, 0, 8),
+            'user_id' => $request->user()?->id,
+            'tenant_id' => $request->user()?->tenant_id,
             'request_id' => $request->header('X-Request-ID'),
             'method' => $request->method(),
             'path' => $request->path(),
             'status' => $response->getStatusCode(),
-            'ttl' => $ttl,
+            'expires_at' => $expiresAt,
         ]);
 
         return $response->header('X-Idempotency-Key', $key);

@@ -31,7 +31,7 @@ export const APP_CONFIG = {
   // In development, use localhost:8000/api/v1 directly (no api.localhost subdomain needed)
   // In production, use api.mapservices.in/v1
   CENTRAL_API_URL: IS_PRODUCTION 
-    ? `${ENV.API_PROTOCOL}://api.${ENV.API_BASE_DOMAIN}/v1`
+    ? `${ENV.API_PROTOCOL}://api.${ENV.API_BASE_DOMAIN}/api/v1`
     : `${ENV.API_PROTOCOL}://${ENV.API_BASE_DOMAIN}/api/v1`,
   
   APP_NAME: 'MAP HMS',

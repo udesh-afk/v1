@@ -19,6 +19,8 @@ class AttendanceSessionResource extends Resource
 
     protected static ?string $navigationIcon = 'heroicon-o-calendar-days';
 
+    protected static ?string $tenantOwnershipRelationshipName = 'tenant';
+
     protected static ?string $navigationLabel = 'Attendance';
 
     protected static ?string $modelLabel = 'Attendance Session';
@@ -34,6 +36,10 @@ class AttendanceSessionResource extends Resource
 
     public static function canViewAny(): bool
     {
+        if (!config('features.attendance_module', true)) {
+            return false;
+        }
+
         $user = auth()->user();
         return $user && $user->hasAnyRole(['Warden', 'Campus Manager', 'Super Admin']);
     }

@@ -31,9 +31,9 @@ class WardenController extends Controller
 
         try {
             // Get warden's assigned hostel(s) from staff assignments
-            $hostelIds = $user->staffAssignments()
-                ->where('role_type', 'warden')
-                ->pluck('hostel_id')
+            // Note: Role check is already done above, so we just get assigned hostels
+            $hostelIds = $user->staffHostels()
+                ->pluck('hostels.id')
                 ->toArray();
             
             if (empty($hostelIds)) {
@@ -97,9 +97,9 @@ class WardenController extends Controller
 
         try {
             // Get warden's assigned hostel(s)
-            $hostelIds = $user->staffAssignments()
-                ->where('role_type', 'warden')
-                ->pluck('hostel_id')
+            // Note: Role check is already done above, so we just get assigned hostels
+            $hostelIds = $user->staffHostels()
+                ->pluck('hostels.id')
                 ->toArray();
             
             if (empty($hostelIds)) {
@@ -166,9 +166,9 @@ class WardenController extends Controller
             $today = $request->boolean('today', false);
             
             // Get warden's assigned hostel(s)
-            $hostelIds = $user->staffAssignments()
-                ->where('role_type', 'warden')
-                ->pluck('hostel_id')
+            // Note: Role check is already done above, so we just get assigned hostels
+            $hostelIds = $user->staffHostels()
+                ->pluck('hostels.id')
                 ->toArray();
 
             $query = Ticket::whereIn('hostel_id', $hostelIds)
@@ -297,9 +297,9 @@ class WardenController extends Controller
 
         try {
             // Get warden's assigned hostel(s)
-            $hostelIds = $user->staffAssignments()
-                ->where('role_type', 'warden')
-                ->pluck('hostel_id')
+            // Note: Role check is already done above, so we just get assigned hostels
+            $hostelIds = $user->staffHostels()
+                ->pluck('hostels.id')
                 ->toArray();
             
             if (empty($hostelIds)) {

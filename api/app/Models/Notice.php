@@ -15,8 +15,8 @@ class Notice extends Model
     use SoftDeletes;
 
     protected $fillable = [
-        // 'tenant_id', // REMOVED - automatic isolation
-'campus_id',
+        'tenant_id',
+        'campus_id',
         'hostel_id',
         'title',
         'body',

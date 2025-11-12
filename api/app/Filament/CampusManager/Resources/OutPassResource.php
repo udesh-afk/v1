@@ -31,6 +31,8 @@ class OutPassResource extends Resource
 
     protected static ?string $navigationIcon = 'heroicon-o-ticket';
 
+    protected static ?string $tenantOwnershipRelationshipName = 'tenant';
+
     protected static ?string $navigationLabel = 'Out-Pass Requests';
 
     public static function form(Form $form): Form

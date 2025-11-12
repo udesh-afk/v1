@@ -97,24 +97,27 @@ function makeRequest(url, options = {}) {
 }
 
 /**
- * Get nonce from server
+ * Get nonce and tenant ID from server
  */
-async function getNonce(apiBase) {
+async function getNonceAndTenantId(apiBase) {
   const url = `${apiBase}/v1/demo/nonce`;
   const response = await makeRequest(url);
   
   if (response.status !== 200) {
-    throw new Error(`Failed to get nonce: ${response.status}`);
+    throw new Error(`Failed to get nonce: ${response.status} - ${JSON.stringify(response.data)}`);
   }
   
-  return response.data.data.nonce;
+  return {
+    nonce: response.data.data.nonce,
+    tenantId: response.data.data.tenant_id,
+  };
 }
 
 /**
  * Issue demo token
  */
-async function issueToken(apiBase, tenantId, role) {
-  const nonce = await getNonce(apiBase);
+async function issueToken(apiBase, role) {
+  const { nonce, tenantId } = await getNonceAndTenantId(apiBase);
   const sig = generateSignature(tenantId, role, nonce);
   
   const url = `${apiBase}/v1/demo/session`;
@@ -162,16 +165,12 @@ async function main() {
   console.log(`\n🔐 Generating demo tokens for tenant: ${TENANT}`);
   console.log(`📡 API Base: ${API_BASE}\n`);
   
-  // For now, we'll use a placeholder tenant ID
-  // In production, you'd fetch this from the API
-  const tenantId = TENANT; // This should be the actual tenant UUID
-  
   const results = [];
   
   for (const role of ROLES) {
     try {
       console.log(`⏳ Generating token for ${role}...`);
-      const tokenData = await issueToken(API_BASE, tenantId, role);
+      const tokenData = await issueToken(API_BASE, role);
       const deepLink = generateDeepLink(tokenData);
       
       results.push({

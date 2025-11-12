@@ -14,7 +14,6 @@
 */
 
 use Illuminate\Support\Facades\Route;
-use Stancl\Tenancy\Middleware\PreventAccessFromTenantDomains;
 
 // Central Health check (admin domain)
 Route::get('/v1/healthz', function () {
@@ -23,6 +22,24 @@ Route::get('/v1/healthz', function () {
         'context' => 'central',
         'timestamp' => now()->toISOString(),
     ]);
+});
+
+// Resolve tenancy middleware only if package provides it (tests disable tenancy)
+$preventAccessFromTenantDomains = class_exists(\Stancl\Tenancy\Middleware\PreventAccessFromTenantDomains::class)
+    ? \Stancl\Tenancy\Middleware\PreventAccessFromTenantDomains::class
+    : null;
+
+// Tenant onboarding routes (Super Admin only)
+Route::prefix('v1/tenants')->middleware(array_values(array_filter([
+    'api',
+    $preventAccessFromTenantDomains,
+    'auth:sanctum',
+    \App\Http\Middleware\IdempotencyMiddleware::class,
+])))->group(function () {
+    Route::post('/', [App\Http\Controllers\Api\V1\TenantOnboardingController::class, 'store']);
+    Route::put('/{tenant}/wizard', [App\Http\Controllers\Api\V1\TenantOnboardingController::class, 'updateWizard']);
+    Route::post('/{tenant}/activate', [App\Http\Controllers\Api\V1\TenantOnboardingController::class, 'activate']);
+    Route::get('/', [App\Http\Controllers\Api\V1\TenantOnboardingController::class, 'index'])->withoutMiddleware([\App\Http\Middleware\IdempotencyMiddleware::class]);
 });
 
 // Tenant listing for mobile app
@@ -34,11 +51,11 @@ Route::middleware(['auth:sanctum'])->group(function () {
 });
 
 // Super Admin Routes (Central Database)
-Route::prefix('v1/super-admin')->middleware([
+Route::prefix('v1/super-admin')->middleware(array_values(array_filter([
     'api',
-    PreventAccessFromTenantDomains::class,
+    $preventAccessFromTenantDomains,
     // Add auth middleware when ready
-])->group(function () {
+])))->group(function () {
     
     // Tenant Management
     Route::get('/tenants', function () {

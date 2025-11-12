@@ -1,0 +1,24 @@
+appId: com.mapmars.hmsstaff
+---
+# Quick Deep Link Test - Campus Manager
+# Tests instant authentication via deep link
+
+- launchApp
+- waitForAnimationToEnd:
+    timeout: 2000
+
+# Open deep link (will be passed as env var)
+- openLink: ${roleLink}
+- waitForAnimationToEnd:
+    timeout: 5000
+
+# Verify dashboard loaded (should be instant, no OTP needed)
+- assertVisible:
+    text: ".*Campus Manager.*|.*Hello.*|.*Dashboard.*"
+- takeScreenshot: test-results/screenshots/deep-link-campus-manager-dashboard.png
+
+# Verify user is authenticated by checking for role-specific content
+- assertVisible:
+    text: ".*Student Management.*|.*Gate Pass.*|.*Reports.*"
+    optional: true
+

@@ -15,14 +15,37 @@ class AttendanceSessionFactory extends Factory
 
     public function definition(): array
     {
-        $tenant = Tenant::factory()->create();
-        $hostel = \App\Models\Hostel::factory()->create([        
         return [
-                        'hostel_id' => $hostel->id,
+            'tenant_id' => Tenant::factory(),
+            'hostel_id' => null,
             'name' => $this->faker->sentence(3),
             'kind' => $this->faker->randomElement(['roll_call', 'event', 'night_check']),
             'scheduled_at' => now()->addHour(),
             'status' => 'scheduled',
+            'metadata' => [
+                'open_at' => now()->toISOString(),
+                'close_at' => now()->addHours(2)->toISOString(),
+                'session_date' => now()->toDateString(),
+            ],
         ];
+    }
+
+    public function configure(): static
+    {
+        return $this->afterMaking(function (AttendanceSession $session) {
+            if (!$session->tenant_id) {
+                $session->tenant_id = app()->bound('testing.default_tenant_id')
+                    ? app('testing.default_tenant_id')
+                    : Tenant::factory()->create()->id;
+            }
+
+            if (!$session->hostel_id) {
+                $hostel = \App\Models\Hostel::factory()->create([
+                    'tenant_id' => $session->tenant_id,
+                ]);
+
+                $session->hostel_id = $hostel->id;
+            }
+        });
     }
 }

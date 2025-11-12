@@ -16,11 +16,17 @@ class OfflineSyncController extends Controller
      */
     public function sync(Request $request): JsonResponse
     {
+        // Accept both mobile schema (id, payload, client_timestamp) and API schema (action_id, action_data)
         $validated = $request->validate([
             'actions' => 'required|array',
-            'actions.*.action_id' => 'required|string',
             'actions.*.action_type' => 'required|string',
-            'actions.*.action_data' => 'required|array',
+            // Accept mobile schema fields
+            'actions.*.id' => 'sometimes|string',
+            'actions.*.payload' => 'sometimes|array',
+            'actions.*.client_timestamp' => 'sometimes|string',
+            // Accept API schema fields (for backward compatibility)
+            'actions.*.action_id' => 'sometimes|string',
+            'actions.*.action_data' => 'sometimes|array',
             'actions.*.device_id' => 'sometimes|string',
             'actions.*.metadata' => 'sometimes|array',
         ]);
@@ -44,15 +50,33 @@ class OfflineSyncController extends Controller
 
             foreach ($validated['actions'] as $actionData) {
                 try {
+                    // Map mobile schema to API schema
+                    // Mobile sends: { id, action_type, payload, client_timestamp }
+                    // API expects: { action_id, action_type, action_data, device_id, metadata }
+                    $actionId = $actionData['action_id'] ?? $actionData['id'] ?? null;
+                    $actionType = $actionData['action_type'];
+                    $actionDataPayload = $actionData['action_data'] ?? $actionData['payload'] ?? [];
+                    $deviceId = $actionData['device_id'] ?? $actionData['metadata']['device_id'] ?? null;
+                    $metadata = $actionData['metadata'] ?? [];
+                    
+                    // Add client_timestamp to metadata if provided
+                    if (isset($actionData['client_timestamp'])) {
+                        $metadata['client_timestamp'] = $actionData['client_timestamp'];
+                    }
+
+                    if (!$actionId) {
+                        throw new \Exception('action_id or id is required');
+                    }
+
                     // Check if action already exists
-                    $existingAction = OfflineAction::where('action_id', $actionData['action_id'])
+                    $existingAction = OfflineAction::where('action_id', $actionId)
                         ->where('tenant_id', $tenantId)
                         ->where('user_id', $user->id)
                         ->first();
 
                     if ($existingAction) {
                         $results[] = [
-                            'action_id' => $actionData['action_id'],
+                            'action_id' => $actionId,
                             'status' => 'duplicate',
                             'message' => 'Action already exists',
                         ];
@@ -63,10 +87,10 @@ class OfflineSyncController extends Controller
                     $action = OfflineAction::createAction(
                         $tenantId,
                         $user->id,
-                        $actionData['action_type'],
-                        $actionData['action_data'],
-                        $actionData['device_id'] ?? null,
-                        $actionData['metadata'] ?? []
+                        $actionType,
+                        $actionDataPayload,
+                        $deviceId,
+                        $metadata
                     );
 
                     $results[] = [
@@ -78,8 +102,9 @@ class OfflineSyncController extends Controller
                     $successCount++;
 
                 } catch (\Exception $e) {
+                    $actionId = $actionData['action_id'] ?? $actionData['id'] ?? 'unknown';
                     $results[] = [
-                        'action_id' => $actionData['action_id'],
+                        'action_id' => $actionId,
                         'status' => 'failed',
                         'message' => $e->getMessage(),
                     ];

@@ -21,6 +21,7 @@ class Leave extends Model
     }
 
     protected $fillable = [
+        'tenant_id',
         'student_id',
         'hostel_id',
         'unique_id',

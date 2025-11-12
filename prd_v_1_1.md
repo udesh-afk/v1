@@ -27,16 +27,15 @@ Digitize and streamline daily hostel operations for multi‑college environments
 ---
 
 ## 3. Tenancy & Roles
-**Tenancy model:** Database-per-tenant architecture (complete data isolation via separate PostgreSQL databases per tenant).
+**Tenancy model:** Single shared PostgreSQL database, single schema. All business tables include `tenant_id`, `created_at`, `updated_at`. Application-level global TenantScope + PostgreSQL RLS enforce isolation. Global uniqueness: `users.email`, `hostel.code`, `student_uid`. Topology: **1 Tenant = 1 Campus = Multiple Hostels** (no multi-campus).
 
 **Add‑ons (tenant‑level; default OFF):** Security (Gate), Sports, Laundry.
 
 ### 3.1 Tenant Lifecycle Management
-- **Status:** `provisioning` (during onboarding) → `active` → `suspended` (non-payment/policy violation) → `archived` (cancelled) → `deleted` (hard delete after 30 days)
-- Super Admin can suspend tenant (blocks all logins, keeps data)
-- Super Admin can archive tenant (long-term inactive, hides from lists)
-- Super Admin can reactivate suspended/archived tenants
-- Soft delete with 30-day grace period before hard delete
+- **Status:** `provisioning` (during onboarding) → `active` → `archived` (read-only; non-reactivable)
+- Archive is manual by Super Admin; for records/compliance only.
+- No Suspended state; no hard delete (archive-only).
+- Tenant code/slug: must start with "MAP" (e.g., MAP-STXAV); globally unique.
 
 ### 3.2 Subscription Management
 - **Offline sales model:** tenants are pre-paid customers
@@ -46,20 +45,20 @@ Digitize and streamline daily hostel operations for multi‑college environments
 - Default: 1-year subscription, Basic plan
 
 ### 3.3 Tenant Creation
-- **ONLY via Onboarding Wizard** (Super Admin)
-- Wizard creates: Tenant + PostgreSQL Database + Campus + Hostel + Rooms + Default Staff (Rector + Campus Manager)
-- No manual tenant creation outside wizard
-- Completed wizard sets tenant status to `active`
+- **ONLY via Onboarding Wizard** (Super Admin). No manual creation outside wizard.
+- **Wizard steps:** 1) Tenant Information (College & Campus) → 2) Hostel Details & Configuration → 3) Assign Staff (8 roles) → 4) Assign College Representatives → 5) Activation
+- Staff must pre-exist in Staff Management; wizard selects only. Save Draft + Resume (no expiry).
+- **Pre‑flight (blocks Activate):** All mandatory roles assigned (roles marked "Not applicable" explicitly allowed), Rector & College Mgmt contacts valid, ≥1 hostel with curfew, rooms/beds generated, Campus Manager tenant-scoped.
+- **Idempotency:** Create/Activate require `Idempotency-Key`; 24h dedupe; replay returns identical success payload.
+- **Post‑activation edits:** Structural changes locked; **adding new hostels is not allowed**. Campus fields remain editable.
 
 ### 3.4 Staff Assignment (MAP HMS Team)
-- **Staff are MAP HMS employees**, assigned by Super Admin
-- Super Admin manages all staff via Staff Management resource
-- Each staff has ONE active hostel assignment at any time
-- Supports cross-tenant reassignment (e.g., MIT → IIT)
-- Role + Hostel assigned together (atomic operation)
-- Staff without active assignment **cannot access mobile app**
-- Complete audit trail: who assigned, when, why, revocation history
-- Notifications sent on assignment/reassignment (email, SMS, push)
+- Roles assigned with scope:
+  - Campus Manager → **tenant‑scope** (spans all hostels under the tenant)
+  - All other roles (Rector, Warden, Guard, HK Supervisor, RM Supervisor, Laundry Manager, Sports Manager) → **hostel‑scope**
+- v1 simplicity: exactly **one user per role per hostel** (Campus Manager is single tenant-wide).
+- Staff must have active scope to access mobile/app surfaces.
+- Full audit (who/when/why), notifications on assignment/reassignment.
 
 **Roles & Access Surfaces**
 - **Web (Filament):** Super Admin (full system access), Campus Manager (tenant admin), Rector (tenant representative with web + mobile access), College Mgmt (read‑only).
@@ -72,11 +71,11 @@ Digitize and streamline daily hostel operations for multi‑college environments
 
 ## 4. Core Policies & Workflows
 ### 4.1 Onboarding (Super Admin)
-- Wizard: Tenant (name, logo, rector details, subscription) → Campus → Hostel (gender, address, floors) → Launch
-- **Status:** `provisioning` during wizard, `active` on completion
-- **Ready checks:** Rector + Campus Manager present; at least one hostel with curfew; rooms configured
-- **No duplicate tenant creation** - Tenant Management is view/edit only (no create button)
-- Auto-creates: PostgreSQL database, default staff (Rector + Campus Manager), rooms based on floor configuration
+- Wizard: Tenant Info → Hostel Configuration → Assign Staff (8, N/A allowed) → Assign College Representatives → Activation.
+- **Status:** `provisioning` during wizard; `active` on completion. Save Draft + Resume supported.
+- **Ready checks:** Mandatory roles present; contacts set; ≥1 hostel with curfew; rooms/beds generated; Campus Manager tenant-scoped.
+- **Idempotent Create/Activate** with `Idempotency-Key` (24h).
+- **Notifications on Activate:** SMS+Email to assigned staff (role/scope), Rector, and College Mgmt. Push begins post first login.
 
 ### 4.2 Imports (Campus Manager)
 - **Mode:** Self‑serve via web; **Dry‑run → Commit**; ad‑hoc cadence; row fix SLA **48h**.  
@@ -108,11 +107,34 @@ Digitize and streamline daily hostel operations for multi‑college environments
 - **Campus Manager** can **edit after close** (audited).
 
 **Mobile App Enhancements:**
+
+**Warden Mobile App:**
 - **Dashboard:** MAP logo displays before "Warden App" title; kebab menu (⋮) replaces logout button with options: Profile, Announcements, Notifications, Logout; time‑based greeting (Good Morning/Afternoon/Evening); "Requests Raised Today" section with count badge and two‑column layout grouped by department (Gate pass, Housekeeping, Repair & Maintenance, Laundry, Sports, Sick Leave Token, Leaves, Guest Entry, Room Change); Quick Stats section removed.
 - **Attendance Screen:** "Attendance" header with current day and date display (e.g., "Monday, January 15, 2025"); text input field appears when Absent (A) or Leave (L) is selected; text field required for Absent/Leave selections; submit button enabled only when all students are marked and notes provided for absent/leave students.
 - **Checklist Screen:** Each task has checkbox; tasks may require photo upload (`require_photo` flag); tasks may require notes/comments (`require_comment` flag); "Submit Checklist" button validates all tasks are checked, required photos uploaded, and required notes provided; submission blocked until all requirements met.
 - **Requests Screen:** Filters: All, Housekeeping, Repair & Maintenance, Leave, Out Pass, Guest Entry; tapping request opens detail screen; **Housekeeping/Repair detail shows:** Request type, Student name & room, Submitted date/time, Time elapsed, Description, Attachment (if available), Back button; **Leave/Out Pass detail shows:** Request type, Student name & room, Approved by (Rector name), From date‑to date (Leave) or From time‑to time (Out Pass), Status, Reason for request.
 - **Students Screen:** "View" button navigates to detail screen (replaces Alert dialog); detail screen shows 6 dropdown tabs: Personal Information, Academic Details, Parent/Guardian Information, Local Guardian Details, Medical & Health Information, Emergency Contact Details; all fields display correct data or "N/A" if empty.
+
+**HK Supervisor Mobile App:**
+- **Dashboard:** MAP logo displays before "Housekeeping App" title; kebab menu (⋮) replaces logout button with options: Profile, Announcements, Notifications; time‑based greeting (Good Morning/Afternoon/Evening) with "Hi Repair and Management {name}"; bottom navigation bar with tabs: Dashboard, Requests, Checklists; "Today's Raised Tickets" section showing counts: Open Request, In Progress, Completed; "Recent Requests" section with preview cards showing: issue, student name & room number, status badge (Open/In Progress/Completed), time elapsed (relative format like "15 mins ago"), View button that navigates to Requests screen.
+- **Requests Screen:** All request preview cards displayed with: issue, student name & room number, time, request status badge; "View Details" button opens detail modal showing: issue, status, description, images (if available), student details (name & room number); "Update Status" button opens status update popup; status progression: Open → In Progress → Complete; "Confirm Status Update" button updates status; "Cancel" button closes popup; "Close" button returns to Requests list.
+- **Checklist Screen:** Housekeeping checklist tasks displayed: Clean common areas (lobby, corridors) — requires comment; Sanitize and maintain restrooms — requires photo; Dispose of waste and empty bins; Check cleaning supplies inventory — requires comment; Clean and sanitize dining area — requires comment and photo; Verify room cleaning completion — requires comment; Clean and organize laundry area; Complete daily housekeeping report — requires comment. Each task shows completion status and requirement indicators (comment/photo icons); task detail modal validates requirements before allowing completion.
+
+**Security Guard Mobile App:**
+- **Dashboard:** MAP logo displays before "Guard App" title; kebab menu (⋮) replaces logout button with options: Profile, History, Notification, Announcement; time‑based greeting (Good Morning/Afternoon/Evening) with "Hi Security Guard {name}"; bottom navigation bar with tabs: Dashboard, Scan QR, Gate Pass; verification breakdown by type showing current day counts: Outpass count, Leave count, Guest Entry count; recent activity feed showing last 3 activities with: student name, action type (Exit/Entry), timestamp (relative format).
+- **Scan QR Screen:** Button to scan QR code (opens camera scanner); manual entry option for QR code or gate pass ID; displays scanned code result with student gate pass details.
+- **Gate Pass Screen:** 3 column interface with tabs: Outpass, Leave, Guest Entry; badge counts on each tab showing current active or upcoming count; **Outpass tab:** List of outpass requests, each card shows: student name, room number, reason, status, exit and entry time, View button; **Leave tab:** List of leave requests, each card shows: student name, room number, leave type, status, exit date range, time, View button; **Guest Entry tab:** List of guest entry requests, each card shows: student name, room number, visitor name, status, time, View button; View button opens detail screen for each type.
+- **Detail Screens:** **Outpass detail:** student name, room number, reason, status, exit and entry timing, close button; **Leave detail:** student name, room number, reason, status, from date to date, emergency contact, close button; **Guest detail:** student name, room number, reason, status, guest name, guest relationship, guest phone number, close button.
+- **Profile Screen (Kebab Menu):** Display profile, Name, ID, role, phone, shift details; logout with confirmation.
+- **History Screen (Kebab Menu):** Display all gate logs; date filters: Today, Yesterday, This Week, This Month, Custom; search by student name or roll number; display: Student info, direction (Exit/Entry), timestamp, guard name, pass ID, status; group by date.
+- **Notifications Screen (Kebab Menu):** Display all notifications; types: Gate alerts, expired pass warnings, visitor requests.
+- **Announcements Screen (Kebab Menu):** Display all announcements; show: Date, title, description.
+
+**Laundry Manager Mobile App:**
+- **Dashboard:** MAP logo displays before "Laundry App" title; kebab menu (⋮) replaces logout button with options: Profile, History, Notification, Announcement; time‑based greeting (Good Morning/Afternoon/Evening) with "Hi Laundry Manager {name}"; bottom navigation bar with tabs: Dashboard, Scan QR, Gate Pass; verification breakdown by type showing current day counts: Outpass count, Leave count, Guest Entry count; recent activity feed showing last 3 activities with: student name, action type (Exit/Entry), timestamp (relative format).
+- **Scan QR Screen:** Same as Security Guard - button to scan QR code, manual entry option.
+- **Gate Pass Screen:** Same structure as Security Guard - 3 tabs (Outpass, Leave, Guest Entry) with badge counts and detail screens.
+- **Profile, History, Notifications, Announcements:** Same as Security Guard implementation.
 
 ### 4.7 Tickets & Checklists
 - **Tickets:** Categories Housekeeping, Maintenance, Laundry, Security, General, RoomChange. Statuses: Open → In‑Progress → Resolved → Closed (Reject allowed). Warden **view‑only**; Supervisors manage category queues.  
@@ -148,6 +170,11 @@ Digitize and streamline daily hostel operations for multi‑college environments
 - **Localization/Time:** IST; i18n scaffolding for strings.  
 - **Platforms:** Android ≥ **8.0**; iOS ≥ **14**.
 
+## 5.1 Authentication Model
+- **Super Admin (web/admin):** Email + password; password reset via email.
+- **All other roles (web + staff app):** Phone number + OTP only (no passwords).
+- **OTP defaults:** 6 digits, 10‑min TTL, 3 attempts, resend cooldown 60s, max 5/day; stored hashed; delivery logged.
+
 ---
 
 ## 6. Dashboards & Analytics (Chart.js)
@@ -161,8 +188,11 @@ Event catalog & formulas — see OpsAnalytics_v1.0.md.
 
 ## 7. Acceptance Criteria (module highlights)
 **Onboarding**  
-- Creating tenant with **add‑ons OFF by default** succeeds and is audited.  
-- Pre‑flight blocks **Launch** until Rector + Campus Manager present and ≥1 hostel configured with curfew.
+- Creating tenant via wizard (single DB; 1 tenant=1 campus=multiple hostels) succeeds and is audited.  
+- Activate blocked until: roles present (N/A allowed), contacts set, ≥1 hostel with curfew, rooms/beds generated, CM tenant-scope.
+- Save Draft + Resume works (no expiry). Create/Activate idempotent with 24h dedupe.
+- Notifications delivered to assigned staff, Rector, College Mgmt; resend available if delivery failed.
+- Post-activation: structural edits locked; adding new hostels disabled.
 
 **Imports**  
 - Dry‑run catches 100% structural errors; Commit requires **0 critical**.  

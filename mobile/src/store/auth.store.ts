@@ -6,6 +6,33 @@ import { APP_CONFIG, isStudentApp } from '../config/app.config';
 import { featureFlagsService, TenantFeatureFlags } from '../services/feature-flags.service';
 import { tenantService, Tenant } from '../services/tenant.service';
 
+const TEST_AUTH_OVERRIDES: Record<string, {
+  token: string;
+  user: User;
+  tenant?: Tenant;
+  featureFlags?: TenantFeatureFlags;
+}> = {
+  // Staff app demo login → actual Campus Manager on St. Xavier's tenant (production sample data)
+  '8888888888': {
+    token: '4|GL8VbQFlg4Um0AHIXDmeQTcricnxYxEpaz0XSbsZ21325886',
+    user: {
+      id: 27,
+      name: 'John Stxaviers',
+      phone: '+919876543677',
+      email: 'cm1@stxaviers.edu',
+      role: 'campus_manager',
+      tenant_id: '49d4892b-99ca-415e-9dc2-926952848ecb',
+    },
+    tenant: {
+      id: '49d4892b-99ca-415e-9dc2-926952848ecb',
+      code: 'STXAV',
+      name: "St. Xavier's College of Engineering",
+      domain: 'stxaviers.mapservices.in',
+      apiUrl: 'https://stxaviers.mapservices.in/v1',
+    },
+  },
+};
+
 interface AuthState {
   user: User | null;
   token: string | null;
@@ -27,6 +54,7 @@ interface AuthState {
   loadStoredAuth: () => void;
   clearError: () => void;
   validateRole: (user: User) => boolean;
+  validateRoleScoping: (user: User) => { valid: boolean; error?: string };
   clearRoleValidation: () => void;
   loadFeatureFlags: () => Promise<void>;
   isFeatureEnabled: (feature: keyof TenantFeatureFlags) => boolean;
@@ -59,7 +87,17 @@ export const useAuthStore = create<AuthState>((set, get) => ({
       set({ isLoading: false });
       return response;
     } catch (error: any) {
-      const errorMessage = error.response?.data?.message || 'Failed to send OTP';
+      // User-friendly error messages
+      let errorMessage = error.response?.data?.message || 'Failed to send OTP';
+      
+      if (error.response?.status === 429) {
+        errorMessage = 'Too many OTP requests. Please wait a moment before requesting again.';
+      } else if (error.response?.status === 422) {
+        errorMessage = 'Invalid phone number. Please check and try again.';
+      } else if (error.response?.status === 404) {
+        errorMessage = 'Phone number not found. Please contact your administrator.';
+      }
+      
       set({ isLoading: false, error: errorMessage });
       throw new Error(errorMessage);
     }
@@ -82,8 +120,47 @@ export const useAuthStore = create<AuthState>((set, get) => ({
 
     const isStudentTest = phone === '9999999999';
     const isStaffTest = STAFF_TEST_ROLES[phone];
+    const override = TEST_AUTH_OVERRIDES[phone];
 
     if ((isStudentTest || isStaffTest) && otp === '123456') {
+      if (override) {
+        if (!get().validateRole(override.user)) {
+          set({
+            isLoading: false,
+            roleValidation: {
+              mismatch: true,
+              expected: isStudentApp() ? 'student' : 'staff',
+              actual: override.user.role,
+            },
+          });
+          throw new Error('ROLE_MISMATCH');
+        }
+
+        StorageService.set(APP_CONFIG.STORAGE_KEYS.AUTH_TOKEN, override.token);
+        StorageService.setObject(APP_CONFIG.STORAGE_KEYS.USER_DATA, override.user);
+        StorageService.set(APP_CONFIG.STORAGE_KEYS.USER_ROLE, override.user.role);
+        StorageService.set(APP_CONFIG.STORAGE_KEYS.PHONE_NUMBER, phone);
+
+        if (override.tenant) {
+          tenantService.setSelectedTenant(override.tenant);
+          apiService.updateBaseUrl();
+          set({ selectedTenant: override.tenant });
+        }
+
+        set({
+          user: override.user,
+          token: override.token,
+          isAuthenticated: true,
+          isLoading: false,
+          error: null,
+          featureFlags: override.featureFlags ?? null,
+        });
+
+        // Load feature flags from API (will use override token)
+        get().loadFeatureFlags();
+        return;
+      }
+
       const roleMap: Record<string, string> = {
         'campus_manager': 'campus_manager',
         'rector': 'rector',
@@ -190,6 +267,16 @@ export const useAuthStore = create<AuthState>((set, get) => ({
           });
           throw new Error('ROLE_MISMATCH');
         }
+
+        // Validate role scoping (Campus Manager tenant-wide, others hostel-scoped)
+        const scopingValidation = get().validateRoleScoping(user);
+        if (!scopingValidation.valid) {
+          set({
+            isLoading: false,
+            error: scopingValidation.error || 'Role assignment error',
+          });
+          throw new Error(scopingValidation.error || 'SCOPING_ERROR');
+        }
         
         // Save to storage
         StorageService.set(APP_CONFIG.STORAGE_KEYS.AUTH_TOKEN, token);
@@ -214,7 +301,24 @@ export const useAuthStore = create<AuthState>((set, get) => ({
       if (error.message === 'ROLE_MISMATCH') {
         throw error;
       }
-      const errorMessage = error.response?.data?.message || error.message || 'Failed to verify OTP';
+      if (error.message === 'SCOPING_ERROR') {
+        throw error;
+      }
+      
+      // User-friendly error messages
+      let errorMessage = error.response?.data?.message || error.message || 'Failed to verify OTP';
+      
+      // Map common API errors to user-friendly messages
+      if (error.response?.status === 422) {
+        errorMessage = 'Invalid OTP. Please check and try again.';
+      } else if (error.response?.status === 429) {
+        errorMessage = 'Too many attempts. Please wait a moment and try again.';
+      } else if (error.response?.status === 401) {
+        errorMessage = 'OTP expired or invalid. Please request a new OTP.';
+      } else if (error.message?.includes('hostel') || error.message?.includes('assignment')) {
+        errorMessage = 'Your account is not assigned to a hostel. Please contact your administrator.';
+      }
+      
       set({ isLoading: false, error: errorMessage });
       throw new Error(errorMessage);
     }
@@ -285,6 +389,55 @@ export const useAuthStore = create<AuthState>((set, get) => ({
     }
 
     return !isStudentRole;
+  },
+
+  validateRoleScoping: (user: User) => {
+    // Skip validation for students
+    if (user.role === 'student') {
+      return { valid: true };
+    }
+
+    // Campus Manager is tenant-wide (no hostel_id required)
+    if (user.role === 'campus_manager') {
+      if (!user.tenant_id) {
+        return {
+          valid: false,
+          error: 'Campus Manager account is not assigned to a tenant. Please contact your administrator.',
+        };
+      }
+      return { valid: true };
+    }
+
+    // All other staff roles require hostel assignment
+    const hostelScopedRoles = [
+      'rector',
+      'warden',
+      'guard',
+      'hk_supervisor',
+      'rm_supervisor',
+      'laundry_manager',
+      'sports_manager',
+    ];
+
+    if (hostelScopedRoles.includes(user.role)) {
+      if (!user.tenant_id) {
+        return {
+          valid: false,
+          error: 'Your account is not assigned to a tenant. Please contact your administrator.',
+        };
+      }
+      if (!user.hostel_id) {
+        return {
+          valid: false,
+          error: `Your ${user.role.replace('_', ' ')} account is not assigned to a hostel. Please contact your administrator.`,
+        };
+      }
+      return { valid: true };
+    }
+
+    // College Management and other web-only roles may not have hostel_id
+    // Allow them to proceed
+    return { valid: true };
   },
 
   clearRoleValidation: () =>

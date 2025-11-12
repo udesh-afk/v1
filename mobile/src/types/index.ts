@@ -129,6 +129,14 @@ export interface DashboardStats {
   active_bookings_student?: number;
   upcoming_bookings_student?: number;
   pending_requests?: number;
+
+  // Laundry Manager specific metrics
+  pending_laundry_requests?: number;
+  in_progress_laundry_requests?: number;
+  completed_today_laundry?: number;
+  ready_for_pickup_laundry?: number;
+  total_laundry_requests?: number;
+  completion_rate_laundry?: number;
 }
 
 export interface HostelRoom {

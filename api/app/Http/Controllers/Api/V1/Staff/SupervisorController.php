@@ -54,8 +54,9 @@ class SupervisorController extends Controller
                 ->count();
             
             // Get hostel-specific stats if assigned
-            $hostelIds = $user->staffAssignments()
-                ->pluck('hostel_id')
+            // Note: Role check is already done above, so we just get assigned hostels
+            $hostelIds = $user->staffHostels()
+                ->pluck('hostels.id')
                 ->toArray();
             
             $hostelTickets = !empty($hostelIds) 

@@ -134,7 +134,7 @@ class FeatureFlagsService {
   clearCache(): void {
     this.flags = DEFAULT_FLAGS;
     this.lastFetchTime = 0;
-    StorageService.remove(STORAGE_KEY);
+    StorageService.delete(STORAGE_KEY);
   }
 
   /**

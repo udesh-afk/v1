@@ -35,6 +35,8 @@ class RoomResource extends Resource
 
     protected static ?int $navigationSort = 5;
 
+    protected static ?string $tenantOwnershipRelationshipName = 'tenant';
+
     public static function form(Form $form): Form
     {
         return $form
@@ -61,13 +63,25 @@ class RoomResource extends Resource
                     ->columns(3)
                     ->schema([
                         TextInput::make('block_code')
-                            ->maxLength(16),
+                            ->maxLength(16)
+                            ->disabled(fn ($record) => $record && $record->hostel && $record->hostel->tenant && $record->hostel->tenant->status === \App\Enums\TenantStatus::ACTIVE)
+                            ->dehydrated(fn ($record) => !$record || !$record->hostel || !$record->hostel->tenant || $record->hostel->tenant->status !== \App\Enums\TenantStatus::ACTIVE)
+                            ->helperText(fn ($record) => $record && $record->hostel && $record->hostel->tenant && $record->hostel->tenant->status === \App\Enums\TenantStatus::ACTIVE 
+                                ? 'Structural fields cannot be changed after activation' 
+                                : null),
                         TextInput::make('floor_code')
-                            ->maxLength(16),
+                            ->maxLength(16)
+                            ->disabled(fn ($record) => $record && $record->hostel && $record->hostel->tenant && $record->hostel->tenant->status === \App\Enums\TenantStatus::ACTIVE)
+                            ->dehydrated(fn ($record) => !$record || !$record->hostel || !$record->hostel->tenant || $record->hostel->tenant->status !== \App\Enums\TenantStatus::ACTIVE)
+                            ->helperText(fn ($record) => $record && $record->hostel && $record->hostel->tenant && $record->hostel->tenant->status === \App\Enums\TenantStatus::ACTIVE 
+                                ? 'Structural fields cannot be changed after activation' 
+                                : null),
                         TextInput::make('number')
                             ->label('Room Number')
                             ->required()
                             ->maxLength(16)
+                            ->disabled(fn ($record) => $record && $record->hostel && $record->hostel->tenant && $record->hostel->tenant->status === \App\Enums\TenantStatus::ACTIVE)
+                            ->dehydrated(fn ($record) => !$record || !$record->hostel || !$record->hostel->tenant || $record->hostel->tenant->status !== \App\Enums\TenantStatus::ACTIVE)
                             ->rule(function (callable $get, ?Room $record) {
                                 // In tenant database context, we don't need tenant_id filtering for uniqueness
                                 return Rule::unique('rooms', 'number')
@@ -80,7 +94,12 @@ class RoomResource extends Resource
                             ->minValue(1)
                             ->maxValue(16)
                             ->default(4)
-                            ->required(),
+                            ->required()
+                            ->disabled(fn ($record) => $record && $record->hostel && $record->hostel->tenant && $record->hostel->tenant->status === \App\Enums\TenantStatus::ACTIVE)
+                            ->dehydrated(fn ($record) => !$record || !$record->hostel || !$record->hostel->tenant || $record->hostel->tenant->status !== \App\Enums\TenantStatus::ACTIVE)
+                            ->helperText(fn ($record) => $record && $record->hostel && $record->hostel->tenant && $record->hostel->tenant->status === \App\Enums\TenantStatus::ACTIVE 
+                                ? 'Capacity cannot be changed after activation' 
+                                : null),
                         Toggle::make('is_active')
                             ->default(true)
                             ->inline(false)

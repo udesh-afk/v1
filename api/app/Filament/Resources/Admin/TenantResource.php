@@ -42,11 +42,21 @@ class TenantResource extends Resource
                                 Forms\Components\TextInput::make('code')
                                     ->label('Code')
                                     ->required()
-                                    ->maxLength(16),
+                                    ->maxLength(16)
+                                    ->disabled(fn ($record) => $record && $record->status === TenantStatus::ACTIVE)
+                                    ->dehydrated(fn ($record) => !$record || $record->status !== TenantStatus::ACTIVE)
+                                    ->helperText(fn ($record) => $record && $record->status === TenantStatus::ACTIVE 
+                                        ? 'Code cannot be changed after activation' 
+                                        : null),
                                 Forms\Components\TextInput::make('name')
                                     ->label('Name')
                                     ->required()
-                                    ->maxLength(120),
+                                    ->maxLength(120)
+                                    ->disabled(fn ($record) => $record && $record->status === TenantStatus::ACTIVE)
+                                    ->dehydrated(fn ($record) => !$record || $record->status !== TenantStatus::ACTIVE)
+                                    ->helperText(fn ($record) => $record && $record->status === TenantStatus::ACTIVE 
+                                        ? 'Name cannot be changed after activation' 
+                                        : null),
                             ]),
                     ]),
                 Section::make('Add-ons')
@@ -121,13 +131,12 @@ class TenantResource extends Resource
                                 ->options([
                                     'provisioning' => 'Provisioning',
                                     'active' => 'Active',
-                                    'suspended' => 'Suspended',
                                     'archived' => 'Archived',
                                 ])
                                 ->default('active')
                                 ->required()
                                 ->disabled() // Status changes via lifecycle actions only
-                                ->helperText('Use lifecycle actions (Suspend/Archive/Reactivate) to change status'),
+                                ->helperText('Use lifecycle actions (Archive) to change status'),
                         ]),
                         Forms\Components\Textarea::make('payment_notes')
                             ->label('Payment Details/Notes')
@@ -185,7 +194,6 @@ class TenantResource extends Resource
                     ->options([
                         'active' => 'Active',
                         'provisioning' => 'Provisioning',
-                        'suspended' => 'Suspended',
                         'archived' => 'Archived',
                     ])
                     ->query(function (Builder $query, array $data): Builder {
@@ -194,6 +202,16 @@ class TenantResource extends Resource
                         }
                         return $query->where('status', $data['value']);
                     }),
+                Tables\Filters\Filter::make('all')
+                    ->label('All Tenants')
+                    ->query(fn (Builder $query): Builder => $query)
+                    ->default(),
+                Tables\Filters\Filter::make('active')
+                    ->label('Active Tenants')
+                    ->query(fn (Builder $query): Builder => $query->active()),
+                Tables\Filters\Filter::make('archived')
+                    ->label('Archived Tenants')
+                    ->query(fn (Builder $query): Builder => $query->archived()),
                 Tables\Filters\TernaryFilter::make('addon_security')
                     ->label('Security Add-on')
                     ->query(function (Builder $query, array $data): Builder {
@@ -236,53 +254,6 @@ class TenantResource extends Resource
                 
                 // Secondary actions in dropdown
                 Tables\Actions\ActionGroup::make([
-                    Tables\Actions\Action::make('suspend')
-                        ->label('Suspend')
-                        ->icon('heroicon-o-pause-circle')
-                        ->color('warning')
-                        ->visible(fn (Tenant $record): bool => 
-                            $record->status === TenantStatus::ACTIVE
-                        )
-                        ->requiresConfirmation()
-                        ->modalHeading('Suspend Tenant')
-                        ->modalDescription('This will block all logins for this tenant. Data will be preserved.')
-                        ->form([
-                            Textarea::make('reason')
-                                ->label('Reason for suspension')
-                                ->required()
-                                ->placeholder('e.g., Non-payment, policy violation, security concern')
-                                ->rows(3),
-                        ])
-                        ->action(function (Tenant $record, array $data): void {
-                            $record->suspend($data['reason']);
-                            
-                            Notification::make()
-                                ->title('Tenant suspended successfully')
-                                ->body("Tenant '{$record->name}' has been suspended. All users are blocked from logging in.")
-                                ->success()
-                                ->send();
-                        }),
-                    
-                    Tables\Actions\Action::make('reactivate')
-                        ->label('Reactivate')
-                        ->icon('heroicon-o-play-circle')
-                        ->color('success')
-                        ->visible(fn (Tenant $record): bool => 
-                            in_array($record->status, [TenantStatus::SUSPENDED, TenantStatus::ARCHIVED])
-                        )
-                        ->requiresConfirmation()
-                        ->modalHeading('Reactivate Tenant')
-                        ->modalDescription('This will restore full access for this tenant.')
-                        ->action(function (Tenant $record): void {
-                            $record->reactivate();
-                            
-                            Notification::make()
-                                ->title('Tenant reactivated successfully')
-                                ->body("Tenant '{$record->name}' is now active. Users can login again.")
-                                ->success()
-                                ->send();
-                        }),
-                    
                     Tables\Actions\Action::make('archive')
                         ->label('Archive')
                         ->icon('heroicon-o-archive-box')
@@ -292,13 +263,13 @@ class TenantResource extends Resource
                         )
                         ->requiresConfirmation()
                         ->modalHeading('Archive Tenant')
-                        ->modalDescription('This will mark the tenant as archived (long-term inactive). Can be reactivated later.')
+                        ->modalDescription('This will mark the tenant as archived (read-only, non-reactivable). Archived tenants remain for records/compliance only.')
                         ->action(function (Tenant $record): void {
                             $record->archive();
                             
                             Notification::make()
                                 ->title('Tenant archived successfully')
-                                ->body("Tenant '{$record->name}' has been archived.")
+                                ->body("Tenant '{$record->name}' has been archived. It cannot be reactivated.")
                                 ->success()
                                 ->send();
                         }),

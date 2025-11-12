@@ -6,14 +6,13 @@ use App\Domain\Attendance\Models\AttendanceSession;
 use App\Models\Hostel;
 use App\Models\Tenant;
 use App\Models\User;
-use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Carbon;
 use Laravel\Sanctum\Sanctum;
 use Tests\TestCase;
 
 class AttendanceApiTest extends TestCase
 {
-    use RefreshDatabase;
+    // RefreshDatabase is already included in TestCase
 
     public function test_warden_can_get_today_session(): void
     {
@@ -32,18 +31,29 @@ class AttendanceApiTest extends TestCase
 
         $warden = User::factory()->create(['tenant_id' => $tenant->id]);
         $warden->assignRole('Warden');
+        
+        // Assign warden to hostel (required for HostelScope)
+        // Use the relationship method to ensure proper pivot setup
+        $warden->staffHostels()->attach($hostel->id, [
+            'tenant_id' => $tenant->id,
+            'assigned_at' => now(),
+            'revoked_at' => null, // Ensure revoked_at is null
+        ]);
 
-        // Create session
+        // Create session - must match today's date in Asia/Kolkata timezone
+        $today = Carbon::now('Asia/Kolkata');
         $session = AttendanceSession::factory()->create([
             'tenant_id' => $tenant->id,
             'hostel_id' => $hostel->id,
             'kind' => 'night_check',
-            'status' => 'Open',
-            'scheduled_at' => Carbon::now('Asia/Kolkata'),
+            'status' => 'in_progress', // Valid status: pending, in_progress, completed
+            'scheduled_at' => $today, // Must match today's date
+            'session_date' => $today->toDateString(),
+            'session_time' => $today->toTimeString(),
             'metadata' => [
-                'open_at' => Carbon::now('Asia/Kolkata')->subHour()->toISOString(),
-                'close_at' => Carbon::now('Asia/Kolkata')->addHour()->toISOString(),
-                'session_date' => Carbon::now('Asia/Kolkata')->toDateString(),
+                'open_at' => $today->subHour()->toISOString(),
+                'close_at' => $today->addHour()->toISOString(),
+                'session_date' => $today->toDateString(),
             ],
         ]);
 
@@ -55,7 +65,7 @@ class AttendanceApiTest extends TestCase
             ->assertJson([
                 'id' => $session->id,
                 'hostel_id' => $session->hostel_id,
-                'status' => 'Open',
+                'status' => 'in_progress', // Updated to match database constraint
             ]);
     }
 
@@ -76,13 +86,30 @@ class AttendanceApiTest extends TestCase
 
         $warden = User::factory()->create(['tenant_id' => $tenant->id]);
         $warden->assignRole('Warden');
+        
+        // Assign warden to hostel (required for HostelScope)
+        // Use the relationship method to ensure proper pivot setup
+        $warden->staffHostels()->attach($hostel->id, [
+            'tenant_id' => $tenant->id,
+            'assigned_at' => now(),
+            'revoked_at' => null, // Ensure revoked_at is null
+        ]);
 
-        // Create session
+        // Create session - must match today's date in Asia/Kolkata timezone
+        $today = Carbon::now('Asia/Kolkata');
         $session = AttendanceSession::factory()->create([
             'tenant_id' => $tenant->id,
             'hostel_id' => $hostel->id,
             'kind' => 'night_check',
-            'status' => 'Open',
+            'status' => 'in_progress', // Valid status: pending, in_progress, completed
+            'scheduled_at' => $today, // Must match today's date
+            'session_date' => $today->toDateString(),
+            'session_time' => $today->toTimeString(),
+            'metadata' => [
+                'open_at' => $today->copy()->subHour()->toISOString(),
+                'close_at' => $today->copy()->addHour()->toISOString(),
+                'session_date' => $today->toDateString(),
+            ],
         ]);
 
         Sanctum::actingAs($warden, ['*']);
@@ -116,7 +143,7 @@ class AttendanceApiTest extends TestCase
             'tenant_id' => $tenant->id,
             'hostel_id' => $hostel->id,
             'kind' => 'night_check',
-            'status' => 'Open',
+            'status' => 'in_progress', // Valid status: pending, in_progress, completed
         ]);
 
         Sanctum::actingAs($student, ['*']);

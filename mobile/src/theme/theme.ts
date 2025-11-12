@@ -1,10 +1,10 @@
-// Theme matching Super Admin Panel
+// Theme matching Design System v1.0
 export const theme = {
   colors: {
-    // Primary - Orange theme matching super admin
-    primary: '#FF6B35',
-    primaryLight: '#FFA98A',
-    primaryDark: '#E55A2B',
+    // Primary - Blue theme per Design System
+    primary: '#1E56D9',
+    primaryLight: '#9DB7FF',
+    primaryDark: '#1847B3',
     
     // Backgrounds
     background: '#fff',
@@ -41,10 +41,11 @@ export const theme = {
   },
   
   borderRadius: {
-    sm: 4,
-    md: 8,
-    lg: 12,
-    xl: 16,
+    xs: 6,
+    sm: 10,
+    md: 14,
+    lg: 20,
+    xl: 24,
     full: 9999,
   },
   
@@ -181,7 +182,7 @@ export const theme = {
   },
   
   header: {
-    backgroundColor: '#FF6B35',
+    backgroundColor: '#1E56D9',
     tintColor: '#fff',
     titleStyle: {
       fontWeight: 'bold' as const,

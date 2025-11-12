@@ -18,20 +18,35 @@ class TenantController extends Controller
             ->get()
             ->map(function ($tenant) {
                 $domain = $tenant->domains->first();
+                
+                // Generate production-ready apiUrl based on environment
+                $apiUrl = null;
+                if ($domain) {
+                    $isProduction = app()->environment('production');
+                    $protocol = $isProduction ? 'https' : 'http';
+                    
+                    // In production, use subdomain: https://{domain}.mapservices.in/api/v1
+                    // In development, use: http://{domain}.localhost:8000/api/v1 or http://localhost:8000/api/v1
+                    if ($isProduction) {
+                        $apiUrl = "{$protocol}://{$domain->domain}.mapservices.in/api/v1";
+                    } else {
+                        // For development, use localhost with domain subdomain
+                        $apiUrl = "{$protocol}://{$domain->domain}.localhost:8000/api/v1";
+                    }
+                }
+                
                 return [
                     'id' => $tenant->id,
                     'code' => $tenant->code,
                     'name' => $tenant->name,
                     'domain' => $domain ? $domain->domain : null,
-                    'apiUrl' => $domain ? "http://{$domain->domain}:8000/api/v1" : null,
+                    'apiUrl' => $apiUrl,
                 ];
             });
 
+        // Return tenants at top level to match mobile expectations
         return response()->json([
-            'success' => true,
-            'data' => [
-                'tenants' => $tenants,
-            ],
+            'tenants' => $tenants,
         ]);
     }
 }

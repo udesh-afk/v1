@@ -7,6 +7,7 @@ namespace Database\Factories;
 use App\Models\RoomAllocation;
 use App\Models\RoomBed;
 use App\Models\Student;
+use App\Models\Tenant;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
 /**
@@ -18,19 +19,47 @@ class RoomAllocationFactory extends Factory
 
     public function definition(): array
     {
-        /** @var RoomBed $bed */
-        $bed = RoomBed::factory()->create();
-
-        $student = Student::factory()->create([
-                    ]);
-
         return [
-                        'student_id' => $student->id,
-            'room_bed_id' => $bed->id,
-            'hostel_id' => $bed->hostel_id,
+            'tenant_id' => Tenant::factory(),
+            'student_id' => null,
+            'room_bed_id' => null,
+            'hostel_id' => null,
             'effective_from' => now(),
             'is_active' => true,
             'note' => null,
         ];
+    }
+
+    public function configure(): static
+    {
+        return $this->afterMaking(function (RoomAllocation $allocation) {
+            if (!$allocation->tenant_id) {
+                $allocation->tenant_id = app()->bound('testing.default_tenant_id')
+                    ? app('testing.default_tenant_id')
+                    : Tenant::factory()->create()->id;
+            }
+
+            if (!$allocation->room_bed_id) {
+                $bed = RoomBed::factory()->create([
+                    'tenant_id' => $allocation->tenant_id,
+                ]);
+
+                $allocation->room_bed_id = $bed->id;
+                $allocation->hostel_id = $bed->hostel_id;
+            } elseif (!$allocation->hostel_id) {
+                $bed = RoomBed::find($allocation->room_bed_id);
+                if ($bed) {
+                    $allocation->hostel_id = $bed->hostel_id;
+                }
+            }
+
+            if (!$allocation->student_id) {
+                $student = Student::factory()->create([
+                    'tenant_id' => $allocation->tenant_id,
+                ]);
+
+                $allocation->student_id = $student->id;
+            }
+        });
     }
 }

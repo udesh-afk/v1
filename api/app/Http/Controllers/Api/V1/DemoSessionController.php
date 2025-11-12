@@ -27,7 +27,7 @@ class DemoSessionController extends Controller
             'campus_manager' => 'Campus Manager',
             'rector' => 'Rector',
             'warden' => 'Warden',
-            'guard' => 'Security Guard',
+            'guard' => 'Guard',
             'hk_supervisor' => 'HK Supervisor',
             'rm_supervisor' => 'RM Supervisor',
             'laundry_manager' => 'Laundry Manager',
@@ -189,11 +189,23 @@ class DemoSessionController extends Controller
             ], Response::HTTP_FORBIDDEN);
         }
 
+        $tenant = tenant();
+        if (!$tenant) {
+            return response()->json([
+                'type' => 'https://map-hms.dev/errors/tenant_required',
+                'title' => 'Tenant Required',
+                'status' => Response::HTTP_BAD_REQUEST,
+                'detail' => 'Request must be made within a tenant context.',
+            ], Response::HTTP_BAD_REQUEST);
+        }
+
         $nonce = bin2hex(random_bytes(16)); // 32-char hex string
 
         return response()->json([
             'data' => [
                 'nonce' => $nonce,
+                'tenant_id' => $tenant->id,
+                'tenant_code' => $tenant->code,
                 'expires_in' => 300, // 5 minutes
             ],
         ]);

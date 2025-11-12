@@ -29,6 +29,17 @@ class ApiService {
         if (selectedTenant && config.headers) {
           config.headers['X-Tenant-Code'] = selectedTenant.code;
         }
+
+        // Always resolve latest base URL from tenant service
+        config.baseURL = tenantService.getCurrentApiUrl();
+
+        if (__DEV__) {
+          // eslint-disable-next-line no-console
+          console.log('[API] Request', config.method?.toUpperCase(), config.baseURL, config.url, {
+            tenant: selectedTenant?.code,
+            hasToken: Boolean(token),
+          });
+        }
         
         return config;
       },
