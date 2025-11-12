@@ -435,9 +435,8 @@ class GateController extends Controller
 
         // Query guest_visits for today
         $guestVisits = GuestVisit::query()
-            ->where('tenant_id', $user->tenant_id)
             ->where('hostel_id', $hostelId)
-            ->whereDate('visit_date', today())
+            ->whereDate('visiting_date', today())
             ->whereIn('status', [GuestVisit::STATUS_PRE_REGISTERED, GuestVisit::STATUS_ALLOWED])
             ->get();
 

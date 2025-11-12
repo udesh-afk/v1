@@ -79,7 +79,6 @@ class HostelViewResource extends Resource
                     ->boolean(),
                 Tables\Columns\TextColumn::make('students_count')
                     ->label('Students')
-                    ->count()
                     ->sortable(),
             ])
             ->filters([

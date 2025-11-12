@@ -46,7 +46,7 @@ export const APP_CONFIG = {
     SEND_OTP: '/auth/send-otp',
     VERIFY_OTP: '/auth/verify-otp',
     LOGOUT: '/auth/logout',
-    PROFILE: '/profile',
+    PROFILE: '/auth/me',  // Use /auth/me endpoint (also available as /profile alias)
     
     // Common endpoints
     DASHBOARD: '/dashboard',

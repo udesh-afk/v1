@@ -7,37 +7,44 @@ use App\Models\Student;
 use App\Models\Tenant;
 use App\Models\User;
 use Carbon\Carbon;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
-use Illuminate\Database\Eloquent\Builder;
 
 class GuestVisit extends Model
 {
     use HasFactory;
 
-    public const STATUS_PRE_REGISTERED = 'pre_registered';
+    public const STATUS_PENDING = 'pending';
     public const STATUS_ALLOWED = 'allowed';
     public const STATUS_DENIED = 'denied';
+    public const STATUS_COMPLETED = 'completed';
+    public const STATUS_PRE_REGISTERED = self::STATUS_PENDING;
 
     protected $fillable = [
-        'tenant_id',
         'hostel_id',
         'student_id',
-        'name',
-        'phone',
-        'whom_to_meet',
-        'visit_date',
+        'visitor_name',
+        'visitor_phone',
+        'visitor_id_type',
+        'visitor_id_number',
+        'purpose',
+        'visiting_date',
         'status',
         'created_by_user_id',
         'allowed_by_user_id',
         'denied_by_user_id',
         'allowed_at',
         'denied_at',
+        'entry_time',
+        'exit_time',
+        'approved_by',
     ];
 
     protected $casts = [
-        'visit_date' => 'date',
+        'visiting_date' => 'date',
         'allowed_at' => 'datetime',
         'denied_at' => 'datetime',
     ];
@@ -74,18 +81,52 @@ class GuestVisit extends Model
 
     public function scopeForTenant(Builder $query, int $tenantId): Builder
     {
-        return $query->where('tenant_id', $tenantId);
+        return $query->whereHas('student', fn (Builder $builder): Builder =>
+            $builder->where('tenant_id', $tenantId)
+        );
     }
 
     public function scopeForHostelDate(Builder $query, int $hostelId, Carbon $date): Builder
     {
         return $query->where('hostel_id', $hostelId)
-            ->whereDate('visit_date', $date);
+            ->whereDate('visiting_date', $date);
     }
 
     public function scopeMine(Builder $query, int $studentId): Builder
     {
         return $query->where('student_id', $studentId);
+    }
+
+    protected function name(): Attribute
+    {
+        return Attribute::make(
+            get: fn (?string $value, array $attributes) => $attributes['visitor_name'] ?? null,
+            set: fn (?string $value) => ['visitor_name' => $value],
+        );
+    }
+
+    protected function phone(): Attribute
+    {
+        return Attribute::make(
+            get: fn (?string $value, array $attributes) => $attributes['visitor_phone'] ?? null,
+            set: fn (?string $value) => ['visitor_phone' => $value],
+        );
+    }
+
+    protected function visitDate(): Attribute
+    {
+        return Attribute::make(
+            get: fn ($value, array $attributes) => $attributes['visiting_date'] ?? null,
+            set: fn ($value) => ['visiting_date' => $value],
+        );
+    }
+
+    protected function whomToMeet(): Attribute
+    {
+        return Attribute::make(
+            get: fn (?string $value, array $attributes) => $attributes['purpose'] ?? null,
+            set: fn (?string $value) => ['purpose' => $value],
+        );
     }
 }
 

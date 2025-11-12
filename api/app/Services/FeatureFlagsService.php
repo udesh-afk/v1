@@ -2,12 +2,20 @@
 
 namespace App\Services;
 
+use Illuminate\Cache\Repository as CacheRepository;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Arr;
 
 class FeatureFlagsService
 {
+    protected function cache(): CacheRepository
+    {
+        $store = Cache::store(config('cache.default'))->getStore();
+
+        return new CacheRepository($store);
+    }
+
     /**
      * Check if a feature is enabled for a tenant
      * 
@@ -28,7 +36,7 @@ class FeatureFlagsService
         // Check tenant-specific override with Redis caching
         $cacheKey = "tenant:{$tenantId}:feature:$key";
         
-        return Cache::remember($cacheKey, 300, function () use ($tenantId, $key, $global) {
+        return $this->cache()->remember($cacheKey, 300, function () use ($tenantId, $key, $global) {
             try {
                 $row = DB::table('tenant_settings')
                     ->where('tenant_id', $tenantId)
@@ -91,7 +99,7 @@ class FeatureFlagsService
             );
             
             // Clear cache
-            Cache::forget("tenant:{$tenantId}:feature:$key");
+            $this->cache()->forget("tenant:{$tenantId}:feature:$key");
             
         } catch (\Exception $e) {
             \Log::error("FeatureFlagsService: Failed to set tenant feature flag", [
@@ -133,11 +141,11 @@ class FeatureFlagsService
     public function clearCache(int|string $tenantId, ?string $key = null): void
     {
         if ($key) {
-            Cache::forget("tenant:{$tenantId}:feature:$key");
+            $this->cache()->forget("tenant:{$tenantId}:feature:$key");
         } else {
             $allFeatures = array_keys(config('features'));
             foreach ($allFeatures as $featureKey) {
-                Cache::forget("tenant:{$tenantId}:feature:$featureKey");
+                $this->cache()->forget("tenant:{$tenantId}:feature:$featureKey");
             }
         }
     }

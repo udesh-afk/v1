@@ -73,10 +73,12 @@ class StepUpOtpService
                 $session->markAsVerified();
             } else {
                 // Create a new session for bypass
-                StepUpOtpSession::createSession($user->id, $user->phone ?? '', $action, ['channel' => 'sms'])
-                    ->markAsVerified();
+                $session = StepUpOtpSession::createSession($user->id, $user->phone ?? '', $action, ['channel' => 'sms']);
+                $session->markAsVerified();
             }
             
+            $this->rememberVerifiedSession($session, $action);
+
             return true;
         }
 
@@ -103,10 +105,53 @@ class StepUpOtpService
         // Mark session as verified
         $session->markAsVerified();
 
+        $this->rememberVerifiedSession($session, $action);
+
         Log::info('Step-up OTP verified successfully', [
             'user_id' => $user->id,
             'action' => $action,
             'session_id' => $session->session_id,
+    /**
+     * Get the recent verified session token for an action.
+     */
+    public function getStepUpToken(User $user, string $action): ?string
+    {
+        $session = $this->getRecentVerifiedSession($user, $action);
+
+        return $session?->session_id;
+    }
+
+    /**
+     * Remember verified session in user session storage when available.
+     */
+    protected function rememberVerifiedSession(StepUpOtpSession $session, string $action): void
+    {
+        if (!request()->hasSession()) {
+            return;
+        }
+
+        $verified = request()->session()->get('step_up.verified', []);
+        $verified[$action] = [
+            'session_id' => $session->session_id,
+            'verified_at' => now()->toIso8601String(),
+        ];
+
+        request()->session()->put('step_up.verified', $verified);
+    }
+
+    /**
+     * Fetch recent verified session for a user/action pair.
+     */
+    protected function getRecentVerifiedSession(User $user, string $action): ?StepUpOtpSession
+    {
+        return StepUpOtpSession::where('user_id', $user->id)
+            ->where('action_type', $action)
+            ->where('verified', true)
+            ->where('verified_at', '>=', now()->subMinutes(self::RECENT_VERIFICATION_TTL_MINUTES))
+            ->orderByDesc('verified_at')
+            ->first();
+    }
+
         ]);
 
         return true;

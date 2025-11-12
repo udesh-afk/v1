@@ -27,12 +27,18 @@ export type UserRole =
   | 'manager';
 
 export interface AuthResponse {
-  success: boolean;
-  message: string;
+  success?: boolean;  // Optional - backend may not include this
+  message?: string;   // Optional - backend uses 'errors' array instead
   data?: {
     token: string;
     user: User;
   };
+  errors?: Array<{
+    status: number;
+    code: string;
+    title: string;
+    detail: string;
+  }>;
 }
 
 export interface OTPResponse {

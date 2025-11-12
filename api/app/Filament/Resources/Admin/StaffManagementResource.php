@@ -7,6 +7,7 @@ use App\Models\User;
 use App\Models\Tenant;
 use App\Models\Hostel;
 use App\Services\StaffAssignmentService;
+use App\Support\Roles;
 use Filament\Forms;
 use Filament\Forms\Form;
 use Filament\Resources\Resource;
@@ -37,12 +38,24 @@ class StaffManagementResource extends Resource
 
     public static function getEloquentQuery(): Builder
     {
-        // Only show MAP staff (assigned by Super Admin, require hostel assignment)
-        // Exclude college representatives (Rector, College Management)
+        // Show MAP staff (assigned or waiting in central pool) and college representatives on any tenant
         return parent::getEloquentQuery()
-            ->where('is_map_staff', true)
-            ->whereHas('roles', function ($query) {
-                $query->whereIn('name', \App\Support\Roles::mapStaffRoles());
+            ->where(function ($query) {
+                // MAP staff with is_map_staff = true (either already assigned or waiting in pool)
+                $query->where(function ($q) {
+                    $q->where('is_map_staff', true)
+                      ->where(function ($mapQuery) {
+                          $mapQuery
+                              ->whereNull('tenant_id')
+                              ->orWhereHas('roles', function ($roleQuery) {
+                                  $roleQuery->whereIn('name', Roles::mapStaffRoles());
+                              });
+                      });
+                })
+                // OR Rector or Campus Manager (created during onboarding)
+                ->orWhereHas('roles', function ($roleQuery) {
+                    $roleQuery->whereIn('name', [Roles::RECTOR, Roles::CAMPUS_MANAGER]);
+                });
             })
             ->with(['tenant', 'roles']);
     }
@@ -76,18 +89,42 @@ class StaffManagementResource extends Resource
                         Forms\Components\Select::make('tenant_id')
                             ->label('Tenant')
                             ->options(fn () => Tenant::query()->where('status', 'active')->pluck('name', 'id')->toArray())
-                            ->required()
                             ->searchable()
                             ->preload()
                             ->live()
                             ->reactive()
-                            ->helperText('Select the tenant this staff member belongs to')
+                            ->nullable()
+                            ->placeholder('Unassigned (central pool)')
+                            ->helperText('Optional – leave blank to keep the staff member unallocated until assignment')
                             ->disabled(fn ($record) => $record !== null), // Can't change tenant after creation via form
                     ])
                     ->columns(2),
                 
                 Forms\Components\Section::make('Additional Information')
                     ->schema([
+                        Forms\Components\Select::make('primary_role')
+                            ->label('Primary Role')
+                            ->options([
+                                Roles::CAMPUS_MANAGER => Roles::CAMPUS_MANAGER,
+                                Roles::WARDEN => Roles::WARDEN,
+                                Roles::GUARD => Roles::GUARD,
+                                Roles::HK_SUPERVISOR => Roles::HK_SUPERVISOR,
+                                Roles::RM_SUPERVISOR => Roles::RM_SUPERVISOR,
+                                Roles::LAUNDRY_MANAGER => Roles::LAUNDRY_MANAGER,
+                                Roles::SPORTS_MANAGER => Roles::SPORTS_MANAGER,
+                                Roles::RECTOR => Roles::RECTOR,
+                                Roles::COLLEGE_MANAGEMENT => Roles::COLLEGE_MANAGEMENT,
+                            ])
+                            ->default(fn (?User $record) => $record?->roles->first()?->name)
+                            ->afterStateHydrated(function (callable $set, ?User $record) {
+                                if ($record) {
+                                    $set('primary_role', $record->roles->first()?->name);
+                                }
+                            })
+                            ->required()
+                            ->helperText('Determines default permissions and whether the staff member counts as MAP staff.')
+                            ->live(),
+
                         Forms\Components\Textarea::make('notes')
                             ->label('Internal Notes')
                             ->rows(3)
@@ -118,8 +155,9 @@ class StaffManagementResource extends Resource
                     ->label('Tenant')
                     ->searchable()
                     ->sortable()
+                    ->formatStateUsing(fn ($state) => $state ?? 'Unassigned')
                     ->badge()
-                    ->color('info'),
+                    ->color(fn ($state) => $state ? 'info' : 'warning'),
                 
                 Tables\Columns\TextColumn::make('roles.name')
                     ->label('Role')
@@ -184,6 +222,7 @@ class StaffManagementResource extends Resource
                 Tables\Filters\SelectFilter::make('role')
                     ->label('Role')
                     ->options([
+                        'Rector' => 'Rector',
                         'Campus Manager' => 'Campus Manager',
                         'Warden' => 'Warden',
                         'Guard' => 'Guard',
@@ -317,6 +356,7 @@ class StaffManagementResource extends Resource
                                 Forms\Components\Select::make('role')
                                     ->label('Role')
                                     ->options([
+                                        'Rector' => 'Rector',
                                         'Campus Manager' => 'Campus Manager',
                                         'Warden' => 'Warden',
                                         'Guard' => 'Guard',

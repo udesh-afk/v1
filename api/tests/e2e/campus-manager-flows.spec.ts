@@ -68,22 +68,22 @@ test.describe('Campus Manager - targeted flows', () => {
     }
   });
 
-  test('Tickets: list and attempt simple transition if action present (best-effort)', async ({ page, baseURL }) => {
+  test('Requests: list and attempt simple transition if action present (best-effort)', async ({ page, baseURL }) => {
     const TENANT = await resolveTenant(page, baseURL!);
     await devSso(page, baseURL!, TENANT);
 
     await page.goto(`${baseURL}/campus-manager/${TENANT}`);
 
-    const ticketsLink = page.locator('nav a, aside a').filter({ hasText: /Ticket/i }).first();
-    if (!(await ticketsLink.count())) test.skip(true, 'Tickets nav not present');
-    await ticketsLink.click({ timeout: 5000 });
+    const requestsLink = page.locator('nav a, aside a').filter({ hasText: /Request/i }).first();
+    if (!(await requestsLink.count())) test.skip(true, 'Requests nav not present');
+    await requestsLink.click({ timeout: 5000 });
     await page.waitForLoadState('load');
 
     const statusOk = !((await page.content()) || '').includes('Server Error');
     expect(statusOk).toBeTruthy();
 
     const listVisible = await page.locator('table, [role="table"], .fi-ta').first().isVisible().catch(() => false);
-    console.log(`[cm:tickets] list visible=${listVisible}`);
+    console.log(`[cm:requests] list visible=${listVisible}`);
 
     if (listVisible) {
       const firstRow = page.locator('table tbody tr a, [role="table"] tbody tr a').first();

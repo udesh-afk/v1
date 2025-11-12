@@ -78,3 +78,4 @@ class RoomVisualization extends Page
             ->toArray();
     }
 }
+

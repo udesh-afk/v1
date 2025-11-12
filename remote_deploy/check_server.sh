@@ -50,3 +50,4 @@ elif systemctl is-active --quiet apache2; then
 else
     echo "❌ No web server found running"
 fi
+

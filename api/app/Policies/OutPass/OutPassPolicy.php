@@ -36,8 +36,7 @@ class OutPassPolicy
                 return false;
             }
         }
-        return
-            && in_array($user->kind, ['Rector', 'CampusManager'], true)
+        return in_array($user->kind, ['Rector', 'CampusManager'], true)
             && $outPass->status === OutPassStatus::PENDING;
     }
 

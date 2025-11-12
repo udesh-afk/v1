@@ -12,6 +12,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
 use Spatie\Permission\Models\Role;
+use App\Support\Roles;
 
 class OnboardingWizardService
 {
@@ -58,6 +59,8 @@ class OnboardingWizardService
         $rawPayload = $wizard->payload ?? [];
         $payload = $rawPayload['wizard'] ?? $rawPayload;
 
+        $this->assertStaffRequirements($payload);
+
         $tenant = $this->createTenant($payload['tenant'] ?? []);
 
         try {
@@ -66,16 +69,36 @@ class OnboardingWizardService
             $campus = $this->createCampus($tenant, $payload['campus'] ?? []);
             $hostel = $this->createHostel($tenant, $campus, $payload['hostel'] ?? []);
 
-            if (! empty($payload['staff'])) {
-                app(\App\Services\Provisioning\StaffProvisioner::class)
-                    ->provision($tenant->id, $payload['staff']);
+            $staffEntries = collect($payload['staff'] ?? []);
+            $existingStaff = $staffEntries
+                ->filter(fn ($staff) => !empty($staff['user_id']))
+                ->values();
+
+            $newStaff = $staffEntries
+                ->filter(fn ($staff) => empty($staff['user_id']) && Roles::isMapStaffRole($staff['role'] ?? ''))
+                ->values()
+                ->all();
+
+            foreach ($existingStaff as $staff) {
+                $this->attachExistingStaffToTenant($tenant, $staff);
             }
 
-            $rectorPhone = data_get($payload, 'tenant.rector_phone');
-            $rectorName = data_get($payload, 'tenant.rector_name');
-            $campusManagerPhone = data_get($payload, 'tenant.campus_manager_phone');
-            $campusManagerName = data_get($payload, 'tenant.campus_manager_name');
-            $this->createDefaultStaff($tenant, $campus, $hostel, $rectorPhone, $rectorName, $campusManagerPhone, $campusManagerName);
+            if (!empty($newStaff)) {
+                app(\App\Services\Provisioning\StaffProvisioner::class)
+                    ->provision($tenant->id, $newStaff);
+            }
+
+            $this->ensureCollegeRepresentatives(
+                $tenant,
+                data_get($payload, 'tenant.rector_phone'),
+                data_get($payload, 'tenant.rector_name'),
+                data_get($payload, 'tenant.rector_email'),
+                data_get($payload, 'tenant.college_mgmt_phone'),
+                data_get($payload, 'tenant.college_mgmt_name'),
+                data_get($payload, 'tenant.college_mgmt_email')
+            );
+
+            $this->assertTenantStaffRequirements($tenant->id);
 
             $floors = data_get($payload, 'hostel_config.floors', []);
             foreach ($floors as $floor) {
@@ -197,6 +220,12 @@ class OnboardingWizardService
                 'rector' => [
                     'name' => $data['rector_name'] ?? null,
                     'phone' => $data['rector_phone'] ?? null,
+                    'email' => $data['rector_email'] ?? null,
+                ],
+                'college_management' => [
+                    'name' => $data['college_mgmt_name'] ?? null,
+                    'phone' => $data['college_mgmt_phone'] ?? null,
+                    'email' => $data['college_mgmt_email'] ?? null,
                 ],
             ],
         ]);
@@ -300,34 +329,33 @@ class OnboardingWizardService
         ]);
     }
 
-    private function createDefaultStaff(Tenant $tenant, Campus $campus, Hostel $hostel, ?string $rectorPhone = null, ?string $rectorName = null, ?string $campusManagerPhone = null, ?string $campusManagerName = null): void
+    private function ensureCollegeRepresentatives(
+        Tenant $tenant,
+        ?string $rectorPhone = null,
+        ?string $rectorName = null,
+        ?string $rectorEmail = null,
+        ?string $collegeMgmtPhone = null,
+        ?string $collegeMgmtName = null,
+        ?string $collegeMgmtEmail = null
+    ): void
     {
-        // Create Rector (college representative) - NO hostel assignment needed
-        // Use phone number and name from wizard payload if provided
         if (! User::where('tenant_id', $tenant->id)
             ->whereHas('roles', fn ($q) => $q->where('name', 'Rector'))
             ->exists()) {
-            $this->createCollegeRepresentative($tenant, 'Rector', $rectorPhone, $rectorName);
+            $this->createCollegeRepresentative($tenant, 'Rector', $rectorPhone, $rectorName, $rectorEmail);
         }
 
-        // Create College Management (college representative) - NO hostel assignment needed
         if (! User::where('tenant_id', $tenant->id)
             ->whereHas('roles', fn ($q) => $q->where('name', 'College Management'))
             ->exists()) {
-            $this->createCollegeRepresentative($tenant, 'College Management', null, null);
+            $this->createCollegeRepresentative($tenant, 'College Management', $collegeMgmtPhone, $collegeMgmtName, $collegeMgmtEmail);
         }
 
-        // Campus Manager should be created via Staff Provisioner (MAP staff)
-        // Only create default if not provided in staff payload
-        // Check if staff provisioner already created a Campus Manager
-        $hasCampusManager = User::where('tenant_id', $tenant->id)
+        // Campus Manager must be provided explicitly via staff provisioning.
+        if (! User::where('tenant_id', $tenant->id)
             ->whereHas('roles', fn ($q) => $q->where('name', 'Campus Manager'))
-            ->exists();
-        
-        if (!$hasCampusManager) {
-            // Create default Campus Manager but flag as MAP staff
-            // This will need to be assigned to a hostel via Staff Management later
-            $this->createMapStaff($tenant, 'Campus Manager', $campusManagerPhone, $campusManagerName);
+            ->exists()) {
+            throw new \RuntimeException('Missing required staff role: Campus Manager');
         }
     }
 
@@ -335,7 +363,7 @@ class OnboardingWizardService
      * Create college representative (Rector or College Management)
      * These are NOT MAP staff and do NOT require hostel assignment
      */
-    private function createCollegeRepresentative(Tenant $tenant, string $role, ?string $phone, ?string $name = null): User
+    private function createCollegeRepresentative(Tenant $tenant, string $role, ?string $phone, ?string $name = null, ?string $email = null): User
     {
         $roleName = match ($role) {
             'Rector' => 'Rector',
@@ -343,34 +371,14 @@ class OnboardingWizardService
             default => Str::headline($role),
         };
 
-        $user = $this->createUser($tenant, $roleName, $phone, $name);
-        
-        // Explicitly set is_map_staff = false for college representatives
+        $user = $this->createUser($tenant, $roleName, $phone, $name, $email);
+
         $user->update(['is_map_staff' => false]);
-        
+
         return $user;
     }
 
-    /**
-     * Create MAP staff (Campus Manager, Warden, etc.)
-     * These require hostel assignment via Staff Assignment Service
-     */
-    private function createMapStaff(Tenant $tenant, string $role, ?string $phone, ?string $name = null): User
-    {
-        $roleName = match ($role) {
-            'CampusManager', 'Campus Manager' => 'Campus Manager',
-            default => Str::headline($role),
-        };
-
-        $user = $this->createUser($tenant, $roleName, $phone, $name);
-        
-        // Explicitly set is_map_staff = true for MAP staff
-        $user->update(['is_map_staff' => true]);
-        
-        return $user;
-    }
-
-    private function createUser(Tenant $tenant, string $role, ?string $phone, ?string $name = null): User
+    private function createUser(Tenant $tenant, string $role, ?string $phone, ?string $name = null, ?string $email = null): User
     {
         $roleName = match ($role) {
             'Rector' => 'Rector',
@@ -381,29 +389,28 @@ class OnboardingWizardService
 
         Role::findOrCreate($roleName);
 
-        // tenant_id is required for cross-tenant queries, policies, and ready checks
-        // Use provided phone or generate a unique one if not provided
-        // Wizard collects phones without +91 prefix, so add it if missing
         if ($phone) {
-            // If phone doesn't start with +, assume it's a 10-digit Indian number and add +91
             if (!str_starts_with($phone, '+')) {
                 $phone = '+91' . $phone;
             }
         } else {
             $phone = '+91' . str_pad((string) random_int(1000000000, 9999999999), 10, '0');
         }
-        
-        // Use provided name or generate one from role name
+
         $userName = $name ?? ($roleName.' '.Str::random(4));
-        
+
+        $userEmail = $email
+            ? strtolower($email)
+            : strtolower($roleName).'@'.$tenant->code.'.local';
+
         $user = User::query()->create([
             'tenant_id' => $tenant->id,
             'phone' => $phone,
             'name' => $userName,
             'kind' => Str::of($roleName)->replace(' ', '')->toString(),
-            'email' => strtolower($roleName).'@'.$tenant->code.'.local',
+            'email' => $userEmail,
             'password' => bcrypt(config('app.demo_password', Str::random(16))),
-            'is_map_staff' => false, // Default to false, will be updated by createCollegeRepresentative or createMapStaff
+            'is_map_staff' => false,
         ]);
 
         $user->assignRole((string) $roleName);
@@ -429,5 +436,73 @@ class OnboardingWizardService
         }
         
         return substr($code, 0, $maxLength);
+    }
+
+    private function assertStaffRequirements(array $payload): void
+    {
+        $service = app(StaffRequirementService::class);
+        $staffPayload = $payload['staff'] ?? [];
+        $missing = $service->missingFromPayload($staffPayload);
+
+        if ($missing->isNotEmpty()) {
+            throw new \RuntimeException('Please add staff for required roles: ' . $missing->implode(', '));
+        }
+    }
+
+    private function assertTenantStaffRequirements(string|int $tenantId): void
+    {
+        $service = app(StaffRequirementService::class);
+        $missing = $service->missingForTenant($tenantId);
+
+        if ($missing->isNotEmpty()) {
+            throw new \RuntimeException('Provisioning aborted. Missing staff after provisioning: ' . $missing->implode(', '));
+        }
+    }
+
+    private function attachExistingStaffToTenant(Tenant $tenant, array $staff): void
+    {
+        $userId = $staff['user_id'] ?? null;
+        if (!$userId) {
+            return;
+        }
+
+        $role = $staff['role'] ?? null;
+        if (!$role) {
+            throw new \RuntimeException('Role missing for selected staff member.');
+        }
+
+        $user = User::find($userId);
+        if (!$user) {
+            throw new \RuntimeException("Selected staff member (ID: {$userId}) not found.");
+        }
+
+        $user->tenant_id = (string) $tenant->id;
+        $user->is_map_staff = Roles::isMapStaffRole($role);
+        $user->kind = $this->mapRoleToKind($role, $user->kind);
+        $user->save();
+
+        $user->syncRoles([$role]);
+
+        Log::info('Attached existing staff to tenant via onboarding wizard', [
+            'user_id' => $user->id,
+            'tenant_id' => $tenant->id,
+            'role' => $role,
+        ]);
+    }
+
+    private function mapRoleToKind(string $role, ?string $fallback = null): string
+    {
+        return match ($role) {
+            Roles::RECTOR => 'Rector',
+            Roles::CAMPUS_MANAGER => 'CampusManager',
+            Roles::WARDEN => 'Warden',
+            Roles::GUARD => 'Guard',
+            Roles::LAUNDRY_MANAGER => 'LaundryManager',
+            Roles::SPORTS_MANAGER => 'SportsManager',
+            Roles::HK_SUPERVISOR => 'HKSupervisor',
+            Roles::RM_SUPERVISOR => 'RMSupervisor',
+            Roles::COLLEGE_MANAGEMENT => 'CollegeManagement',
+            default => $fallback ?? 'Staff',
+        };
     }
 }

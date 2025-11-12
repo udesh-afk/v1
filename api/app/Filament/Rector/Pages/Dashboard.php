@@ -11,6 +11,10 @@ class Dashboard extends BaseDashboard
     protected static ?string $navigationIcon = 'heroicon-o-home';
 
     protected static ?string $title = 'Rector Dashboard';
+    
+    protected static ?string $slug = 'dashboard';
+
+    protected static ?string $routeName = 'filament.rector.pages.dashboard';
 
     public function getWidgets(): array
     {

@@ -16,6 +16,21 @@
 use Illuminate\Support\Facades\Route;
 use Stancl\Tenancy\Middleware\PreventAccessFromTenantDomains;
 
+// API Root - Welcome endpoint
+Route::get('/v1', function () {
+    return response()->json([
+        'name' => 'MAP HMS API',
+        'version' => 'v1',
+        'context' => 'central',
+        'endpoints' => [
+            'health' => '/api/v1/healthz',
+            'tenants' => '/api/v1/tenants',
+            'documentation' => 'See MOBILE_APP_BACKEND_CONFIG.md for complete API documentation',
+        ],
+        'timestamp' => now()->toISOString(),
+    ]);
+});
+
 // Central Health check (admin domain)
 Route::get('/v1/healthz', function () {
     return response()->json([

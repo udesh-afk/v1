@@ -38,8 +38,11 @@ namespace App\Filament\Pages\Admin;
 
 
 use App\Models\OnboardingWizard as WizardModel;
+use App\Models\User;
 use App\Services\Onboarding\OnboardingWizardService;
 use App\Services\Onboarding\ReadyCheckService;
+use App\Services\Onboarding\StaffRequirementService;
+use App\Support\Roles;
 use Filament\Actions;
 use Filament\Forms;
 use Filament\Forms\Components\Actions\Action as FormAction;
@@ -140,6 +143,16 @@ class OnboardingWizard extends Page
                 ->disabled(fn (): bool => $this->isCompleted())
                 ->action(fn (OnboardingWizardService $service, ReadyCheckService $ready) => $this->provision($service, $ready))
                 ->visible(fn (): bool => $this->wizardRecord?->status !== 'completed'),
+
+            Actions\Action::make('start_new')
+                ->label('Start New Tenant')
+                ->color('gray')
+                ->icon('heroicon-o-plus-circle')
+                ->requiresConfirmation()
+                ->modalHeading('Start a new tenant onboarding?')
+                ->modalDescription('This opens a fresh onboarding wizard while keeping the existing records.')
+                ->modalSubmitActionLabel('Start Fresh Wizard')
+                ->action(fn (OnboardingWizardService $service) => $this->startNewWizard($service)),
         ];
     }
 
@@ -223,6 +236,58 @@ class OnboardingWizard extends Page
                                             })
                                             ->disabled($this->isCompleted()),
                                     ]),
+                                    TextInput::make('tenant.rector_email')
+                                        ->label('Rector Email')
+                                        ->email()
+                                        ->required()
+                                        ->maxLength(255)
+                                        ->live(onBlur: true)
+                                        ->suffixIcon(fn ($state) => filled($state) ? 'heroicon-o-check-circle' : 'heroicon-o-x-circle')
+                                        ->suffixIconColor(fn ($state) => filled($state) ? 'success' : 'gray')
+                                        ->columnSpanFull()
+                                        ->disabled($this->isCompleted()),
+                                ]),
+
+                            Section::make('College Management Contact')
+                                ->schema([
+                                    Grid::make(2)->schema([
+                                        TextInput::make('tenant.college_mgmt_name')
+                                            ->label('College Management Name')
+                                            ->required()
+                                            ->maxLength(120)
+                                            ->live(onBlur: true)
+                                            ->suffixIcon(fn ($state) => filled($state) ? 'heroicon-o-check-circle' : 'heroicon-o-x-circle')
+                                            ->suffixIconColor(fn ($state) => filled($state) ? 'success' : 'gray')
+                                            ->disabled($this->isCompleted()),
+
+                                        TextInput::make('tenant.college_mgmt_phone')
+                                            ->label('College Management Phone')
+                                            ->required()
+                                            ->regex('/^[6-9]\d{9}$/')
+                                            ->placeholder('9876543210')
+                                            ->live(onBlur: true)
+                                            ->suffixIcon(function ($state) {
+                                                if (empty($state)) return 'heroicon-o-x-circle';
+                                                if (preg_match('/^[6-9]\d{9}$/', $state)) return 'heroicon-o-check-circle';
+                                                return 'heroicon-o-exclamation-triangle';
+                                            })
+                                            ->suffixIconColor(function ($state) {
+                                                if (empty($state)) return 'gray';
+                                                if (preg_match('/^[6-9]\d{9}$/', $state)) return 'success';
+                                                return 'warning';
+                                            })
+                                            ->disabled($this->isCompleted()),
+                                    ]),
+                                    TextInput::make('tenant.college_mgmt_email')
+                                        ->label('College Management Email')
+                                        ->email()
+                                        ->required()
+                                        ->maxLength(255)
+                                        ->live(onBlur: true)
+                                        ->suffixIcon(fn ($state) => filled($state) ? 'heroicon-o-check-circle' : 'heroicon-o-x-circle')
+                                        ->suffixIconColor(fn ($state) => filled($state) ? 'success' : 'gray')
+                                        ->columnSpanFull()
+                                        ->disabled($this->isCompleted()),
                                 ]),
                             
                             Section::make('Campus Information')
@@ -331,7 +396,102 @@ class OnboardingWizard extends Page
                         ]),
 
                     // ===============================================
-                    // STEP 3: HOSTEL CONFIGURATION
+                    // STEP 3: STAFF ASSIGNMENT
+                    // ===============================================
+                    Wizard\Step::make('Staff')
+                        ->label('Staff Assignment')
+                        ->icon('heroicon-o-users')
+                        ->schema([
+                            Section::make('Assign Existing Staff')
+                                ->description('Select staff members from the central pool to provision with this tenant.')
+                                ->schema([
+                                    Grid::make(2)->schema([
+                                        Select::make('staff_map.campus_manager')
+                                            ->label('Campus Manager')
+                                            ->options(fn () => $this->getUnassignedStaffOptions(Roles::CAMPUS_MANAGER))
+                                            ->required()
+                                            ->searchable()
+                                            ->preload()
+                                            ->helperText('Choose a campus manager from the central pool.')
+                                            ->disabled($this->isCompleted()),
+
+                                        Select::make('staff_map.warden')
+                                            ->label('Warden')
+                                            ->options(fn () => $this->getUnassignedStaffOptions(Roles::WARDEN))
+                                            ->required()
+                                            ->searchable()
+                                            ->preload()
+                                            ->disabled($this->isCompleted()),
+
+                                        Select::make('staff_map.guard')
+                                            ->label('Guard')
+                                            ->options(fn () => $this->getUnassignedStaffOptions(Roles::GUARD))
+                                            ->required()
+                                            ->searchable()
+                                            ->preload()
+                                            ->disabled($this->isCompleted()),
+
+                                        Select::make('staff_map.hk_supervisor')
+                                            ->label('HK Supervisor')
+                                            ->options(fn () => $this->getUnassignedStaffOptions(Roles::HK_SUPERVISOR))
+                                            ->required()
+                                            ->searchable()
+                                            ->preload()
+                                            ->disabled($this->isCompleted()),
+
+                                        Select::make('staff_map.rm_supervisor')
+                                            ->label('RM Supervisor')
+                                            ->options(fn () => $this->getUnassignedStaffOptions(Roles::RM_SUPERVISOR))
+                                            ->required()
+                                            ->searchable()
+                                            ->preload()
+                                            ->disabled($this->isCompleted()),
+
+                                        Select::make('staff_map.laundry_manager')
+                                            ->label('Laundry Manager')
+                                            ->options(fn () => $this->getUnassignedStaffOptions(Roles::LAUNDRY_MANAGER))
+                                            ->required()
+                                            ->searchable()
+                                            ->preload()
+                                            ->disabled($this->isCompleted()),
+
+                                        Select::make('staff_map.sports_manager')
+                                            ->label('Sports Manager')
+                                            ->options(fn () => $this->getUnassignedStaffOptions(Roles::SPORTS_MANAGER))
+                                            ->required()
+                                            ->searchable()
+                                            ->preload()
+                                            ->disabled($this->isCompleted()),
+                                    ]),
+                                ])
+                                ->columns(1),
+
+                            Section::make('College Representatives')
+                                ->description('Optionally assign rector and college management contacts from the central pool.')
+                                ->schema([
+                                    Grid::make(2)->schema([
+                                        Select::make('staff_map.rector')
+                                            ->label('Rector (Optional)')
+                                            ->options(fn () => $this->getUnassignedStaffOptions(Roles::RECTOR))
+                                            ->searchable()
+                                            ->preload()
+                                            ->placeholder('Select rector')
+                                            ->disabled($this->isCompleted()),
+
+                                        Select::make('staff_map.college_mgmt')
+                                            ->label('College Management (Optional)')
+                                            ->options(fn () => $this->getUnassignedStaffOptions(Roles::COLLEGE_MANAGEMENT))
+                                            ->searchable()
+                                            ->preload()
+                                            ->placeholder('Select college management staff')
+                                            ->disabled($this->isCompleted()),
+                                    ]),
+                                ])
+                                ->columns(1),
+                        ]),
+
+                    // ===============================================
+                    // STEP 4: HOSTEL CONFIGURATION
                     // ===============================================
                     Wizard\Step::make('Configuration')
                         ->label('Hostel Configuration')
@@ -463,25 +623,60 @@ class OnboardingWizard extends Page
                                         ->label('')
                                         ->content(function () {
                                             $floors = $this->wizard['hostel_config']['floors'] ?? [];
-                                            $totalRooms = collect($floors)->sum('rooms');
-                                            $amenities = $this->wizard['hostel_config']['amenities'] ?? [];
-                                            $modules = $this->wizard['hostel_config']['modules'] ?? [];
-                                            $staff = $this->wizard['staff'] ?? [];
+                                            $totalRooms = collect($floors)->sum(fn ($floor) => (int) ($floor['rooms'] ?? 0));
+                                            $amenities = collect($this->wizard['hostel_config']['amenities'] ?? [])->filter()->values();
+                                            $modules = collect($this->wizard['hostel_config']['modules'] ?? [])->filter()->values();
+                                            $staffPayload = collect($this->resolveStaffPayload());
+                                            $rectorName = data_get($this->wizard, 'tenant.rector_name');
+                                            $rectorPhone = data_get($this->wizard, 'tenant.rector_phone');
+                                            $rectorEmail = data_get($this->wizard, 'tenant.rector_email');
+                                            $collegeMgmtName = data_get($this->wizard, 'tenant.college_mgmt_name');
+                                            $collegeMgmtPhone = data_get($this->wizard, 'tenant.college_mgmt_phone');
+                                            $collegeMgmtEmail = data_get($this->wizard, 'tenant.college_mgmt_email');
                                             
                                             $floorsList = collect($floors)->map(function ($floor) {
-                                                return "Floor {$floor['number']}: {$floor['rooms']} {$floor['room_type']} rooms";
+                                                $number = $floor['number'] ?? '?';
+                                                $rooms = $floor['rooms'] ?? '?';
+                                                $type = $floor['room_type'] ?? 'rooms';
+                                                return "Floor {$number}: {$rooms} {$type} rooms";
                                             })->implode('<br>');
+
+                                            $amenityList = $amenities->map(fn ($key) => Str::headline($key))->implode(', ');
+                                            $moduleList = $modules->map(fn ($key) => Str::headline($key))->implode(', ');
+                                            $staffList = $staffPayload->map(fn ($staff) => "{$staff['role']}: {$staff['name']}")->implode('<br>');
+                                            $missingRoles = $this->getMissingRequiredStaffRoles();
+                                            $contactList = collect([
+                                                $rectorName ? sprintf(
+                                                    '<p>• <strong>Rector:</strong> %s<br><span class="text-xs text-gray-500">📞 %s &nbsp;|&nbsp; ✉️ %s</span></p>',
+                                                    \e($rectorName),
+                                                    \e($rectorPhone ?? '—'),
+                                                    \e($rectorEmail ?? '—')
+                                                ) : null,
+                                                $collegeMgmtName ? sprintf(
+                                                    '<p>• <strong>College Management:</strong> %s<br><span class="text-xs text-gray-500">📞 %s &nbsp;|&nbsp; ✉️ %s</span></p>',
+                                                    \e($collegeMgmtName),
+                                                    \e($collegeMgmtPhone ?? '—'),
+                                                    \e($collegeMgmtEmail ?? '—')
+                                                ) : null,
+                                            ])->filter()->implode('');
                                             
                                             return new HtmlString("
                                                 <div class='space-y-4 text-sm bg-gray-50 p-4 rounded-lg border border-gray-200'>
+                                                    <div>
+                                                        <p class='font-semibold text-gray-700 mb-2'>👥 College Contacts</p>
+                                                        <div class='space-y-2 text-gray-600 text-xs'>
+                                                            " . ($contactList ?: '<p class="text-gray-500">Contact details pending.</p>') . "
+                                                        </div>
+                                                    </div>
+                                                    
                                                     <div>
                                                         <p class='font-semibold text-gray-700 mb-2'>📊 Resources</p>
                                                         <div class='space-y-1 text-gray-600'>
                                                             <p>• <strong>Floors:</strong> " . count($floors) . "</p>
                                                             <p>• <strong>Total Rooms:</strong> {$totalRooms}</p>
-                                                            <p>• <strong>Amenities Selected:</strong> " . count($amenities) . "</p>
-                                                            <p>• <strong>Modules Enabled:</strong> " . count($modules) . "</p>
-                                                            <p>• <strong>Staff Members:</strong> " . count($staff) . "</p>
+                                                            <p>• <strong>Amenities Selected:</strong> " . $amenities->count() . "</p>
+                                                            <p>• <strong>Modules Enabled:</strong> " . $modules->count() . "</p>
+                                                            <p>• <strong>Staff Members:</strong> " . $staffPayload->count() . "</p>
                                                         </div>
                                                     </div>
                                                     
@@ -491,7 +686,58 @@ class OnboardingWizard extends Page
                                                             {$floorsList}
                                                         </div>
                                                     </div>
+
+                                                    <div class='border-t border-gray-300 pt-3'>
+                                                        <p class='font-semibold text-gray-700 mb-2'>🧑‍🤝‍🧑 Staff Assignment</p>
+                                                        <div class='text-gray-600 text-xs space-y-1'>
+                                                            " . ($staffList ?: 'No staff assigned yet.') . "
+                                                        </div>
+                                                        " . ($missingRoles->isNotEmpty()
+                                                            ? "<div class='mt-2 p-2 rounded bg-amber-100 text-amber-700 text-xs'>
+                                                                <strong>Action needed:</strong> Assign the following roles before launch:
+                                                                <br>" . $missingRoles->map(fn($role) => '• ' . Str::headline($role))->implode('<br>') . "
+                                                            </div>"
+                                                            : ''
+                                                        ) . "
+                                                    </div>
+
+                                                    <div class='grid gap-3 border-t border-gray-300 pt-3 md:grid-cols-2'>
+                                                        <div>
+                                                            <p class='font-semibold text-gray-700 mb-2'>🏷️ Amenities</p>
+                                                            <p class='text-gray-600 text-xs'>" . ($amenityList ?: 'No amenities selected.') . "</p>
+                                                        </div>
+                                                        <div>
+                                                            <p class='font-semibold text-gray-700 mb-2'>📦 Modules</p>
+                                                            <p class='text-gray-600 text-xs'>" . ($moduleList ?: 'No modules selected.') . "</p>
+                                                        </div>
+                                                    </div>
                                                 </div>
+                                            ");
+                                        }),
+                                ]),
+
+                            Section::make('Ready Check Status')
+                                ->schema([
+                                    Placeholder::make('ready_check_flags')
+                                        ->label('')
+                                        ->content(function () {
+                                            $checks = collect($this->wizardRecord?->ready_checks ?? []);
+
+                                            if ($checks->isEmpty()) {
+                                                return new HtmlString("<p class='text-sm text-gray-500'>Run a ready check to see provisioning prerequisites.</p>");
+                                            }
+
+                                            $items = $checks->map(function ($passed, $key) {
+                                                $label = Str::headline(str_replace('_', ' ', $key));
+                                                $icon = $passed ? '✅' : '⚠️';
+                                                $color = $passed ? 'text-green-600' : 'text-amber-600';
+                                                return "<li class='{$color} flex items-center gap-2'><span>{$icon}</span><span>{$label}</span></li>";
+                                            })->implode('');
+
+                                            return new HtmlString("
+                                                <ul class='text-sm space-y-1'>
+                                                    {$items}
+                                                </ul>
                                             ");
                                         }),
                                 ]),
@@ -539,6 +785,11 @@ class OnboardingWizard extends Page
         try {
             // Save without validation - allow partial data
             $payload = $this->wizard;
+            $payload['staff'] = $this->normalizeStaffPayload(
+                $payload['staff_map'] ?? [],
+                $payload['staff'] ?? []
+            );
+            $this->wizard = $payload;
             if (isset($payload['wizard'])) {
                 $this->wizardRecord->forceFill(['payload' => $payload])->save();
             } else {
@@ -648,6 +899,10 @@ class OnboardingWizard extends Page
             'wizard.tenant.subdomain' => ['required', 'string', 'regex:/^[a-z0-9][a-z0-9-]*[a-z0-9]$/', 'max:63'],
             'wizard.tenant.rector_name' => ['required', 'string', 'max:120'],
             'wizard.tenant.rector_phone' => ['required', 'regex:/^[6-9]\d{9}$/'],
+            'wizard.tenant.rector_email' => ['required', 'email', 'max:255'],
+            'wizard.tenant.college_mgmt_name' => ['required', 'string', 'max:120'],
+            'wizard.tenant.college_mgmt_phone' => ['required', 'regex:/^[6-9]\d{9}$/'],
+            'wizard.tenant.college_mgmt_email' => ['required', 'email', 'max:255'],
             'wizard.campus.name' => ['required', 'string', 'max:120'],
             
             // Hostel Details
@@ -669,6 +924,10 @@ class OnboardingWizard extends Page
     private function persistPayload(ReadyCheckService $ready, bool $skipValidation = false): void
     {
         $payload = $this->wizard;
+        $payload['staff'] = $this->normalizeStaffPayload(
+            $payload['staff_map'] ?? [],
+            $payload['staff'] ?? []
+        );
 
         if (!$skipValidation) {
             $this->validatePayload($payload);
@@ -690,7 +949,39 @@ class OnboardingWizard extends Page
     {
         $this->wizardRecord = $this->wizardRecord?->fresh();
         $payload = $this->wizardRecord->payload ?? [];
-        $this->wizard = $payload['wizard'] ?? $payload;
+        $wizardState = $payload['wizard'] ?? $payload;
+        $wizardState['staff_map'] = $wizardState['staff_map'] ?? [];
+        $wizardState['hostel_config']['floors'] = array_values(collect($wizardState['hostel_config']['floors'] ?? [])->map(function ($floor) {
+            return [
+                'number' => $floor['number'] ?? null,
+                'rooms' => isset($floor['rooms']) ? (int) $floor['rooms'] : null,
+                'room_type' => $floor['room_type'] ?? null,
+            ];
+        })->all());
+        $wizardState['hostel_config']['amenities'] = array_values(array_filter((array) ($wizardState['hostel_config']['amenities'] ?? []), fn($value) => !empty($value)));
+        $wizardState['hostel_config']['modules'] = array_values(array_filter((array) ($wizardState['hostel_config']['modules'] ?? []), fn($value) => !empty($value)));
+        $wizardState['staff'] = $this->normalizeStaffPayload(
+            $wizardState['staff_map'],
+            $wizardState['staff'] ?? []
+        );
+        $this->wizard = $wizardState;
+    }
+
+    private function startNewWizard(OnboardingWizardService $service): void
+    {
+        $this->wizardRecord = $service->start();
+        $this->wizard = [
+            'staff_map' => [],
+            'staff' => [],
+        ];
+        $this->wizardRecord->forceFill(['payload' => ['wizard' => $this->wizard]])->save();
+        $this->refreshWizardState();
+
+        Notification::make()
+            ->title('Fresh onboarding wizard started')
+            ->body('Enter the details for the new tenant.')
+            ->success()
+            ->send();
     }
 
     private function hasProvisionPayload(): bool
@@ -708,6 +999,106 @@ class OnboardingWizard extends Page
     private function isCompleted(): bool
     {
         return $this->wizardRecord?->status === 'completed';
+    }
+
+    private function hasRequiredStaffPayload(): bool
+    {
+        $service = app(StaffRequirementService::class);
+        $staff = $this->resolveStaffPayload();
+
+        return $service->missingFromPayload($staff)->isEmpty();
+    }
+
+    private function getMissingRequiredStaffRoles(): \Illuminate\Support\Collection
+    {
+        $service = app(StaffRequirementService::class);
+
+        return $service->missingFromPayload($this->resolveStaffPayload());
+    }
+
+    /**
+     * Compute the current staff payload from the wizard state.
+     */
+    private function resolveStaffPayload(): array
+    {
+        $payload = $this->normalizeStaffPayload(
+            $this->wizard['staff_map'] ?? [],
+            $this->wizard['staff'] ?? []
+        );
+
+        // Keep the live state in sync so downstream consumers stay consistent.
+        $this->wizard['staff'] = $payload;
+
+        return $payload;
+    }
+
+    private function getUnassignedStaffOptions(string $role): array
+    {
+        return User::query()
+            ->whereNull('tenant_id')
+            ->whereHas('roles', fn ($query) => $query->where('name', $role))
+            ->orderBy('name')
+            ->get(['id', 'name', 'phone'])
+            ->mapWithKeys(function (User $user) {
+                $label = $user->phone
+                    ? "{$user->name} ({$user->phone})"
+                    : $user->name;
+                return [$user->id => $label];
+            })
+            ->toArray();
+    }
+
+    private function normalizeStaffPayload(array $staffMap, array $existingStaff = []): array
+    {
+        $normalized = collect($staffMap)
+            ->filter()
+            ->map(function ($userId, $key) {
+                $role = $this->mapStaffKeyToRole((string) $key);
+                if (!$role) {
+                    return null;
+                }
+
+                $user = User::find($userId);
+                if (!$user) {
+                    return null;
+                }
+
+                return [
+                    'user_id' => (string) $user->id,
+                    'role' => $role,
+                    'name' => $user->name,
+                    'phone' => $user->phone,
+                    'email' => $user->email,
+                ];
+            })
+            ->filter()
+            ->values();
+
+        $manual = collect($existingStaff)
+            ->filter(fn ($staff) => empty($staff['user_id']))
+            ->values();
+
+        return $normalized
+            ->merge($manual)
+            ->filter(fn ($staff) => !empty($staff['role']))
+            ->values()
+            ->all();
+    }
+
+    private function mapStaffKeyToRole(string $key): ?string
+    {
+        return match ($key) {
+            'campus_manager' => Roles::CAMPUS_MANAGER,
+            'warden' => Roles::WARDEN,
+            'guard' => Roles::GUARD,
+            'hk_supervisor' => Roles::HK_SUPERVISOR,
+            'rm_supervisor' => Roles::RM_SUPERVISOR,
+            'laundry_manager' => Roles::LAUNDRY_MANAGER,
+            'sports_manager' => Roles::SPORTS_MANAGER,
+            'rector' => Roles::RECTOR,
+            'college_mgmt' => Roles::COLLEGE_MANAGEMENT,
+            default => null,
+        };
     }
 
     // ===============================================

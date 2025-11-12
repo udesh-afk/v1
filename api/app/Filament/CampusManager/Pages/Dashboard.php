@@ -12,6 +12,10 @@ class Dashboard extends BaseDashboard
 
     protected static ?string $title = 'Campus Manager Dashboard';
 
+    protected static ?string $slug = 'dashboard';
+
+    protected static ?string $routeName = 'filament.campus-manager.pages.dashboard';
+
     public function getWidgets(): array
     {
         try {
@@ -40,4 +44,9 @@ class Dashboard extends BaseDashboard
         ];
     }
 }
+
+
+
+
+
 

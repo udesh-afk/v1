@@ -211,27 +211,10 @@ class StudentResource extends Resource
                     ->label('Student UID')
                     ->searchable()
                     ->sortable(),
-                Tables\Columns\TextColumn::make('user_id')
-                    ->label('Name')
-                    ->formatStateUsing(function ($state) {
-                        $user = \App\Models\User::on('pgsql')->find($state);
-                        return $user ? $user->name : 'Unknown';
-                    })
-                    ->searchable(false) // Can't search across databases easily
-                    ->sortable(false),
                 Tables\Columns\TextColumn::make('roll_no')
                     ->label('Roll No.')
                     ->searchable()
                     ->sortable(),
-                Tables\Columns\TextColumn::make('user_id')
-                    ->label('Phone')
-                    ->formatStateUsing(function ($state) {
-                        $user = \App\Models\User::on('pgsql')->find($state);
-                        return $user ? $user->phone : 'Unknown';
-                    })
-                    ->toggleable()
-                    ->searchable(false)
-                    ->sortable(false),
                 Tables\Columns\TextColumn::make('program')
                     ->label('Program')
                     ->searchable()
@@ -243,41 +226,21 @@ class StudentResource extends Resource
                     ->toggleable(),
                 Tables\Columns\TextColumn::make('hostel.name')
                     ->label('Hostel')
-                    ->searchable()
-                    ->sortable(),
+                    ->searchable(false)
+                    ->sortable(false),
                 Tables\Columns\IconColumn::make('hostel_fee_paid')
                     ->label('Fee Paid')
                     ->boolean()
                     ->sortable()
                     ->toggleable(),
-                Tables\Columns\TextColumn::make('payment_amount')
-                    ->label('Amount')
-                    ->money('INR')
-                    ->sortable()
-                    ->toggleable(isToggledHiddenByDefault: true),
-                Tables\Columns\TextColumn::make('user_id')
-                    ->label('Status')
-                    ->badge()
-                    ->formatStateUsing(function ($state) {
-                        $user = \App\Models\User::on('pgsql')->find($state);
-                        return $user ? ucfirst($user->status) : 'Unknown';
-                    })
-                    ->color(function ($state) {
-                        $user = \App\Models\User::on('pgsql')->find($state);
-                        if (!$user) return 'gray';
-                        
-                        return match($user->status) {
-                            'Active' => 'success',
-                            'Inactive' => 'gray',
-                            default => 'warning',
-                        };
-                    }),
                 Tables\Columns\TextColumn::make('created_at')
                     ->label('Created')
                     ->dateTime('d M Y')
                     ->sortable()
                     ->toggleable(isToggledHiddenByDefault: true),
             ])
+            ->defaultSort('created_at', 'desc')
+            ->defaultPaginationPageOption(10)
             ->filters([
                 Tables\Filters\SelectFilter::make('hostel_id')
                     ->label('Hostel')
@@ -445,8 +408,39 @@ class StudentResource extends Resource
 
     public static function getEloquentQuery(): Builder
     {
-        return parent::getEloquentQuery()
+        // Ensure we're in tenant context
+        $tenant = tenancy()->tenant;
+        if (!$tenant) {
+            // If no tenant context, try to get from authenticated user
+            $user = Auth::user();
+            if ($user && $user->tenant_id) {
+                $tenant = \App\Models\Tenant::find($user->tenant_id);
+                if ($tenant) {
+                    tenancy()->initialize($tenant);
+                }
+            }
+        }
+
+        $query = parent::getEloquentQuery()
             ->with(['hostel']); // Only eager load hostel, user is cross-database
+
+        // Filter by campus if Campus Manager has a campus_id assigned
+        $user = Auth::user();
+        if ($user && $user->campus_id) {
+            // Get hostels in the campus manager's campus
+            $hostelIds = Hostel::where('campus_id', $user->campus_id)->pluck('id');
+            
+            if ($hostelIds->isNotEmpty()) {
+                // Filter students by hostels in the campus
+                $query->whereIn('hostel_id', $hostelIds);
+            } else {
+                // No hostels in campus - return empty result
+                $query->whereRaw('1 = 0');
+            }
+        }
+        // If no campus_id, show all students (for Super Admin or unassigned Campus Managers)
+
+        return $query;
     }
 
     public static function canAccess(): bool

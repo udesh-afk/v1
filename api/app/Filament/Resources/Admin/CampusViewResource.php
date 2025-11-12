@@ -64,7 +64,6 @@ class CampusViewResource extends Resource
                     ->sortable(),
                 Tables\Columns\TextColumn::make('hostels_count')
                     ->label('Hostels')
-                    ->count()
                     ->sortable(),
                 Tables\Columns\TextColumn::make('created_at')
                     ->label('Created')

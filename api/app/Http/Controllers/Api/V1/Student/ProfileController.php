@@ -66,28 +66,54 @@ class ProfileController extends Controller
             ];
 
             // Add student-specific data
-            if ($user->student) {
-                $response['student'] = [
-                    'id' => (string) $user->student->id,
-                    'map_student_id' => $user->student->map_student_id,
-                    'roll_no' => $user->student->roll_no,
-                    'enrollment_no' => $user->student->enrollment_no,
-                    'campus_id' => $user->student->campus_id ? (string) $user->student->campus_id : null,
-                    'hostel_id' => $user->student->hostel_id ? (string) $user->student->hostel_id : null,
-                    'room_id' => $user->student->room_id ? (string) $user->student->room_id : null,
-                    'year_of_study' => $user->student->year_of_study,
-                    'program' => $user->student->program,
-                    'branch' => $user->student->branch,
-                ];
-                
-                // Add room details if allocated
-                if ($user->student->roomBed) {
-                    $response['student']['room_allocation'] = [
-                        'room_number' => $user->student->roomBed->room?->room_no,
-                        'bed_number' => $user->student->roomBed->bed_no,
-                        'floor' => $user->student->roomBed->room?->floor,
-                        'hostel_name' => $user->student->roomBed->room?->hostel?->name,
-                    ];
+            // Note: Student is in tenant database, so we need to query it separately
+            if ($user->kind === 'student' && $user->tenant_id) {
+                try {
+                    // Initialize tenant context to access student data
+                    $tenant = \App\Models\Tenant::find($user->tenant_id);
+                    if ($tenant) {
+                        tenancy()->initialize($tenant);
+                        
+                        $student = \App\Models\Student::where('user_id', $user->id)
+                            ->with(['hostel', 'roomAllocations.bed.room.hostel'])
+                            ->first();
+                        
+                        if ($student) {
+                            $response['student'] = [
+                                'id' => (string) $student->id,
+                                'student_uid' => $student->student_uid,
+                                'map_student_id' => $student->map_student_id,
+                                'roll_no' => $student->roll_no,
+                                'hostel_id' => $student->hostel_id ? (string) $student->hostel_id : null,
+                                'hostel_name' => $student->hostel?->name,
+                                'year_of_study' => $student->year_of_study,
+                                'program' => $student->program,
+                                'admission_year' => $student->admission_year,
+                            ];
+                            
+                            // Add room allocation details if available
+                            $roomAllocation = $student->roomAllocations()->latest()->first();
+                            if ($roomAllocation && $roomAllocation->bed) {
+                                $room = $roomAllocation->bed->room;
+                                $response['student']['room_allocation'] = [
+                                    'room_id' => (string) $room->id,
+                                    'room_number' => $room->number,
+                                    'bed_id' => (string) $roomAllocation->bed->id,
+                                    'bed_number' => $roomAllocation->bed->number ?? $roomAllocation->bed->code,
+                                    'floor' => $room->floor,
+                                    'hostel_name' => $room->hostel?->name,
+                                ];
+                            }
+                        }
+                        
+                        tenancy()->end();
+                    }
+                } catch (\Exception $e) {
+                    Log::warning('Failed to load student data', [
+                        'error' => $e->getMessage(),
+                        'user_id' => $user->id,
+                    ]);
+                    // Continue without student data
                 }
             }
 

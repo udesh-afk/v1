@@ -4,8 +4,8 @@ namespace App\Filament\Rector\Resources\OutPassResource\Pages;
 
 use App\Filament\Rector\Resources\OutPassResource;
 use App\Services\StepUpOtpService;
+use Filament\Actions;
 use Filament\Resources\Pages\ListRecords;
-use Filament\Tables\Actions\Action;
 use Illuminate\Support\Facades\Auth;
 use Filament\Notifications\Notification;
 
@@ -16,7 +16,7 @@ class ListOutPasses extends ListRecords
     protected function getHeaderActions(): array
     {
         return [
-            Action::make('request_otp')
+            Actions\Action::make('request_otp')
                 ->label('Request OTP')
                 ->icon('heroicon-o-shield-check')
                 ->color('warning')
@@ -26,7 +26,7 @@ class ListOutPasses extends ListRecords
                 ->action(function (StepUpOtpService $stepUpOtpService): void {
                     $user = Auth::user();
                     try {
-                        $result = $stepUpOtpService->startOtp($user, StepUpOtpService::PURPOSE_RECTOR_APPROVAL, 'sms');
+                        $stepUpOtpService->startOtp($user, StepUpOtpService::PURPOSE_RECTOR_APPROVAL, 'sms');
                         Notification::make()
                             ->success()
                             ->title('OTP Sent')

@@ -85,7 +85,10 @@ class User extends Authenticatable implements FilamentUser
 
     public function student(): HasOne
     {
-        return $this->hasOne(Student::class);
+        // user_id in students table is VARCHAR, User.id is integer
+        // Cast user_id to integer for comparison, or cast id to string
+        return $this->hasOne(Student::class, 'user_id', 'id')
+            ->whereRaw('CAST(students.user_id AS INTEGER) = users.id');
     }
 
     public function roomAllocation(): HasMany

@@ -4,6 +4,7 @@ namespace App\Providers\Filament;
 
 use App\Filament\CollegeMgmt\Pages\Auth\OtpLogin;
 use App\Filament\CollegeMgmt\Pages\Dashboard;
+use App\Filament\CollegeMgmt\Resources\StudentResource;
 use Filament\Http\Middleware\Authenticate;
 use Filament\Http\Middleware\AuthenticateSession;
 use Filament\Http\Middleware\DisableBladeIconComponents;
@@ -35,6 +36,7 @@ class CollegeMgmtPanelProvider extends PanelProvider
             ->path('college-mgmt')
             ->authGuard('web')
             ->login(OtpLogin::class)
+            ->homeUrl(fn () => route('filament.college-mgmt.resources.students.index'))
             ->brandName(fn () => tenant() ? tenant()->name . ' - MAP HMS (Management)' : 'MAP - HMS (Management)')
             ->brandLogo(function () {
                 $tenant = tenant();
@@ -55,7 +57,9 @@ class CollegeMgmtPanelProvider extends PanelProvider
             ->colors([
                 'primary' => Color::hex('#1E56D9'),
             ])
-            ->discoverResources(in: app_path('Filament/CollegeMgmt/Resources'), for: 'App\\Filament\\CollegeMgmt\\Resources')
+            ->resources([
+                StudentResource::class,
+            ])
             ->discoverPages(in: app_path('Filament/CollegeMgmt/Pages'), for: 'App\\Filament\\CollegeMgmt\\Pages')
             ->pages([
                 Dashboard::class,
@@ -64,7 +68,6 @@ class CollegeMgmtPanelProvider extends PanelProvider
             ->widgets([
                 Widgets\AccountWidget::class,
             ])
-            ->tenant(true)
             ->middleware([
                 DevExposeException::class,
                 EncryptCookies::class,

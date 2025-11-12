@@ -4,6 +4,9 @@ namespace App\Providers\Filament;
 
 use App\Filament\Rector\Pages\Auth\OtpLogin;
 use App\Filament\Rector\Pages\Dashboard;
+use App\Filament\Rector\Pages\Insights;
+use App\Filament\Rector\Resources\OutPassResource;
+use App\Filament\Rector\Http\Responses\Auth\LoginResponse;
 use Filament\Http\Middleware\Authenticate;
 use Filament\Http\Middleware\AuthenticateSession;
 use Filament\Http\Middleware\DisableBladeIconComponents;
@@ -35,6 +38,7 @@ class RectorPanelProvider extends PanelProvider
             ->path('rector')
             ->authGuard('web')
             ->login(OtpLogin::class)
+            ->homeUrl(fn () => route('filament.rector.pages.dashboard'))
             ->brandName(fn () => tenant() ? tenant()->name . ' - MAP HMS (Rector)' : 'MAP - HMS (Rector)')
             ->brandLogo(function () {
                 $tenant = tenant();
@@ -56,15 +60,17 @@ class RectorPanelProvider extends PanelProvider
                 'primary' => Color::hex('#1E56D9'),
             ])
             ->discoverResources(in: app_path('Filament/Rector/Resources'), for: 'App\\Filament\\Rector\\Resources')
-            ->discoverPages(in: app_path('Filament/Rector/Pages'), for: 'App\\Filament\\Rector\\Pages')
+            ->resources([
+                OutPassResource::class,
+            ])
             ->pages([
                 Dashboard::class,
+                Insights::class,
             ])
             ->discoverWidgets(in: app_path('Filament/Rector/Widgets'), for: 'App\\Filament\\Rector\\Widgets')
             ->widgets([
                 Widgets\AccountWidget::class,
             ])
-            ->tenant(true)
             ->middleware([
                 DevExposeException::class,
                 EncryptCookies::class,
