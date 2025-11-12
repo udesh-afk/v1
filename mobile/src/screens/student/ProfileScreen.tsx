@@ -16,22 +16,62 @@ import { APP_CONFIG } from '../../config/app.config';
 import Ionicons from 'react-native-vector-icons/Ionicons';
 import { theme } from '../../theme/theme';
 
+interface StudentProfile {
+  id: string;
+  student_uid: string;
+  map_student_id: string;
+  roll_no: string;
+  hostel_id?: string;
+  hostel_name?: string;
+  year_of_study: number;
+  program: string;
+  admission_year: number;
+  room_allocation?: {
+    room_id: string;
+    room_number: string;
+    bed_id: string;
+    bed_number: string;
+    floor: number;
+    hostel_name: string;
+  };
+}
+
+interface ProfileResponse {
+  id: string;
+  name: string;
+  email?: string;
+  phone: string;
+  kind: string;
+  tenant_id: string;
+  tenant_logo_url?: string;
+  student?: StudentProfile;
+}
+
 export const ProfileScreen = ({ navigation }: any) => {
   const { user, logout } = useAuthStore();
-  const [profile, setProfile] = useState<User | null>(null);
+  const [profile, setProfile] = useState<ProfileResponse | null>(null);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
 
   const fetchProfile = async () => {
     try {
-      const response = await apiService.get<{ data: User }>(
+      const response = await apiService.get<{ data: ProfileResponse }>(
         APP_CONFIG.ENDPOINTS.PROFILE
       );
       setProfile(response.data);
     } catch (error) {
       console.error('Error fetching profile:', error);
       // Fallback to user data from auth store
-      setProfile(user);
+      if (user) {
+        setProfile({
+          id: user.id.toString(),
+          name: user.name,
+          email: user.email,
+          phone: user.phone,
+          kind: user.role,
+          tenant_id: user.tenant_id || '',
+        });
+      }
     } finally {
       setLoading(false);
       setRefreshing(false);
@@ -161,11 +201,74 @@ export const ProfileScreen = ({ navigation }: any) => {
             <View style={styles.infoRow}>
               <Text style={styles.infoLabel}>Role</Text>
               <Text style={styles.infoValue}>
-                {getRoleDisplayName(profileData?.role || '')}
+                {getRoleDisplayName(profileData?.kind || profileData?.role || '')}
               </Text>
             </View>
           </View>
         </View>
+
+        {/* Academic Information */}
+        {profileData?.student && (
+          <View style={styles.section}>
+            <Text style={styles.sectionTitle}>Academic Information</Text>
+            <View style={styles.infoCard}>
+              <View style={styles.infoRow}>
+                <Text style={styles.infoLabel}>Roll Number</Text>
+                <Text style={styles.infoValue}>{profileData.student.roll_no}</Text>
+              </View>
+              <View style={styles.infoRow}>
+                <Text style={styles.infoLabel}>Student UID</Text>
+                <Text style={styles.infoValue}>{profileData.student.student_uid}</Text>
+              </View>
+              <View style={styles.infoRow}>
+                <Text style={styles.infoLabel}>Program</Text>
+                <Text style={styles.infoValue}>{profileData.student.program}</Text>
+              </View>
+              <View style={styles.infoRow}>
+                <Text style={styles.infoLabel}>Year of Study</Text>
+                <Text style={styles.infoValue}>{profileData.student.year_of_study}nd Year</Text>
+              </View>
+              <View style={styles.infoRow}>
+                <Text style={styles.infoLabel}>Admission Year</Text>
+                <Text style={styles.infoValue}>{profileData.student.admission_year}</Text>
+              </View>
+            </View>
+          </View>
+        )}
+
+        {/* Hostel Information */}
+        {profileData?.student && (
+          <View style={styles.section}>
+            <Text style={styles.sectionTitle}>Hostel Information</Text>
+            <View style={styles.infoCard}>
+              <View style={styles.infoRow}>
+                <Text style={styles.infoLabel}>Hostel Name</Text>
+                <Text style={styles.infoValue}>{profileData.student.hostel_name || 'Not Assigned'}</Text>
+              </View>
+              {profileData.student.room_allocation ? (
+                <>
+                  <View style={styles.infoRow}>
+                    <Text style={styles.infoLabel}>Room Number</Text>
+                    <Text style={styles.infoValue}>{profileData.student.room_allocation.room_number}</Text>
+                  </View>
+                  <View style={styles.infoRow}>
+                    <Text style={styles.infoLabel}>Bed Number</Text>
+                    <Text style={styles.infoValue}>{profileData.student.room_allocation.bed_number}</Text>
+                  </View>
+                  <View style={styles.infoRow}>
+                    <Text style={styles.infoLabel}>Floor</Text>
+                    <Text style={styles.infoValue}>{profileData.student.room_allocation.floor}</Text>
+                  </View>
+                </>
+              ) : (
+                <View style={styles.infoRow}>
+                  <Text style={styles.infoLabel}>Room Assignment</Text>
+                  <Text style={styles.infoValue}>Not Assigned</Text>
+                </View>
+              )}
+            </View>
+          </View>
+        )}
 
         {/* Quick Actions */}
         <View style={styles.section}>

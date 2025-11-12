@@ -92,10 +92,17 @@ export const RootNavigator = () => {
 
   useEffect(() => {
     loadStoredAuth();
-    
-    // Set default test tenant for testing
+
+    // Auto-select KTC tenant for testing
     if (!selectedTenant) {
-      setDefaultTestTenant();
+      const ktcTenant = {
+        id: '1',
+        code: 'KTC',
+        name: 'Kaveri Tech College',
+        domain: 'ktc.doceframework.com',
+        apiUrl: 'https://ktc.doceframework.com/api/v1'
+      };
+      setSelectedTenant(ktcTenant);
     }
   }, []);
 

@@ -83,41 +83,7 @@ export const useAuthStore = create<AuthState>((set, get) => ({
       '8888888897': 'sports_manager', // Sports Manager
     };
 
-    // KTC Student phone numbers (last 10 digits)
-    const KTC_STUDENT_PHONES = [
-      '9876543210', // Rajesh Kumar
-      '9876543211', // Priya Sharma
-      '9876543212', // Amit Patel
-      '9876543213', // Sneha Reddy
-      '9876543214', // Vikram Singh
-      '9876543215', // Anjali Mehta
-      '9876543216', // Rahul Verma
-      '9876543217', // Kavya Nair
-      '9876543218', // Arjun Desai
-      '9876543219', // Divya Joshi
-      '9900111001', // Pranav Kulkarni
-      '9900111002', // Aditi Menon
-      '9900111003', // Rahul Verma (duplicate name)
-    ];
-
-    // Map KTC student phone numbers to names
-    const ktcStudentNames: Record<string, string> = {
-      '9876543210': 'Rajesh Kumar',
-      '9876543211': 'Priya Sharma',
-      '9876543212': 'Amit Patel',
-      '9876543213': 'Sneha Reddy',
-      '9876543214': 'Vikram Singh',
-      '9876543215': 'Anjali Mehta',
-      '9876543216': 'Rahul Verma',
-      '9876543217': 'Kavya Nair',
-      '9876543218': 'Arjun Desai',
-      '9876543219': 'Divya Joshi',
-      '9900111001': 'Pranav Kulkarni',
-      '9900111002': 'Aditi Menon',
-      '9900111003': 'Rahul Verma',
-    };
-
-    const isStudentTest = phone === '9999999999' || phoneDigits === '9999999999' || KTC_STUDENT_PHONES.includes(phoneDigits);
+    const isStudentTest = phone === '9999999999' || phoneDigits === '9999999999';
     const isStaffTest = STAFF_TEST_ROLES[phone] || STAFF_TEST_ROLES[phoneDigits];
 
     if ((isStudentTest || isStaffTest) && otp === '123456') {
@@ -154,15 +120,9 @@ export const useAuthStore = create<AuthState>((set, get) => ({
         userRole = 'warden';
       }
 
-      // Get student name if it's a KTC student
-      let studentName = 'Test Student';
-      if (isStudentTest && ktcStudentNames[phoneDigits]) {
-        studentName = ktcStudentNames[phoneDigits];
-      }
-
       const mockUser: User = {
         id: 1,
-        name: isStudentTest ? studentName : displayNameMap[roleKey || ''] || 'Test Staff',
+        name: isStudentTest ? 'Test Student' : displayNameMap[roleKey || ''] || 'Test Staff',
         phone: phone,
         email: isStudentTest ? 'student@test.com' : 'staff@test.com',
         role: isStudentTest ? 'student' : userRole,
