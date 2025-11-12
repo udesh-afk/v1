@@ -17,7 +17,7 @@ SSH_KEY="map-hms-key.pem"
 EC2_USER="ec2-user"
 EC2_HOST="13.60.92.37"
 DOCKER_CONTAINER="map-hms-app"
-APP_PATH="/var/www/html"
+APP_PATH="/var/www/map-hms"
 
 echo -e "${BLUE}━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━${NC}"
 echo -e "${BLUE}  MAP-HMS Deployment Script${NC}"
@@ -54,7 +54,7 @@ echo ""
 # Step 2: Pull latest code on server
 echo -e "${YELLOW}📥 Step 2: Pulling latest code from GitHub${NC}"
 ssh -i "$SSH_KEY" "$EC2_USER@$EC2_HOST" << 'ENDSSH'
-    cd /var/www/html/MAP
+    cd /var/www/map-hms
     echo "  Current branch: $(git branch --show-current)"
     echo "  Pulling latest changes..."
     git fetch origin
