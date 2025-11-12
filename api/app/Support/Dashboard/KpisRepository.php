@@ -16,11 +16,36 @@ use Illuminate\Support\Facades\DB;
 
 class KpisRepository
 {
-    public function occupancy(int $tenantId, array $hostelIds = []): array
+    public function occupancy(int|null $tenantId, array $hostelIds = []): array
     {
-        $cacheKey = 'dash:occ:' . $tenantId . ':' . md5(json_encode($hostelIds));
+        $cacheKey = 'dash:occ:' . ($tenantId ?? 'all') . ':' . md5(json_encode($hostelIds));
         
         return Cache::remember($cacheKey, 300, function () use ($tenantId, $hostelIds) {
+            // Handle Super Admin cross-tenant queries (null tenant_id)
+            if ($tenantId === null) {
+                $bedsQuery = RoomBed::query();
+                if (!empty($hostelIds)) {
+                    $bedsQuery->whereIn('hostel_id', $hostelIds);
+                }
+                $totalBeds = $bedsQuery->count();
+
+                $occupiedQuery = RoomAllocation::query()->where('is_active', true);
+                if (!empty($hostelIds)) {
+                    $occupiedQuery->whereIn('hostel_id', $hostelIds);
+                }
+                $occupied = $occupiedQuery->count();
+                $available = max(0, $totalBeds - $occupied);
+                $utilization = $totalBeds > 0 ? round(($occupied / $totalBeds) * 100, 1) : 0;
+
+                return [
+                    'total' => $totalBeds,
+                    'occupied' => $occupied,
+                    'available' => $available,
+                    'utilization' => $utilization,
+                ];
+            }
+            
+            // Single tenant query
             $bedsQuery = RoomBed::query()
                 ->where('tenant_id', $tenantId);
 

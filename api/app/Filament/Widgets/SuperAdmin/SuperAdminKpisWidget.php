@@ -45,7 +45,7 @@ class SuperAdminKpisWidget extends BaseWidget
                             ->description('Across tenant')
                             ->icon('heroicon-o-building-office-2')
                             ->color('primary')
-                            ->url(route('filament.admin.resources.hostels.index'))
+                            ->url(url('/admin/hostels'))
                             ->openUrlInNewTab(),
                         
                         // 2. Beds Utilization
@@ -58,9 +58,7 @@ class SuperAdminKpisWidget extends BaseWidget
                         Stat::make('Available Beds', $availableBeds)
                             ->description('Ready for allocation')
                             ->icon('heroicon-o-check-circle')
-                            ->color('warning')
-                            ->url(route('filament.admin.resources.rooms.index'))
-                            ->openUrlInNewTab(),
+                            ->color('warning'),
                         
                         // 4. OutPasses Today
                         Stat::make('OutPasses Today', $outPasses['total'])
