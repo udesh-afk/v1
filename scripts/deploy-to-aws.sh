@@ -27,14 +27,14 @@ echo ""
 # Step 1: Pre-deployment checks
 echo -e "${YELLOW}📋 Step 1: Pre-deployment checks${NC}"
 echo "  Checking SSH key..."
-if [ ! -f "../$SSH_KEY" ]; then
+if [ ! -f "$SSH_KEY" ]; then
     echo -e "${RED}  ❌ SSH key not found: $SSH_KEY${NC}"
     exit 1
 fi
 echo -e "${GREEN}  ✅ SSH key found${NC}"
 
 echo "  Checking git status..."
-cd ../api
+cd ./api
 GIT_STATUS=$(git status --porcelain)
 if [ -n "$GIT_STATUS" ]; then
     echo -e "${YELLOW}  ⚠️  Uncommitted changes detected:${NC}"
