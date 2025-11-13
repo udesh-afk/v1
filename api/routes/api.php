@@ -283,43 +283,70 @@ Route::prefix('v1')->group(function () {
     // Dashboard
     Route::get('/dashboard', function (\Illuminate\Http\Request $request) use ($initializeTenancy) {
         return $initializeTenancy($request, function ($req) {
+            // Check authentication after tenancy is initialized
+            if (!$req->user()) {
+                return response()->json([
+                    'message' => 'Unauthenticated.',
+                ], 401);
+            }
             $controller = new \App\Http\Controllers\Api\V1\DashboardController();
             return $controller->index($req);
         });
-    })->middleware('auth:sanctum');
+    });
     
     // Profile (auth/me)
     Route::get('/auth/me', function (\Illuminate\Http\Request $request) use ($initializeTenancy) {
         return $initializeTenancy($request, function ($req) {
+            // Check authentication after tenancy is initialized
+            if (!$req->user()) {
+                return response()->json([
+                    'message' => 'Unauthenticated.',
+                ], 401);
+            }
             $controller = new \App\Http\Controllers\Api\V1\AuthController();
             return $controller->me($req);
         });
-    })->middleware('auth:sanctum');
+    });
     
     // Logout
     Route::post('/auth/logout', function (\Illuminate\Http\Request $request) use ($initializeTenancy) {
         return $initializeTenancy($request, function ($req) {
+            // Check authentication after tenancy is initialized
+            if (!$req->user()) {
+                return response()->json([
+                    'message' => 'Unauthenticated.',
+                ], 401);
+            }
             $controller = new \App\Http\Controllers\Api\V1\AuthController();
             return $controller->logout($req);
         });
-    })->middleware('auth:sanctum');
+    });
     
     // Gate Passes (Student endpoints)
-    Route::prefix('gate-passes')->middleware('auth:sanctum')->group(function () use ($initializeTenancy) {
+    Route::prefix('gate-passes')->group(function () use ($initializeTenancy) {
         Route::get('/', function (\Illuminate\Http\Request $request) use ($initializeTenancy) {
             return $initializeTenancy($request, function ($req) {
+                if (!$req->user()) {
+                    return response()->json(['message' => 'Unauthenticated.'], 401);
+                }
                 $controller = new \App\Http\Controllers\Api\V1\Student\GatePassController();
                 return $controller->index($req);
             });
         });
         Route::post('/', function (\Illuminate\Http\Request $request) use ($initializeTenancy) {
             return $initializeTenancy($request, function ($req) {
+                if (!$req->user()) {
+                    return response()->json(['message' => 'Unauthenticated.'], 401);
+                }
                 $controller = new \App\Http\Controllers\Api\V1\Student\GatePassController();
                 return $controller->store($req);
             });
         });
         Route::get('/{id}', function (\Illuminate\Http\Request $request, $id) use ($initializeTenancy) {
             return $initializeTenancy($request, function ($req) use ($id) {
+                if (!$req->user()) {
+                    return response()->json(['message' => 'Unauthenticated.'], 401);
+                }
                 $controller = new \App\Http\Controllers\Api\V1\Student\GatePassController();
                 return $controller->show($req, $id);
             });
@@ -327,15 +354,21 @@ Route::prefix('v1')->group(function () {
     });
     
     // Attendance
-    Route::prefix('attendance')->middleware('auth:sanctum')->group(function () use ($initializeTenancy) {
+    Route::prefix('attendance')->group(function () use ($initializeTenancy) {
         Route::get('/', function (\Illuminate\Http\Request $request) use ($initializeTenancy) {
             return $initializeTenancy($request, function ($req) {
+                if (!$req->user()) {
+                    return response()->json(['message' => 'Unauthenticated.'], 401);
+                }
                 $controller = new \App\Http\Controllers\Api\V1\Student\AttendanceController();
                 return $controller->index($req);
             });
         });
         Route::get('/stats', function (\Illuminate\Http\Request $request) use ($initializeTenancy) {
             return $initializeTenancy($request, function ($req) {
+                if (!$req->user()) {
+                    return response()->json(['message' => 'Unauthenticated.'], 401);
+                }
                 $controller = new \App\Http\Controllers\Api\V1\Student\AttendanceController();
                 return $controller->stats($req);
             });
@@ -343,15 +376,21 @@ Route::prefix('v1')->group(function () {
     });
     
     // Notices
-    Route::prefix('notices')->middleware('auth:sanctum')->group(function () use ($initializeTenancy) {
+    Route::prefix('notices')->group(function () use ($initializeTenancy) {
         Route::get('/', function (\Illuminate\Http\Request $request) use ($initializeTenancy) {
             return $initializeTenancy($request, function ($req) {
+                if (!$req->user()) {
+                    return response()->json(['message' => 'Unauthenticated.'], 401);
+                }
                 $controller = new \App\Http\Controllers\Api\V1\Student\NoticeController();
                 return $controller->index($req);
             });
         });
         Route::get('/{id}', function (\Illuminate\Http\Request $request, $id) use ($initializeTenancy) {
             return $initializeTenancy($request, function ($req) use ($id) {
+                if (!$req->user()) {
+                    return response()->json(['message' => 'Unauthenticated.'], 401);
+                }
                 $controller = new \App\Http\Controllers\Api\V1\Student\NoticeController();
                 return $controller->show($req, $id);
             });
@@ -359,21 +398,30 @@ Route::prefix('v1')->group(function () {
     });
     
     // Leaves
-    Route::prefix('leaves')->middleware('auth:sanctum')->group(function () use ($initializeTenancy) {
+    Route::prefix('leaves')->group(function () use ($initializeTenancy) {
         Route::get('/', function (\Illuminate\Http\Request $request) use ($initializeTenancy) {
             return $initializeTenancy($request, function ($req) {
+                if (!$req->user()) {
+                    return response()->json(['message' => 'Unauthenticated.'], 401);
+                }
                 $controller = new \App\Http\Controllers\Api\V1\Student\LeaveController();
                 return $controller->index($req);
             });
         });
         Route::post('/', function (\Illuminate\Http\Request $request) use ($initializeTenancy) {
             return $initializeTenancy($request, function ($req) {
+                if (!$req->user()) {
+                    return response()->json(['message' => 'Unauthenticated.'], 401);
+                }
                 $controller = new \App\Http\Controllers\Api\V1\Student\LeaveController();
                 return $controller->store($req);
             });
         });
         Route::get('/{id}', function (\Illuminate\Http\Request $request, $id) use ($initializeTenancy) {
             return $initializeTenancy($request, function ($req) use ($id) {
+                if (!$req->user()) {
+                    return response()->json(['message' => 'Unauthenticated.'], 401);
+                }
                 $controller = new \App\Http\Controllers\Api\V1\Student\LeaveController();
                 return $controller->show($req, $id);
             });
@@ -381,21 +429,30 @@ Route::prefix('v1')->group(function () {
     });
     
     // Sick Leaves
-    Route::prefix('sick-leaves')->middleware('auth:sanctum')->group(function () use ($initializeTenancy) {
+    Route::prefix('sick-leaves')->group(function () use ($initializeTenancy) {
         Route::get('/', function (\Illuminate\Http\Request $request) use ($initializeTenancy) {
             return $initializeTenancy($request, function ($req) {
+                if (!$req->user()) {
+                    return response()->json(['message' => 'Unauthenticated.'], 401);
+                }
                 $controller = new \App\Http\Controllers\Api\V1\Student\SickLeaveController();
                 return $controller->index($req);
             });
         });
         Route::post('/', function (\Illuminate\Http\Request $request) use ($initializeTenancy) {
             return $initializeTenancy($request, function ($req) {
+                if (!$req->user()) {
+                    return response()->json(['message' => 'Unauthenticated.'], 401);
+                }
                 $controller = new \App\Http\Controllers\Api\V1\Student\SickLeaveController();
                 return $controller->store($req);
             });
         });
         Route::get('/{id}', function (\Illuminate\Http\Request $request, $id) use ($initializeTenancy) {
             return $initializeTenancy($request, function ($req) use ($id) {
+                if (!$req->user()) {
+                    return response()->json(['message' => 'Unauthenticated.'], 401);
+                }
                 $controller = new \App\Http\Controllers\Api\V1\Student\SickLeaveController();
                 return $controller->show($req, $id);
             });
@@ -403,21 +460,30 @@ Route::prefix('v1')->group(function () {
     });
     
     // Guest Entries
-    Route::prefix('guest-entries')->middleware('auth:sanctum')->group(function () use ($initializeTenancy) {
+    Route::prefix('guest-entries')->group(function () use ($initializeTenancy) {
         Route::get('/', function (\Illuminate\Http\Request $request) use ($initializeTenancy) {
             return $initializeTenancy($request, function ($req) {
+                if (!$req->user()) {
+                    return response()->json(['message' => 'Unauthenticated.'], 401);
+                }
                 $controller = new \App\Http\Controllers\Api\V1\Student\GuestEntryController();
                 return $controller->index($req);
             });
         });
         Route::post('/', function (\Illuminate\Http\Request $request) use ($initializeTenancy) {
             return $initializeTenancy($request, function ($req) {
+                if (!$req->user()) {
+                    return response()->json(['message' => 'Unauthenticated.'], 401);
+                }
                 $controller = new \App\Http\Controllers\Api\V1\Student\GuestEntryController();
                 return $controller->store($req);
             });
         });
         Route::get('/{id}', function (\Illuminate\Http\Request $request, $id) use ($initializeTenancy) {
             return $initializeTenancy($request, function ($req) use ($id) {
+                if (!$req->user()) {
+                    return response()->json(['message' => 'Unauthenticated.'], 401);
+                }
                 $controller = new \App\Http\Controllers\Api\V1\Student\GuestEntryController();
                 return $controller->show($req, $id);
             });
@@ -425,21 +491,30 @@ Route::prefix('v1')->group(function () {
     });
     
     // Room Changes
-    Route::prefix('room-changes')->middleware('auth:sanctum')->group(function () use ($initializeTenancy) {
+    Route::prefix('room-changes')->group(function () use ($initializeTenancy) {
         Route::get('/', function (\Illuminate\Http\Request $request) use ($initializeTenancy) {
             return $initializeTenancy($request, function ($req) {
+                if (!$req->user()) {
+                    return response()->json(['message' => 'Unauthenticated.'], 401);
+                }
                 $controller = new \App\Http\Controllers\Api\V1\Student\RoomChangeController();
                 return $controller->index($req);
             });
         });
         Route::post('/', function (\Illuminate\Http\Request $request) use ($initializeTenancy) {
             return $initializeTenancy($request, function ($req) {
+                if (!$req->user()) {
+                    return response()->json(['message' => 'Unauthenticated.'], 401);
+                }
                 $controller = new \App\Http\Controllers\Api\V1\Student\RoomChangeController();
                 return $controller->store($req);
             });
         });
         Route::get('/{id}', function (\Illuminate\Http\Request $request, $id) use ($initializeTenancy) {
             return $initializeTenancy($request, function ($req) use ($id) {
+                if (!$req->user()) {
+                    return response()->json(['message' => 'Unauthenticated.'], 401);
+                }
                 $controller = new \App\Http\Controllers\Api\V1\Student\RoomChangeController();
                 return $controller->show($req, $id);
             });
@@ -447,21 +522,30 @@ Route::prefix('v1')->group(function () {
     });
     
     // Tickets/Complaints (maps to tickets endpoint)
-    Route::prefix('tickets')->middleware('auth:sanctum')->group(function () use ($initializeTenancy) {
+    Route::prefix('tickets')->group(function () use ($initializeTenancy) {
         Route::get('/', function (\Illuminate\Http\Request $request) use ($initializeTenancy) {
             return $initializeTenancy($request, function ($req) {
+                if (!$req->user()) {
+                    return response()->json(['message' => 'Unauthenticated.'], 401);
+                }
                 $controller = new \App\Http\Controllers\TicketController();
                 return $controller->index($req);
             });
         });
         Route::post('/', function (\Illuminate\Http\Request $request) use ($initializeTenancy) {
             return $initializeTenancy($request, function ($req) {
+                if (!$req->user()) {
+                    return response()->json(['message' => 'Unauthenticated.'], 401);
+                }
                 $controller = new \App\Http\Controllers\TicketController();
                 return $controller->store($req);
             });
         });
         Route::get('/{id}', function (\Illuminate\Http\Request $request, $id) use ($initializeTenancy) {
             return $initializeTenancy($request, function ($req) use ($id) {
+                if (!$req->user()) {
+                    return response()->json(['message' => 'Unauthenticated.'], 401);
+                }
                 $controller = new \App\Http\Controllers\TicketController();
                 return $controller->show($req, $id);
             });
@@ -471,10 +555,13 @@ Route::prefix('v1')->group(function () {
     // Profile endpoint (alias)
     Route::get('/profile', function (\Illuminate\Http\Request $request) use ($initializeTenancy) {
         return $initializeTenancy($request, function ($req) {
+            if (!$req->user()) {
+                return response()->json(['message' => 'Unauthenticated.'], 401);
+            }
             $controller = new \App\Http\Controllers\Api\V1\Student\ProfileController();
             return $controller->show($req);
         });
-    })->middleware('auth:sanctum');
+    });
 });
 
 // NOTE: All tenant-specific API routes have moved to routes/tenant.php
