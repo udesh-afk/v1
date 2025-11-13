@@ -33,29 +33,20 @@ class TenantService {
         return cached.tenants;
       }
 
-      // Fetch from central API
+      // Fetch from API
       const response = await fetch(`${APP_CONFIG.CENTRAL_API_URL}/tenants`);
-      
       if (!response.ok) {
         throw new Error('Failed to fetch tenants');
       }
 
-      const data = await response.json();
-      
-      // Parse response - API returns { success: true, data: { tenants: [...] } }
-      const tenantsList = data.data?.tenants || data.tenants || [];
-      
-      const tenants = tenantsList.map((tenant: any) => {
-        // API provides both 'domain' (string) and 'domains' (array), plus 'apiUrl'
-        const domain = tenant.domain || tenant.domains?.[0]?.domain || `${tenant.code.toLowerCase()}.doceframework.com`;
-        
+      const data: TenantListResponse = await response.json();
+      const tenants = data.tenants.map(tenant => {
+        // For AWS, always use admin.mapservices.in (tenant routing via X-Tenant-Code header)
+        // Ignore tenant.domain from API response - always use AWS domain
         return {
-          id: tenant.id,
-          code: tenant.code,
-          name: tenant.name,
-          domain: domain,
-          // Use apiUrl from API response (already includes https://domain/api/v1)
-          apiUrl: tenant.apiUrl || `https://${domain}/api/v1`
+          ...tenant,
+          domain: APP_CONFIG.API_BASE_DOMAIN, // Override domain to use AWS
+          apiUrl: `${APP_CONFIG.API_PROTOCOL}://${APP_CONFIG.API_BASE_DOMAIN}/api/v1`
         };
       });
 
@@ -83,7 +74,14 @@ class TenantService {
    * Get currently selected tenant
    */
   getSelectedTenant(): Tenant | null {
-    return StorageService.getObject<Tenant>(this.STORAGE_KEY);
+    const tenant = StorageService.getObject<Tenant>(this.STORAGE_KEY);
+    // If tenant exists but has wrong API URL, fix it
+    if (tenant && tenant.apiUrl !== `${APP_CONFIG.API_PROTOCOL}://${APP_CONFIG.API_BASE_DOMAIN}/api/v1`) {
+      const fixedTenant = this.ensureCorrectApiUrl(tenant);
+      this.setSelectedTenant(fixedTenant);
+      return fixedTenant;
+    }
+    return tenant;
   }
 
   /**
@@ -121,6 +119,24 @@ class TenantService {
   async getTenantByCode(code: string): Promise<Tenant | null> {
     const tenants = await this.getTenantList();
     return tenants.find(tenant => tenant.code === code) || null;
+  }
+
+  /**
+   * Clear tenant cache (useful when switching environments)
+   */
+  clearCache(): void {
+    StorageService.delete(this.CACHE_KEY);
+  }
+
+  /**
+   * Ensure tenant has correct API URL (fixes cached tenants with wrong URLs)
+   */
+  ensureCorrectApiUrl(tenant: Tenant): Tenant {
+    return {
+      ...tenant,
+      domain: APP_CONFIG.API_BASE_DOMAIN,
+      apiUrl: `${APP_CONFIG.API_PROTOCOL}://${APP_CONFIG.API_BASE_DOMAIN}/api/v1`
+    };
   }
 }
 

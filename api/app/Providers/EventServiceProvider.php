@@ -4,7 +4,9 @@ namespace App\Providers;
 
 use App\Events\StaffAssignmentChanged;
 use App\Events\StudentActivated;
+use App\Events\TenantActivated;
 use App\Events\UserRoleChanged;
+use App\Listeners\DispatchActivationNotifications;
 use App\Listeners\RevokeUserTokens;
 use App\Listeners\SendStudentWelcomeNotification;
 use Illuminate\Foundation\Support\Providers\EventServiceProvider as ServiceProvider;
@@ -25,6 +27,9 @@ class EventServiceProvider extends ServiceProvider
         ],
         StudentActivated::class => [
             SendStudentWelcomeNotification::class,
+        ],
+        TenantActivated::class => [
+            DispatchActivationNotifications::class,
         ],
     ];
 

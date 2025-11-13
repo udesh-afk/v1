@@ -16,7 +16,7 @@ return new class extends Migration
         }
         Schema::create('tickets', function (Blueprint $table) {
             $table->id();
-            $table->unsignedBigInteger('tenant_id');
+            $table->string('tenant_id');
             $table->string('title');
             $table->text('description');
             $table->string('category', 100);

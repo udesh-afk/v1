@@ -31,12 +31,18 @@ class OutPassPolicy
     public function update(User $user, OutPass $outPass): bool
     {
         $attrs = $outPass->getAttributes() ?? [];
+        $tenantMatches = true;
+
         if (array_key_exists('tenant_id', $attrs)) {
-            if ((string) $user->tenant_id !== (string) $outPass->tenant_id) {
-                return false;
-            }
+            $tenantMatches = (string) $user->tenant_id === (string) $outPass->tenant_id;
         }
+<<<<<<< HEAD
         return in_array($user->kind, ['Rector', 'CampusManager'], true)
+=======
+
+        return $tenantMatches
+            && in_array($user->kind, ['Rector', 'CampusManager'], true)
+>>>>>>> upstream/main
             && $outPass->status === OutPassStatus::PENDING;
     }
 

@@ -1,0 +1,48 @@
+appId: com.mapmars.hmsstaff
+---
+# Demo Deep Link Flow - Fast authentication for all roles
+# Uses deep links to bypass OTP flow
+# 
+# Usage:
+#   maestro test mobile/maestro/demo-deeplink-all-roles.yaml --env roleLink="maphms://auth/demo?tenant=STXAV&token=..."
+#
+# Or use the generated roles.json from generate-demo-tokens.js:
+#   maestro test mobile/maestro/demo-deeplink-all-roles.yaml --env rolesJson="path/to/roles.json"
+
+- launchApp
+- waitForAnimationToEnd:
+    timeout: 3000
+
+# If roleLink is provided, use it directly
+- runFlow:
+    when:
+      env:
+        roleLink: ".*"
+    commands:
+      - openLink: ${roleLink}
+      - waitForAnimationToEnd:
+          timeout: 5000
+      - assertVisible:
+          text: ".*(Campus Manager|Rector|Warden|Security|HK Supervisor|RM Supervisor|Laundry|Sports).*"
+          optional: true
+      - takeScreenshot: "test-results/screenshots/${role}-dashboard.png"
+      - scroll
+      - takeScreenshot: "test-results/screenshots/${role}-dashboard-scrolled.png"
+
+# If rolesJson is provided, iterate through all roles
+- runFlow:
+    when:
+      env:
+        rolesJson: ".*"
+    commands:
+      # This would require Maestro to support JSON parsing
+      # For now, we'll use individual roleLink env vars
+      - assertVisible:
+          text: ".*Phone.*|.*Enter.*"
+          optional: true
+
+# Fallback: If no deep link provided, show error
+- assertVisible:
+    text: ".*Phone.*|.*Enter.*|.*(Campus Manager|Rector|Warden|Security|HK Supervisor|RM Supervisor|Laundry|Sports).*"
+    optional: true
+

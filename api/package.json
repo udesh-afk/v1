@@ -9,17 +9,27 @@
         "e2e:ui": "playwright test --ui",
         "e2e:all": "playwright test tests/e2e/admin-pages-smoke-test.spec.ts tests/e2e/onboarding-wizard.spec.ts tests/e2e/rector-uat-test.spec.ts tests/e2e/smoke.spec.ts",
         "e2e:production": "PLAYWRIGHT_PRODUCTION_URL=https://admin.mapservices.in playwright test tests/e2e/production-user-journey.spec.ts",
-        "test:production": "./run-production-tests.sh"
+        "test:production": "./run-production-tests.sh",
+        "test:aws:diagnostic": "./run-aws-production-tests.sh",
+        "test:aws:full": "TEST_TYPE=full ./run-aws-production-tests.sh"
     },
     "devDependencies": {
         "@playwright/test": "^1.55.1",
         "@tailwindcss/forms": "^0.5.10",
         "@tailwindcss/typography": "^0.5.19",
         "@tailwindcss/vite": "^4.0.0",
+        "@types/pixelmatch": "^5.2.6",
         "autoprefixer": "^10.4.21",
+        "axe-playwright": "^2.2.2",
         "axios": "^1.11.0",
         "concurrently": "^9.0.1",
+        "csv-writer": "^1.6.0",
+        "fs-extra": "^11.3.2",
         "laravel-vite-plugin": "^2.0.0",
+        "lighthouse": "^12.8.2",
+        "pixelmatch": "^7.1.0",
+        "playwright-lighthouse": "^4.0.0",
+        "pngjs": "^7.0.0",
         "postcss": "^8.5.6",
         "tailwindcss": "^4.1.14",
         "vite": "^7.0.4"

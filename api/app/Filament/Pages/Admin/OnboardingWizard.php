@@ -82,6 +82,9 @@ class OnboardingWizard extends Page
     protected static ?int $navigationSort = 1;
 
     protected static ?string $navigationLabel = 'Onboarding Wizard';
+    
+    // Hide from navigation - use TenantOnboardingWizard instead
+    protected static bool $shouldRegisterNavigation = false;
 
     public ?WizardModel $wizardRecord = null;
 

@@ -12,7 +12,7 @@ const BUILD_VARIANT = (BUILD_VARIANT_FROM_NATIVE || 'student') as 'student' | 's
 // Environment-specific configuration
 const ENV_CONFIG = {
   production: {
-    API_BASE_DOMAIN: 'doceframework.com',
+    API_BASE_DOMAIN: 'admin.mapservices.in', // AWS Production Server
     API_PROTOCOL: 'https' as const,
   },
   development: {
@@ -21,8 +21,8 @@ const ENV_CONFIG = {
   },
 };
 
-// Production: Use production API at doceframework.com
-const IS_PRODUCTION = true; // Use production API (https://api.doceframework.com/api/v1)
+// Production: Use production API at admin.mapservices.in (AWS)
+const IS_PRODUCTION = true; // Use production API (https://admin.mapservices.in/api/v1)
 // const IS_PRODUCTION = false; // Use local backend (http://localhost:8000) for development
 const ENV = IS_PRODUCTION ? ENV_CONFIG.production : ENV_CONFIG.development;
 
@@ -30,10 +30,10 @@ export const APP_CONFIG = {
   // Environment configuration
   API_BASE_DOMAIN: ENV.API_BASE_DOMAIN,
   API_PROTOCOL: ENV.API_PROTOCOL,
-  // Central API URL: https://api.doceframework.com/api/v1 (production)
+  // Central API URL: https://admin.mapservices.in/api/v1 (AWS Production)
   // or http://localhost:8000/api/v1 (development)
   CENTRAL_API_URL: IS_PRODUCTION 
-    ? `${ENV.API_PROTOCOL}://api.${ENV.API_BASE_DOMAIN}/api/v1`
+    ? `${ENV.API_PROTOCOL}://${ENV.API_BASE_DOMAIN}/api/v1`
     : `${ENV.API_PROTOCOL}://${ENV.API_BASE_DOMAIN}/api/v1`,
   
   APP_NAME: 'MAP HMS',

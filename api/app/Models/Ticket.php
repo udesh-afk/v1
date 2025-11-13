@@ -6,10 +6,15 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Spatie\Activitylog\LogOptions;
+use App\Models\Traits\TenantScoped;
 
 class Ticket extends Model
 {
+<<<<<<< HEAD
     use HasFactory, SoftDeletes;
+=======
+    use HasFactory, SoftDeletes, LogsActivity, TenantScoped;
+>>>>>>> upstream/main
 
     protected $fillable = [
         'tenant_id',

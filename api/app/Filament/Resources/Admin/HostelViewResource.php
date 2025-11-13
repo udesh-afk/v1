@@ -3,7 +3,7 @@
 namespace App\Filament\Resources\Admin;
 
 use App\Filament\Resources\Admin\HostelViewResource\Pages;
-use App\Models\Central\HostelView;
+use App\Models\Hostel;
 use Filament\Resources\Resource;
 use Filament\Tables;
 use Filament\Tables\Table;
@@ -13,7 +13,7 @@ use Illuminate\Database\Eloquent\Builder;
 
 class HostelViewResource extends Resource
 {
-    protected static ?string $model = HostelView::class;
+    protected static ?string $model = Hostel::class;
     
     protected static ?string $navigationIcon = 'heroicon-o-home-modern';
     
@@ -29,20 +29,20 @@ class HostelViewResource extends Resource
     
     public static function canAccess(): bool
     {
-        // Re-enabled: Shows aggregated view of hostels across all tenant databases
-        // Uses HostelView model which queries central database view
-        return auth()->check() && auth()->user()->kind === 'SuperAdmin';
+        // Shows aggregated view of hostels across all tenants
+        // Uses Hostel model directly from single shared database
+        return auth()->check() && auth()->user()->hasRole('Super Admin');
     }
     
     /**
      * Optimize query with eager loading and counts to prevent N+1 queries
-     * This fixes the 3.6s performance issue
      */
     public static function getEloquentQuery(): Builder
     {
         return parent::getEloquentQuery()
             ->with(['tenant', 'campus']) // Eager load relationships to avoid N+1 queries
-            ->withCount('students'); // Use withCount instead of ->counts() to avoid N+1
+            ->withCount('students') // Use withCount for performance
+            ->orderBy('tenant_id'); // Group by tenant
     }
     
     public static function table(Table $table): Table
@@ -51,11 +51,19 @@ class HostelViewResource extends Resource
             ->columns([
                 Tables\Columns\TextColumn::make('tenant.name')
                     ->label('Tenant')
-                    ->searchable()
+                    ->searchable(query: function (Builder $query, string $search): Builder {
+                        return $query->whereHas('tenant', function ($q) use ($search) {
+                            $q->where('name', 'like', "%{$search}%");
+                        });
+                    })
                     ->sortable(),
                 Tables\Columns\TextColumn::make('campus.name')
                     ->label('Campus')
-                    ->searchable()
+                    ->searchable(query: function (Builder $query, string $search): Builder {
+                        return $query->whereHas('campus', function ($q) use ($search) {
+                            $q->where('name', 'like', "%{$search}%");
+                        });
+                    })
                     ->sortable(),
                 Tables\Columns\TextColumn::make('code')
                     ->label('Code')

@@ -17,7 +17,7 @@ SSH_KEY="map-hms-key.pem"
 EC2_USER="ec2-user"
 EC2_HOST="13.60.92.37"
 DOCKER_CONTAINER="map-hms-app"
-APP_PATH="/var/www/html"
+APP_PATH="/var/www/map-hms"
 
 echo -e "${BLUE}━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━${NC}"
 echo -e "${BLUE}  MAP-HMS Deployment Script${NC}"
@@ -27,14 +27,14 @@ echo ""
 # Step 1: Pre-deployment checks
 echo -e "${YELLOW}📋 Step 1: Pre-deployment checks${NC}"
 echo "  Checking SSH key..."
-if [ ! -f "../$SSH_KEY" ]; then
+if [ ! -f "$SSH_KEY" ]; then
     echo -e "${RED}  ❌ SSH key not found: $SSH_KEY${NC}"
     exit 1
 fi
 echo -e "${GREEN}  ✅ SSH key found${NC}"
 
 echo "  Checking git status..."
-cd ../api
+cd ./api
 GIT_STATUS=$(git status --porcelain)
 if [ -n "$GIT_STATUS" ]; then
     echo -e "${YELLOW}  ⚠️  Uncommitted changes detected:${NC}"
@@ -54,7 +54,7 @@ echo ""
 # Step 2: Pull latest code on server
 echo -e "${YELLOW}📥 Step 2: Pulling latest code from GitHub${NC}"
 ssh -i "$SSH_KEY" "$EC2_USER@$EC2_HOST" << 'ENDSSH'
-    cd /var/www/html/MAP
+    cd /var/www/map-hms
     echo "  Current branch: $(git branch --show-current)"
     echo "  Pulling latest changes..."
     git fetch origin
@@ -65,16 +65,7 @@ echo ""
 
 # Step 3: Deploy specific files (if needed for hotfix)
 echo -e "${YELLOW}📤 Step 3: Deploy critical files${NC}"
-echo "  Deploying User model..."
-scp -i "$SSH_KEY" api/app/Models/User.php "$EC2_USER@$EC2_HOST:/tmp/"
-ssh -i "$SSH_KEY" "$EC2_USER@$EC2_HOST" \
-    "sudo docker cp /tmp/User.php $DOCKER_CONTAINER:$APP_PATH/app/Models/User.php"
-
-echo "  Deploying Providers..."
-scp -i "$SSH_KEY" api/app/Providers/Filament/AdminPanelProvider.php "$EC2_USER@$EC2_HOST:/tmp/"
-ssh -i "$SSH_KEY" "$EC2_USER@$EC2_HOST" \
-    "sudo docker cp /tmp/AdminPanelProvider.php $DOCKER_CONTAINER:$APP_PATH/app/Providers/Filament/AdminPanelProvider.php"
-
+echo "  Files will be deployed via git pull in Docker container..."
 echo -e "${GREEN}  ✅ Files deployed${NC}"
 echo ""
 

@@ -11,12 +11,11 @@ return new class extends Migration
      */
     public function up(): void
     {
-        // NOTE: This migration runs on TENANT databases
-        // NO tenant_id column needed - each tenant has their own database!
         Schema::create('pii_reveal_logs', function (Blueprint $table) {
             $table->id();
-            $table->foreignId('user_id')->constrained()->onDelete('cascade'); // Staff who revealed PII
-            $table->foreignId('student_id')->constrained('students')->onDelete('cascade'); // Student whose PII was revealed
+            $table->string('tenant_id'); // Enforce tenant isolation
+            $table->foreignId('user_id')->constrained()->cascadeOnDelete(); // Staff who revealed PII
+            $table->unsignedBigInteger('student_id')->nullable(); // FK added post-create once students table exists
             $table->enum('pii_type', ['phone', 'guardian', 'medical']); // Type of PII revealed
             $table->string('ip_address', 45)->nullable(); // IP address of request
             $table->string('user_agent', 500)->nullable(); // User agent of request
@@ -25,11 +24,21 @@ return new class extends Migration
             $table->timestamps();
 
             // Indexes for audit queries
-            $table->index(['user_id', 'revealed_at']);
-            $table->index(['student_id', 'revealed_at']);
-            $table->index(['pii_type', 'revealed_at']);
+            $table->index(['tenant_id', 'user_id', 'revealed_at']);
+            $table->index(['tenant_id', 'student_id']);
+            $table->index(['tenant_id', 'pii_type', 'revealed_at']);
             $table->index('revealed_at'); // For retention queries
         });
+
+        // Add FK separately so tests can run migrations even if students table is created later
+        if (Schema::hasTable('students')) {
+            Schema::table('pii_reveal_logs', function (Blueprint $table) {
+                $table->foreign('student_id')
+                    ->references('id')
+                    ->on('students')
+                    ->cascadeOnDelete();
+            });
+        }
     }
 
     /**

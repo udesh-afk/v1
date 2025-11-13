@@ -69,6 +69,10 @@ trait TenantScoped
             return request('tenant_id');
         }
 
+        if (app()->bound('testing.default_tenant_id')) {
+            return app('testing.default_tenant_id');
+        }
+
         return null;
     }
 }

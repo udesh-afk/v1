@@ -10,9 +10,7 @@ import {
   KeyboardAvoidingView,
   Platform,
   ScrollView,
-  Image,
 } from 'react-native';
-import Ionicons from 'react-native-vector-icons/Ionicons';
 import { useAuthStore } from '../../store/auth.store';
 import { APP_CONFIG, isStudentApp } from '../../config/app.config';
 
@@ -35,30 +33,11 @@ export const LoginScreen = () => {
       return;
     }
 
-    // Normalize phone number (remove + and spaces, get last 10 digits)
-    const phoneDigits = phone.replace(/\D/g, '').slice(-10);
-
-    // Test mode - bypass for all test phone numbers (for staff app)
-    const STAFF_TEST_NUMBERS = [
-      '8888888888', // Campus Manager
-      '8888888890', // Rector/Warden
-      '8888888891', // Guard
-      '8888888892', // HK Supervisor
-      '8888888893', // RM Supervisor
-      '8888888896', // Laundry Manager
-      '8888888897', // Sports Manager
-    ];
-
+    // Test mode - bypass for specific phone numbers
     const testCred = isStudentApp() ? TEST_CREDENTIALS.student : TEST_CREDENTIALS.staff;
-
-    // Check if it's a test phone number
-    const isTestNumber =
-      (isStudentApp() && (phone === testCred.phone || phoneDigits === testCred.phone)) ||
-      (!isStudentApp() && (phone === testCred.phone || phoneDigits === testCred.phone || STAFF_TEST_NUMBERS.includes(phone) || STAFF_TEST_NUMBERS.includes(phoneDigits)));
-
-    if (isTestNumber) {
+    if (phone === testCred.phone) {
       setOtpSent(true);
-      Alert.alert('Test Mode', `Test OTP: 123456`);
+      Alert.alert('Test Mode', `Test OTP: ${testCred.otp}`);
       return;
     }
 
@@ -100,22 +79,17 @@ export const LoginScreen = () => {
         <View style={styles.content}>
           {/* Header */}
           <View style={styles.header}>
-            {/* Logo */}
+            {/* Logo - Text Based */}
             <View style={styles.logoContainer}>
-              <Image 
-                source={require('../../assets/map-logo.png')} 
-                style={styles.logoImage}
-                resizeMode="contain"
-              />
+              <Text style={styles.logoText}>MAP</Text>
             </View>
             <Text style={styles.title}>Hostel Management System</Text>
             <Text style={styles.subtitle}>
               {isStudentApp() ? 'Student App' : 'Staff App'}
             </Text>
             <View style={styles.testInfo}>
-              <Ionicons name="flask-outline" size={14} color="#666" style={{ marginRight: 6 }} />
               <Text style={styles.testInfoText}>
-                Test Login: {isStudentApp() ? '9999999999' : '8888888888'} / OTP: 123456
+                🧪 Test Login: {isStudentApp() ? '9999999999' : '8888888888'} / OTP: 123456
               </Text>
             </View>
           </View>
@@ -165,8 +139,7 @@ export const LoginScreen = () => {
               <TouchableOpacity
                 style={[styles.button, isLoading && styles.buttonDisabled]}
                 onPress={handleSendOTP}
-                disabled={isLoading}
-                accessibilityLabel="Send OTP">
+                disabled={isLoading}>
                 {isLoading ? (
                   <ActivityIndicator color="#fff" />
                 ) : (
@@ -175,17 +148,16 @@ export const LoginScreen = () => {
               </TouchableOpacity>
             ) : (
               <>
-              <TouchableOpacity
-                style={[styles.button, isLoading && styles.buttonDisabled]}
-                onPress={handleVerifyOTP}
-                disabled={isLoading}
-                accessibilityLabel="Login">
-                {isLoading ? (
-                  <ActivityIndicator color="#fff" />
-                ) : (
-                  <Text style={styles.buttonText}>Verify & Login</Text>
-                )}
-              </TouchableOpacity>
+                <TouchableOpacity
+                  style={[styles.button, isLoading && styles.buttonDisabled]}
+                  onPress={handleVerifyOTP}
+                  disabled={isLoading}>
+                  {isLoading ? (
+                    <ActivityIndicator color="#fff" />
+                  ) : (
+                    <Text style={styles.buttonText}>Verify & Login</Text>
+                  )}
+                </TouchableOpacity>
 
                 <TouchableOpacity
                   style={styles.linkButton}
@@ -227,15 +199,24 @@ const styles = StyleSheet.create({
     marginBottom: 48,
   },
   logoContainer: {
-    width: 120,
-    height: 120,
+    width: 100,
+    height: 100,
+    borderRadius: 50,
+    backgroundColor: '#FF6B35',
     justifyContent: 'center',
     alignItems: 'center',
     marginBottom: 24,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.2,
+    shadowRadius: 8,
+    elevation: 8,
   },
-  logoImage: {
-    width: '100%',
-    height: '100%',
+  logoText: {
+    fontSize: 42,
+    fontWeight: 'bold',
+    color: '#fff',
+    letterSpacing: 2,
   },
   title: {
     fontSize: 28,
@@ -256,9 +237,6 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: '#FFCBB8',
     marginTop: 16,
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
   },
   testInfoText: {
     fontSize: 12,

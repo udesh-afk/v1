@@ -11,6 +11,11 @@ class CreateNotice extends CreateRecord
 
     protected function mutateFormDataBeforeCreate(array $data): array
     {
+        // Set tenant_id from authenticated user or tenancy context
+        if (!isset($data['tenant_id'])) {
+            $data['tenant_id'] = auth()->user()?->tenant_id ?? tenancy()?->tenant?->id;
+        }
+
         // Set default status if not provided
         if (!isset($data['status'])) {
             $data['status'] = 'draft';

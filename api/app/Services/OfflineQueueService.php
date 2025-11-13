@@ -156,10 +156,12 @@ class OfflineQueueService
         }
 
         // Check for duplicates (same student, same day, already OUT)
+        // Extract client_timestamp from data if available
+        $clientTimestamp = $data['client_timestamp'] ?? now();
         $existingEntry = DB::table('gate_entries')
             ->where('student_id', $payload['student_id'])
             ->where('direction', 'out')
-            ->whereDate('created_at', $clientTimestamp ?? now())
+            ->whereDate('created_at', $clientTimestamp)
             ->whereNull('in_time')
             ->first();
 

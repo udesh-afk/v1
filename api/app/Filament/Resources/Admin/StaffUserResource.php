@@ -59,28 +59,14 @@ class StaffUserResource extends Resource
                     ->required()
                     ->maxLength(255),
                 Forms\Components\TextInput::make('phone')
-                    ->label('Phone Number')
+                    ->label('Mobile Number')
                     ->tel()
                     ->required()
+                    ->regex('/^[6-9]\d{9}$/')
                     ->unique(User::class, 'phone', ignoreRecord: true)
-                    ->placeholder('+919900000999')
-                    ->helperText('Primary login identifier for mobile app (OTP-based login)')
-                    ->maxLength(255),
-                Forms\Components\TextInput::make('email')
-                    ->label('Email Address')
-                    ->email()
-                    ->nullable()
-                    ->unique(User::class, 'email', ignoreRecord: true)
-                    ->helperText('Optional - for notifications only. Staff login via phone + OTP on mobile app.')
-                    ->maxLength(255),
-                Forms\Components\TextInput::make('password')
-                    ->label('Password (Optional)')
-                    ->password()
-                    ->nullable()
-                    ->dehydrated(fn ($state) => filled($state))
-                    ->dehydrateStateUsing(fn ($state) => Hash::make($state))
-                    ->helperText('Optional - Staff authenticate via OTP. Only needed for testing.')
-                    ->maxLength(255),
+                    ->placeholder('9876543210')
+                    ->helperText('10-digit Indian mobile number - used for OTP login')
+                    ->maxLength(15),
                 Forms\Components\Select::make('role_hint')
                     ->label('Role')
                     ->options(function () {
@@ -120,8 +106,9 @@ class StaffUserResource extends Resource
                     ->required()
                     ->searchable()
                     ->preload()
-                    ->helperText('Select the tenant this staff member belongs to')
-                    ->visible(fn () => auth()->user()->hasRole('Super Admin')),
+                    ->helperText('Assign to tenant later via Staff Management resource')
+                    ->visible(fn () => auth()->user()->hasRole('Super Admin'))
+                    ->dehydrated(false), // Don't save on create - assign via StaffManagementResource
             ]);
     }
 
@@ -169,27 +156,31 @@ class StaffUserResource extends Resource
             ])
             ->actions([
                 Tables\Actions\EditAction::make(),
-                Tables\Actions\Action::make('reset_password')
-                    ->label('Reset Password')
-                    ->icon('heroicon-o-key')
-                    ->color('warning')
-                    ->form([
-                        Forms\Components\TextInput::make('password')
-                            ->label('New Password')
-                            ->password()
-                            ->required()
-                            ->dehydrateStateUsing(fn ($state) => Hash::make($state)),
-                    ])
-                    ->action(function (StaffUser $record, array $data) {
-                        $record->update(['password' => $data['password']]);
-                        $record->tokens()->delete(); // Revoke all tokens
-                    }),
-                Tables\Actions\Action::make('revoke_tokens')
-                    ->label('Revoke Tokens')
-                    ->icon('heroicon-o-x-mark')
+                Tables\Actions\Action::make('force_logout')
+                    ->label('Force Logout')
+                    ->icon('heroicon-o-device-phone-mobile')
                     ->color('danger')
+                    ->requiresConfirmation()
+                    ->modalHeading('Force Logout from Mobile App?')
+                    ->modalDescription('This will immediately log out the staff member from all mobile devices. They will need to re-authenticate with OTP.')
+                    ->modalIcon('heroicon-o-exclamation-triangle')
                     ->action(function (StaffUser $record) {
                         $record->tokens()->delete();
+                        
+                        // Log the action for audit trail
+                        \Log::info('Staff member force logged out', [
+                            'staff_id' => $record->id,
+                            'staff_name' => $record->name,
+                            'staff_phone' => $record->phone,
+                            'admin_id' => auth()->id(),
+                            'admin_name' => auth()->user()->name,
+                        ]);
+                        
+                        Notification::make()
+                            ->title('Staff Logged Out')
+                            ->body("{$record->name} has been logged out from all mobile devices.")
+                            ->success()
+                            ->send();
                     }),
             ])
             ->bulkActions([

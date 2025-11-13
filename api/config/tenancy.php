@@ -20,8 +20,13 @@ return [
         '127.0.0.1',
         'localhost',
         'admin.localhost', // Super Admin panel
+<<<<<<< HEAD
         'admin.doceframework.com', // Production Super Admin
         'api.doceframework.com', // Production API domain
+=======
+        'admin.mapservices.in', // Production Super Admin
+        'api.mapservices.in', // Production API domain
+>>>>>>> upstream/main
     ],
 
     /**

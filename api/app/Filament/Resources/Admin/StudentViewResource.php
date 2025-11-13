@@ -78,7 +78,9 @@ class StudentViewResource extends Resource
             ->filters([
                 Tables\Filters\SelectFilter::make('tenant_id')
                     ->label('Tenant')
-                    ->relationship('tenant', 'name'),
+                    ->options(fn () => \App\Models\Tenant::pluck('name', 'id'))
+                    ->searchable()
+                    ->preload(),
             ])
             ->actions([
                 Tables\Actions\ViewAction::make(),

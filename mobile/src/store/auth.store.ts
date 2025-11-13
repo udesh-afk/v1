@@ -31,7 +31,6 @@ interface AuthState {
   loadFeatureFlags: () => Promise<void>;
   isFeatureEnabled: (feature: keyof TenantFeatureFlags) => boolean;
   setSelectedTenant: (tenant: Tenant) => void;
-  setDefaultTestTenant: () => Tenant;
   clearSelectedTenant: () => void;
 }
 
@@ -68,64 +67,14 @@ export const useAuthStore = create<AuthState>((set, get) => ({
   verifyOTP: async (phone: string, otp: string) => {
     set({ isLoading: true, error: null, roleValidation: { mismatch: false, expected: get().roleValidation.expected, actual: null } });
     
-    // Normalize phone number (remove + and spaces, get last 10 digits)
-    const phoneDigits = phone.replace(/\D/g, '').slice(-10);
-    
     // Test mode - bypass for specific credentials
-    // Match TEST_CREDENTIALS.md: https://github.com/paragmasteh/mapmars/blob/main/mobile/TEST_CREDENTIALS.md
-    const STAFF_TEST_ROLES: Record<string, string> = {
-      '8888888888': 'campus_manager', // Campus Manager
-      '8888888890': 'warden', // Warden (also used for Rector - see TEST_CREDENTIALS.md)
-      '8888888891': 'guard', // Security Guard
-      '8888888892': 'hk_supervisor', // HK Supervisor
-      '8888888893': 'rm_supervisor', // RM Supervisor
-      '8888888896': 'laundry_manager', // Laundry Manager
-      '8888888897': 'sports_manager', // Sports Manager
-    };
-
-    const isStudentTest = phone === '9999999999' || phoneDigits === '9999999999';
-    const isStaffTest = STAFF_TEST_ROLES[phone] || STAFF_TEST_ROLES[phoneDigits];
-
-    if ((isStudentTest || isStaffTest) && otp === '123456') {
-      const roleMap: Record<string, string> = {
-        'campus_manager': 'campus_manager',
-        'rector': 'rector',
-        'warden': 'warden',
-        'guard': 'guard',
-        'hk_supervisor': 'hk_supervisor',
-        'rm_supervisor': 'rm_supervisor',
-        'laundry_manager': 'laundry_manager',
-        'sports_manager': 'sports_manager',
-      };
-
-      const displayNameMap: Record<string, string> = {
-        'campus_manager': 'Campus Manager',
-        'rector': 'Rector',
-        'warden': 'Warden',
-        'guard': 'Security Guard',
-        'hk_supervisor': 'HK Supervisor',
-        'rm_supervisor': 'RM Supervisor',
-        'laundry_manager': 'Laundry Manager',
-        'sports_manager': 'Sports Manager',
-      };
-
-      // Map phone to role - handle special cases
-      let userRole = 'campus_manager';
-      const roleKey = STAFF_TEST_ROLES[phone] || STAFF_TEST_ROLES[phoneDigits];
-      if (roleKey) {
-        userRole = roleMap[roleKey] || 'campus_manager';
-      } else if (phone === '8888888890' || phoneDigits === '8888888890') {
-        // Special case: 8888888890 can be either Rector or Warden
-        // Default to warden as per TEST_CREDENTIALS.md
-        userRole = 'warden';
-      }
-
+    if ((phone === '9999999999' || phone === '8888888888') && otp === '123456') {
       const mockUser: User = {
-        id: 1,
-        name: isStudentTest ? 'Test Student' : displayNameMap[roleKey || ''] || 'Test Staff',
+        id: '1',
+        name: phone === '9999999999' ? 'Test Student' : 'Test Staff',
         phone: phone,
-        email: isStudentTest ? 'student@test.com' : 'staff@test.com',
-        role: isStudentTest ? 'student' : userRole,
+        email: phone === '9999999999' ? 'student@test.com' : 'staff@test.com',
+        role: phone === '9999999999' ? 'Student' : 'Campus Manager',
         tenant_id: '1',
         created_at: new Date().toISOString(),
         updated_at: new Date().toISOString(),
@@ -179,8 +128,7 @@ export const useAuthStore = create<AuthState>((set, get) => ({
         }
       );
 
-      // Backend returns { data: { token, user } } not { success: true, data: { token, user } }
-      if (response.data) {
+      if (response.success && response.data) {
         const { token, user } = response.data;
 
         if (!get().validateRole(user)) {
@@ -212,12 +160,7 @@ export const useAuthStore = create<AuthState>((set, get) => ({
             // Load feature flags after successful login
             get().loadFeatureFlags();
       } else {
-        // Backend returns errors in 'errors' array format, not 'message'
-        const errorMessage = (response as any).errors?.[0]?.detail || 
-                           (response as any).errors?.[0]?.title || 
-                           (response as any).message || 
-                           'Invalid OTP';
-        throw new Error(errorMessage);
+        throw new Error(response.message || 'Invalid OTP');
       }
     } catch (error: any) {
       if (error.message === 'ROLE_MISMATCH') {
@@ -329,19 +272,6 @@ export const useAuthStore = create<AuthState>((set, get) => ({
     tenantService.setSelectedTenant(tenant);
     apiService.updateBaseUrl();
     set({ selectedTenant: tenant });
-  },
-  
-  // Helper to set default tenant for testing
-  setDefaultTestTenant: () => {
-    const defaultTenant: Tenant = {
-      id: '1',
-      code: 'DEMO',
-      name: 'Demo College',
-      domain: 'demo-college',
-      apiUrl: 'http://10.0.2.2:8000/v1'  // Android emulator localhost
-    };
-    set({ selectedTenant: defaultTenant });
-    return defaultTenant;
   },
 
   clearSelectedTenant: () => {

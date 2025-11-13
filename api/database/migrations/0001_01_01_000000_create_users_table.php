@@ -10,8 +10,8 @@ return new class extends Migration
     {
         Schema::create('users', function (Blueprint $table): void {
             $table->id();
-            $table->string('tenant_id'); // UUID from tenants table
-            $table->foreign('tenant_id')->references('id')->on('tenants')->onDelete('cascade');
+            $table->string('tenant_id')->nullable(); // UUID from tenants table, nullable for Super Admin
+            $table->foreign('tenant_id')->references('id')->on('tenants')->nullOnDelete();
             $table->string('phone')->unique();
             $table->string('name');
             $table->string('email')->nullable();

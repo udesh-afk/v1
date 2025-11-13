@@ -16,11 +16,11 @@ class HostelFactory extends Factory
 
     public function definition(): array
     {
-        // Hostel exists in tenant database - no tenant_id needed
         return [
-            'campus_id' => Campus::factory(),
-            'code' => strtoupper($this->faker->unique()->lexify('HST???')),
-            'name' => $this->faker->company.' Hostel',
+            'tenant_id' => Tenant::factory(),
+            'campus_id' => null,
+            'code' => sprintf('HST%03d', $this->faker->unique()->numberBetween(1, 999)),
+            'name' => 'Hostel '.$this->faker->unique()->numberBetween(100, 999),
             'gender_mode' => $this->faker->randomElement(['Male', 'Female', 'Coed']),
             'curfew_time' => '22:00:00',
             'overnight_enabled' => false,
@@ -28,5 +28,24 @@ class HostelFactory extends Factory
             'visiting_end' => '19:00:00',
             'settings' => [],
         ];
+    }
+
+    public function configure(): static
+    {
+        return $this->afterMaking(function (Hostel $hostel) {
+            if (!$hostel->tenant_id) {
+                $hostel->tenant_id = app()->bound('testing.default_tenant_id')
+                    ? app('testing.default_tenant_id')
+                    : Tenant::factory()->create()->id;
+            }
+
+            if (!$hostel->campus_id) {
+                $campus = Campus::factory()->create([
+                    'tenant_id' => $hostel->tenant_id,
+                ]);
+
+                $hostel->campus_id = $campus->id;
+            }
+        });
     }
 }

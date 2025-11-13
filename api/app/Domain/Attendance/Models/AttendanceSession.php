@@ -3,6 +3,7 @@
 namespace App\Domain\Attendance\Models;
 
 use App\Models\Hostel;
+use App\Models\Tenant;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -58,6 +59,11 @@ class AttendanceSession extends Model
     public function hostel(): BelongsTo
     {
         return $this->belongsTo(Hostel::class);
+    }
+
+    public function tenant(): BelongsTo
+    {
+        return $this->belongsTo(Tenant::class);
     }
 
     public function marks(): HasMany

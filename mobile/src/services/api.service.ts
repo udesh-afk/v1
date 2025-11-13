@@ -7,60 +7,47 @@ class ApiService {
   private client: AxiosInstance;
 
   constructor() {
-    // Initialize with fallback to CENTRAL_API_URL if no tenant selected
-    const initialBaseURL = tenantService.getCurrentApiUrl() || APP_CONFIG.CENTRAL_API_URL;
+    // Always use the current API URL (will be updated when tenant changes)
+    const initialUrl = tenantService.getCurrentApiUrl();
+    
     this.client = axios.create({
-      baseURL: initialBaseURL,
+      baseURL: initialUrl,
       timeout: 30000,
       headers: {
         'Content-Type': 'application/json',
         'Accept': 'application/json',
       },
     });
-
+    
+    // Log initial base URL for debugging
     if (__DEV__) {
-      console.log('[API Service] Initialized with base URL:', initialBaseURL);
+      console.log('[API Service] Initialized with baseURL:', initialUrl);
     }
 
-    // Request interceptor to add auth token
+    // Request interceptor to add auth token and tenant code
     this.client.interceptors.request.use(
       (config) => {
         const token = StorageService.get(APP_CONFIG.STORAGE_KEYS.AUTH_TOKEN);
         if (token && config.headers) {
           config.headers.Authorization = `Bearer ${token}`;
-          if (__DEV__) {
-            console.log('[API Service] Adding Authorization header:', {
-              url: config.url,
-              hasToken: !!token,
-              tokenPreview: token.substring(0, 20) + '...',
-            });
-          }
-        } else if (__DEV__) {
-          console.warn('[API Service] No token available for request:', {
-            url: config.url,
-            method: config.method,
-          });
         }
         
-        // Add X-Tenant-Code header for mobile API requests
+        // Add tenant code header (required for mobile routes)
         const selectedTenant = tenantService.getSelectedTenant();
         if (selectedTenant && config.headers) {
           config.headers['X-Tenant-Code'] = selectedTenant.code;
-          if (__DEV__) {
-            console.log('[API Service] Adding X-Tenant-Code header:', {
-              url: config.url,
-              method: config.method,
-              tenantCode: selectedTenant.code,
-              baseURL: config.baseURL,
-              hasAuth: !!token,
-            });
-          }
-        } else if (__DEV__) {
-          console.warn('[API Service] No tenant selected for request:', {
-            url: config.url,
-            method: config.method,
-            baseURL: config.baseURL,
-            hasAuth: !!token,
+        } else if (config.headers && config.url?.includes('/mobile/')) {
+          // Log warning if mobile route is called without tenant
+          console.warn('[API] Mobile route called without tenant:', config.url);
+        }
+        
+        // Log API request for debugging
+        if (__DEV__) {
+          console.log('[API Request]', {
+            method: config.method?.toUpperCase(),
+            url: `${config.baseURL}${config.url}`,
+            tenant: selectedTenant?.code || 'none',
+            hasToken: !!token,
           });
         }
         
@@ -73,36 +60,15 @@ class ApiService {
     this.client.interceptors.response.use(
       (response) => response,
       (error) => {
-        // Enhanced error logging in development
+        // Log API errors for debugging
         if (__DEV__) {
-          const selectedTenant = tenantService.getSelectedTenant();
-          const errorInfo: any = {
+          console.error('[API Error]', {
             url: error.config?.url,
-            method: error.config?.method,
             baseURL: error.config?.baseURL,
-            tenantCode: selectedTenant?.code,
-          };
-          
-          if (error.response) {
-            // Server responded with error
-            errorInfo.status = error.response.status;
-            errorInfo.statusText = error.response.statusText;
-            errorInfo.data = error.response.data;
-          } else {
-            // Network error (no response)
-            errorInfo.errorType = 'Network Error';
-            errorInfo.message = error.message;
-            errorInfo.code = error.code;
-            if (error.code === 'ECONNABORTED') {
-              errorInfo.details = 'Request timeout - server did not respond in time';
-            } else if (error.code === 'ERR_NETWORK') {
-              errorInfo.details = 'Network connection failed - check internet connection';
-            } else if (error.code === 'ENOTFOUND' || error.code === 'ECONNREFUSED') {
-              errorInfo.details = 'Cannot reach server - check API URL and network';
-            }
-          }
-          
-          console.error('[API Service] Request failed:', errorInfo);
+            status: error.response?.status,
+            message: error.response?.data?.message || error.message,
+            data: error.response?.data,
+          });
         }
         
         if (error.response?.status === 401) {
@@ -138,32 +104,12 @@ class ApiService {
    * Update the base URL when tenant changes
    */
   updateBaseUrl(): void {
-    const newBaseURL = tenantService.getCurrentApiUrl() || APP_CONFIG.CENTRAL_API_URL;
-    this.client.defaults.baseURL = newBaseURL;
+    const newUrl = tenantService.getCurrentApiUrl();
+    this.client.defaults.baseURL = newUrl;
+    
+    // Log URL update for debugging
     if (__DEV__) {
-      console.log('[API Service] Base URL updated to:', newBaseURL);
-    }
-  }
-
-  /**
-   * Get the current base URL (for debugging)
-   */
-  getBaseUrl(): string {
-    return this.client.defaults.baseURL || 'not set';
-  }
-
-  /**
-   * Test API connectivity
-   */
-  async testConnection(): Promise<boolean> {
-    try {
-      await this.client.get('/healthz', { timeout: 5000 });
-      return true;
-    } catch (error) {
-      if (__DEV__) {
-        console.error('[API Service] Connection test failed:', error);
-      }
-      return false;
+      console.log('[API Service] Base URL updated to:', newUrl);
     }
   }
 }

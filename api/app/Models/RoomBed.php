@@ -6,13 +6,14 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use App\Models\Traits\TenantScoped;
 
 class RoomBed extends Model
 {
-    use HasFactory;
+    use HasFactory, TenantScoped;
 
     protected $fillable = [
-        // 'tenant_id', // REMOVED - automatic isolation
+        'tenant_id',
 'room_id',
         'hostel_id',
         'code',
@@ -30,11 +31,10 @@ class RoomBed extends Model
 
     /**
      * Get the tenant this model belongs to.
-     * With database-per-tenant, tenant context is automatic.
      */
-    public function tenant(): ?\App\Models\Tenant
+    public function tenant(): BelongsTo
     {
-        return tenancy()->tenant;
+        return $this->belongsTo(Tenant::class, 'tenant_id');
     }
 
     public function room(): BelongsTo

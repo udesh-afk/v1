@@ -27,6 +27,8 @@ class HostelResource extends Resource
 
     protected static ?string $navigationIcon = 'heroicon-o-building-storefront';
 
+    protected static ?string $tenantOwnershipRelationshipName = 'tenant';
+
     public static function form(Form $form): Form
     {
         return $form
@@ -38,11 +40,21 @@ class HostelResource extends Resource
                                 TextInput::make('code')
                                     ->label('Code')
                                     ->required()
-                                    ->maxLength(16),
+                                    ->maxLength(16)
+                                    ->disabled(fn ($record) => $record && $record->tenant && $record->tenant->status === \App\Enums\TenantStatus::ACTIVE)
+                                    ->dehydrated(fn ($record) => !$record || !$record->tenant || $record->tenant->status !== \App\Enums\TenantStatus::ACTIVE)
+                                    ->helperText(fn ($record) => $record && $record->tenant && $record->tenant->status === \App\Enums\TenantStatus::ACTIVE 
+                                        ? 'Code cannot be changed after tenant activation' 
+                                        : null),
                                 TextInput::make('name')
                                     ->label('Name')
                                     ->required()
-                                    ->maxLength(120),
+                                    ->maxLength(120)
+                                    ->disabled(fn ($record) => $record && $record->tenant && $record->tenant->status === \App\Enums\TenantStatus::ACTIVE)
+                                    ->dehydrated(fn ($record) => !$record || !$record->tenant || $record->tenant->status !== \App\Enums\TenantStatus::ACTIVE)
+                                    ->helperText(fn ($record) => $record && $record->tenant && $record->tenant->status === \App\Enums\TenantStatus::ACTIVE 
+                                        ? 'Name cannot be changed after tenant activation' 
+                                        : null),
                             ]),
                         Select::make('gender_mode')
                             ->label('Gender Mode')
@@ -51,10 +63,18 @@ class HostelResource extends Resource
                                 'Female' => 'Female',
                                 'Coed' => 'Coed',
                             ])
-                            ->required(),
+                            ->required()
+                            ->disabled(fn ($record) => $record && $record->tenant && $record->tenant->status === \App\Enums\TenantStatus::ACTIVE)
+                            ->dehydrated(fn ($record) => !$record || !$record->tenant || $record->tenant->status !== \App\Enums\TenantStatus::ACTIVE)
+                            ->helperText(fn ($record) => $record && $record->tenant && $record->tenant->status === \App\Enums\TenantStatus::ACTIVE 
+                                ? 'Gender mode cannot be changed after tenant activation' 
+                                : null),
                         Grid::make(2)
                             ->schema([
-                                TimePicker::make('curfew_time')->label('Curfew Time')->required(),
+                                TimePicker::make('curfew_time')
+                                    ->label('Curfew Time')
+                                    ->required()
+                                    ->helperText('Campus Manager can adjust curfew time'),
                                 Toggle::make('overnight_enabled')->label('Overnight Enabled'),
                             ]),
                         Grid::make(2)

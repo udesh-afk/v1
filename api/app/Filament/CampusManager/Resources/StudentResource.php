@@ -27,6 +27,8 @@ class StudentResource extends Resource
 
     protected static ?int $navigationSort = 1;
 
+    protected static ?string $tenantOwnershipRelationshipName = 'tenant';
+
     public static function form(Form $form): Form
     {
         return $form
@@ -268,10 +270,14 @@ class StudentResource extends Resource
                     ->query(function ($query, $state) {
                         if (!$state) return;
                         
+                        // Get tenant_id from authenticated user
+                        $tenantId = auth()->user()?->tenant_id ?? (tenancy()->tenant?->id ?? null);
+                        if (!$tenantId) return;
+                        
                         // Get user IDs from central database with matching gender
                         $userIds = \App\Models\User::on('pgsql')
                             ->where('gender', $state)
-                            ->where('tenant_id', tenancy()->tenant->id)
+                            ->where('tenant_id', $tenantId)
                             ->pluck('id');
                         
                         $query->whereIn('user_id', $userIds);
@@ -286,10 +292,15 @@ class StudentResource extends Resource
                     ->query(function ($query, $state) {
                         if (!$state) return;
                         
+                        $tenantId = auth()->user()?->tenant_id ?? (tenancy()->tenant?->id ?? null);
+                        if (!$tenantId) {
+                            return;
+                        }
+
                         // Get user IDs from central database with matching status
                         $userIds = \App\Models\User::on('pgsql')
                             ->where('status', $state)
-                            ->where('tenant_id', tenancy()->tenant->id)
+                            ->where('tenant_id', $tenantId)
                             ->pluck('id');
                         
                         $query->whereIn('user_id', $userIds);

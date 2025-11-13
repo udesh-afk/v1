@@ -16,11 +16,36 @@ use Illuminate\Support\Facades\DB;
 
 class KpisRepository
 {
-    public function occupancy(int $tenantId, array $hostelIds = []): array
+    public function occupancy(int|null $tenantId, array $hostelIds = []): array
     {
-        $cacheKey = 'dash:occ:' . $tenantId . ':' . md5(json_encode($hostelIds));
+        $cacheKey = 'dash:occ:' . ($tenantId ?? 'all') . ':' . md5(json_encode($hostelIds));
         
         return Cache::remember($cacheKey, 300, function () use ($tenantId, $hostelIds) {
+            // Handle Super Admin cross-tenant queries (null tenant_id)
+            if ($tenantId === null) {
+                $bedsQuery = RoomBed::query();
+                if (!empty($hostelIds)) {
+                    $bedsQuery->whereIn('hostel_id', $hostelIds);
+                }
+                $totalBeds = $bedsQuery->count();
+
+                $occupiedQuery = RoomAllocation::query()->where('is_active', true);
+                if (!empty($hostelIds)) {
+                    $occupiedQuery->whereIn('hostel_id', $hostelIds);
+                }
+                $occupied = $occupiedQuery->count();
+                $available = max(0, $totalBeds - $occupied);
+                $utilization = $totalBeds > 0 ? round(($occupied / $totalBeds) * 100, 1) : 0;
+
+                return [
+                    'total' => $totalBeds,
+                    'occupied' => $occupied,
+                    'available' => $available,
+                    'utilization' => $utilization,
+                ];
+            }
+            
+            // Single tenant query
             $bedsQuery = RoomBed::query()
                 ->where('tenant_id', $tenantId);
 
@@ -242,7 +267,14 @@ class KpisRepository
     }
 
     // Super Admin KPIs
+<<<<<<< HEAD
     public function totalHostels(?string $tenantId): int
+=======
+    /**
+     * @param  string|int|null  $tenantId
+     */
+    public function totalHostels(string|int|null $tenantId): int
+>>>>>>> upstream/main
     {
         if ($tenantId === null) {
             // Cross-tenant aggregation
@@ -257,7 +289,14 @@ class KpisRepository
         return \App\Models\Hostel::where('tenant_id', $tenantId)->count();
     }
 
+<<<<<<< HEAD
     public function bedsUtilizationPercent(?string $tenantId): float
+=======
+    /**
+     * @param  string|int|null  $tenantId
+     */
+    public function bedsUtilizationPercent(string|int|null $tenantId): float
+>>>>>>> upstream/main
     {
         if ($tenantId === null) {
             // Cross-tenant aggregation
@@ -276,7 +315,14 @@ class KpisRepository
         return $occupancy['utilization'];
     }
 
+<<<<<<< HEAD
     public function availableBeds(?string $tenantId): int
+=======
+    /**
+     * @param  string|int|null  $tenantId
+     */
+    public function availableBeds(string|int|null $tenantId): int
+>>>>>>> upstream/main
     {
         if ($tenantId === null) {
             // Cross-tenant aggregation
@@ -293,7 +339,14 @@ class KpisRepository
         return $occupancy['available'];
     }
 
+<<<<<<< HEAD
     public function outPassesToday(?string $tenantId): array
+=======
+    /**
+     * @param  string|int|null  $tenantId
+     */
+    public function outPassesToday(string|int|null $tenantId): array
+>>>>>>> upstream/main
     {
         $today = now()->startOfDay();
         $tomorrow = now()->addDay()->startOfDay();
@@ -332,7 +385,14 @@ class KpisRepository
         ];
     }
 
+<<<<<<< HEAD
     public function lateReturnsToday(?string $tenantId): int
+=======
+    /**
+     * @param  string|int|null  $tenantId
+     */
+    public function lateReturnsToday(string|int|null $tenantId): int
+>>>>>>> upstream/main
     {
         $today = now()->startOfDay();
         $tomorrow = now()->addDay()->startOfDay();
@@ -359,7 +419,14 @@ class KpisRepository
             ->count();
     }
 
+<<<<<<< HEAD
     public function ticketsOpenByPriority(?string $tenantId): array
+=======
+    /**
+     * @param  string|int|null  $tenantId
+     */
+    public function ticketsOpenByPriority(string|int|null $tenantId): array
+>>>>>>> upstream/main
     {
         if ($tenantId === null) {
             $p1 = $p2 = $p3 = 0;
@@ -396,7 +463,14 @@ class KpisRepository
         ];
     }
 
+<<<<<<< HEAD
     public function ticketsSlaBreachedOpen(?string $tenantId): int
+=======
+    /**
+     * @param  string|int|null  $tenantId
+     */
+    public function ticketsSlaBreachedOpen(string|int|null $tenantId): int
+>>>>>>> upstream/main
     {
         if ($tenantId === null) {
             $total = 0;
@@ -414,7 +488,14 @@ class KpisRepository
             ->count();
     }
 
+<<<<<<< HEAD
     public function attendanceClosure7dPercent(?string $tenantId): float
+=======
+    /**
+     * @param  string|int|null  $tenantId
+     */
+    public function attendanceClosure7dPercent(string|int|null $tenantId): float
+>>>>>>> upstream/main
     {
         $sevenDaysAgo = now()->subDays(7)->startOfDay();
         
@@ -445,7 +526,14 @@ class KpisRepository
         return $totalSessions > 0 ? round(($closedSessions / $totalSessions) * 100, 1) : 0;
     }
 
+<<<<<<< HEAD
     public function checklistOnTime7dPercent(?string $tenantId): float
+=======
+    /**
+     * @param  string|int|null  $tenantId
+     */
+    public function checklistOnTime7dPercent(string|int|null $tenantId): float
+>>>>>>> upstream/main
     {
         $sevenDaysAgo = now()->subDays(7)->startOfDay();
         
@@ -474,7 +562,14 @@ class KpisRepository
         return $totalInstances > 0 ? round(($onTimeInstances / $totalInstances) * 100, 1) : 0;
     }
 
+<<<<<<< HEAD
     public function deviceHealth(?string $tenantId): array
+=======
+    /**
+     * @param  string|int|null  $tenantId
+     */
+    public function deviceHealth(string|int|null $tenantId): array
+>>>>>>> upstream/main
     {
         if ($tenantId === null) {
             $total = $active = 0;
@@ -501,7 +596,14 @@ class KpisRepository
         ];
     }
 
+<<<<<<< HEAD
     public function attendanceClosure7dTrend(?string $tenantId): array
+=======
+    /**
+     * @param  string|int  $tenantId
+     */
+    public function attendanceClosure7dTrend(string|int $tenantId): array
+>>>>>>> upstream/main
     {
         $dates = [];
         $percentages = [];

@@ -15,10 +15,10 @@ class CampusFactory extends Factory
 
     public function definition(): array
     {
-        // Campus exists in tenant database - no tenant_id needed
         return [
-            'code' => strtoupper($this->faker->unique()->lexify('CMP???')),
-            'name' => $this->faker->company.' Campus',
+            'tenant_id' => Tenant::factory(),
+            'code' => sprintf('CMP%03d', $this->faker->unique()->numberBetween(1, 999)),
+            'name' => 'Campus '.$this->faker->unique()->numberBetween(100, 999),
             'address' => [
                 'line1' => $this->faker->streetAddress(),
                 'city' => $this->faker->city(),
@@ -26,5 +26,12 @@ class CampusFactory extends Factory
                 'pincode' => $this->faker->postcode(),
             ],
         ];
+    }
+
+    public function forTenant(Tenant $tenant): static
+    {
+        return $this->state(fn (): array => [
+            'tenant_id' => $tenant->id,
+        ]);
     }
 }

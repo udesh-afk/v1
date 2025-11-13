@@ -1,0 +1,143 @@
+appId: com.mapmars.hmsstaff
+---
+# Test All Staff Roles - Deep Link Authentication
+# Tests all 8 staff roles using deep links
+
+- launchApp
+- waitForAnimationToEnd:
+    timeout: 2000
+
+# Campus Manager
+- openLink: ${campusManagerLink}
+- waitForAnimationToEnd:
+    timeout: 5000
+- assertVisible:
+    text: ".*Campus Manager.*|.*Hello.*|.*Dashboard.*"
+- takeScreenshot: test-results/screenshots/all-roles-campus-manager.png
+- runFlow:
+    when:
+      visible: ".*Logout.*"
+    commands:
+      - tapOn: ".*Logout.*"
+      - waitForAnimationToEnd:
+          timeout: 2000
+      - tapOn: "Logout"
+      - waitForAnimationToEnd:
+          timeout: 2000
+
+# Rector
+- openLink: ${rectorLink}
+- waitForAnimationToEnd:
+    timeout: 5000
+- assertVisible:
+    text: ".*Rector.*|.*Hello.*|.*Dashboard.*"
+- takeScreenshot: test-results/screenshots/all-roles-rector.png
+- runFlow:
+    when:
+      visible: ".*Logout.*"
+    commands:
+      - tapOn: ".*Logout.*"
+      - waitForAnimationToEnd:
+          timeout: 2000
+      - tapOn: "Logout"
+      - waitForAnimationToEnd:
+          timeout: 2000
+
+# Warden
+- openLink: ${wardenLink}
+- waitForAnimationToEnd:
+    timeout: 5000
+- assertVisible:
+    text: ".*Warden.*|.*Hello.*|.*Dashboard.*"
+- takeScreenshot: test-results/screenshots/all-roles-warden.png
+- runFlow:
+    when:
+      visible: ".*Logout.*"
+    commands:
+      - tapOn: ".*Logout.*"
+      - waitForAnimationToEnd:
+          timeout: 2000
+      - tapOn: "Logout"
+      - waitForAnimationToEnd:
+          timeout: 2000
+
+# Guard
+- openLink: ${guardLink}
+- waitForAnimationToEnd:
+    timeout: 5000
+- assertVisible:
+    text: ".*Security.*|.*Guard.*|.*Hello.*|.*Dashboard.*"
+- takeScreenshot: test-results/screenshots/all-roles-guard.png
+- runFlow:
+    when:
+      visible: ".*Logout.*"
+    commands:
+      - tapOn: ".*Logout.*"
+      - waitForAnimationToEnd:
+          timeout: 2000
+      - tapOn: "Logout"
+      - waitForAnimationToEnd:
+          timeout: 2000
+
+# HK Supervisor
+- openLink: ${hkSupervisorLink}
+- waitForAnimationToEnd:
+    timeout: 5000
+- assertVisible:
+    text: ".*HK.*Supervisor.*|.*Hello.*|.*Dashboard.*"
+- takeScreenshot: test-results/screenshots/all-roles-hk-supervisor.png
+- runFlow:
+    when:
+      visible: ".*Logout.*"
+    commands:
+      - tapOn: ".*Logout.*"
+      - waitForAnimationToEnd:
+          timeout: 2000
+      - tapOn: "Logout"
+      - waitForAnimationToEnd:
+          timeout: 2000
+
+# RM Supervisor
+- openLink: ${rmSupervisorLink}
+- waitForAnimationToEnd:
+    timeout: 5000
+- assertVisible:
+    text: ".*RM.*Supervisor.*|.*Hello.*|.*Dashboard.*"
+- takeScreenshot: test-results/screenshots/all-roles-rm-supervisor.png
+- runFlow:
+    when:
+      visible: ".*Logout.*"
+    commands:
+      - tapOn: ".*Logout.*"
+      - waitForAnimationToEnd:
+          timeout: 2000
+      - tapOn: "Logout"
+      - waitForAnimationToEnd:
+          timeout: 2000
+
+# Laundry Manager
+- openLink: ${laundryManagerLink}
+- waitForAnimationToEnd:
+    timeout: 5000
+- assertVisible:
+    text: ".*Laundry.*|.*Hello.*|.*Dashboard.*"
+- takeScreenshot: test-results/screenshots/all-roles-laundry-manager.png
+- runFlow:
+    when:
+      visible: ".*Logout.*"
+    commands:
+      - tapOn: ".*Logout.*"
+      - waitForAnimationToEnd:
+          timeout: 2000
+      - tapOn: "Logout"
+      - waitForAnimationToEnd:
+          timeout: 2000
+
+# Sports Manager
+- openLink: ${sportsManagerLink}
+- waitForAnimationToEnd:
+    timeout: 5000
+- assertVisible:
+    text: ".*Sports.*|.*Hello.*|.*Dashboard.*"
+- takeScreenshot: test-results/screenshots/all-roles-sports-manager.png
+

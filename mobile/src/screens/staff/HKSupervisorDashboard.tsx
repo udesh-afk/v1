@@ -7,14 +7,18 @@ import {
   StyleSheet,
   RefreshControl,
   Alert,
+  Image,
 } from 'react-native';
 import { useAuthStore } from '../../store/auth.store';
 import { apiService } from '../../services/api.service';
 import { DashboardStats } from '../../types';
 import { APP_CONFIG } from '../../config/app.config';
-import { format } from 'date-fns';
+import { format, formatDistanceToNow } from 'date-fns';
 import Ionicons from 'react-native-vector-icons/Ionicons';
 import { theme } from '../../theme/theme';
+import { colors } from '../../theme/colors';
+import { KebabMenu } from '../../components/shared/KebabMenu';
+import { getGreeting } from '../../utils/greeting.util';
 
 interface ChecklistStatus {
   id: number;
@@ -23,18 +27,36 @@ interface ChecklistStatus {
   total_tasks: number;
 }
 
+interface Request {
+  id: number;
+  title?: string;
+  issue?: string;
+  description?: string;
+  student_name: string;
+  room_number?: string;
+  status: 'open' | 'pending' | 'in_progress' | 'resolved' | 'closed' | 'completed';
+  created_at: string;
+}
+
 export const HKSupervisorDashboard = ({ navigation }: any) => {
   const { user, logout } = useAuthStore();
   const [stats, setStats] = useState<DashboardStats | null>(null);
   const [checklistStatus, setChecklistStatus] = useState<ChecklistStatus | null>(null);
   const [refreshing, setRefreshing] = useState(false);
   const [loading, setLoading] = useState(true);
+  const [requests, setRequests] = useState<Request[]>([]);
+  const [ticketCounts, setTicketCounts] = useState({
+    open: 0,
+    in_progress: 0,
+    completed: 0,
+  });
 
   const fetchDashboardData = async () => {
     try {
-      const [dashboardResponse, checklistResponse] = await Promise.all([
+      const [dashboardResponse, checklistResponse, requestsResponse] = await Promise.all([
         apiService.get<{ data: DashboardStats }>(APP_CONFIG.ENDPOINTS.DASHBOARD),
         apiService.get<{ data: any }>(`${APP_CONFIG.ENDPOINTS.ADMIN_CHECKLISTS}/today`).catch(() => null),
+        apiService.get<{ data: Request[] }>(`${APP_CONFIG.ENDPOINTS.TICKETS}?category=housekeeping`).catch(() => ({ data: [] })),
       ]);
       setStats(dashboardResponse.data);
       
@@ -46,7 +68,6 @@ export const HKSupervisorDashboard = ({ navigation }: any) => {
           total_tasks: checklistResponse.data.total_tasks || 0,
         });
       } else {
-        // Mock checklist status
         setChecklistStatus({
           id: 1,
           status: 'pending',
@@ -54,9 +75,19 @@ export const HKSupervisorDashboard = ({ navigation }: any) => {
           total_tasks: 8,
         });
       }
+
+      // Process requests
+      const requestsData = requestsResponse.data || [];
+      setRequests(requestsData.slice(0, 5));
+      
+      const counts = {
+        open: requestsData.filter((r: Request) => r.status === 'open' || r.status === 'pending').length,
+        in_progress: requestsData.filter((r: Request) => r.status === 'in_progress').length,
+        completed: requestsData.filter((r: Request) => r.status === 'resolved' || r.status === 'closed' || r.status === 'completed').length,
+      };
+      setTicketCounts(counts);
     } catch (error) {
       console.error('Dashboard fetch error:', error);
-      // Mock data for demo
       setStats({
         total_students: 150,
         present_today: 142,
@@ -70,6 +101,8 @@ export const HKSupervisorDashboard = ({ navigation }: any) => {
         completed_tasks: 0,
         total_tasks: 8,
       });
+      setRequests([]);
+      setTicketCounts({ open: 0, in_progress: 0, completed: 0 });
     } finally {
       setLoading(false);
       setRefreshing(false);
@@ -120,14 +153,108 @@ export const HKSupervisorDashboard = ({ navigation }: any) => {
       }>
       {/* Header */}
       <View style={styles.header}>
-        <View>
-          <Text style={styles.greeting}>Hello,</Text>
-          <Text style={styles.userName}>{user?.name}</Text>
-          <Text style={styles.userRole}>HK Supervisor</Text>
+        <View style={styles.headerTop}>
+          <View style={styles.logoContainer}>
+            <Image
+              source={require('../../assets/map-logo.png')}
+              style={styles.logoImage}
+              resizeMode="contain"
+            />
+            <Text style={styles.appTitle}>Housekeeping App</Text>
+          </View>
+          <KebabMenu
+            options={[
+              {
+                label: 'Profile',
+                icon: 'person-outline',
+                onPress: () => navigation.navigate('Profile'),
+              },
+              {
+                label: 'Announcements',
+                icon: 'megaphone-outline',
+                onPress: () => navigation.navigate('Announcements'),
+              },
+              {
+                label: 'Notifications',
+                icon: 'notifications-outline',
+                onPress: () => navigation.navigate('Notifications'),
+              },
+            ]}
+          />
         </View>
-        <TouchableOpacity onPress={handleLogout} style={styles.logoutButton}>
-          <Text style={styles.logoutText}>Logout</Text>
-        </TouchableOpacity>
+        <View style={styles.greetingContainer}>
+          <Text style={styles.greeting}>{getGreeting()},</Text>
+          <Text style={styles.userName}>Hi Repair and Management {user?.name}</Text>
+        </View>
+      </View>
+
+      {/* Today's Raised Tickets */}
+      <View style={styles.section}>
+        <View style={styles.sectionHeader}>
+          <Text style={styles.sectionTitle}>Today's Raised Tickets</Text>
+        </View>
+        <View style={styles.ticketStatsGrid}>
+          <View style={styles.ticketStatCard}>
+            <Text style={styles.ticketStatValue}>{ticketCounts.open}</Text>
+            <Text style={styles.ticketStatLabel}>Open Request</Text>
+          </View>
+          <View style={styles.ticketStatCard}>
+            <Text style={styles.ticketStatValue}>{ticketCounts.in_progress}</Text>
+            <Text style={styles.ticketStatLabel}>In Progress</Text>
+          </View>
+          <View style={styles.ticketStatCard}>
+            <Text style={styles.ticketStatValue}>{ticketCounts.completed}</Text>
+            <Text style={styles.ticketStatLabel}>Completed</Text>
+          </View>
+        </View>
+      </View>
+
+      {/* Recent Requests */}
+      <View style={styles.section}>
+        <Text style={styles.sectionTitle}>Recent Requests</Text>
+        {requests.length > 0 ? (
+          requests.map((request) => (
+            <TouchableOpacity
+              key={request.id}
+              style={styles.recentRequestCard}
+              onPress={() => navigation.navigate('HKSupervisorRequests')}>
+              <View style={styles.recentRequestHeader}>
+                <View style={styles.recentRequestInfo}>
+                  <Text style={styles.recentRequestIssue} numberOfLines={1}>
+                    {request.title || request.issue || 'No Title'}
+                  </Text>
+                  <Text style={styles.recentRequestStudent}>
+                    {request.student_name} • Room {request.room_number || 'N/A'}
+                  </Text>
+                </View>
+                <View style={[
+                  styles.recentRequestStatusBadge,
+                  { backgroundColor: request.status === 'open' || request.status === 'pending' ? '#FF9800' : 
+                                      request.status === 'in_progress' ? '#2196F3' : '#4CAF50' }
+                ]}>
+                  <Text style={styles.recentRequestStatusText}>
+                    {request.status === 'open' || request.status === 'pending' ? 'OPEN' : 
+                     request.status === 'in_progress' ? 'IN PROGRESS' : 'COMPLETED'}
+                  </Text>
+                </View>
+              </View>
+              <View style={styles.recentRequestFooter}>
+                <Text style={styles.recentRequestTime}>
+                  {formatDistanceToNow(new Date(request.created_at), { addSuffix: true })}
+                </Text>
+                <TouchableOpacity
+                  style={styles.viewButton}
+                  onPress={() => navigation.navigate('HKSupervisorRequests')}>
+                  <Text style={styles.viewButtonText}>View</Text>
+                </TouchableOpacity>
+              </View>
+            </TouchableOpacity>
+          ))
+        ) : (
+          <View style={styles.emptyState}>
+            <Text style={styles.emptyText}>No recent requests</Text>
+          </View>
+        )}
       </View>
 
       {/* Quick Actions */}
@@ -315,41 +442,6 @@ export const HKSupervisorDashboard = ({ navigation }: any) => {
         </View>
       )}
 
-      {/* Recent Requests */}
-      <View style={styles.section}>
-        <Text style={styles.sectionTitle}>Recent Cleaning Requests</Text>
-        <View style={styles.requestCard}>
-          <View style={styles.requestHeader}>
-            <Text style={styles.requestRoom}>Room 101 - Hostel A</Text>
-            <View style={styles.priorityBadge}>
-              <Text style={styles.priorityText}>HIGH</Text>
-            </View>
-          </View>
-          <Text style={styles.requestType}>Deep Cleaning Required</Text>
-          <Text style={styles.requestDetails}>
-            Bathroom tiles need thorough cleaning and sanitization
-          </Text>
-          <Text style={styles.requestTime}>
-            Requested: {format(new Date(), 'MMM dd, HH:mm')}
-          </Text>
-        </View>
-
-        <View style={styles.requestCard}>
-          <View style={styles.requestHeader}>
-            <Text style={styles.requestRoom}>Room 205 - Hostel B</Text>
-            <View style={[styles.priorityBadge, { backgroundColor: '#4CAF50' }]}>
-              <Text style={styles.priorityText}>MEDIUM</Text>
-            </View>
-          </View>
-          <Text style={styles.requestType}>Regular Cleaning</Text>
-          <Text style={styles.requestDetails}>
-            Weekly room cleaning and bed linen change
-          </Text>
-          <Text style={styles.requestTime}>
-            Requested: {format(new Date(), 'MMM dd, HH:mm')}
-          </Text>
-        </View>
-      </View>
 
       {/* Quick Stats */}
       <View style={styles.section}>
@@ -376,48 +468,161 @@ export const HKSupervisorDashboard = ({ navigation }: any) => {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#f5f5f5',
+    backgroundColor: colors.background,
   },
   header: {
-    backgroundColor: '#4CAF50',
+    backgroundColor: colors.primary,
     padding: 20,
     paddingTop: 60,
+  },
+  headerTop: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
+    marginBottom: 16,
   },
-  greeting: {
-    color: '#fff',
-    fontSize: 16,
+  logoContainer: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    flex: 1,
   },
-  userName: {
-    color: '#fff',
-    fontSize: 24,
+  logoImage: {
+    width: 40,
+    height: 40,
+    marginRight: 12,
+  },
+  appTitle: {
+    color: colors.surface,
+    fontSize: 20,
     fontWeight: 'bold',
   },
-  userRole: {
-    color: '#fff',
-    fontSize: 14,
-    opacity: 0.8,
+  greetingContainer: {
+    marginTop: 8,
   },
-  logoutButton: {
-    backgroundColor: 'rgba(255,255,255,0.2)',
-    paddingHorizontal: 16,
-    paddingVertical: 8,
-    borderRadius: 8,
-  },
-  logoutText: {
-    color: '#fff',
+  greeting: {
+    color: colors.surface,
+    fontSize: 18,
     fontWeight: '600',
+    marginBottom: 4,
+  },
+  userName: {
+    color: colors.surface,
+    fontSize: 24,
+    fontWeight: 'bold',
   },
   section: {
     padding: 20,
   },
+  sectionHeader: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    marginBottom: 16,
+  },
   sectionTitle: {
     fontSize: 20,
     fontWeight: 'bold',
-    color: '#333',
+    color: colors.textPrimary,
     marginBottom: 16,
+  },
+  ticketStatsGrid: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    gap: 12,
+  },
+  ticketStatCard: {
+    flex: 1,
+    backgroundColor: colors.surface,
+    padding: 16,
+    borderRadius: 12,
+    alignItems: 'center',
+    elevation: 2,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.1,
+    shadowRadius: 4,
+  },
+  ticketStatValue: {
+    fontSize: 24,
+    fontWeight: 'bold',
+    color: colors.primary,
+    marginBottom: 4,
+  },
+  ticketStatLabel: {
+    fontSize: 12,
+    color: colors.textMuted,
+    textAlign: 'center',
+  },
+  recentRequestCard: {
+    backgroundColor: colors.surface,
+    padding: 16,
+    borderRadius: 12,
+    marginBottom: 12,
+    elevation: 2,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.1,
+    shadowRadius: 4,
+  },
+  recentRequestHeader: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'flex-start',
+    marginBottom: 12,
+  },
+  recentRequestInfo: {
+    flex: 1,
+    marginRight: 12,
+  },
+  recentRequestIssue: {
+    fontSize: 16,
+    fontWeight: '600',
+    color: colors.textPrimary,
+    marginBottom: 4,
+  },
+  recentRequestStudent: {
+    fontSize: 14,
+    color: colors.textMuted,
+  },
+  recentRequestStatusBadge: {
+    paddingHorizontal: 8,
+    paddingVertical: 4,
+    borderRadius: 8,
+  },
+  recentRequestStatusText: {
+    color: colors.surface,
+    fontSize: 10,
+    fontWeight: '600',
+  },
+  recentRequestFooter: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+  },
+  recentRequestTime: {
+    fontSize: 12,
+    color: colors.textMuted,
+  },
+  viewButton: {
+    backgroundColor: colors.primary,
+    paddingHorizontal: 16,
+    paddingVertical: 8,
+    borderRadius: 8,
+  },
+  viewButtonText: {
+    color: colors.surface,
+    fontSize: 14,
+    fontWeight: '600',
+  },
+  emptyState: {
+    backgroundColor: colors.surface,
+    padding: 40,
+    borderRadius: 12,
+    alignItems: 'center',
+  },
+  emptyText: {
+    fontSize: 14,
+    color: colors.textMuted,
   },
   actionsGrid: {
     flexDirection: 'row',

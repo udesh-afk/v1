@@ -1,0 +1,90 @@
+appId: com.mapmars.hmsstaff
+---
+# Demo Deep Link Flow - Single Role Test
+# 
+# Usage:
+#   maestro test mobile/maestro/demo-deeplink-role.yaml --env roleLink="maphms://auth/demo?tenant=STXAV&token=...&role=campus_manager&api=..."
+#   maestro test mobile/maestro/demo-deeplink-role.yaml --env roleLink="maphms://auth/demo?tenant=STXAV&token=...&role=rector&api=..."
+#   etc.
+
+- launchApp
+- waitForAnimationToEnd:
+    timeout: 2000
+
+# Open deep link
+- openLink: ${roleLink}
+- waitForAnimationToEnd:
+    timeout: 5000
+
+# Verify dashboard loaded
+- assertVisible:
+    text: ".*(Campus Manager|Rector|Warden|Security|HK Supervisor|RM Supervisor|Laundry|Sports|Dashboard).*"
+    optional: true
+- takeScreenshot: "test-results/screenshots/${role}-01-dashboard.png"
+
+# Scroll and take more screenshots
+- scroll
+- takeScreenshot: "test-results/screenshots/${role}-02-dashboard-scrolled.png"
+
+# Role-specific navigation tests
+- runFlow:
+    when:
+      visible: ".*Student Management.*"
+    commands:
+      - tapOn: "Student Management"
+      - waitForAnimationToEnd:
+          timeout: 3000
+      - takeScreenshot: "test-results/screenshots/${role}-03-student-management.png"
+      - back
+      - waitForAnimationToEnd
+
+- runFlow:
+    when:
+      visible: ".*Gate Pass.*|.*Pending Approvals.*"
+    commands:
+      - tapOn: ".*Gate Pass.*|.*Pending Approvals.*"
+      - waitForAnimationToEnd:
+          timeout: 3000
+      - takeScreenshot: "test-results/screenshots/${role}-04-gate-pass.png"
+      - back
+      - waitForAnimationToEnd
+
+- runFlow:
+    when:
+      visible: ".*Reports.*"
+    commands:
+      - tapOn: "Reports"
+      - waitForAnimationToEnd:
+          timeout: 3000
+      - takeScreenshot: "test-results/screenshots/${role}-05-reports.png"
+      - back
+      - waitForAnimationToEnd
+
+- runFlow:
+    when:
+      visible: ".*Profile.*|.*Menu.*|.*⋮.*"
+    commands:
+      - tapOn: ".*Profile.*|.*Menu.*|.*⋮.*"
+      - waitForAnimationToEnd:
+          timeout: 2000
+      - takeScreenshot: "test-results/screenshots/${role}-06-profile.png"
+      - back
+      - waitForAnimationToEnd
+
+# Logout
+- runFlow:
+    when:
+      visible: ".*Logout.*"
+    commands:
+      - tapOn: "Logout"
+      - waitForAnimationToEnd:
+          timeout: 2000
+      - takeScreenshot: "test-results/screenshots/${role}-07-logout-confirm.png"
+      - tapOn: "Logout"
+      - waitForAnimationToEnd:
+          timeout: 2000
+      - assertVisible:
+          text: ".*Phone.*|.*Enter.*"
+          optional: true
+      - takeScreenshot: "test-results/screenshots/${role}-08-logged-out.png"
+

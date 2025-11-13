@@ -16,8 +16,8 @@ class TenantFactory extends Factory
     public function definition(): array
     {
         return [
-            'code' => strtoupper($this->faker->unique()->lexify('TEN???')),
-            'name' => $this->faker->company,
+            'code' => sprintf('TEN%03d', $this->faker->unique()->numberBetween(1, 999)),
+            'name' => 'Tenant '.$this->faker->unique()->numberBetween(1000, 9999),
             'addon_security' => false,
             'addon_sports' => false,
             'addon_laundry' => false,

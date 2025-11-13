@@ -15,9 +15,25 @@ return new class extends Migration
             $table->id();
             $table->string('tenant_id'); // UUID from tenants table
             $table->foreign('tenant_id')->references('id')->on('tenants')->onDelete('cascade');
+
+            if (Schema::hasTable('campuses')) {
             $table->foreignId('campus_id')->nullable()->constrained('campuses')->onDelete('cascade');
+            } else {
+                $table->unsignedBigInteger('campus_id')->nullable()->index();
+            }
+
+            if (Schema::hasTable('hostels')) {
             $table->foreignId('hostel_id')->nullable()->constrained('hostels')->onDelete('cascade');
+            } else {
+                $table->unsignedBigInteger('hostel_id')->nullable()->index();
+            }
+
+            if (Schema::hasTable('users')) {
             $table->foreignId('user_id')->nullable()->constrained('users')->onDelete('set null');
+            } else {
+                $table->unsignedBigInteger('user_id')->nullable()->index();
+            }
+
             $table->string('role', 50)->nullable(); // Student, Warden, Rector, etc.
             $table->string('name', 100); // Event name from catalog (e.g., 'outpass.approved', 'attendance.marked')
             $table->string('entity_type', 100)->nullable(); // Polymorphic type

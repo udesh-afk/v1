@@ -101,6 +101,40 @@ class Tenant extends BaseTenant
     }
 
     /**
+     * Ensure the data column is always returned as an array, even though stancl/tenancy
+     * moves dynamic attributes out of the data payload.
+     */
+    public function getDataAttribute($value): array
+    {
+        if (is_array($value)) {
+            return $value;
+        }
+
+        $raw = $this->getRawOriginal('data');
+
+        if (is_array($raw)) {
+            return $raw;
+        }
+
+        if (is_string($raw) && $raw !== '') {
+            $decoded = json_decode($raw, true);
+            return $decoded ?? [];
+        }
+
+        return [];
+    }
+
+    public function setDataAttribute($value): void
+    {
+        if (is_string($value)) {
+            $this->attributes['data'] = $value;
+        } else {
+            $this->attributes['data'] = json_encode($value ?? []);
+        }
+    }
+
+
+    /**
      * Check if a specific addon is enabled.
      */
     public function hasAddon(string $addon): bool
@@ -147,41 +181,13 @@ class Tenant extends BaseTenant
     }
 
     /**
-     * Suspend the tenant (blocks all logins, keeps data)
-     */
-    public function suspend(string $reason): void
-    {
-        $this->update([
-            'status' => TenantStatus::SUSPENDED,
-            'suspended_at' => now(),
-            'suspended_reason' => $reason,
-        ]);
-        
-        // TODO: Dispatch event to terminate active sessions
-        // event(new TenantSuspended($this));
-    }
-
-    /**
-     * Archive the tenant (long-term inactive, can reactivate)
+     * Archive the tenant (long-term inactive, read-only, non-reactivable)
      */
     public function archive(): void
     {
         $this->update([
             'status' => TenantStatus::ARCHIVED,
             'archived_at' => now(),
-        ]);
-    }
-
-    /**
-     * Reactivate a suspended or archived tenant
-     */
-    public function reactivate(): void
-    {
-        $this->update([
-            'status' => TenantStatus::ACTIVE,
-            'suspended_at' => null,
-            'suspended_reason' => null,
-            'archived_at' => null,
         ]);
     }
 
@@ -218,13 +224,6 @@ class Tenant extends BaseTenant
         return $query->where('status', TenantStatus::ACTIVE->value);
     }
 
-    /**
-     * Scope: Suspended tenants
-     */
-    public function scopeSuspended($query)
-    {
-        return $query->where('status', TenantStatus::SUSPENDED->value);
-    }
 
     /**
      * Scope: Archived tenants

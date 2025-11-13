@@ -14,13 +14,16 @@ return new class extends Migration
 
         Schema::create('push_device_tokens', function (Blueprint $t) {
             $t->id();
-            $t->unsignedBigInteger('tenant_id')->index();
+            $t->string('tenant_id')->index();
             $t->unsignedBigInteger('user_id')->index();
-            $t->string('platform', 16)->index(); // ios|android|web
-            $t->string('token', 512)->unique();
-            $t->jsonb('meta')->nullable();
+            $t->string('device_id')->index();
+            $t->string('device_type')->index();
+            $t->string('token', 512);
+            $t->boolean('is_active')->default(true);
             $t->timestamps();
-            $t->unique(['tenant_id','user_id','platform']);
+            $t->softDeletes();
+
+            $t->foreign('user_id')->references('id')->on('users')->onDelete('cascade');
         });
     }
     

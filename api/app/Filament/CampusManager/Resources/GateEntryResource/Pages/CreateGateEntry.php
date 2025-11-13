@@ -12,7 +12,11 @@ class CreateGateEntry extends CreateRecord
 
     protected function mutateFormDataBeforeCreate(array $data): array
     {
-        // tenant_id is handled automatically in tenant database context
+        // Set tenant_id from authenticated user or tenancy context
+        if (!isset($data['tenant_id'])) {
+            $data['tenant_id'] = Auth::user()?->tenant_id ?? tenancy()?->tenant?->id;
+        }
+
         $data['guard_id'] = Auth::id();
         $data['source'] = $data['source'] ?? 'web';
 

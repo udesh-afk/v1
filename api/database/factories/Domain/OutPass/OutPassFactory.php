@@ -21,9 +21,21 @@ class OutPassFactory extends Factory
     {
         $requestedAt = $this->faker->dateTimeBetween('-1 day', 'now');
 
+        $student = Student::factory()->create();
+        $hostelId = $student->hostel_id;
+
+        if (!$hostelId) {
+            $hostel = Hostel::factory()->create([
+                'tenant_id' => $student->tenant_id,
+            ]);
+            $hostelId = $hostel->id;
+            $student->update(['hostel_id' => $hostelId]);
+        }
+
         return [
-                        'student_id' => Student::factory(),
-            'hostel_id' => Hostel::factory(),
+            'tenant_id' => $student->tenant_id,
+            'student_id' => $student->id,
+            'hostel_id' => $hostelId,
             'reason' => OutPassType::NORMAL,
             'overnight' => $this->faker->boolean,
             'status' => OutPassStatus::PENDING,

@@ -31,8 +31,18 @@ class FeatureFlagsController extends Controller
         try {
             $flags = TenantFeatureFlag::getTenantFlags($tenantId);
 
+            // Flatten response to match mobile schema: { feature_key_enabled: true }
+            // API returns: { feature_key: { enabled: true, ... } }
+            // Mobile expects: { feature_key_enabled: true, ... }
+            $flattenedFlags = [];
+            foreach ($flags as $featureKey => $flagData) {
+                // Convert feature_key to feature_key_enabled format
+                $flatKey = $featureKey . '_enabled';
+                $flattenedFlags[$flatKey] = $flagData['enabled'] ?? false;
+            }
+
             return response()->json([
-                'data' => $flags,
+                'data' => $flattenedFlags,
             ], Response::HTTP_OK);
 
         } catch (\Exception $e) {

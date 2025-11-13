@@ -16,16 +16,16 @@
 use Illuminate\Support\Facades\Route;
 use Stancl\Tenancy\Middleware\PreventAccessFromTenantDomains;
 
-// API Root - Welcome endpoint
+// API v1 base endpoint
 Route::get('/v1', function () {
     return response()->json([
-        'name' => 'MAP HMS API',
-        'version' => 'v1',
+        'status' => 'ok',
+        'api_version' => 'v1',
         'context' => 'central',
         'endpoints' => [
             'health' => '/api/v1/healthz',
             'tenants' => '/api/v1/tenants',
-            'documentation' => 'See MOBILE_APP_BACKEND_CONFIG.md for complete API documentation',
+            'mobile' => '/api/v1/mobile',
         ],
         'timestamp' => now()->toISOString(),
     ]);
@@ -224,199 +224,8 @@ Route::prefix('v1/mobile')->group(function () {
     Route::post('/offline/process', [App\Http\Controllers\Api\V1\OfflineSyncController::class, 'process']);
 });
 
-// Mobile proxy routes - forward tenant routes to work with X-Tenant-Code header
-// These routes allow mobile app to access tenant routes via /api/v1/... instead of subdomain
-Route::prefix('v1')->middleware(['api'])->group(function () {
-    // Helper function to handle tenant context for mobile requests
-    $handleTenantRequest = function ($request, $callback) {
-        $tenantCode = $request->header('X-Tenant-Code');
-        if (!$tenantCode) {
-            return response()->json([
-                'errors' => [
-                    'status' => 400,
-                    'code' => 'MISSING_TENANT_CODE',
-                    'title' => 'Tenant Code Required',
-                    'detail' => 'X-Tenant-Code header is required for mobile API requests.',
-                ],
-            ], 400);
-        }
-        
-        $tenant = \App\Models\Tenant::where('code', $tenantCode)->first();
-        if (!$tenant) {
-            return response()->json([
-                'errors' => [
-                    'status' => 404,
-                    'code' => 'TENANT_NOT_FOUND',
-                    'title' => 'Invalid Tenant',
-                    'detail' => 'The specified tenant code does not exist.',
-                ],
-            ], 404);
-        }
-        
-        if (!$tenant->canAccess()) {
-            return response()->json([
-                'errors' => [
-                    'status' => 403,
-                    'code' => 'TENANT_SUSPENDED',
-                    'title' => 'Access Suspended',
-                    'detail' => 'Your institution\'s access has been suspended.',
-                ],
-            ], 403);
-        }
-        
-        tenancy()->initialize($tenant);
-        \App\Http\Middleware\SetPostgresSessionTenant::setTenantSessionVariable($tenant->id);
-        
-        try {
-            return $callback($request);
-        } finally {
-            \App\Http\Middleware\SetPostgresSessionTenant::clearTenantSessionVariable();
-            tenancy()->end();
-        }
-    };
-    
-    // Dashboard - requires authentication
-    Route::middleware(['auth:sanctum'])->get('/dashboard', function (\Illuminate\Http\Request $request) use ($handleTenantRequest) {
-        return $handleTenantRequest($request, function ($req) {
-            $controller = new \App\Http\Controllers\Api\V1\DashboardController();
-            return $controller->index($req);
-        });
-    });
-    
-    // Outpasses (Gate Passes)
-    Route::prefix('outpasses')->group(function () use ($handleTenantRequest) {
-        Route::get('/', function (\Illuminate\Http\Request $request) use ($handleTenantRequest) {
-            return $handleTenantRequest($request, function ($req) {
-                $controller = new \App\Http\Controllers\Api\V1\OutPassController();
-                return $controller->index($req);
-            });
-        });
-        Route::post('/', function (\Illuminate\Http\Request $request) use ($handleTenantRequest) {
-            return $handleTenantRequest($request, function ($req) {
-                $controller = new \App\Http\Controllers\Api\V1\OutPassController();
-                return $controller->store($req);
-            });
-        });
-        Route::get('/{outpass}', function (\Illuminate\Http\Request $request, $outpass) use ($handleTenantRequest) {
-            return $handleTenantRequest($request, function ($req) use ($outpass) {
-                $controller = new \App\Http\Controllers\Api\V1\OutPassController();
-                return $controller->show($req, $outpass);
-            });
-        });
-        Route::put('/{outpass}', function (\Illuminate\Http\Request $request, $outpass) use ($handleTenantRequest) {
-            return $handleTenantRequest($request, function ($req) use ($outpass) {
-                $controller = new \App\Http\Controllers\Api\V1\OutPassController();
-                return $controller->update($req, $outpass);
-            });
-        });
-    });
-    
-    // Tickets
-    Route::prefix('tickets')->group(function () use ($handleTenantRequest) {
-        Route::get('/', function (\Illuminate\Http\Request $request) use ($handleTenantRequest) {
-            return $handleTenantRequest($request, function ($req) {
-                $controller = new \App\Http\Controllers\Api\V1\Staff\TicketController();
-                return $controller->index($req);
-            });
-        });
-        Route::post('/', function (\Illuminate\Http\Request $request) use ($handleTenantRequest) {
-            return $handleTenantRequest($request, function ($req) {
-                $controller = new \App\Http\Controllers\Api\V1\Staff\TicketController();
-                return $controller->store($req);
-            });
-        });
-        Route::get('/{ticket}', function (\Illuminate\Http\Request $request, $ticket) use ($handleTenantRequest) {
-            return $handleTenantRequest($request, function ($req) use ($ticket) {
-                $controller = new \App\Http\Controllers\Api\V1\Staff\TicketController();
-                return $controller->show($req, $ticket);
-            });
-        });
-        Route::post('/{ticket}/status', function (\Illuminate\Http\Request $request, $ticket) use ($handleTenantRequest) {
-            return $handleTenantRequest($request, function ($req) use ($ticket) {
-                $controller = new \App\Http\Controllers\Api\V1\Staff\TicketController();
-                return $controller->update($req, $ticket);
-            });
-        });
-    });
-    
-    // Notices
-    Route::get('/notices', function (\Illuminate\Http\Request $request) use ($handleTenantRequest) {
-        return $handleTenantRequest($request, function ($req) {
-            $controller = new \App\Http\Controllers\Api\V1\NoticeController();
-            return $controller->index($req);
-        });
-    });
-    
-    // Warden routes
-    Route::prefix('warden')->middleware(['auth:sanctum'])->group(function () use ($handleTenantRequest) {
-        Route::get('/rooms', function (\Illuminate\Http\Request $request) use ($handleTenantRequest) {
-            return $handleTenantRequest($request, function ($req) {
-                $controller = new \App\Http\Controllers\Api\V1\Staff\WardenController();
-                return $controller->rooms($req);
-            });
-        });
-        Route::get('/students', function (\Illuminate\Http\Request $request) use ($handleTenantRequest) {
-            return $handleTenantRequest($request, function ($req) {
-                $controller = new \App\Http\Controllers\Api\V1\Staff\WardenController();
-                return $controller->students($req);
-            });
-        });
-        Route::get('/requests', function (\Illuminate\Http\Request $request) use ($handleTenantRequest) {
-            return $handleTenantRequest($request, function ($req) {
-                $controller = new \App\Http\Controllers\Api\V1\Staff\WardenController();
-                return $controller->requests($req);
-            });
-        });
-        Route::get('/checklist', function (\Illuminate\Http\Request $request) use ($handleTenantRequest) {
-            return $handleTenantRequest($request, function ($req) {
-                $controller = new \App\Http\Controllers\Api\V1\Staff\WardenController();
-                return $controller->checklist($req);
-            });
-        });
-        Route::get('/unmarked', function (\Illuminate\Http\Request $request) use ($handleTenantRequest) {
-            return $handleTenantRequest($request, function ($req) {
-                $controller = new \App\Http\Controllers\Api\V1\Staff\WardenController();
-                return $controller->unmarkedStudents($req);
-            });
-        });
-    });
-    
-    // Students
-    Route::get('/students', function (\Illuminate\Http\Request $request) use ($handleTenantRequest) {
-        return $handleTenantRequest($request, function ($req) {
-            $controller = new \App\Http\Controllers\Api\V1\StudentController();
-            return $controller->index($req);
-        });
-    });
-    
-    // Attendance
-    Route::prefix('attendance')->group(function () use ($handleTenantRequest) {
-        Route::get('/', function (\Illuminate\Http\Request $request) use ($handleTenantRequest) {
-            return $handleTenantRequest($request, function ($req) {
-                $controller = new \App\Http\Controllers\Api\V1\AttendanceController();
-                return $controller->index($req);
-            });
-        });
-        Route::post('/', function (\Illuminate\Http\Request $request) use ($handleTenantRequest) {
-            return $handleTenantRequest($request, function ($req) {
-                $controller = new \App\Http\Controllers\Api\V1\AttendanceController();
-                return $controller->store($req);
-            });
-        });
-    });
-    
-    // Profile/Auth me
-    Route::middleware(['auth:sanctum'])->get('/auth/me', function (\Illuminate\Http\Request $request) use ($handleTenantRequest) {
-        return $handleTenantRequest($request, function ($req) {
-            $controller = new \App\Http\Controllers\Api\V1\AuthController();
-            return $controller->me($req);
-        });
-    });
-});
-
 // NOTE: All tenant-specific API routes have moved to routes/tenant.php
 // Access them via tenant subdomains: https://{tenant}.yourapp.com/v1/...
-// OR via mobile proxy routes above using X-Tenant-Code header
 
 // Dev-only stubs for Rector APIs to satisfy E2E when tenant routes are not yet implemented
 Route::prefix('v1/rector')->group(function () {

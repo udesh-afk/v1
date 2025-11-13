@@ -6,14 +6,13 @@ namespace App\Enums;
  * Tenant Lifecycle Status
  * 
  * Defines the possible states a tenant can be in throughout its lifecycle.
+ * Updated: Removed SUSPENDED and DELETED; ARCHIVED is non-reactivable.
  */
 enum TenantStatus: string
 {
     case PROVISIONING = 'provisioning';  // During onboarding, not yet active
     case ACTIVE = 'active';              // Fully operational
-    case SUSPENDED = 'suspended';        // Temporarily disabled (non-payment, policy violation)
-    case ARCHIVED = 'archived';          // Long-term inactive, can be reactivated
-    case DELETED = 'deleted';            // Soft deleted, pending hard delete
+    case ARCHIVED = 'archived';          // Long-term inactive, read-only, non-reactivable
 
     /**
      * Get human-readable label
@@ -23,9 +22,7 @@ enum TenantStatus: string
         return match($this) {
             self::PROVISIONING => 'Provisioning',
             self::ACTIVE => 'Active',
-            self::SUSPENDED => 'Suspended',
             self::ARCHIVED => 'Archived',
-            self::DELETED => 'Deleted',
         };
     }
 
@@ -37,9 +34,7 @@ enum TenantStatus: string
         return match($this) {
             self::PROVISIONING => 'warning',
             self::ACTIVE => 'success',
-            self::SUSPENDED => 'danger',
             self::ARCHIVED => 'secondary',
-            self::DELETED => 'gray',
         };
     }
 
@@ -49,6 +44,14 @@ enum TenantStatus: string
     public function canAccess(): bool
     {
         return in_array($this, [self::ACTIVE, self::PROVISIONING]);
+    }
+
+    /**
+     * Check if tenant can be reactivated
+     */
+    public function canReactivate(): bool
+    {
+        return false; // Archived tenants cannot be reactivated
     }
 }
 

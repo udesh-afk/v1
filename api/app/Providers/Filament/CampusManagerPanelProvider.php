@@ -31,10 +31,10 @@ class CampusManagerPanelProvider extends PanelProvider
 {
     public function panel(Panel $panel): Panel
     {
-        try {
-            return $panel
+        return $panel
             ->id('campus-manager')
             ->path('campus-manager')
+<<<<<<< HEAD
             ->authGuard('web') // Use web guard that queries central database
             ->login(PasswordLogin::class) // Use password-based login
             // No domain restriction - accessible on any tenant subdomain
@@ -56,6 +56,15 @@ class CampusManagerPanelProvider extends PanelProvider
             })
             ->sidebarCollapsibleOnDesktop() // Match Super Admin panel
             ->homeUrl(fn () => route('filament.campus-manager.pages.dashboard'))
+=======
+            ->authGuard('web')
+            ->login(OtpLogin::class)
+            ->passwordReset()
+            ->brandName('MAP - HMS (Campus Manager)')
+            ->brandLogo(asset('images/map-logo.svg'))
+            ->brandLogoHeight('3rem')
+            ->favicon(asset('images/map-logo.svg'))
+>>>>>>> upstream/main
             ->colors([
                 'primary' => Color::hex('#1E56D9'),
             ])
@@ -67,20 +76,16 @@ class CampusManagerPanelProvider extends PanelProvider
             ])
             ->discoverWidgets(in: app_path('Filament/CampusManager/Widgets'), for: 'App\\Filament\\CampusManager\\Widgets')
             ->widgets([
-                Widgets\AccountWidget::class,
-                StatsOverview::class,
+                \Filament\Widgets\AccountWidget::class,
             ])
+<<<<<<< HEAD
+=======
+            ->tenant(null)
+>>>>>>> upstream/main
             ->middleware([
-                DevExposeException::class,
                 EncryptCookies::class,
                 AddQueuedCookiesToResponse::class,
                 StartSession::class,
-                DevInitializeTenancyFromSession::class,
-                ...(app()->environment('local') ? [] : [
-                    PreventAccessFromCentralDomains::class,
-                    InitializeTenancyByDomain::class,
-                ]),
-                \App\Http\Middleware\SetPostgresSessionTenant::class, // Required for RLS policies
                 AuthenticateSession::class,
                 ShareErrorsFromSession::class,
                 VerifyCsrfToken::class,
@@ -91,18 +96,6 @@ class CampusManagerPanelProvider extends PanelProvider
             ->authMiddleware([
                 SkipAuthForLogin::class,
             ]);
-            // ->login() removed - already configured on line 34 with OtpLogin::class
-        } catch (\Throwable $e) {
-            if (app()->environment('local')) {
-                \Log::error('CM_PANEL_BOOT_ERR', [
-                    'class' => get_class($e),
-                    'message' => $e->getMessage(),
-                    'file' => $e->getFile(),
-                    'line' => $e->getLine(),
-                ]);
-            }
-            throw $e;
-        }
     }
 }
 

@@ -16,18 +16,7 @@ class TestBootstrapSeeder extends Seeder
         // Seed roles and permissions (required for auth)
         Artisan::call('db:seed', ['--class' => 'RolesAndPermissionsSeeder']);
         
-        // Create a minimal tenant for testing
-        \App\Models\Tenant::firstOrCreate(
-            ['id' => 1],
-            [
-                'name' => 'Test University',
-                'code' => 'TU',
-                'settings' => json_encode(['timezone' => 'Asia/Kolkata']),
-            ]
-        );
-        
-        // Note: Campus and Hostel models are tenant-specific
-        // They should only be created in tenant databases, not central database
-        // For tests, we'll skip creating these as they require tenant context
+        // Seed baseline test data (tenant, campus, hostel, staff, students)
+        Artisan::call('db:seed', ['--class' => 'TestingBaselineSeeder']);
     }
 }

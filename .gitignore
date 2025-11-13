@@ -185,6 +185,14 @@ troubleshoot-*.sh
 upload-*.sh
 fix-*.sh
 
+# SSH keys and certificates (NEVER commit these!)
+*.pem
+*.key
+*.p12
+*.pfx
+map-hms-key.pem
+~/.ssh/*.pem
+
 # Temporary text files
 *-output.txt
 *-status.txt

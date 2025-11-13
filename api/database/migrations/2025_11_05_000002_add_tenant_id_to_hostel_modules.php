@@ -17,6 +17,10 @@ return new class extends Migration
 {
     public function up(): void
     {
+        if (! Schema::hasTable('hostel_modules')) {
+            return;
+        }
+
         Schema::table('hostel_modules', function (Blueprint $table) {
             if (!Schema::hasColumn('hostel_modules', 'tenant_id')) {
                 $table->string('tenant_id')->nullable()->after('id');
@@ -36,6 +40,10 @@ return new class extends Migration
 
     public function down(): void
     {
+        if (! Schema::hasTable('hostel_modules')) {
+            return;
+        }
+
         Schema::table('hostel_modules', function (Blueprint $table) {
             if (Schema::hasColumn('hostel_modules', 'tenant_id')) {
                 $table->dropIndex(['tenant_id']);

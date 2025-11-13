@@ -39,7 +39,11 @@ return new class extends Migration
 
             // Foreign key constraints
             $table->foreign('tenant_id')->references('id')->on('tenants')->onDelete('cascade');
+
+            if (Schema::hasTable('students')) {
             $table->foreign('student_id')->references('id')->on('students')->onDelete('cascade');
+            }
+
             $table->foreign('guard_id')->references('id')->on('users')->onDelete('cascade');
             $table->foreign('allowed_by')->references('id')->on('users')->onDelete('set null');
             $table->foreign('denied_by')->references('id')->on('users')->onDelete('set null');

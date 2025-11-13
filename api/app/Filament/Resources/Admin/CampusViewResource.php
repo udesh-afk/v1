@@ -3,7 +3,7 @@
 namespace App\Filament\Resources\Admin;
 
 use App\Filament\Resources\Admin\CampusViewResource\Pages;
-use App\Models\Central\CampusView;
+use App\Models\Campus;
 use Filament\Forms\Form;
 use Filament\Resources\Resource;
 use Filament\Tables;
@@ -14,7 +14,7 @@ use Illuminate\Database\Eloquent\Builder;
 
 class CampusViewResource extends Resource
 {
-    protected static ?string $model = CampusView::class;
+    protected static ?string $model = Campus::class;
     
     protected static ?string $navigationIcon = 'heroicon-o-building-library';
     
@@ -30,20 +30,20 @@ class CampusViewResource extends Resource
     
     public static function canAccess(): bool
     {
-        // Re-enabled: Shows aggregated view of campuses across all tenant databases
-        // Uses CampusView model which queries central database view
-        return auth()->check() && auth()->user()->kind === 'SuperAdmin';
+        // Shows aggregated view of campuses across all tenants
+        // Uses Campus model directly from single shared database
+        return auth()->check() && auth()->user()->hasRole('Super Admin');
     }
     
     /**
      * Optimize query with eager loading and counts to prevent N+1 queries
-     * This fixes the 18.8s performance issue
      */
     public static function getEloquentQuery(): Builder
     {
         return parent::getEloquentQuery()
             ->with(['tenant']) // Eager load tenant to avoid N+1 queries
-            ->withCount('hostels'); // Use withCount instead of ->counts() to avoid N+1
+            ->withCount('hostels') // Use withCount for performance
+            ->orderBy('tenant_id'); // Group by tenant
     }
     
     public static function table(Table $table): Table

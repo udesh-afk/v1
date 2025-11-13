@@ -11,13 +11,10 @@ return new class extends Migration
      */
     public function up(): void
     {
-        // NOTE: This migration runs on TENANT databases
-        // NO tenant_id column needed - each tenant has their own database!
         Schema::create('sports_blockouts', function (Blueprint $table) {
             $table->id();
-            // Check if sports_facilities table exists, otherwise use facilities table
-            $facilitiesTable = Schema::hasTable('sports_facilities') ? 'sports_facilities' : 'facilities';
-            $table->foreignId('facility_id')->constrained($facilitiesTable)->onDelete('cascade');
+            $table->string('tenant_id'); // Enforce tenant isolation
+            $table->unsignedBigInteger('facility_id');
             $table->timestamp('start_at'); // Start time of blockout
             $table->timestamp('end_at'); // End time of blockout
             $table->string('reason', 500)->nullable(); // Reason for blockout (maintenance, event, etc.)
@@ -26,10 +23,26 @@ return new class extends Migration
             $table->timestamps();
 
             // Indexes
-            $table->index(['facility_id', 'start_at', 'end_at']);
-            $table->index(['start_at', 'end_at']); // For checking overlapping blockouts
-            $table->index('created_by');
+            $table->index(['tenant_id', 'facility_id', 'start_at', 'end_at']);
+            $table->index(['tenant_id', 'start_at', 'end_at']); // For checking overlapping blockouts
+            $table->index(['tenant_id', 'created_by']);
         });
+
+        if (Schema::hasTable('sports_facilities')) {
+            Schema::table('sports_blockouts', function (Blueprint $table) {
+                $table->foreign('facility_id')
+                    ->references('id')
+                    ->on('sports_facilities')
+                    ->cascadeOnDelete();
+            });
+        } elseif (Schema::hasTable('facilities')) {
+            Schema::table('sports_blockouts', function (Blueprint $table) {
+                $table->foreign('facility_id')
+                    ->references('id')
+                    ->on('facilities')
+                    ->cascadeOnDelete();
+            });
+        }
     }
 
     /**
