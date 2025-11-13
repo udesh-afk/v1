@@ -224,6 +224,259 @@ Route::prefix('v1/mobile')->group(function () {
     Route::post('/offline/process', [App\Http\Controllers\Api\V1\OfflineSyncController::class, 'process']);
 });
 
+// Tenant-specific routes accessible via central domain with X-Tenant-Code header
+// These routes proxy to tenant-specific controllers for mobile app
+// Mobile app calls these via admin.mapservices.in/api/v1/{endpoint} with X-Tenant-Code header
+Route::prefix('v1')->group(function () {
+    // Helper function to initialize tenancy and execute callback
+    $initializeTenancy = function (\Illuminate\Http\Request $request, callable $callback) {
+        $tenantCode = $request->header('X-Tenant-Code');
+        if (!$tenantCode) {
+            return response()->json([
+                'errors' => [
+                    'status' => 400,
+                    'code' => 'MISSING_TENANT_CODE',
+                    'title' => 'Tenant Code Required',
+                    'detail' => 'X-Tenant-Code header is required for mobile API requests.',
+                ],
+            ], 400);
+        }
+        
+        $tenant = \App\Models\Tenant::where('code', $tenantCode)->first();
+        
+        if (!$tenant) {
+            return response()->json([
+                'errors' => [
+                    'status' => 404,
+                    'code' => 'TENANT_NOT_FOUND',
+                    'title' => 'Invalid Tenant',
+                    'detail' => 'The specified tenant code does not exist.',
+                ],
+            ], 404);
+        }
+        
+        if (!$tenant->canAccess()) {
+            return response()->json([
+                'errors' => [
+                    'status' => 403,
+                    'code' => 'TENANT_SUSPENDED',
+                    'title' => 'Access Suspended',
+                    'detail' => 'Your institution\'s access has been suspended. Please contact support.',
+                    'tenant_status' => $tenant->status,
+                ],
+            ], 403);
+        }
+        
+        // Initialize tenancy and set PostgreSQL session variable for RLS
+        tenancy()->initialize($tenant);
+        \App\Http\Middleware\SetPostgresSessionTenant::setTenantSessionVariable($tenant->id);
+        
+        try {
+            return $callback($request);
+        } finally {
+            // Always cleanup: clear RLS session variable and end tenancy
+            \App\Http\Middleware\SetPostgresSessionTenant::clearTenantSessionVariable();
+            tenancy()->end();
+        }
+    };
+    
+    // Dashboard
+    Route::get('/dashboard', function (\Illuminate\Http\Request $request) use ($initializeTenancy) {
+        return $initializeTenancy($request, function ($req) {
+            $controller = new \App\Http\Controllers\Api\V1\DashboardController();
+            return $controller->index($req);
+        });
+    })->middleware('auth:sanctum');
+    
+    // Profile (auth/me)
+    Route::get('/auth/me', function (\Illuminate\Http\Request $request) use ($initializeTenancy) {
+        return $initializeTenancy($request, function ($req) {
+            $controller = new \App\Http\Controllers\Api\V1\AuthController();
+            return $controller->me($req);
+        });
+    })->middleware('auth:sanctum');
+    
+    // Logout
+    Route::post('/auth/logout', function (\Illuminate\Http\Request $request) use ($initializeTenancy) {
+        return $initializeTenancy($request, function ($req) {
+            $controller = new \App\Http\Controllers\Api\V1\AuthController();
+            return $controller->logout($req);
+        });
+    })->middleware('auth:sanctum');
+    
+    // Gate Passes (Student endpoints)
+    Route::prefix('gate-passes')->middleware('auth:sanctum')->group(function () use ($initializeTenancy) {
+        Route::get('/', function (\Illuminate\Http\Request $request) use ($initializeTenancy) {
+            return $initializeTenancy($request, function ($req) {
+                $controller = new \App\Http\Controllers\Api\V1\Student\GatePassController();
+                return $controller->index($req);
+            });
+        });
+        Route::post('/', function (\Illuminate\Http\Request $request) use ($initializeTenancy) {
+            return $initializeTenancy($request, function ($req) {
+                $controller = new \App\Http\Controllers\Api\V1\Student\GatePassController();
+                return $controller->store($req);
+            });
+        });
+        Route::get('/{id}', function (\Illuminate\Http\Request $request, $id) use ($initializeTenancy) {
+            return $initializeTenancy($request, function ($req) use ($id) {
+                $controller = new \App\Http\Controllers\Api\V1\Student\GatePassController();
+                return $controller->show($req, $id);
+            });
+        });
+    });
+    
+    // Attendance
+    Route::prefix('attendance')->middleware('auth:sanctum')->group(function () use ($initializeTenancy) {
+        Route::get('/', function (\Illuminate\Http\Request $request) use ($initializeTenancy) {
+            return $initializeTenancy($request, function ($req) {
+                $controller = new \App\Http\Controllers\Api\V1\Student\AttendanceController();
+                return $controller->index($req);
+            });
+        });
+        Route::get('/stats', function (\Illuminate\Http\Request $request) use ($initializeTenancy) {
+            return $initializeTenancy($request, function ($req) {
+                $controller = new \App\Http\Controllers\Api\V1\Student\AttendanceController();
+                return $controller->stats($req);
+            });
+        });
+    });
+    
+    // Notices
+    Route::prefix('notices')->middleware('auth:sanctum')->group(function () use ($initializeTenancy) {
+        Route::get('/', function (\Illuminate\Http\Request $request) use ($initializeTenancy) {
+            return $initializeTenancy($request, function ($req) {
+                $controller = new \App\Http\Controllers\Api\V1\Student\NoticeController();
+                return $controller->index($req);
+            });
+        });
+        Route::get('/{id}', function (\Illuminate\Http\Request $request, $id) use ($initializeTenancy) {
+            return $initializeTenancy($request, function ($req) use ($id) {
+                $controller = new \App\Http\Controllers\Api\V1\Student\NoticeController();
+                return $controller->show($req, $id);
+            });
+        });
+    });
+    
+    // Leaves
+    Route::prefix('leaves')->middleware('auth:sanctum')->group(function () use ($initializeTenancy) {
+        Route::get('/', function (\Illuminate\Http\Request $request) use ($initializeTenancy) {
+            return $initializeTenancy($request, function ($req) {
+                $controller = new \App\Http\Controllers\Api\V1\Student\LeaveController();
+                return $controller->index($req);
+            });
+        });
+        Route::post('/', function (\Illuminate\Http\Request $request) use ($initializeTenancy) {
+            return $initializeTenancy($request, function ($req) {
+                $controller = new \App\Http\Controllers\Api\V1\Student\LeaveController();
+                return $controller->store($req);
+            });
+        });
+        Route::get('/{id}', function (\Illuminate\Http\Request $request, $id) use ($initializeTenancy) {
+            return $initializeTenancy($request, function ($req) use ($id) {
+                $controller = new \App\Http\Controllers\Api\V1\Student\LeaveController();
+                return $controller->show($req, $id);
+            });
+        });
+    });
+    
+    // Sick Leaves
+    Route::prefix('sick-leaves')->middleware('auth:sanctum')->group(function () use ($initializeTenancy) {
+        Route::get('/', function (\Illuminate\Http\Request $request) use ($initializeTenancy) {
+            return $initializeTenancy($request, function ($req) {
+                $controller = new \App\Http\Controllers\Api\V1\Student\SickLeaveController();
+                return $controller->index($req);
+            });
+        });
+        Route::post('/', function (\Illuminate\Http\Request $request) use ($initializeTenancy) {
+            return $initializeTenancy($request, function ($req) {
+                $controller = new \App\Http\Controllers\Api\V1\Student\SickLeaveController();
+                return $controller->store($req);
+            });
+        });
+        Route::get('/{id}', function (\Illuminate\Http\Request $request, $id) use ($initializeTenancy) {
+            return $initializeTenancy($request, function ($req) use ($id) {
+                $controller = new \App\Http\Controllers\Api\V1\Student\SickLeaveController();
+                return $controller->show($req, $id);
+            });
+        });
+    });
+    
+    // Guest Entries
+    Route::prefix('guest-entries')->middleware('auth:sanctum')->group(function () use ($initializeTenancy) {
+        Route::get('/', function (\Illuminate\Http\Request $request) use ($initializeTenancy) {
+            return $initializeTenancy($request, function ($req) {
+                $controller = new \App\Http\Controllers\Api\V1\Student\GuestEntryController();
+                return $controller->index($req);
+            });
+        });
+        Route::post('/', function (\Illuminate\Http\Request $request) use ($initializeTenancy) {
+            return $initializeTenancy($request, function ($req) {
+                $controller = new \App\Http\Controllers\Api\V1\Student\GuestEntryController();
+                return $controller->store($req);
+            });
+        });
+        Route::get('/{id}', function (\Illuminate\Http\Request $request, $id) use ($initializeTenancy) {
+            return $initializeTenancy($request, function ($req) use ($id) {
+                $controller = new \App\Http\Controllers\Api\V1\Student\GuestEntryController();
+                return $controller->show($req, $id);
+            });
+        });
+    });
+    
+    // Room Changes
+    Route::prefix('room-changes')->middleware('auth:sanctum')->group(function () use ($initializeTenancy) {
+        Route::get('/', function (\Illuminate\Http\Request $request) use ($initializeTenancy) {
+            return $initializeTenancy($request, function ($req) {
+                $controller = new \App\Http\Controllers\Api\V1\Student\RoomChangeController();
+                return $controller->index($req);
+            });
+        });
+        Route::post('/', function (\Illuminate\Http\Request $request) use ($initializeTenancy) {
+            return $initializeTenancy($request, function ($req) {
+                $controller = new \App\Http\Controllers\Api\V1\Student\RoomChangeController();
+                return $controller->store($req);
+            });
+        });
+        Route::get('/{id}', function (\Illuminate\Http\Request $request, $id) use ($initializeTenancy) {
+            return $initializeTenancy($request, function ($req) use ($id) {
+                $controller = new \App\Http\Controllers\Api\V1\Student\RoomChangeController();
+                return $controller->show($req, $id);
+            });
+        });
+    });
+    
+    // Tickets/Complaints (maps to tickets endpoint)
+    Route::prefix('tickets')->middleware('auth:sanctum')->group(function () use ($initializeTenancy) {
+        Route::get('/', function (\Illuminate\Http\Request $request) use ($initializeTenancy) {
+            return $initializeTenancy($request, function ($req) {
+                $controller = new \App\Http\Controllers\TicketController();
+                return $controller->index($req);
+            });
+        });
+        Route::post('/', function (\Illuminate\Http\Request $request) use ($initializeTenancy) {
+            return $initializeTenancy($request, function ($req) {
+                $controller = new \App\Http\Controllers\TicketController();
+                return $controller->store($req);
+            });
+        });
+        Route::get('/{id}', function (\Illuminate\Http\Request $request, $id) use ($initializeTenancy) {
+            return $initializeTenancy($request, function ($req) use ($id) {
+                $controller = new \App\Http\Controllers\TicketController();
+                return $controller->show($req, $id);
+            });
+        });
+    });
+    
+    // Profile endpoint (alias)
+    Route::get('/profile', function (\Illuminate\Http\Request $request) use ($initializeTenancy) {
+        return $initializeTenancy($request, function ($req) {
+            $controller = new \App\Http\Controllers\Api\V1\Student\ProfileController();
+            return $controller->show($req);
+        });
+    })->middleware('auth:sanctum');
+});
+
 // NOTE: All tenant-specific API routes have moved to routes/tenant.php
 // Access them via tenant subdomains: https://{tenant}.yourapp.com/v1/...
 

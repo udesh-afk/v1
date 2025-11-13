@@ -18,39 +18,26 @@ class TenantController extends Controller
             ->get()
             ->map(function ($tenant) {
                 $domain = $tenant->domains->first();
-<<<<<<< HEAD
-                $domainName = $domain ? $domain->domain : null;
-=======
                 
-                // Generate production-ready apiUrl based on environment
-                $apiUrl = null;
-                if ($domain) {
-                    $isProduction = app()->environment('production');
-                    $protocol = $isProduction ? 'https' : 'http';
-                    
-                    // In production, use subdomain: https://{domain}.mapservices.in/api/v1
-                    // In development, use: http://{domain}.localhost:8000/api/v1 or http://localhost:8000/api/v1
-                    if ($isProduction) {
-                        $apiUrl = "{$protocol}://{$domain->domain}.mapservices.in/api/v1";
-                    } else {
-                        // For development, use localhost with domain subdomain
-                        $apiUrl = "{$protocol}://{$domain->domain}.localhost:8000/api/v1";
-                    }
+                // For production, always use admin.mapservices.in (central domain)
+                // Mobile app uses X-Tenant-Code header to route to correct tenant
+                $isProduction = app()->environment('production');
+                $protocol = $isProduction ? 'https' : 'http';
+                
+                // In production, use central domain: https://admin.mapservices.in/api/v1
+                // In development, use: http://localhost:8000/api/v1
+                if ($isProduction) {
+                    $apiUrl = "{$protocol}://admin.mapservices.in/api/v1";
+                } else {
+                    $apiUrl = "{$protocol}://localhost:8000/api/v1";
                 }
                 
->>>>>>> upstream/main
                 return [
                     'id' => $tenant->id,
                     'code' => $tenant->code,
                     'name' => $tenant->name,
-<<<<<<< HEAD
-                    'domain' => $domainName,
-                    'domains' => $tenant->domains->map(fn($d) => ['domain' => $d->domain])->toArray(),
-                    'apiUrl' => $domainName ? "https://{$domainName}/api/v1" : null,
-=======
                     'domain' => $domain ? $domain->domain : null,
                     'apiUrl' => $apiUrl,
->>>>>>> upstream/main
                 ];
             });
 
