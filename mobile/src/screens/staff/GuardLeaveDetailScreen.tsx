@@ -99,9 +99,9 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    backgroundColor: colors.primary,
+    backgroundColor: colors.staffHeaderBg,
     padding: 20,
-    paddingTop: 60,
+    paddingTop: 50,
   },
   headerTitle: {
     color: colors.surface,

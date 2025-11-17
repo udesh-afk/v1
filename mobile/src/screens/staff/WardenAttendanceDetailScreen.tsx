@@ -278,9 +278,9 @@ const styles = StyleSheet.create({
     backgroundColor: colors.background,
   },
   header: {
-    backgroundColor: colors.primary,
+    backgroundColor: colors.staffHeaderBg,
     padding: 20,
-    paddingTop: 60,
+    paddingTop: 50,
     flexDirection: 'row',
     alignItems: 'center',
   },

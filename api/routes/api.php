@@ -128,9 +128,41 @@ Route::prefix('v1/mobile')->group(function () {
         \App\Http\Middleware\SetPostgresSessionTenant::setTenantSessionVariable($tenant->id);
         
         try {
-            // Call the actual auth controller
-            $controller = new \App\Http\Controllers\Api\V1\AuthController();
+            // Call the actual auth controller using Laravel's service container
+            $controller = app(\App\Http\Controllers\Api\V1\AuthController::class);
             return $controller->sendOtp($request);
+        } catch (\Illuminate\Validation\ValidationException $e) {
+            // Return validation errors as JSON
+            return response()->json([
+                'errors' => [
+                    'status' => 422,
+                    'code' => 'VALIDATION_ERROR',
+                    'title' => 'Validation Error',
+                    'detail' => 'The request data is invalid.',
+                    'validation' => $e->errors(),
+                ],
+            ], 422);
+        } catch (\Exception $e) {
+            // Log the error for debugging
+            \Illuminate\Support\Facades\Log::error('OTP send error', [
+                'error' => $e->getMessage(),
+                'file' => $e->getFile(),
+                'line' => $e->getLine(),
+                'trace' => $e->getTraceAsString(),
+                'tenant' => $tenantCode,
+            ]);
+            
+            // Return a proper error response instead of 500
+            return response()->json([
+                'errors' => [
+                    'status' => 500,
+                    'code' => 'INTERNAL_ERROR',
+                    'title' => 'Internal Server Error',
+                    'detail' => app()->environment('production') 
+                        ? 'An error occurred while processing your request.' 
+                        : $e->getMessage(),
+                ],
+            ], 500);
         } finally {
             // Always cleanup: clear RLS session variable and end tenancy
             \App\Http\Middleware\SetPostgresSessionTenant::clearTenantSessionVariable();
@@ -183,9 +215,41 @@ Route::prefix('v1/mobile')->group(function () {
         \App\Http\Middleware\SetPostgresSessionTenant::setTenantSessionVariable($tenant->id);
         
         try {
-            // Call the actual auth controller
-            $controller = new \App\Http\Controllers\Api\V1\AuthController();
+            // Call the actual auth controller using Laravel's service container
+            $controller = app(\App\Http\Controllers\Api\V1\AuthController::class);
             return $controller->verifyOtp($request);
+        } catch (\Illuminate\Validation\ValidationException $e) {
+            // Return validation errors as JSON
+            return response()->json([
+                'errors' => [
+                    'status' => 422,
+                    'code' => 'VALIDATION_ERROR',
+                    'title' => 'Validation Error',
+                    'detail' => 'The request data is invalid.',
+                    'validation' => $e->errors(),
+                ],
+            ], 422);
+        } catch (\Exception $e) {
+            // Log the error for debugging
+            \Illuminate\Support\Facades\Log::error('OTP verify error', [
+                'error' => $e->getMessage(),
+                'file' => $e->getFile(),
+                'line' => $e->getLine(),
+                'trace' => $e->getTraceAsString(),
+                'tenant' => $tenantCode,
+            ]);
+            
+            // Return a proper error response instead of 500
+            return response()->json([
+                'errors' => [
+                    'status' => 500,
+                    'code' => 'INTERNAL_ERROR',
+                    'title' => 'Internal Server Error',
+                    'detail' => app()->environment('production') 
+                        ? 'An error occurred while processing your request.' 
+                        : $e->getMessage(),
+                ],
+            ], 500);
         } finally {
             // Always cleanup: clear RLS session variable and end tenancy
             \App\Http\Middleware\SetPostgresSessionTenant::clearTenantSessionVariable();
@@ -560,6 +624,166 @@ Route::prefix('v1')->group(function () {
             }
             $controller = new \App\Http\Controllers\Api\V1\Student\ProfileController();
             return $controller->show($req);
+        });
+    });
+    
+    // Sports routes
+    Route::prefix('sports')->group(function () use ($initializeTenancy) {
+        // Sports Facilities
+        Route::get('/facilities', function (\Illuminate\Http\Request $request) use ($initializeTenancy) {
+            return $initializeTenancy($request, function ($req) {
+                if (!$req->user()) {
+                    return response()->json(['message' => 'Unauthenticated.'], 401);
+                }
+                $controller = new \App\Http\Controllers\Api\V1\SportsFacilityController();
+                return $controller->index($req);
+            });
+        });
+        Route::post('/facilities', function (\Illuminate\Http\Request $request) use ($initializeTenancy) {
+            return $initializeTenancy($request, function ($req) {
+                if (!$req->user()) {
+                    return response()->json(['message' => 'Unauthenticated.'], 401);
+                }
+                $controller = new \App\Http\Controllers\Api\V1\SportsFacilityController();
+                return $controller->store($req);
+            });
+        });
+        Route::get('/facilities/{facility}', function (\Illuminate\Http\Request $request, $facility) use ($initializeTenancy) {
+            return $initializeTenancy($request, function ($req) use ($facility) {
+                if (!$req->user()) {
+                    return response()->json(['message' => 'Unauthenticated.'], 401);
+                }
+                $facilityModel = \App\Models\SportsFacility::findOrFail($facility);
+                $controller = new \App\Http\Controllers\Api\V1\SportsFacilityController();
+                return $controller->show($facilityModel);
+            });
+        });
+        Route::put('/facilities/{facility}', function (\Illuminate\Http\Request $request, $facility) use ($initializeTenancy) {
+            return $initializeTenancy($request, function ($req) use ($facility) {
+                if (!$req->user()) {
+                    return response()->json(['message' => 'Unauthenticated.'], 401);
+                }
+                $facilityModel = \App\Models\SportsFacility::findOrFail($facility);
+                $controller = new \App\Http\Controllers\Api\V1\SportsFacilityController();
+                return $controller->update($req, $facilityModel);
+            });
+        });
+        Route::delete('/facilities/{facility}', function (\Illuminate\Http\Request $request, $facility) use ($initializeTenancy) {
+            return $initializeTenancy($request, function ($req) use ($facility) {
+                if (!$req->user()) {
+                    return response()->json(['message' => 'Unauthenticated.'], 401);
+                }
+                $facilityModel = \App\Models\SportsFacility::findOrFail($facility);
+                $controller = new \App\Http\Controllers\Api\V1\SportsFacilityController();
+                return $controller->destroy($facilityModel);
+            });
+        });
+        
+        // Sports Events
+        Route::get('/events', function (\Illuminate\Http\Request $request) use ($initializeTenancy) {
+            return $initializeTenancy($request, function ($req) {
+                if (!$req->user()) {
+                    return response()->json(['message' => 'Unauthenticated.'], 401);
+                }
+                $controller = new \App\Http\Controllers\Api\V1\SportsEventController();
+                return $controller->index($req);
+            });
+        });
+        
+        // Facility Availability
+        Route::get('/facilities/{facility}/availability', function (\Illuminate\Http\Request $request, $facility) use ($initializeTenancy) {
+            return $initializeTenancy($request, function ($req) use ($facility) {
+                if (!$req->user()) {
+                    return response()->json(['message' => 'Unauthenticated.'], 401);
+                }
+                $facilityModel = \App\Models\SportsFacility::findOrFail($facility);
+                $controller = new \App\Http\Controllers\Api\V1\SportsFacilityController();
+                return $controller->availability($req, $facilityModel);
+            });
+        });
+        
+        // Facility Occupancy
+        Route::get('/facilities/{facility}/occupancy', function (\Illuminate\Http\Request $request, $facility) use ($initializeTenancy) {
+            return $initializeTenancy($request, function ($req) use ($facility) {
+                if (!$req->user()) {
+                    return response()->json(['message' => 'Unauthenticated.'], 401);
+                }
+                $facilityModel = \App\Models\SportsFacility::findOrFail($facility);
+                $controller = new \App\Http\Controllers\Api\V1\SportsFacilityController();
+                return $controller->occupancy($req, $facilityModel);
+            });
+        });
+        
+        // Facility No-Show Alerts
+        Route::get('/facilities/{facility}/no-show-alerts', function (\Illuminate\Http\Request $request, $facility) use ($initializeTenancy) {
+            return $initializeTenancy($request, function ($req) use ($facility) {
+                if (!$req->user()) {
+                    return response()->json(['message' => 'Unauthenticated.'], 401);
+                }
+                $facilityModel = \App\Models\SportsFacility::findOrFail($facility);
+                $controller = new \App\Http\Controllers\Api\V1\SportsFacilityController();
+                return $controller->noShowAlerts($req, $facilityModel);
+            });
+        });
+        
+        // Facility Bookings
+        Route::get('/facility-bookings', function (\Illuminate\Http\Request $request) use ($initializeTenancy) {
+            return $initializeTenancy($request, function ($req) {
+                if (!$req->user()) {
+                    return response()->json(['message' => 'Unauthenticated.'], 401);
+                }
+                $controller = new \App\Http\Controllers\Api\V1\FacilityBookingController();
+                return $controller->index($req);
+            });
+        });
+        Route::post('/facility-bookings', function (\Illuminate\Http\Request $request) use ($initializeTenancy) {
+            return $initializeTenancy($request, function ($req) {
+                if (!$req->user()) {
+                    return response()->json(['message' => 'Unauthenticated.'], 401);
+                }
+                $controller = new \App\Http\Controllers\Api\V1\FacilityBookingController();
+                return $controller->store($req);
+            });
+        });
+        Route::get('/facility-bookings/{booking}', function (\Illuminate\Http\Request $request, $booking) use ($initializeTenancy) {
+            return $initializeTenancy($request, function ($req) use ($booking) {
+                if (!$req->user()) {
+                    return response()->json(['message' => 'Unauthenticated.'], 401);
+                }
+                $bookingModel = \App\Models\FacilityBooking::findOrFail($booking);
+                $controller = new \App\Http\Controllers\Api\V1\FacilityBookingController();
+                return $controller->show($bookingModel);
+            });
+        });
+        Route::put('/facility-bookings/{booking}', function (\Illuminate\Http\Request $request, $booking) use ($initializeTenancy) {
+            return $initializeTenancy($request, function ($req) use ($booking) {
+                if (!$req->user()) {
+                    return response()->json(['message' => 'Unauthenticated.'], 401);
+                }
+                $bookingModel = \App\Models\FacilityBooking::findOrFail($booking);
+                $controller = new \App\Http\Controllers\Api\V1\FacilityBookingController();
+                return $controller->update($req, $bookingModel);
+            });
+        });
+        Route::delete('/facility-bookings/{booking}', function (\Illuminate\Http\Request $request, $booking) use ($initializeTenancy) {
+            return $initializeTenancy($request, function ($req) use ($booking) {
+                if (!$req->user()) {
+                    return response()->json(['message' => 'Unauthenticated.'], 401);
+                }
+                $bookingModel = \App\Models\FacilityBooking::findOrFail($booking);
+                $controller = new \App\Http\Controllers\Api\V1\FacilityBookingController();
+                return $controller->destroy($bookingModel);
+            });
+        });
+        Route::post('/facility-bookings/{booking}/cancel', function (\Illuminate\Http\Request $request, $booking) use ($initializeTenancy) {
+            return $initializeTenancy($request, function ($req) use ($booking) {
+                if (!$req->user()) {
+                    return response()->json(['message' => 'Unauthenticated.'], 401);
+                }
+                $bookingModel = \App\Models\FacilityBooking::findOrFail($booking);
+                $controller = new \App\Http\Controllers\Api\V1\FacilityBookingController();
+                return $controller->cancel($req, $bookingModel);
+            });
         });
     });
 });

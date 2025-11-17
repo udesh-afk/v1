@@ -88,6 +88,7 @@ export const RoomChangeDetailScreen = ({ navigation, route }: any) => {
           <ErrorState error={error} onRetry={fetchRoomChangeDetail} />
         ) : !roomChange ? (
           <ErrorState 
+            error={new Error('Room change not found')}
             title="Room Change Not Found" 
             message="The requested room change could not be found." 
             onRetry={fetchRoomChangeDetail} 

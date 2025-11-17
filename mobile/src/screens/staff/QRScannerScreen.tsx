@@ -9,6 +9,7 @@ import {
 } from 'react-native';
 import Ionicons from 'react-native-vector-icons/Ionicons';
 import { theme } from '../../theme/theme';
+import { colors } from '../../theme/colors';
 
 export const QRScannerScreen = ({ navigation }: any) => {
   const [manualCode, setManualCode] = useState('');
@@ -93,7 +94,8 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     padding: theme.spacing.lg,
-    backgroundColor: theme.colors.surface,
+    paddingTop: 50,
+    backgroundColor: colors.staffHeaderBg,
     borderBottomWidth: 1,
     borderBottomColor: theme.colors.border,
   },

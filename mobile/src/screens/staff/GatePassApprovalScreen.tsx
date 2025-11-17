@@ -17,6 +17,7 @@ import { APP_CONFIG } from '../../config/app.config';
 import { GatePass } from '../../types';
 import { format } from 'date-fns';
 import { theme } from '../../theme/theme';
+import { colors } from '../../theme/colors';
 
 export const GatePassApprovalScreen = ({ navigation }: any) => {
   const { user } = useAuthStore();
@@ -488,9 +489,9 @@ const styles = StyleSheet.create({
     color: '#666',
   },
   header: {
-    backgroundColor: '#4CAF50',
+    backgroundColor: colors.staffHeaderBg,
     padding: 20,
-    paddingTop: 60,
+    paddingTop: 50,
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',

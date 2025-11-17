@@ -1,5 +1,5 @@
 import axios, { AxiosInstance, AxiosRequestConfig, AxiosResponse } from 'axios';
-import { APP_CONFIG } from '../config/app.config';
+import { APP_CONFIG, isStaffApp } from '../config/app.config';
 import { StorageService } from './storage.service';
 import { tenantService } from './tenant.service';
 
@@ -22,6 +22,9 @@ class ApiService {
     // Log initial base URL for debugging
     if (__DEV__) {
       console.log('[API Service] Initialized with baseURL:', initialUrl);
+      if (APP_CONFIG.FRONTEND_ONLY_MODE) {
+        console.log('[API Service] ⚠️  FRONTEND_ONLY_MODE enabled - All API calls will return mock data');
+      }
     }
 
     // Request interceptor to add auth token and tenant code
@@ -73,29 +76,128 @@ class ApiService {
         
         if (error.response?.status === 401) {
           // Token expired or invalid - clear storage and redirect to login
-          StorageService.clear();
+          // But don't clear if in test mode (test tokens start with "test-token-")
+          const token = StorageService.get(APP_CONFIG.STORAGE_KEYS.AUTH_TOKEN);
+          const isTestMode = token && token.startsWith('test-token-');
+          if (!isTestMode) {
+            StorageService.clear();
+          }
         }
         return Promise.reject(error);
       }
     );
   }
 
+  /**
+   * Generate mock response for frontend-only mode
+   */
+  private getMockResponse<T>(url: string, method: string, data?: any): T {
+    if (__DEV__) {
+      console.log(`[API Mock] ${method.toUpperCase()} ${url}`, data ? { data } : '');
+    }
+
+    // Handle authentication endpoints
+    if (url.includes('/send-otp')) {
+      return {
+        success: true,
+        message: 'OTP sent successfully (Frontend-only mode)',
+      } as T;
+    }
+
+    if (url.includes('/verify-otp')) {
+      const phone = data?.phone || '0000000000';
+      
+      // Generate a mock user based on phone number and app variant
+      // For staff app, default to sports_manager role
+      const defaultRole = isStaffApp() ? 'sports_manager' : 'student';
+      
+      const mockUser = {
+        id: parseInt(phone.slice(-4)) || 1,
+        name: `Test User ${phone.slice(-4)}`,
+        phone: phone,
+        email: `user${phone.slice(-4)}@test.com`,
+        role: defaultRole,
+        tenant_id: '1',
+        student_uid: `SM-${phone.slice(-4)}`,
+        hostel_name: 'Gandhi Hostel',
+      };
+
+      return {
+        success: true,
+        message: 'Login successful (Frontend-only mode)',
+        data: {
+          token: `mock-token-${Date.now()}`,
+          user: mockUser,
+        },
+      } as T;
+    }
+
+    // Handle profile/me endpoint
+    if (url.includes('/me') || url.includes('/profile')) {
+      const token = StorageService.get(APP_CONFIG.STORAGE_KEYS.AUTH_TOKEN);
+      const storedUser = StorageService.getObject(APP_CONFIG.STORAGE_KEYS.USER_DATA);
+      
+      if (storedUser) {
+        return storedUser as T;
+      }
+      
+      return {
+        id: 1,
+        name: 'Test User',
+        phone: '0000000000',
+        email: 'test@test.com',
+        role: 'sports_manager',
+      } as T;
+    }
+
+    // Return empty object or array based on common patterns
+    if (url.includes('/dashboard')) {
+      return {} as T;
+    }
+    if (url.includes('/list') || url.includes('/all') || url.includes('/entries')) {
+      return [] as T;
+    }
+    
+    // Default mock response
+    return { success: true, message: 'Mock response (Frontend-only mode)' } as T;
+  }
+
   async get<T>(url: string, config?: AxiosRequestConfig): Promise<T> {
+    if (APP_CONFIG.FRONTEND_ONLY_MODE) {
+      // Simulate network delay
+      await new Promise(resolve => setTimeout(resolve, 300));
+      return this.getMockResponse<T>(url, 'GET');
+    }
     const response: AxiosResponse<T> = await this.client.get(url, config);
     return response.data;
   }
 
   async post<T>(url: string, data?: any, config?: AxiosRequestConfig): Promise<T> {
+    if (APP_CONFIG.FRONTEND_ONLY_MODE) {
+      // Simulate network delay
+      await new Promise(resolve => setTimeout(resolve, 300));
+      return this.getMockResponse<T>(url, 'POST', data);
+    }
     const response: AxiosResponse<T> = await this.client.post(url, data, config);
     return response.data;
   }
 
   async put<T>(url: string, data?: any, config?: AxiosRequestConfig): Promise<T> {
+    if (APP_CONFIG.FRONTEND_ONLY_MODE) {
+      // Simulate network delay
+      await new Promise(resolve => setTimeout(resolve, 300));
+      return this.getMockResponse<T>(url, 'PUT', data);
+    }
     const response: AxiosResponse<T> = await this.client.put(url, data, config);
     return response.data;
   }
 
   async delete<T>(url: string, config?: AxiosRequestConfig): Promise<T> {
+    if (APP_CONFIG.FRONTEND_ONLY_MODE) {
+      // Simulate network delay
+      await new Promise(resolve => setTimeout(resolve, 300));
+      return this.getMockResponse<T>(url, 'DELETE');
+    }
     const response: AxiosResponse<T> = await this.client.delete(url, config);
     return response.data;
   }

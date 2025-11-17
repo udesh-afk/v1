@@ -61,14 +61,21 @@ class FeatureFlagsService {
     this.isFetching = true;
 
     try {
-      const response = await apiService.get<{ data: TenantFeatureFlags }>(
-        '/tenant/feature-flags'
-      );
+      // Use defaults for now - no API calls
+      // Try to load from cache first
+      const cached = StorageService.getObject<{
+        flags: TenantFeatureFlags;
+        timestamp: number;
+      }>(STORAGE_KEY);
 
-      if (response.data) {
-        this.flags = { ...DEFAULT_FLAGS, ...response.data };
+      if (cached && cached.flags) {
+        this.flags = cached.flags;
+        this.lastFetchTime = cached.timestamp;
+      } else {
+        // Use default flags
+        this.flags = DEFAULT_FLAGS;
         this.lastFetchTime = now;
-
+        
         // Cache to storage
         StorageService.setObject(STORAGE_KEY, {
           flags: this.flags,
@@ -76,8 +83,21 @@ class FeatureFlagsService {
         });
       }
 
+      // In real implementation, uncomment this:
+      // const response = await apiService.get<{ data: TenantFeatureFlags }>(
+      //   '/tenant/feature-flags'
+      // );
+      // if (response.data) {
+      //   this.flags = { ...DEFAULT_FLAGS, ...response.data };
+      //   this.lastFetchTime = now;
+      //   StorageService.setObject(STORAGE_KEY, {
+      //     flags: this.flags,
+      //     timestamp: now,
+      //   });
+      // }
+
       return this.flags;
-    } catch (error) {
+    } catch (error: any) {
       console.error('Failed to fetch feature flags:', error);
       
       // Try to load from cache
@@ -89,6 +109,8 @@ class FeatureFlagsService {
       if (cached && cached.flags) {
         this.flags = cached.flags;
         this.lastFetchTime = cached.timestamp;
+      } else {
+        this.flags = DEFAULT_FLAGS;
       }
 
       return this.flags;

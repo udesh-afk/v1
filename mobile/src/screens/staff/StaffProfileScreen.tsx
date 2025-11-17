@@ -8,24 +8,39 @@ import {
   Alert,
   RefreshControl,
   Image,
+  Modal,
 } from 'react-native';
+import { launchImageLibrary, launchCamera, ImagePickerResponse } from 'react-native-image-picker';
 import { useAuthStore } from '../../store/auth.store';
 import { apiService } from '../../services/api.service';
 import { User } from '../../types';
 import { APP_CONFIG } from '../../config/app.config';
+import Ionicons from 'react-native-vector-icons/Ionicons';
+import MaterialIcons from 'react-native-vector-icons/MaterialIcons';
+import { colors } from '../../theme/colors';
 
 export const StaffProfileScreen = ({ navigation }: any) => {
   const { user, logout } = useAuthStore();
   const [profile, setProfile] = useState<User | null>(null);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
+  const [showImagePicker, setShowImagePicker] = useState(false);
+  const [profileImage, setProfileImage] = useState<string | null>(null);
 
   const fetchProfile = async () => {
     try {
-      const response = await apiService.get<{ data: User }>(
-        APP_CONFIG.ENDPOINTS.PROFILE
-      );
-      setProfile(response.data);
+      // Use mock data for now - no API calls
+      // Simulate API delay
+      await new Promise(resolve => setTimeout(resolve, 300));
+      
+      // Use user data from auth store as profile
+      setProfile(user);
+      
+      // In real implementation, uncomment this:
+      // const response = await apiService.get<{ data: User }>(
+      //   APP_CONFIG.ENDPOINTS.PROFILE
+      // );
+      // setProfile(response.data);
     } catch (error) {
       console.error('Error fetching profile:', error);
       // Fallback to user data from auth store
@@ -62,25 +77,30 @@ export const StaffProfileScreen = ({ navigation }: any) => {
     );
   };
 
+  const handleImagePicker = (response: ImagePickerResponse) => {
+    if (response.didCancel) {
+      return;
+    }
+
+    if (response.errorCode) {
+      Alert.alert('Error', 'Failed to pick image');
+      return;
+    }
+
+    if (response.assets && response.assets[0]) {
+      const imageUri = response.assets[0].uri;
+      if (imageUri) {
+        setProfileImage(imageUri);
+        // TODO: Upload image to server
+        // await uploadProfileImage(imageUri);
+      }
+    }
+  };
+
   const handleEditProfile = () => {
-    Alert.alert('Coming Soon', 'Profile editing will be available soon!');
+    setShowImagePicker(true);
   };
 
-  const handleChangePassword = () => {
-    Alert.alert('Coming Soon', 'Password change will be available soon!');
-  };
-
-  const handleSupport = () => {
-    Alert.alert('Support', 'Contact: support@maphms.com\nPhone: +91-9876543210');
-  };
-
-  const handleStaffDirectory = () => {
-    Alert.alert('Staff Directory', 'Staff directory will be available soon!');
-  };
-
-  const handleSystemSettings = () => {
-    Alert.alert('System Settings', 'System settings will be available soon!');
-  };
 
   const getRoleDisplayName = (role: string) => {
     switch (role) {
@@ -130,47 +150,65 @@ export const StaffProfileScreen = ({ navigation }: any) => {
 
   const profileData = profile || user;
 
+  if (loading) {
+    return (
+      <View style={styles.container}>
+        <View style={styles.loadingContainer}>
+          <Text style={styles.loadingText}>Loading profile...</Text>
+        </View>
+      </View>
+    );
+  }
+
   return (
     <View style={styles.container}>
       {/* Header */}
       <View style={styles.header}>
-        <TouchableOpacity
-          style={styles.backButton}
-          onPress={() => navigation.goBack()}>
-          <Text style={styles.backButtonText}>← Back</Text>
-        </TouchableOpacity>
-        <Text style={styles.headerTitle}>Profile</Text>
-        <TouchableOpacity style={styles.editButton} onPress={handleEditProfile}>
-          <Text style={styles.editButtonText}>Edit</Text>
-        </TouchableOpacity>
+        <View style={styles.headerContent}>
+          <TouchableOpacity 
+            style={styles.backButton}
+            onPress={() => navigation.goBack()}
+            activeOpacity={0.7}>
+            <Ionicons name="arrow-back" size={24} color={colors.white} />
+          </TouchableOpacity>
+          <View style={styles.headerTextContainer}>
+            <Text style={styles.headerTitle}>Profile</Text>
+          </View>
+        </View>
       </View>
 
       <ScrollView
         style={styles.content}
+        contentContainerStyle={styles.scrollContent}
         refreshControl={
           <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
         }>
-        {/* Profile Header */}
-        <View style={styles.profileHeader}>
+        {/* Profile Avatar Section */}
+        <View style={styles.avatarSection}>
           <View style={styles.avatarContainer}>
-            {profileData?.avatar ? (
-              <Image source={{ uri: profileData.avatar }} style={styles.avatar} />
+            {profileImage || profileData?.avatar ? (
+              <Image 
+                source={{ uri: profileImage || profileData?.avatar }} 
+                style={styles.avatar} 
+              />
             ) : (
-              <View style={[
-                styles.avatarPlaceholder,
-                { backgroundColor: getRoleColor(profileData?.role || '') }
-              ]}>
+              <View style={styles.avatarPlaceholder}>
                 <Text style={styles.avatarText}>
                   {profileData?.name?.charAt(0).toUpperCase() || 'U'}
                 </Text>
               </View>
             )}
+            <TouchableOpacity 
+              style={styles.editIconButton}
+              onPress={handleEditProfile}
+              activeOpacity={0.7}>
+              <View style={styles.editIconContainer}>
+                <MaterialIcons name="camera-alt" size={20} color={colors.white} />
+              </View>
+            </TouchableOpacity>
           </View>
-          <Text style={styles.userName}>{profileData?.name}</Text>
-          <View style={[
-            styles.roleBadge,
-            { backgroundColor: getRoleColor(profileData?.role || '') }
-          ]}>
+          <Text style={styles.userName}>{profileData?.name || 'User'}</Text>
+          <View style={styles.roleBadge}>
             <Text style={styles.roleText}>
               {getRoleDisplayName(profileData?.role || '')}
             </Text>
@@ -178,121 +216,52 @@ export const StaffProfileScreen = ({ navigation }: any) => {
         </View>
 
         {/* Personal Information */}
-        <View style={styles.section}>
-          <Text style={styles.sectionTitle}>Personal Information</Text>
-          <View style={styles.infoCard}>
-            <View style={styles.infoRow}>
+        <View style={styles.infoCard}>
+          <View style={styles.infoRow}>
+            <View style={styles.infoIconContainer}>
+              <Ionicons name="person-outline" size={20} color={colors.textMuted} />
+            </View>
+            <View style={styles.infoContent}>
               <Text style={styles.infoLabel}>Name</Text>
-              <Text style={styles.infoValue}>{profileData?.name}</Text>
+              <Text style={styles.infoValue}>{profileData?.name || 'N/A'}</Text>
             </View>
-            <View style={styles.infoRow}>
+          </View>
+          
+          <View style={styles.divider} />
+          
+          <View style={styles.infoRow}>
+            <View style={styles.infoIconContainer}>
+              <Ionicons name="call-outline" size={20} color={colors.textMuted} />
+            </View>
+            <View style={styles.infoContent}>
               <Text style={styles.infoLabel}>Phone</Text>
-              <Text style={styles.infoValue}>{profileData?.phone}</Text>
+              <Text style={styles.infoValue}>{profileData?.phone || 'N/A'}</Text>
             </View>
-            {profileData?.email && (
+          </View>
+          
+          {profileData?.email && (
+            <>
+              <View style={styles.divider} />
               <View style={styles.infoRow}>
-                <Text style={styles.infoLabel}>Email</Text>
-                <Text style={styles.infoValue}>{profileData.email}</Text>
+                <View style={styles.infoIconContainer}>
+                  <Ionicons name="mail-outline" size={20} color={colors.textMuted} />
+                </View>
+                <View style={styles.infoContent}>
+                  <Text style={styles.infoLabel}>Email</Text>
+                  <Text style={styles.infoValue}>{profileData.email}</Text>
+                </View>
               </View>
-            )}
-            <View style={styles.infoRow}>
+            </>
+          )}
+          
+          <View style={styles.divider} />
+          
+          <View style={styles.infoRow}>
+            <View style={styles.infoIconContainer}>
+              <Ionicons name="briefcase-outline" size={20} color={colors.textMuted} />
+            </View>
+            <View style={styles.infoContent}>
               <Text style={styles.infoLabel}>Role</Text>
-              <Text style={styles.infoValue}>
-                {getRoleDisplayName(profileData?.role || '')}
-              </Text>
-            </View>
-          </View>
-        </View>
-
-        {/* Staff Actions */}
-        <View style={styles.section}>
-          <Text style={styles.sectionTitle}>Staff Actions</Text>
-          <View style={styles.actionsCard}>
-            <TouchableOpacity
-              style={styles.actionItem}
-              onPress={handleEditProfile}>
-              <View style={styles.actionIcon}>
-                <Text style={styles.actionIconText}>✏️</Text>
-              </View>
-              <View style={styles.actionContent}>
-                <Text style={styles.actionTitle}>Edit Profile</Text>
-                <Text style={styles.actionSubtitle}>Update your information</Text>
-              </View>
-              <Text style={styles.actionArrow}>›</Text>
-            </TouchableOpacity>
-
-            <TouchableOpacity
-              style={styles.actionItem}
-              onPress={handleChangePassword}>
-              <View style={styles.actionIcon}>
-                <Text style={styles.actionIconText}>🔒</Text>
-              </View>
-              <View style={styles.actionContent}>
-                <Text style={styles.actionTitle}>Change Password</Text>
-                <Text style={styles.actionSubtitle}>Update your password</Text>
-              </View>
-              <Text style={styles.actionArrow}>›</Text>
-            </TouchableOpacity>
-
-            <TouchableOpacity
-              style={styles.actionItem}
-              onPress={handleStaffDirectory}>
-              <View style={styles.actionIcon}>
-                <Text style={styles.actionIconText}>👥</Text>
-              </View>
-              <View style={styles.actionContent}>
-                <Text style={styles.actionTitle}>Staff Directory</Text>
-                <Text style={styles.actionSubtitle}>View staff members</Text>
-              </View>
-              <Text style={styles.actionArrow}>›</Text>
-            </TouchableOpacity>
-
-            <TouchableOpacity
-              style={styles.actionItem}
-              onPress={handleSystemSettings}>
-              <View style={styles.actionIcon}>
-                <Text style={styles.actionIconText}>⚙️</Text>
-              </View>
-              <View style={styles.actionContent}>
-                <Text style={styles.actionTitle}>System Settings</Text>
-                <Text style={styles.actionSubtitle}>Configure preferences</Text>
-              </View>
-              <Text style={styles.actionArrow}>›</Text>
-            </TouchableOpacity>
-          </View>
-        </View>
-
-        {/* Support */}
-        <View style={styles.section}>
-          <Text style={styles.sectionTitle}>Support & Help</Text>
-          <View style={styles.actionsCard}>
-            <TouchableOpacity style={styles.actionItem} onPress={handleSupport}>
-              <View style={styles.actionIcon}>
-                <Text style={styles.actionIconText}>🆘</Text>
-              </View>
-              <View style={styles.actionContent}>
-                <Text style={styles.actionTitle}>Support</Text>
-                <Text style={styles.actionSubtitle}>Get help and support</Text>
-              </View>
-              <Text style={styles.actionArrow}>›</Text>
-            </TouchableOpacity>
-          </View>
-        </View>
-
-        {/* App Information */}
-        <View style={styles.section}>
-          <Text style={styles.sectionTitle}>App Information</Text>
-          <View style={styles.infoCard}>
-            <View style={styles.infoRow}>
-              <Text style={styles.infoLabel}>App Version</Text>
-              <Text style={styles.infoValue}>{APP_CONFIG.APP_VERSION}</Text>
-            </View>
-            <View style={styles.infoRow}>
-              <Text style={styles.infoLabel}>Build Type</Text>
-              <Text style={styles.infoValue}>Staff App</Text>
-            </View>
-            <View style={styles.infoRow}>
-              <Text style={styles.infoLabel}>User Role</Text>
               <Text style={styles.infoValue}>
                 {getRoleDisplayName(profileData?.role || '')}
               </Text>
@@ -302,16 +271,46 @@ export const StaffProfileScreen = ({ navigation }: any) => {
 
         {/* Logout Button */}
         <TouchableOpacity style={styles.logoutButton} onPress={handleLogout}>
+          <Ionicons name="log-out-outline" size={20} color={colors.white} style={styles.logoutIcon} />
           <Text style={styles.logoutButtonText}>Logout</Text>
         </TouchableOpacity>
-
-        {/* Footer */}
-        <View style={styles.footer}>
-          <Text style={styles.footerText}>
-            © 2025 MAP HMS. All rights reserved.
-          </Text>
-        </View>
       </ScrollView>
+
+      {/* Image Picker Modal */}
+      <Modal
+        transparent={true}
+        visible={showImagePicker}
+        animationType="slide"
+        onRequestClose={() => setShowImagePicker(false)}>
+        <View style={styles.imagePickerModal}>
+          <View style={styles.imagePickerContainer}>
+            <Text style={styles.imagePickerTitle}>Select Photo</Text>
+            <TouchableOpacity
+              style={styles.imagePickerOption}
+              onPress={() => {
+                launchCamera({ mediaType: 'photo', quality: 0.8 }, handleImagePicker);
+                setShowImagePicker(false);
+              }}>
+              <MaterialIcons name="camera-alt" size={24} color={colors.primary} />
+              <Text style={styles.imagePickerOptionText}>Take Photo</Text>
+            </TouchableOpacity>
+            <TouchableOpacity
+              style={styles.imagePickerOption}
+              onPress={() => {
+                launchImageLibrary({ mediaType: 'photo', quality: 0.8 }, handleImagePicker);
+                setShowImagePicker(false);
+              }}>
+              <MaterialIcons name="photo-library" size={24} color={colors.primary} />
+              <Text style={styles.imagePickerOptionText}>Choose from Gallery</Text>
+            </TouchableOpacity>
+            <TouchableOpacity
+              style={styles.imagePickerCancel}
+              onPress={() => setShowImagePicker(false)}>
+              <Text style={styles.imagePickerCancelText}>Cancel</Text>
+            </TouchableOpacity>
+          </View>
+        </View>
+      </Modal>
     </View>
   );
 };
@@ -322,25 +321,34 @@ const styles = StyleSheet.create({
     backgroundColor: '#f5f5f5',
   },
   header: {
-    backgroundColor: '#4CAF50',
-    padding: 20,
-    paddingTop: 60,
-    flexDirection: 'row',
-    justifyContent: 'space-between',
+    backgroundColor: '#0A1A3A',
+    paddingHorizontal: 24,
+    paddingTop: 50,
+    paddingBottom: 24,
     alignItems: 'center',
   },
-  backButton: {
-    padding: 8,
+  headerContent: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+    width: '100%',
   },
-  backButtonText: {
-    color: '#fff',
-    fontSize: 16,
-    fontWeight: '600',
+  backButton: {
+    width: 40,
+    height: 40,
+    borderRadius: 20,
+    justifyContent: 'center',
+    alignItems: 'center',
+    backgroundColor: 'rgba(255, 255, 255, 0.15)',
+  },
+  headerTextContainer: {
+    flex: 1,
   },
   headerTitle: {
-    color: '#fff',
-    fontSize: 20,
-    fontWeight: 'bold',
+    fontSize: 28,
+    fontWeight: '700',
+    color: colors.white,
+    lineHeight: 32,
   },
   editButton: {
     backgroundColor: 'rgba(255,255,255,0.2)',
@@ -355,90 +363,107 @@ const styles = StyleSheet.create({
   },
   content: {
     flex: 1,
+    backgroundColor: '#F9FAFB',
   },
-  profileHeader: {
-    backgroundColor: '#fff',
+  scrollContent: {
+    paddingBottom: 32,
+  },
+  avatarSection: {
+    backgroundColor: colors.white,
     alignItems: 'center',
-    padding: 32,
+    paddingTop: 32,
+    paddingBottom: 24,
     marginBottom: 16,
   },
   avatarContainer: {
     marginBottom: 16,
+    position: 'relative',
   },
   avatar: {
-    width: 80,
-    height: 80,
-    borderRadius: 40,
+    width: 100,
+    height: 100,
+    borderRadius: 50,
+    borderWidth: 4,
+    borderColor: '#F3F4F6',
   },
   avatarPlaceholder: {
-    width: 80,
-    height: 80,
-    borderRadius: 40,
+    width: 100,
+    height: 100,
+    borderRadius: 50,
     justifyContent: 'center',
     alignItems: 'center',
+    backgroundColor: '#0A1A3A',
+    borderWidth: 4,
+    borderColor: '#F3F4F6',
   },
   avatarText: {
-    color: '#fff',
-    fontSize: 32,
-    fontWeight: 'bold',
+    color: colors.white,
+    fontSize: 40,
+    fontWeight: '700',
   },
   userName: {
     fontSize: 24,
-    fontWeight: 'bold',
-    color: '#333',
-    marginBottom: 12,
+    fontWeight: '700',
+    color: colors.textPrimary,
+    marginBottom: 8,
   },
   roleBadge: {
     paddingHorizontal: 16,
-    paddingVertical: 8,
-    borderRadius: 20,
+    paddingVertical: 6,
+    borderRadius: 16,
+    backgroundColor: '#F3F4F6',
   },
   roleText: {
-    color: '#fff',
-    fontSize: 14,
+    color: colors.textPrimary,
+    fontSize: 13,
     fontWeight: '600',
   },
-  section: {
-    marginBottom: 16,
-  },
-  sectionTitle: {
-    fontSize: 18,
-    fontWeight: 'bold',
-    color: '#333',
-    paddingHorizontal: 20,
-    marginBottom: 12,
-  },
   infoCard: {
-    backgroundColor: '#fff',
-    padding: 20,
+    backgroundColor: colors.white,
     marginHorizontal: 16,
-    borderRadius: 12,
-    elevation: 2,
+    borderRadius: 16,
+    padding: 20,
+    marginBottom: 24,
     shadowColor: '#000',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.1,
+    shadowOffset: { width: 0, height: 1 },
+    shadowOpacity: 0.05,
     shadowRadius: 4,
+    elevation: 2,
   },
   infoRow: {
     flexDirection: 'row',
-    justifyContent: 'space-between',
     alignItems: 'center',
-    paddingVertical: 12,
-    borderBottomWidth: 1,
-    borderBottomColor: '#f0f0f0',
+    paddingVertical: 16,
+  },
+  infoIconContainer: {
+    width: 40,
+    height: 40,
+    borderRadius: 20,
+    backgroundColor: '#F9FAFB',
+    justifyContent: 'center',
+    alignItems: 'center',
+    marginRight: 16,
+  },
+  infoContent: {
+    flex: 1,
   },
   infoLabel: {
-    fontSize: 16,
-    color: '#666',
+    fontSize: 13,
+    color: colors.textMuted,
     fontWeight: '500',
+    marginBottom: 4,
+    textTransform: 'uppercase',
+    letterSpacing: 0.5,
   },
   infoValue: {
     fontSize: 16,
-    color: '#333',
+    color: colors.textPrimary,
     fontWeight: '600',
-    textAlign: 'right',
-    flex: 1,
-    marginLeft: 16,
+  },
+  divider: {
+    height: 1,
+    backgroundColor: '#F3F4F6',
+    marginLeft: 56,
   },
   actionsCard: {
     backgroundColor: '#fff',
@@ -487,14 +512,26 @@ const styles = StyleSheet.create({
     color: '#ccc',
   },
   logoutButton: {
-    backgroundColor: '#f44336',
-    margin: 16,
-    padding: 16,
-    borderRadius: 8,
+    backgroundColor: colors.error,
+    marginHorizontal: 16,
+    marginBottom: 24,
+    paddingVertical: 16,
+    paddingHorizontal: 24,
+    borderRadius: 12,
+    flexDirection: 'row',
     alignItems: 'center',
+    justifyContent: 'center',
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.1,
+    shadowRadius: 4,
+    elevation: 3,
+  },
+  logoutIcon: {
+    marginRight: 8,
   },
   logoutButtonText: {
-    color: '#fff',
+    color: colors.white,
     fontSize: 16,
     fontWeight: '600',
   },
@@ -506,5 +543,84 @@ const styles = StyleSheet.create({
   footerText: {
     fontSize: 12,
     color: '#999',
+  },
+  loadingContainer: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+    backgroundColor: '#f5f5f5',
+  },
+  loadingText: {
+    fontSize: 16,
+    color: '#666',
+    fontWeight: '500',
+  },
+  headerSpacer: {
+    width: 60,
+  },
+  editIconButton: {
+    position: 'absolute',
+    bottom: 0,
+    right: 0,
+  },
+  editIconContainer: {
+    width: 36,
+    height: 36,
+    borderRadius: 18,
+    backgroundColor: colors.primary,
+    justifyContent: 'center',
+    alignItems: 'center',
+    borderWidth: 3,
+    borderColor: colors.white,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.25,
+    shadowRadius: 3.84,
+    elevation: 5,
+  },
+  imagePickerModal: {
+    flex: 1,
+    backgroundColor: 'rgba(0, 0, 0, 0.5)',
+    justifyContent: 'flex-end',
+  },
+  imagePickerContainer: {
+    backgroundColor: colors.white,
+    borderTopLeftRadius: 20,
+    borderTopRightRadius: 20,
+    padding: 20,
+    paddingBottom: 40,
+  },
+  imagePickerTitle: {
+    fontSize: 20,
+    fontWeight: '600',
+    color: colors.textPrimary,
+    marginBottom: 20,
+    textAlign: 'center',
+  },
+  imagePickerOption: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    padding: 16,
+    borderRadius: 12,
+    backgroundColor: '#F9FAFB',
+    marginBottom: 12,
+  },
+  imagePickerOptionText: {
+    fontSize: 16,
+    fontWeight: '500',
+    color: colors.textPrimary,
+    marginLeft: 12,
+  },
+  imagePickerCancel: {
+    marginTop: 8,
+    padding: 16,
+    borderRadius: 12,
+    backgroundColor: '#F3F4F6',
+    alignItems: 'center',
+  },
+  imagePickerCancelText: {
+    fontSize: 16,
+    fontWeight: '600',
+    color: colors.textMuted,
   },
 });

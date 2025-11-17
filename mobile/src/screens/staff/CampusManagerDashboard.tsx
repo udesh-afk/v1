@@ -9,6 +9,7 @@ import {
   Alert,
   Image,
 } from 'react-native';
+import { DashboardHeader } from '../../components/shared/DashboardHeader';
 import { useAuthStore } from '../../store/auth.store';
 import { apiService } from '../../services/api.service';
 import { DashboardStats, GatePass, Complaint, Notice } from '../../types';
@@ -16,6 +17,7 @@ import { APP_CONFIG } from '../../config/app.config';
 import { format } from 'date-fns';
 import { StatusBadge, Card, CardContent, GatePassSkeleton } from '../../components';
 import Ionicons from 'react-native-vector-icons/Ionicons';
+import MaterialIcons from 'react-native-vector-icons/MaterialIcons';
 import { theme } from '../../theme/theme';
 import { hapticService } from '../../services/haptic.service';
 import { errorHandler } from '../../utils/errorHandler';
@@ -32,12 +34,12 @@ interface ActionCardProps {
 }
 
 const requestTypeConfig: Record<string, { icon: string; color: string; background: string }> = {
-  gate_pass: { icon: 'log-out-outline', color: theme.colors.info, background: 'rgba(33, 150, 243, 0.1)' },
-  complaint: { icon: 'chatbubble-ellipses-outline', color: theme.colors.error, background: 'rgba(244, 67, 54, 0.1)' },
-  payment: { icon: 'cash-outline', color: theme.colors.success, background: 'rgba(76, 175, 80, 0.1)' },
-  attendance: { icon: 'calendar-outline', color: theme.colors.primary, background: 'rgba(255, 107, 53, 0.1)' },
-  support: { icon: 'help-buoy-outline', color: theme.colors.warning, background: 'rgba(255, 152, 0, 0.1)' },
-  default: { icon: 'document-text-outline', color: theme.colors.textSecondary, background: 'rgba(0, 0, 0, 0.05)' },
+  gate_pass: { icon: 'exit-to-app', color: theme.colors.info, background: 'rgba(33, 150, 243, 0.1)' },
+  complaint: { icon: 'chat-bubble', color: theme.colors.error, background: 'rgba(244, 67, 54, 0.1)' },
+  payment: { icon: 'payment', color: theme.colors.success, background: 'rgba(76, 175, 80, 0.1)' },
+  attendance: { icon: 'event', color: theme.colors.primary, background: 'rgba(255, 107, 53, 0.1)' },
+  support: { icon: 'help', color: theme.colors.warning, background: 'rgba(255, 152, 0, 0.1)' },
+  default: { icon: 'description', color: theme.colors.textSecondary, background: 'rgba(0, 0, 0, 0.05)' },
 };
 
 const ActionCard = ({ title, subtitle, icon, onPress }: ActionCardProps) => {
@@ -51,7 +53,7 @@ const ActionCard = ({ title, subtitle, icon, onPress }: ActionCardProps) => {
         onPress();
       }}>
       <View style={[styles.actionIconContainer, { backgroundColor: config.background }] }>
-        <Ionicons name={config.icon} size={24} color={config.color} />
+        <MaterialIcons name={config.icon} size={24} color={config.color} />
       </View>
       <Text style={styles.actionTitle}>{title}</Text>
       <Text style={styles.actionSubtitle}>{subtitle}</Text>
@@ -73,9 +75,20 @@ export const CampusManagerDashboard = ({ navigation }: any) => {
     try {
       setError(null);
       const [dashboardData, approvalsData, complaintsData, noticesData] = await Promise.all([
-        apiService.get<{ data: DashboardStats }>(APP_CONFIG.ENDPOINTS.DASHBOARD).catch((err) => {
-          console.error('[CampusManagerDashboard] Dashboard call failed:', err);
-          throw err; // Re-throw to be caught by outer catch
+        apiService.get<{ data: DashboardStats }>(APP_CONFIG.ENDPOINTS.DASHBOARD).catch((err: any) => {
+          // Don't log 404 as error - endpoint might require auth or not exist yet
+          if (err?.response?.status !== 404) {
+            console.error('[CampusManagerDashboard] Dashboard call failed:', err);
+          }
+          // Return default stats instead of throwing
+          return { data: {
+            total_students: 0,
+            present_today: 0,
+            absent_today: 0,
+            active_gate_passes: 0,
+            pending_complaints: 0,
+            pending_approvals: 0,
+          } };
         }),
         apiService.get<{ data: GatePass[] }>(`${APP_CONFIG.ENDPOINTS.OUTPASSES}?status=pending`).catch(() => ({ data: [] })),
         apiService.get<{ data: Complaint[] }>(`${APP_CONFIG.ENDPOINTS.TICKETS}?limit=5`).catch(() => ({ data: [] })),
@@ -174,19 +187,10 @@ export const CampusManagerDashboard = ({ navigation }: any) => {
       {/* Main Content */}
       {!loading && !error && (
         <>
-          {/* Header */}
-          <View style={styles.header}>
-        <View style={styles.headerTop}>
-          <View style={styles.logoContainer}>
-            <Image
-              source={require('../../assets/map-logo.png')}
-              style={styles.logoImage}
-              resizeMode="contain"
-            />
-            <Text style={styles.appTitle}>Campus Manager</Text>
-          </View>
-          <KebabMenu
-            options={[
+          <DashboardHeader
+            title="Campus Manager"
+            showMenu={true}
+            menuOptions={[
               {
                 label: 'Profile',
                 icon: 'person-outline',
@@ -204,13 +208,9 @@ export const CampusManagerDashboard = ({ navigation }: any) => {
                 destructive: true,
               },
             ]}
+            greeting={getGreeting()}
+            userName={user?.name}
           />
-        </View>
-        <View style={styles.greetingContainer}>
-          <Text style={styles.greeting}>{getGreeting()},</Text>
-          <Text style={styles.userName}>{user?.name}</Text>
-        </View>
-      </View>
 
       {/* Quick Actions */}
       <View style={styles.section}>
@@ -220,10 +220,10 @@ export const CampusManagerDashboard = ({ navigation }: any) => {
             style={styles.actionCard}
             onPress={() => {
               hapticService.onButtonPress();
-              navigation.navigate('GatePassApproval');
+              navigation.navigate('GatePassApprovals');
             }}>
             <View style={[styles.actionIconContainer, { backgroundColor: 'rgba(33, 150, 243, 0.1)' }]}>
-              <Ionicons name="log-out-outline" size={24} color={theme.colors.info} />
+              <MaterialIcons name="exit-to-app" size={24} color={theme.colors.info} />
             </View>
             <Text style={styles.actionText}>Gate Pass</Text>
             <Text style={styles.actionSubtext}>Approvals</Text>
@@ -236,7 +236,7 @@ export const CampusManagerDashboard = ({ navigation }: any) => {
               navigation.navigate('StudentManagement');
             }}>
             <View style={[styles.actionIconContainer, { backgroundColor: 'rgba(76, 175, 80, 0.1)' }]}>
-              <Ionicons name="people-outline" size={24} color={theme.colors.success} />
+              <MaterialIcons name="people" size={24} color={theme.colors.success} />
             </View>
             <Text style={styles.actionText}>Students</Text>
             <Text style={styles.actionSubtext}>Management</Text>
@@ -249,7 +249,7 @@ export const CampusManagerDashboard = ({ navigation }: any) => {
               navigation.navigate('TicketList');
             }}>
             <View style={[styles.actionIconContainer, { backgroundColor: 'rgba(244, 67, 54, 0.1)' }]}>
-              <Ionicons name="chatbubble-ellipses-outline" size={24} color={theme.colors.error} />
+              <MaterialIcons name="chat-bubble" size={24} color={theme.colors.error} />
             </View>
             <Text style={styles.actionText}>Complaints</Text>
             <Text style={styles.actionSubtext}>Tickets</Text>
@@ -262,7 +262,7 @@ export const CampusManagerDashboard = ({ navigation }: any) => {
               navigation.navigate('Reports');
             }}>
             <View style={[styles.actionIconContainer, { backgroundColor: 'rgba(255, 152, 0, 0.1)' }]}>
-              <Ionicons name="analytics-outline" size={24} color={theme.colors.warning} />
+              <MaterialIcons name="analytics" size={24} color={theme.colors.warning} />
             </View>
             <Text style={styles.actionText}>Reports</Text>
             <Text style={styles.actionSubtext}>Analytics</Text>
@@ -275,7 +275,7 @@ export const CampusManagerDashboard = ({ navigation }: any) => {
               navigation.navigate('NoticeManagement');
             }}>
             <View style={[styles.actionIconContainer, { backgroundColor: 'rgba(156, 39, 176, 0.1)' }]}>
-              <Ionicons name="megaphone-outline" size={24} color="#9C27B0" />
+              <MaterialIcons name="campaign" size={24} color="#9C27B0" />
             </View>
             <Text style={styles.actionText}>Notices</Text>
             <Text style={styles.actionSubtext}>Management</Text>
@@ -288,7 +288,7 @@ export const CampusManagerDashboard = ({ navigation }: any) => {
               navigation.navigate('RoomAllocation');
             }}>
             <View style={[styles.actionIconContainer, { backgroundColor: 'rgba(33, 150, 243, 0.1)' }]}>
-              <Ionicons name="bed-outline" size={24} color={theme.colors.info} />
+              <MaterialIcons name="hotel" size={24} color={theme.colors.info} />
             </View>
             <Text style={styles.actionText}>Room</Text>
             <Text style={styles.actionSubtext}>Allocation</Text>
@@ -301,7 +301,7 @@ export const CampusManagerDashboard = ({ navigation }: any) => {
               navigation.navigate('Profile');
             }}>
             <View style={[styles.actionIconContainer, { backgroundColor: 'rgba(0, 0, 0, 0.05)' }]}>
-              <Ionicons name="person-outline" size={24} color={theme.colors.textSecondary} />
+              <MaterialIcons name="person" size={24} color={theme.colors.textSecondary} />
             </View>
             <Text style={styles.actionText}>Profile</Text>
             <Text style={styles.actionSubtext}>Settings</Text>
@@ -474,9 +474,8 @@ const styles = StyleSheet.create({
     backgroundColor: theme.colors.surface,
   },
   header: {
-    backgroundColor: theme.colors.primary,
+    backgroundColor: colors.staffHeaderBg,
     padding: theme.spacing.xl,
-    paddingTop: theme.spacing.xl * 2.5,
   },
   headerTop: {
     flexDirection: 'row',
@@ -490,13 +489,13 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   logoImage: {
-    width: 40,
-    height: 40,
-    marginRight: 12,
+    width: 36,
+    height: 36,
+    marginRight: 10,
   },
   appTitle: {
     color: colors.surface,
-    fontSize: 20,
+    fontSize: 18,
     fontWeight: 'bold',
   },
   greetingContainer: {
@@ -514,7 +513,9 @@ const styles = StyleSheet.create({
     fontWeight: theme.fontWeight.bold,
   },
   section: {
-    padding: theme.spacing.xl,
+    paddingHorizontal: theme.spacing.xl,
+    paddingTop: theme.spacing.sm,
+    paddingBottom: theme.spacing.xl,
   },
   sectionTitle: {
     fontSize: theme.fontSize.xl,
@@ -553,6 +554,18 @@ const styles = StyleSheet.create({
   actionSubtext: {
     fontSize: theme.fontSize.sm,
     color: theme.colors.textSecondary,
+  },
+  actionTitle: {
+    fontSize: theme.fontSize.md,
+    fontWeight: theme.fontWeight.semibold,
+    color: theme.colors.text,
+    marginBottom: theme.spacing.xs,
+    textAlign: 'center',
+  },
+  actionSubtitle: {
+    fontSize: theme.fontSize.sm,
+    color: theme.colors.textSecondary,
+    textAlign: 'center',
   },
   statsGrid: {
     flexDirection: 'row',

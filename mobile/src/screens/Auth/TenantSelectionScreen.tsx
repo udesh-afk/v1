@@ -7,8 +7,8 @@ import {
   ActivityIndicator,
   Alert,
   FlatList,
-  SafeAreaView,
 } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import { tenantService, Tenant } from '../../services/tenant.service';
 import { APP_CONFIG } from '../../config/app.config';
 

@@ -7,17 +7,17 @@ import {
   StyleSheet,
   RefreshControl,
   Alert,
-  Image,
 } from 'react-native';
+import { DashboardHeader } from '../../components/shared/DashboardHeader';
 import { useAuthStore } from '../../store/auth.store';
 import { apiService } from '../../services/api.service';
 import { DashboardStats } from '../../types';
 import { APP_CONFIG } from '../../config/app.config';
 import { format, formatDistanceToNow } from 'date-fns';
 import Ionicons from 'react-native-vector-icons/Ionicons';
+import MaterialIcons from 'react-native-vector-icons/MaterialIcons';
 import { theme } from '../../theme/theme';
 import { colors } from '../../theme/colors';
-import { KebabMenu } from '../../components/shared/KebabMenu';
 import { getGreeting } from '../../utils/greeting.util';
 
 interface ChecklistStatus {
@@ -151,263 +151,70 @@ export const HKSupervisorDashboard = ({ navigation }: any) => {
       refreshControl={
         <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
       }>
-      {/* Header */}
-      <View style={styles.header}>
-        <View style={styles.headerTop}>
-          <View style={styles.logoContainer}>
-            <Image
-              source={require('../../assets/map-logo.png')}
-              style={styles.logoImage}
-              resizeMode="contain"
-            />
-            <Text style={styles.appTitle}>Housekeeping App</Text>
-          </View>
-          <KebabMenu
-            options={[
-              {
-                label: 'Profile',
-                icon: 'person-outline',
-                onPress: () => navigation.navigate('Profile'),
-              },
-              {
-                label: 'Announcements',
-                icon: 'megaphone-outline',
-                onPress: () => navigation.navigate('Announcements'),
-              },
-              {
-                label: 'Notifications',
-                icon: 'notifications-outline',
-                onPress: () => navigation.navigate('Notifications'),
-              },
-            ]}
-          />
-        </View>
-        <View style={styles.greetingContainer}>
-          <Text style={styles.greeting}>{getGreeting()},</Text>
-          <Text style={styles.userName}>Hi Repair and Management {user?.name}</Text>
-        </View>
-      </View>
+      <DashboardHeader
+        title="Housekeeping"
+        onNotificationPress={() => navigation.navigate('NotificationsAndAnnouncements')}
+      />
 
-      {/* Today's Raised Tickets */}
-      <View style={styles.section}>
-        <View style={styles.sectionHeader}>
-          <Text style={styles.sectionTitle}>Today's Raised Tickets</Text>
-        </View>
-        <View style={styles.ticketStatsGrid}>
-          <View style={styles.ticketStatCard}>
-            <Text style={styles.ticketStatValue}>{ticketCounts.open}</Text>
-            <Text style={styles.ticketStatLabel}>Open Request</Text>
+      {/* User Info Card */}
+      <View style={styles.userInfoCard}>
+        <Text style={styles.greetingText}>{getGreeting()}</Text>
+        <Text style={styles.userNameText}>{user?.name || 'Rajesh Kumar'}</Text>
+        <View style={styles.userDetailsRow}>
+          <View style={styles.userDetailItem}>
+            <Text style={styles.userDetailLabel}>Role</Text>
+            <Text style={styles.userDetailValue}>HK Supervisor</Text>
           </View>
-          <View style={styles.ticketStatCard}>
-            <Text style={styles.ticketStatValue}>{ticketCounts.in_progress}</Text>
-            <Text style={styles.ticketStatLabel}>In Progress</Text>
-          </View>
-          <View style={styles.ticketStatCard}>
-            <Text style={styles.ticketStatValue}>{ticketCounts.completed}</Text>
-            <Text style={styles.ticketStatLabel}>Completed</Text>
+          <View style={styles.userDetailItem}>
+            <Text style={styles.userDetailLabel}>Department</Text>
+            <Text style={styles.userDetailValue}>Housekeeping</Text>
           </View>
         </View>
-      </View>
-
-      {/* Recent Requests */}
-      <View style={styles.section}>
-        <Text style={styles.sectionTitle}>Recent Requests</Text>
-        {requests.length > 0 ? (
-          requests.map((request) => (
-            <TouchableOpacity
-              key={request.id}
-              style={styles.recentRequestCard}
-              onPress={() => navigation.navigate('HKSupervisorRequests')}>
-              <View style={styles.recentRequestHeader}>
-                <View style={styles.recentRequestInfo}>
-                  <Text style={styles.recentRequestIssue} numberOfLines={1}>
-                    {request.title || request.issue || 'No Title'}
-                  </Text>
-                  <Text style={styles.recentRequestStudent}>
-                    {request.student_name} • Room {request.room_number || 'N/A'}
-                  </Text>
-                </View>
-                <View style={[
-                  styles.recentRequestStatusBadge,
-                  { backgroundColor: request.status === 'open' || request.status === 'pending' ? '#FF9800' : 
-                                      request.status === 'in_progress' ? '#2196F3' : '#4CAF50' }
-                ]}>
-                  <Text style={styles.recentRequestStatusText}>
-                    {request.status === 'open' || request.status === 'pending' ? 'OPEN' : 
-                     request.status === 'in_progress' ? 'IN PROGRESS' : 'COMPLETED'}
-                  </Text>
-                </View>
-              </View>
-              <View style={styles.recentRequestFooter}>
-                <Text style={styles.recentRequestTime}>
-                  {formatDistanceToNow(new Date(request.created_at), { addSuffix: true })}
-                </Text>
-                <TouchableOpacity
-                  style={styles.viewButton}
-                  onPress={() => navigation.navigate('HKSupervisorRequests')}>
-                  <Text style={styles.viewButtonText}>View</Text>
-                </TouchableOpacity>
-              </View>
-            </TouchableOpacity>
-          ))
-        ) : (
-          <View style={styles.emptyState}>
-            <Text style={styles.emptyText}>No recent requests</Text>
-          </View>
-        )}
       </View>
 
       {/* Quick Actions */}
       <View style={styles.section}>
-        <Text style={styles.sectionTitle}>Housekeeping Operations</Text>
+        <Text style={styles.sectionTitle}>Actions</Text>
         <View style={styles.actionsGrid}>
           <TouchableOpacity
             style={styles.actionCard}
-            onPress={() => navigation.navigate('CleaningRequests')}>
-            <View style={[styles.actionIconContainer, { backgroundColor: 'rgba(76, 175, 80, 0.1)' }]}>
-              <Ionicons name="broom-outline" size={24} color={theme.colors.success} />
-            </View>
-            <Text style={styles.actionText}>Cleaning</Text>
-            <Text style={styles.actionSubtext}>Requests</Text>
-          </TouchableOpacity>
-
-          <TouchableOpacity
-            style={styles.actionCard}
-            onPress={() => navigation.navigate('RoomMaintenance')}>
+            onPress={() => navigation.navigate('Profile')}>
             <View style={[styles.actionIconContainer, { backgroundColor: 'rgba(255, 152, 0, 0.1)' }]}>
-              <Ionicons name="construct-outline" size={24} color={theme.colors.warning} />
+              <MaterialIcons name="person" size={24} color="#FF9800" />
             </View>
-            <Text style={styles.actionText}>Room</Text>
-            <Text style={styles.actionSubtext}>Maintenance</Text>
+            <Text style={styles.actionText}>Profile</Text>
           </TouchableOpacity>
 
           <TouchableOpacity
             style={styles.actionCard}
-            onPress={() => navigation.navigate('StaffManagement')}>
-            <View style={[styles.actionIconContainer, { backgroundColor: 'rgba(33, 150, 243, 0.1)' }]}>
-              <Ionicons name="people-outline" size={24} color={theme.colors.info} />
-            </View>
-            <Text style={styles.actionText}>Staff</Text>
-            <Text style={styles.actionSubtext}>Management</Text>
-          </TouchableOpacity>
-
-          <TouchableOpacity
-            style={styles.actionCard}
-            onPress={() => navigation.navigate('ScheduleManagement')}>
-            <View style={[styles.actionIconContainer, { backgroundColor: 'rgba(156, 39, 176, 0.1)' }]}>
-              <Ionicons name="calendar-outline" size={24} color="#9C27B0" />
-            </View>
-            <Text style={styles.actionText}>Schedule</Text>
-            <Text style={styles.actionSubtext}>Management</Text>
-          </TouchableOpacity>
-
-          <TouchableOpacity
-            style={styles.actionCard}
-            onPress={() => navigation.navigate('InventoryManagement')}>
-            <View style={[styles.actionIconContainer, { backgroundColor: 'rgba(96, 125, 139, 0.1)' }]}>
-              <Ionicons name="cube-outline" size={24} color="#607D8B" />
-            </View>
-            <Text style={styles.actionText}>Inventory</Text>
-            <Text style={styles.actionSubtext}>Management</Text>
-          </TouchableOpacity>
-
-          <TouchableOpacity
-            style={styles.actionCard}
-            onPress={() => navigation.navigate('ChecklistDetail')}>
+            onPress={() => navigation.navigate('HKSupervisorChecklist')}>
             <View style={[styles.actionIconContainer, { backgroundColor: 'rgba(76, 175, 80, 0.1)' }]}>
-              <Ionicons name="clipboard-outline" size={24} color={theme.colors.success} />
+              <MaterialIcons name="assignment" size={24} color={theme.colors.success} />
             </View>
-            <Text style={styles.actionText}>Today's Checklist</Text>
-            <Text style={styles.actionSubtext}>Daily Tasks</Text>
+            <Text style={styles.actionText}>Checklist</Text>
           </TouchableOpacity>
 
           <TouchableOpacity
             style={styles.actionCard}
-            onPress={() => navigation.navigate('TicketList')}>
-            <View style={[styles.actionIconContainer, { backgroundColor: 'rgba(121, 85, 72, 0.1)' }]}>
-              <Ionicons name="ticket-outline" size={24} color="#795548" />
+            onPress={() => navigation.navigate('HKSupervisorRequests')}>
+            <View style={[styles.actionIconContainer, { backgroundColor: 'rgba(33, 150, 243, 0.1)' }]}>
+              <MaterialIcons name="list" size={24} color="#2196F3" />
             </View>
-            <Text style={styles.actionText}>Tickets</Text>
-            <Text style={styles.actionSubtext}>Manage Issues</Text>
+            <Text style={styles.actionText}>Requests</Text>
           </TouchableOpacity>
 
           <TouchableOpacity
             style={styles.actionCard}
-            onPress={() => navigation.navigate('TicketCreate')}>
-            <View style={[styles.actionIconContainer, { backgroundColor: 'rgba(0, 150, 136, 0.1)' }]}>
-              <Ionicons name="add-circle-outline" size={24} color="#009688" />
+            onPress={() => navigation.navigate('NotificationsAndAnnouncements')}>
+            <View style={[styles.actionIconContainer, { backgroundColor: 'rgba(156, 39, 176, 0.1)' }]}>
+              <MaterialIcons name="notifications" size={24} color="#9C27B0" />
             </View>
-            <Text style={styles.actionText}>New Ticket</Text>
-            <Text style={styles.actionSubtext}>Report Issue</Text>
-          </TouchableOpacity>
-
-          <TouchableOpacity
-            style={styles.actionCard}
-            onPress={() => navigation.navigate('Reports')}>
-            <View style={[styles.actionIconContainer, { backgroundColor: 'rgba(0, 150, 136, 0.1)' }]}>
-              <Ionicons name="bar-chart-outline" size={24} color="#009688" />
-            </View>
-            <Text style={styles.actionText}>Reports</Text>
-            <Text style={styles.actionSubtext}>Analytics</Text>
+            <Text style={styles.actionText} numberOfLines={2}>
+              Notifications & Announcements
+            </Text>
           </TouchableOpacity>
         </View>
       </View>
-
-      {/* Today's Checklist Status */}
-      {checklistStatus && (
-        <View style={styles.section}>
-          <Text style={styles.sectionTitle}>Today's Checklist</Text>
-          <TouchableOpacity
-            style={styles.checklistCard}
-            onPress={() => navigation.navigate('ChecklistDetail')}
-          >
-            <View style={styles.checklistHeader}>
-              <View style={styles.checklistInfo}>
-                <Text style={styles.checklistTitle}>Daily Housekeeping Checklist</Text>
-                <Text style={styles.checklistStatusText}>
-                  {checklistStatus.status === 'pending' ? 'Pending' :
-                   checklistStatus.status === 'submitted' ? 'Submitted' :
-                   checklistStatus.status === 'approved' ? 'Approved' :
-                   'Needs Review'}
-                </Text>
-              </View>
-              <Ionicons
-                name={checklistStatus.status === 'approved' ? 'checkmark-circle' : 'clipboard-outline'}
-                size={32}
-                color={
-                  checklistStatus.status === 'approved' ? theme.colors.success :
-                  checklistStatus.status === 'submitted' ? theme.colors.info :
-                  checklistStatus.status === 'sent_back' ? theme.colors.warning :
-                  theme.colors.textSecondary
-                }
-              />
-            </View>
-            <View style={styles.checklistProgress}>
-              <View style={styles.progressBar}>
-                <View
-                  style={[
-                    styles.progressFill,
-                    {
-                      width: `${Math.round((checklistStatus.completed_tasks / checklistStatus.total_tasks) * 100)}%`,
-                    },
-                  ]}
-                />
-              </View>
-              <Text style={styles.progressText}>
-                {checklistStatus.completed_tasks} of {checklistStatus.total_tasks} tasks completed
-              </Text>
-            </View>
-            {checklistStatus.status === 'pending' && (
-              <TouchableOpacity
-                style={styles.startButton}
-                onPress={() => navigation.navigate('ChecklistDetail')}
-              >
-                <Text style={styles.startButtonText}>Start Checklist</Text>
-              </TouchableOpacity>
-            )}
-          </TouchableOpacity>
-        </View>
-      )}
 
       {/* Statistics */}
       {stats && (
@@ -441,26 +248,6 @@ export const HKSupervisorDashboard = ({ navigation }: any) => {
           </View>
         </View>
       )}
-
-
-      {/* Quick Stats */}
-      <View style={styles.section}>
-        <Text style={styles.sectionTitle}>Weekly Summary</Text>
-        <View style={styles.quickStats}>
-          <View style={styles.quickStatItem}>
-            <Text style={styles.quickStatNumber}>85</Text>
-            <Text style={styles.quickStatLabel}>Total Requests</Text>
-          </View>
-          <View style={styles.quickStatItem}>
-            <Text style={styles.quickStatNumber}>78</Text>
-            <Text style={styles.quickStatLabel}>Completed</Text>
-          </View>
-          <View style={styles.quickStatItem}>
-            <Text style={styles.quickStatNumber}>92%</Text>
-            <Text style={styles.quickStatLabel}>Completion Rate</Text>
-          </View>
-        </View>
-      </View>
     </ScrollView>
   );
 };
@@ -471,15 +258,16 @@ const styles = StyleSheet.create({
     backgroundColor: colors.background,
   },
   header: {
-    backgroundColor: colors.primary,
-    padding: 20,
-    paddingTop: 60,
+    backgroundColor: '#0A1A3A',
+    paddingHorizontal: 24,
+    paddingBottom: 16,
+    alignItems: 'center',
   },
   headerTop: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    marginBottom: 16,
+    width: '100%',
   },
   logoContainer: {
     flexDirection: 'row',
@@ -492,26 +280,68 @@ const styles = StyleSheet.create({
     marginRight: 12,
   },
   appTitle: {
-    color: colors.surface,
+    color: colors.white,
     fontSize: 20,
     fontWeight: 'bold',
+    lineHeight: 24,
   },
-  greetingContainer: {
-    marginTop: 8,
+  notificationButton: {
+    width: 48,
+    height: 48,
+    justifyContent: 'center',
+    alignItems: 'center',
+    borderRadius: 24,
   },
-  greeting: {
-    color: colors.surface,
+  userInfoCard: {
+    backgroundColor: '#fff',
+    marginHorizontal: 20,
+    marginTop: 20,
+    marginBottom: 0,
+    borderRadius: 12,
+    padding: 20,
+    elevation: 3,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.1,
+    shadowRadius: 4,
+  },
+  greetingText: {
     fontSize: 18,
     fontWeight: '600',
-    marginBottom: 4,
+    color: colors.textSecondary,
+    marginBottom: 8,
   },
-  userName: {
-    color: colors.surface,
+  userNameText: {
     fontSize: 24,
     fontWeight: 'bold',
+    color: '#333',
+    marginBottom: 16,
+  },
+  userDetailsRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    borderTopWidth: 1,
+    borderTopColor: '#f0f0f0',
+    paddingTop: 16,
+  },
+  userDetailItem: {
+    flex: 1,
+  },
+  userDetailLabel: {
+    fontSize: 12,
+    color: colors.textSecondary,
+    marginBottom: 4,
+    fontWeight: '500',
+  },
+  userDetailValue: {
+    fontSize: 16,
+    color: '#333',
+    fontWeight: '600',
   },
   section: {
-    padding: 20,
+    paddingHorizontal: 20,
+    paddingTop: 8,
+    paddingBottom: 20,
   },
   sectionHeader: {
     flexDirection: 'row',
@@ -655,6 +485,8 @@ const styles = StyleSheet.create({
     fontWeight: '600',
     color: '#333',
     marginBottom: 2,
+    textAlign: 'center',
+    lineHeight: 20,
   },
   actionSubtext: {
     fontSize: 12,

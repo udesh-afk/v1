@@ -373,7 +373,7 @@ export const WardenDashboard = ({ navigation }: any) => {
           {pendingApprovals.length > 3 && (
             <TouchableOpacity
               style={styles.viewAllButton}
-              onPress={() => navigation.navigate('GatePassApproval')}>
+              onPress={() => navigation.navigate('GatePassApprovals')}>
               <Text style={styles.viewAllText}>View All ({pendingApprovals.length})</Text>
             </TouchableOpacity>
           )}
@@ -430,9 +430,9 @@ const styles = StyleSheet.create({
     backgroundColor: colors.background,
   },
   header: {
-    backgroundColor: colors.primary,
+    backgroundColor: colors.staffHeaderBg,
     padding: 20,
-    paddingTop: 60,
+    paddingTop: 50,
   },
   headerTop: {
     flexDirection: 'row',

@@ -21,6 +21,10 @@ const ENV_CONFIG = {
   },
 };
 
+// Frontend-only mode: Disable all API calls and use mock data
+const FRONTEND_ONLY_MODE = true; // Set to true to disable API calls for frontend development
+// const FRONTEND_ONLY_MODE = false; // Set to false to enable API calls
+
 // Production: Use production API at admin.mapservices.in (AWS)
 const IS_PRODUCTION = true; // Use production API (https://admin.mapservices.in/api/v1)
 // const IS_PRODUCTION = false; // Use local backend (http://localhost:8000) for development
@@ -38,6 +42,9 @@ export const APP_CONFIG = {
   
   APP_NAME: 'MAP HMS',
   APP_VERSION: '1.0.0',
+  
+  // Frontend-only mode flag
+  FRONTEND_ONLY_MODE,
   
   // Build variants
   BUILD_VARIANT,
@@ -58,9 +65,9 @@ export const APP_CONFIG = {
     NOTICES: '/notices',
     NOTIFICATIONS: '/notifications',
     
-    // Gate Pass / OutPass (backend uses 'outpasses')
+    // Gate Pass / OutPass (backend uses 'outpass')
     GATE_PASSES: '/gate-passes',  // Student endpoint
-    OUTPASSES: '/outpasses',      // Staff endpoint (backend name)
+    OUTPASSES: '/outpass',        // Staff endpoint (backend uses singular)
     
     // Complaints (maps to tickets)
     COMPLAINTS: '/tickets',
@@ -113,6 +120,7 @@ export const APP_CONFIG = {
     SPORTS_BLOCKOUTS: '/sports/facilities',
     SPORTS_EVENTS: '/sports/events',
     SPORTS_MONITORING: '/sports/facilities',
+    SPORTS_FACILITY_BOOKINGS: '/sports/facility-bookings',
     LAUNDRY: '/laundry',
     LAUNDRY_REQUESTS: '/laundry/requests',
     LAUNDRY_METRICS: '/laundry/metrics',

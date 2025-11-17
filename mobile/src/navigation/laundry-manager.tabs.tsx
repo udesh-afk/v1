@@ -20,18 +20,7 @@ export const LaundryManagerTabsNavigator = () => {
         tabBarInactiveTintColor: theme.colors.textSecondary,
         tabBarActiveBackgroundColor: 'rgba(255, 107, 53, 0.08)',
         tabBarStyle: {
-          backgroundColor: theme.colors.white,
-          borderTopWidth: 0,
-          paddingBottom: Math.max(insets.bottom, theme.spacing.sm),
-          paddingTop: theme.spacing.sm,
-          height: 70 + Math.max(insets.bottom - theme.spacing.sm, 0),
-          elevation: 12,
-          shadowColor: theme.colors.black,
-          shadowOffset: { width: 0, height: -4 },
-          shadowOpacity: 0.12,
-          shadowRadius: 8,
-          borderTopLeftRadius: theme.borderRadius.lg,
-          borderTopRightRadius: theme.borderRadius.lg,
+          display: 'none',
         },
         tabBarLabelStyle: {
           ...theme.tabBar.label,
@@ -82,5 +71,10 @@ export const LaundryManagerTabsNavigator = () => {
     </Tab.Navigator>
   );
 };
+
+
+
+
+
 
 

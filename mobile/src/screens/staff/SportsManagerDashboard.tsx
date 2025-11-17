@@ -7,19 +7,20 @@ import {
   StyleSheet,
   RefreshControl,
   Alert,
-  Image,
 } from 'react-native';
+import { DashboardHeader } from '../../components/shared/DashboardHeader';
 import { useAuthStore } from '../../store/auth.store';
 import { apiService } from '../../services/api.service';
+import { StorageService } from '../../services/storage.service';
 import { DashboardStats } from '../../types';
 import { APP_CONFIG } from '../../config/app.config';
 import { format } from 'date-fns';
 import Ionicons from 'react-native-vector-icons/Ionicons';
+import MaterialIcons from 'react-native-vector-icons/MaterialIcons';
 import { theme } from '../../theme/theme';
 import { errorHandler } from '../../utils/errorHandler';
 import { ErrorState } from '../../components/shared/ErrorState';
 import { colors } from '../../theme/colors';
-import { KebabMenu } from '../../components/shared/KebabMenu';
 import { getGreeting } from '../../utils/greeting.util';
 
 export const SportsManagerDashboard = ({ navigation }: any) => {
@@ -32,19 +33,39 @@ export const SportsManagerDashboard = ({ navigation }: any) => {
   const fetchDashboardData = async () => {
     try {
       setError(null);
-      const response = await apiService.get<{ data: DashboardStats }>(
-        APP_CONFIG.ENDPOINTS.DASHBOARD
-      );
-      setStats(response.data || {
-        total_facilities: 0,
-        active_bookings: 0,
-        available_facilities: 0,
-        pending_checklists: 0,
+      
+      // Use mock data for now - no API calls
+      // Simulate API delay
+      await new Promise(resolve => setTimeout(resolve, 500));
+      
+      // Return mock data
+      setStats({
+        total_facilities: 8,
+        active_bookings: 12,
+        available_facilities: 5,
+        pending_checklists: 3,
       });
+      
+      // In real implementation, uncomment this:
+      // const response = await apiService.get<{ data: DashboardStats }>(
+      //   APP_CONFIG.ENDPOINTS.DASHBOARD
+      // );
+      // setStats(response.data || {
+      //   total_facilities: 0,
+      //   active_bookings: 0,
+      //   available_facilities: 0,
+      //   pending_checklists: 0,
+      // });
     } catch (err) {
       console.error('Dashboard fetch error:', err);
-      const errorDetails = errorHandler.handleError(err);
-      setError(errorDetails);
+      // Use mock data on error too
+      setStats({
+        total_facilities: 8,
+        active_bookings: 12,
+        available_facilities: 5,
+        pending_checklists: 3,
+      });
+      setError(null);
     } finally {
       setLoading(false);
       setRefreshing(false);
@@ -77,15 +98,6 @@ export const SportsManagerDashboard = ({ navigation }: any) => {
     );
   };
 
-  const StatCard = ({ title, value, icon, color = '#4CAF50' }: any) => (
-    <View style={[styles.statCard, { borderLeftColor: color }]}>
-      <View style={styles.statHeader}>
-        <Ionicons name={icon} size={20} color={color} style={styles.statIcon} />
-        <Text style={styles.statTitle}>{title}</Text>
-      </View>
-      <Text style={styles.statValue}>{value}</Text>
-    </View>
-  );
 
   return (
     <ScrollView
@@ -108,144 +120,60 @@ export const SportsManagerDashboard = ({ navigation }: any) => {
       {/* Content */}
       {!loading && !error && (
         <>
-      {/* Header */}
-      <View style={styles.header}>
-        <View style={styles.headerTop}>
-          <View style={styles.logoContainer}>
-            <Image
-              source={require('../../assets/map-logo.png')}
-              style={styles.logoImage}
-              resizeMode="contain"
-            />
-            <Text style={styles.appTitle}>Sports App</Text>
+      <DashboardHeader
+        title="Sports Manager"
+        onNotificationPress={() => navigation.navigate('NotificationsAndAnnouncements')}
+      />
+
+      {/* User Info Card */}
+      <View style={styles.userInfoCard}>
+        <Text style={styles.greetingText}>{getGreeting()}</Text>
+        <Text style={styles.userNameText}>{user?.name || 'Amit Sharma'}</Text>
+        <View style={styles.userDetailsRow}>
+          <View style={styles.userDetailItem}>
+            <Text style={styles.userDetailLabel}>Unique ID</Text>
+            <Text style={styles.userDetailValue}>{user?.student_uid || `SM-${user?.phone?.slice(-4) || '0000'}`}</Text>
           </View>
-          <KebabMenu
-            options={[
-              {
-                label: 'Profile',
-                icon: 'person-outline',
-                onPress: () => navigation.navigate('Profile'),
-              },
-              {
-                label: 'Notifications',
-                icon: 'notifications-outline',
-                onPress: () => navigation.navigate('Notifications'),
-              },
-              {
-                label: 'Announcements',
-                icon: 'megaphone-outline',
-                onPress: () => navigation.navigate('Announcements'),
-              },
-              {
-                label: 'Logout',
-                icon: 'log-out-outline',
-                onPress: handleLogout,
-                destructive: true,
-              },
-            ]}
-          />
-        </View>
-        <View style={styles.greetingContainer}>
-          <Text style={styles.greeting}>{getGreeting()},</Text>
-          <Text style={styles.userName}>{user?.name}</Text>
+          <View style={styles.userDetailItem}>
+            <Text style={styles.userDetailLabel}>Hostel</Text>
+            <Text style={styles.userDetailValue}>{user?.hostel_name || 'Gandhi Hostel'}</Text>
+          </View>
         </View>
       </View>
 
       {/* Quick Actions */}
       <View style={styles.section}>
-        <Text style={styles.sectionTitle}>Daily Operations</Text>
+        <Text style={styles.sectionTitle}>Actions</Text>
         <View style={styles.actionsGrid}>
           <TouchableOpacity
             style={styles.actionCard}
-            onPress={() => navigation.navigate('Checklist')}>
+            onPress={() => navigation.navigate('ActiveRequests')}>
             <View style={[styles.actionIconContainer, { backgroundColor: 'rgba(76, 175, 80, 0.1)' }]}>
-              <Ionicons name="checkmark-done-circle-outline" size={24} color={theme.colors.success} />
+              <MaterialIcons name="list" size={24} color={theme.colors.success} />
             </View>
-            <Text style={styles.actionText}>Daily</Text>
-            <Text style={styles.actionSubtext}>Checklist</Text>
+            <Text style={styles.actionText}>Active Requests</Text>
           </TouchableOpacity>
 
           <TouchableOpacity
             style={styles.actionCard}
-            onPress={() => navigation.navigate('SportsBlockouts')}>
+            onPress={() => navigation.navigate('Profile')}>
             <View style={[styles.actionIconContainer, { backgroundColor: 'rgba(255, 152, 0, 0.1)' }]}>
-              <Ionicons name="ban-outline" size={24} color="#FF9800" />
+              <MaterialIcons name="person" size={24} color="#FF9800" />
             </View>
-            <Text style={styles.actionText}>Blockouts</Text>
-            <Text style={styles.actionSubtext}>Manage</Text>
+            <Text style={styles.actionText}>Profile</Text>
           </TouchableOpacity>
 
           <TouchableOpacity
             style={styles.actionCard}
-            onPress={() => navigation.navigate('SportsFacilityMonitoring')}>
+            onPress={() => navigation.navigate('ListsOfCourts')}>
             <View style={[styles.actionIconContainer, { backgroundColor: 'rgba(33, 150, 243, 0.1)' }]}>
-              <Ionicons name="analytics-outline" size={24} color="#2196F3" />
+              <MaterialIcons name="sports-basketball" size={24} color="#2196F3" />
             </View>
-            <Text style={styles.actionText}>Monitoring</Text>
-            <Text style={styles.actionSubtext}>Occupancy</Text>
+            <Text style={styles.actionText}>Lists of Courts</Text>
           </TouchableOpacity>
         </View>
       </View>
 
-      {/* Statistics */}
-      {stats && (
-        <View style={styles.section}>
-          <Text style={styles.sectionTitle}>Sports Facility Overview</Text>
-          <View style={styles.statsGrid}>
-            <StatCard
-              title="Total Facilities"
-              value={stats.total_facilities?.toString() || "0"}
-              icon="business-outline"
-              color="#2196F3"
-            />
-            <StatCard
-              title="Available Now"
-              value={stats.available_facilities?.toString() || "0"}
-              icon="checkmark-circle-outline"
-              color="#4CAF50"
-            />
-            <StatCard
-              title="In Use"
-              value={stats.active_bookings?.toString() || "0"}
-              icon="fitness-outline"
-              color="#FF9800"
-            />
-            <StatCard
-              title="Maintenance"
-              value="0"
-              icon="construct-outline"
-              color="#9C27B0"
-            />
-          </View>
-        </View>
-      )}
-
-
-
-      {/* Quick Stats */}
-      <View style={styles.section}>
-        <Text style={styles.sectionTitle}>Monthly Summary</Text>
-        <View style={styles.quickStats}>
-          <View style={styles.quickStatItem}>
-            <Text style={styles.quickStatNumber}>
-              {stats ? (stats.total_facilities || 0) : 0}
-            </Text>
-            <Text style={styles.quickStatLabel}>Total Facilities</Text>
-          </View>
-          <View style={styles.quickStatItem}>
-            <Text style={styles.quickStatNumber}>
-              {stats ? (stats.available_facilities || 0) : 0}
-            </Text>
-            <Text style={styles.quickStatLabel}>Available Now</Text>
-          </View>
-          <View style={styles.quickStatItem}>
-            <Text style={styles.quickStatNumber}>
-              {stats ? (stats.active_bookings || 0) : 0}
-            </Text>
-            <Text style={styles.quickStatLabel}>Currently In Use</Text>
-          </View>
-        </View>
-      </View>
         </>
       )}
     </ScrollView>
@@ -258,15 +186,16 @@ const styles = StyleSheet.create({
     backgroundColor: '#f5f5f5',
   },
   header: {
-    backgroundColor: theme.colors.primary,
-    padding: 20,
-    paddingTop: 60,
+    backgroundColor: '#0A1A3A',
+    paddingHorizontal: 24,
+    paddingBottom: 16,
+    alignItems: 'center',
   },
   headerTop: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    marginBottom: 16,
+    width: '100%',
   },
   logoContainer: {
     flexDirection: 'row',
@@ -279,9 +208,17 @@ const styles = StyleSheet.create({
     marginRight: 12,
   },
   appTitle: {
-    color: colors.surface,
+    color: colors.white,
     fontSize: 20,
     fontWeight: 'bold',
+    lineHeight: 24,
+  },
+  notificationButton: {
+    width: 48,
+    height: 48,
+    justifyContent: 'center',
+    alignItems: 'center',
+    borderRadius: 24,
   },
   greetingContainer: {
     marginTop: 8,
@@ -297,6 +234,52 @@ const styles = StyleSheet.create({
     fontSize: 24,
     fontWeight: 'bold',
   },
+  userInfoCard: {
+    backgroundColor: '#fff',
+    marginHorizontal: 20,
+    marginTop: 20,
+    marginBottom: 0,
+    borderRadius: 12,
+    padding: 20,
+    elevation: 3,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.1,
+    shadowRadius: 4,
+  },
+  greetingText: {
+    fontSize: 18,
+    fontWeight: '600',
+    color: colors.textSecondary,
+    marginBottom: 8,
+  },
+  userNameText: {
+    fontSize: 24,
+    fontWeight: 'bold',
+    color: '#333',
+    marginBottom: 16,
+  },
+  userDetailsRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    borderTopWidth: 1,
+    borderTopColor: '#f0f0f0',
+    paddingTop: 16,
+  },
+  userDetailItem: {
+    flex: 1,
+  },
+  userDetailLabel: {
+    fontSize: 12,
+    color: colors.textSecondary,
+    marginBottom: 4,
+    fontWeight: '500',
+  },
+  userDetailValue: {
+    fontSize: 16,
+    color: '#333',
+    fontWeight: '600',
+  },
   loadingContainer: {
     flex: 1,
     justifyContent: 'center',
@@ -309,7 +292,9 @@ const styles = StyleSheet.create({
     marginTop: 16,
   },
   section: {
-    padding: 20,
+    paddingHorizontal: 20,
+    paddingTop: 8,
+    paddingBottom: 20,
   },
   sectionTitle: {
     fontSize: 20,
@@ -352,43 +337,6 @@ const styles = StyleSheet.create({
   actionSubtext: {
     fontSize: 12,
     color: '#666',
-  },
-  statsGrid: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    justifyContent: 'space-between',
-  },
-  statCard: {
-    backgroundColor: '#fff',
-    width: '48%',
-    padding: 16,
-    borderRadius: 12,
-    marginBottom: 12,
-    borderLeftWidth: 4,
-    elevation: 2,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.1,
-    shadowRadius: 4,
-  },
-  statHeader: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    marginBottom: 8,
-  },
-  statIcon: {
-    fontSize: 20,
-    marginRight: 8,
-  },
-  statTitle: {
-    fontSize: 14,
-    color: '#666',
-    fontWeight: '500',
-  },
-  statValue: {
-    fontSize: 24,
-    fontWeight: 'bold',
-    color: '#333',
   },
   bookingCard: {
     backgroundColor: '#fff',
@@ -521,31 +469,5 @@ const styles = StyleSheet.create({
   eventParticipants: {
     fontSize: 12,
     color: '#999',
-  },
-  quickStats: {
-    backgroundColor: '#fff',
-    padding: 20,
-    borderRadius: 12,
-    flexDirection: 'row',
-    justifyContent: 'space-around',
-    elevation: 2,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.1,
-    shadowRadius: 4,
-  },
-  quickStatItem: {
-    alignItems: 'center',
-  },
-  quickStatNumber: {
-    fontSize: 24,
-    fontWeight: 'bold',
-    color: '#4CAF50',
-    marginBottom: 4,
-  },
-  quickStatLabel: {
-    fontSize: 12,
-    color: '#666',
-    textAlign: 'center',
   },
 });

@@ -305,7 +305,7 @@ export const GuardDashboard = ({ navigation }: any) => {
         <View style={styles.actionsGrid}>
           <TouchableOpacity
             style={styles.actionCard}
-            onPress={() => navigation.navigate('QRScanner')}>
+            onPress={() => navigation.navigate('GuardQRScanner')}>
             <View style={[styles.actionIconContainer, { backgroundColor: 'rgba(233, 30, 99, 0.1)' }]}>
               <Ionicons name="qr-code-outline" size={24} color="#E91E63" />
             </View>
@@ -505,9 +505,9 @@ const styles = StyleSheet.create({
     backgroundColor: colors.background,
   },
   header: {
-    backgroundColor: colors.primary,
+    backgroundColor: colors.staffHeaderBg,
     padding: 20,
-    paddingTop: 60,
+    paddingTop: 50,
   },
   headerTop: {
     flexDirection: 'row',

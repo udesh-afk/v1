@@ -16,6 +16,8 @@ export const colors = {
   warning: '#F59E0B',
   error: '#DC2626',
   info: '#0EA5E9',
+  // Staff app header theme
+  staffHeaderBg: '#F0F4FF',
 };
 
 export const typography = {

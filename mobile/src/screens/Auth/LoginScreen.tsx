@@ -10,15 +10,19 @@ import {
   KeyboardAvoidingView,
   Platform,
   ScrollView,
+  Image,
 } from 'react-native';
 import { useAuthStore } from '../../store/auth.store';
 import { APP_CONFIG, isStudentApp } from '../../config/app.config';
+import mapLogo from '../../assets/map-logo.png';
 
 // Test credentials for development (bypass OTP)
-const TEST_CREDENTIALS = {
-  student: { phone: '9999999999', otp: '123456' },
-  staff: { phone: '8888888888', otp: '123456' },
-};
+const TEST_PHONE_NUMBERS = [
+  '9999999999', '7777777777', '8888888888', 
+  '1111111111', '2222222222', '3333333333', 
+  '4444444444', '5555555555', '6666666666'
+];
+const TEST_OTP = '123456';
 
 export const LoginScreen = () => {
   const [phone, setPhone] = useState('');
@@ -33,11 +37,10 @@ export const LoginScreen = () => {
       return;
     }
 
-    // Test mode - bypass for specific phone numbers
-    const testCred = isStudentApp() ? TEST_CREDENTIALS.student : TEST_CREDENTIALS.staff;
-    if (phone === testCred.phone) {
+    // Test mode - bypass for test phone numbers
+    if (TEST_PHONE_NUMBERS.includes(phone)) {
       setOtpSent(true);
-      Alert.alert('Test Mode', `Test OTP: ${testCred.otp}`);
+      // Don't show alert, just proceed silently
       return;
     }
 
@@ -79,9 +82,13 @@ export const LoginScreen = () => {
         <View style={styles.content}>
           {/* Header */}
           <View style={styles.header}>
-            {/* Logo - Text Based */}
+            {/* Logo - PNG */}
             <View style={styles.logoContainer}>
-              <Text style={styles.logoText}>MAP</Text>
+              <Image 
+                source={mapLogo} 
+                style={styles.logoImage}
+                resizeMode="contain"
+              />
             </View>
             <Text style={styles.title}>Hostel Management System</Text>
             <Text style={styles.subtitle}>
@@ -89,7 +96,7 @@ export const LoginScreen = () => {
             </Text>
             <View style={styles.testInfo}>
               <Text style={styles.testInfoText}>
-                🧪 Test Login: {isStudentApp() ? '9999999999' : '8888888888'} / OTP: 123456
+                🧪 Test Login: {isStudentApp() ? '9999999999' : '7777777777'} / OTP: 123456
               </Text>
             </View>
           </View>
@@ -199,24 +206,15 @@ const styles = StyleSheet.create({
     marginBottom: 48,
   },
   logoContainer: {
-    width: 100,
-    height: 100,
-    borderRadius: 50,
-    backgroundColor: '#FF6B35',
+    width: 120,
+    height: 120,
     justifyContent: 'center',
     alignItems: 'center',
     marginBottom: 24,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.2,
-    shadowRadius: 8,
-    elevation: 8,
   },
-  logoText: {
-    fontSize: 42,
-    fontWeight: 'bold',
-    color: '#fff',
-    letterSpacing: 2,
+  logoImage: {
+    width: 120,
+    height: 120,
   },
   title: {
     fontSize: 28,
@@ -240,7 +238,7 @@ const styles = StyleSheet.create({
   },
   testInfoText: {
     fontSize: 12,
-    color: '#B33818',
+    color: '#0A1A3A',
     textAlign: 'center',
     fontWeight: '600',
   },
@@ -270,7 +268,7 @@ const styles = StyleSheet.create({
     color: '#999',
   },
   button: {
-    backgroundColor: '#FF6B35',
+    backgroundColor: '#0A1A3A',
     borderRadius: 8,
     padding: 16,
     alignItems: 'center',
@@ -294,7 +292,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   linkText: {
-    color: '#FF6B35',
+    color: '#0A1A3A',
     fontSize: 16,
     fontWeight: '600',
   },

@@ -186,8 +186,12 @@ class AuthController extends Controller
             }
         }
         
-        // Add role information for all non-student users
-        if ($user->kind !== 'student') {
+        // Add role information
+        if ($user->kind === 'student') {
+            // For students, set role to 'student' for mobile app compatibility
+            $response['role'] = 'student';
+        } else {
+            // For staff, get role from roles relationship
             $response['role'] = $user->roles->first()?->name ?? null;
         }
 

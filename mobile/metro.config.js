@@ -6,6 +6,14 @@ const { getDefaultConfig, mergeConfig } = require('@react-native/metro-config');
  *
  * @type {import('@react-native/metro-config').MetroConfig}
  */
-const config = {};
+const config = {
+  server: {
+    enhanceMiddleware: (middleware) => {
+      return middleware;
+    },
+  },
+  // Ensure Metro listens on all interfaces for Android emulator access
+  watchFolders: [],
+};
 
 module.exports = mergeConfig(getDefaultConfig(__dirname), config);

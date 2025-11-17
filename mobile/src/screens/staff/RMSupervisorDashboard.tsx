@@ -7,25 +7,35 @@ import {
   StyleSheet,
   RefreshControl,
   Alert,
-  Image,
 } from 'react-native';
+import { DashboardHeader } from '../../components/shared/DashboardHeader';
 import { useAuthStore } from '../../store/auth.store';
 import { apiService } from '../../services/api.service';
-import { DashboardStats, Request } from '../../types';
+import { DashboardStats } from '../../types';
 import { APP_CONFIG } from '../../config/app.config';
-import { format } from 'date-fns';
+import { format, formatDistanceToNow } from 'date-fns';
 import Ionicons from 'react-native-vector-icons/Ionicons';
+import MaterialIcons from 'react-native-vector-icons/MaterialIcons';
 import { theme } from '../../theme/theme';
 import { colors } from '../../theme/colors';
-import { KebabMenu } from '../../components/shared/KebabMenu';
 import { getGreeting } from '../../utils/greeting.util';
-import { hapticService } from '../../services/haptic.service';
 
 interface ChecklistStatus {
   id: number;
   status: 'pending' | 'submitted' | 'approved' | 'sent_back';
   completed_tasks: number;
   total_tasks: number;
+}
+
+interface Request {
+  id: number;
+  title?: string;
+  issue?: string;
+  description?: string;
+  student_name: string;
+  room_number?: string;
+  status: 'open' | 'pending' | 'in_progress' | 'resolved' | 'closed' | 'completed';
+  created_at: string;
 }
 
 export const RMSupervisorDashboard = ({ navigation }: any) => {
@@ -58,7 +68,6 @@ export const RMSupervisorDashboard = ({ navigation }: any) => {
           total_tasks: checklistResponse.data.total_tasks || 0,
         });
       } else {
-        // Mock checklist status
         setChecklistStatus({
           id: 1,
           status: 'pending',
@@ -67,11 +76,10 @@ export const RMSupervisorDashboard = ({ navigation }: any) => {
         });
       }
 
-      // Fetch and process requests
+      // Process requests
       const requestsData = requestsResponse.data || [];
-      setRequests(requestsData.slice(0, 5)); // Recent 5 requests
+      setRequests(requestsData.slice(0, 5));
       
-      // Calculate ticket counts by status
       const counts = {
         open: requestsData.filter((r: Request) => r.status === 'open' || r.status === 'pending').length,
         in_progress: requestsData.filter((r: Request) => r.status === 'in_progress').length,
@@ -80,7 +88,6 @@ export const RMSupervisorDashboard = ({ navigation }: any) => {
       setTicketCounts(counts);
     } catch (error) {
       console.error('Dashboard fetch error:', error);
-      // Mock data for demo
       setStats({
         total_students: 150,
         present_today: 142,
@@ -94,48 +101,8 @@ export const RMSupervisorDashboard = ({ navigation }: any) => {
         completed_tasks: 0,
         total_tasks: 8,
       });
-      
-      // Mock requests data
-      const mockRequests: Request[] = [
-        {
-          id: 1,
-          type: 'repair_maintenance',
-          title: 'Broken Window in Room 205',
-          description: 'Window glass is cracked',
-          status: 'open',
-          priority: 'high',
-          student_id: 1,
-          student_name: 'John Doe',
-          room_number: '205',
-          hostel_name: 'Hostel A',
-          created_by: 'John Doe',
-          tenant_id: 'tenant_1',
-          created_at: new Date().toISOString(),
-          updated_at: new Date().toISOString(),
-        },
-        {
-          id: 2,
-          type: 'repair_maintenance',
-          title: 'Leaky Faucet',
-          description: 'Bathroom faucet leaking',
-          status: 'in_progress',
-          priority: 'medium',
-          student_id: 2,
-          student_name: 'Jane Smith',
-          room_number: '101',
-          hostel_name: 'Hostel A',
-          created_by: 'Jane Smith',
-          tenant_id: 'tenant_1',
-          created_at: new Date().toISOString(),
-          updated_at: new Date().toISOString(),
-        },
-      ];
-      setRequests(mockRequests);
-      setTicketCounts({
-        open: 1,
-        in_progress: 1,
-        completed: 0,
-      });
+      setRequests([]);
+      setTicketCounts({ open: 0, in_progress: 0, completed: 0 });
     } finally {
       setLoading(false);
       setRefreshing(false);
@@ -168,16 +135,7 @@ export const RMSupervisorDashboard = ({ navigation }: any) => {
     );
   };
 
-  const getStatusColor = (status: string) => {
-    switch (status) {
-      case 'completed': return colors.success;
-      case 'in_progress': return colors.warning;
-      case 'cancelled': return colors.error;
-      default: return colors.textMuted;
-    }
-  };
-
-  const StatCard = ({ title, value, icon, color = '#4CAF50' }: any) => (
+  const StatCard = ({ title, value, icon, color = theme.colors.success }: any) => (
     <View style={[styles.statCard, { borderLeftColor: color }]}>
       <View style={styles.statHeader}>
         <Ionicons name={icon} size={20} color={color} style={styles.statIcon} />
@@ -193,131 +151,101 @@ export const RMSupervisorDashboard = ({ navigation }: any) => {
       refreshControl={
         <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
       }>
-      {/* Header */}
-      <View style={styles.header}>
-        <View style={styles.headerTop}>
-          <View style={styles.logoContainer}>
-            <Image
-              source={require('../../assets/map-logo.png')}
-              style={styles.logoImage}
-              resizeMode="contain"
-            />
-            <Text style={styles.appTitle}>RM Supervisor App</Text>
+      <DashboardHeader
+        title="Repair & Maintenance"
+        onNotificationPress={() => navigation.navigate('NotificationsAndAnnouncements')}
+      />
+
+      {/* User Info Card */}
+      <View style={styles.userInfoCard}>
+        <Text style={styles.greetingText}>{getGreeting()}</Text>
+        <Text style={styles.userNameText}>{user?.name || 'Rajesh Kumar'}</Text>
+        <View style={styles.userDetailsRow}>
+          <View style={styles.userDetailItem}>
+            <Text style={styles.userDetailLabel}>Role</Text>
+            <Text style={styles.userDetailValue}>RM Supervisor</Text>
           </View>
-          <KebabMenu
-            options={[
-              {
-                label: 'Profile',
-                icon: 'person-outline',
-                onPress: () => {
-                  hapticService.onButtonPress();
-                  navigation.navigate('Profile');
-                },
-              },
-              {
-                label: 'Announcements',
-                icon: 'megaphone-outline',
-                onPress: () => {
-                  hapticService.onButtonPress();
-                  navigation.navigate('Announcements');
-                },
-              },
-              {
-                label: 'Notifications',
-                icon: 'notifications-outline',
-                onPress: () => {
-                  hapticService.onButtonPress();
-                  navigation.navigate('Notifications');
-                },
-              },
-              {
-                label: 'Logout',
-                icon: 'log-out-outline',
-                onPress: () => {
-                  hapticService.onButtonPress();
-                  handleLogout();
-                },
-                destructive: true,
-              },
-            ]}
-          />
-        </View>
-        <View style={styles.greetingContainer}>
-          <Text style={styles.greeting}>{getGreeting()},</Text>
-          <Text style={styles.userName}>RM Supervisor {user?.name}</Text>
+          <View style={styles.userDetailItem}>
+            <Text style={styles.userDetailLabel}>Department</Text>
+            <Text style={styles.userDetailValue}>Repair & Maintenance</Text>
+          </View>
         </View>
       </View>
 
-      {/* Today's Raised Tickets */}
+      {/* Quick Actions */}
       <View style={styles.section}>
-        <View style={styles.sectionHeader}>
-          <Text style={styles.sectionTitle}>Today's Raised Tickets</Text>
-          <View style={styles.ticketCountBadge}>
-            <Text style={styles.ticketCountText}>
-              {ticketCounts.open + ticketCounts.in_progress + ticketCounts.completed}
+        <Text style={styles.sectionTitle}>Actions</Text>
+        <View style={styles.actionsGrid}>
+          <TouchableOpacity
+            style={styles.actionCard}
+            onPress={() => navigation.navigate('Profile')}>
+            <View style={[styles.actionIconContainer, { backgroundColor: 'rgba(255, 152, 0, 0.1)' }]}>
+              <MaterialIcons name="person" size={24} color="#FF9800" />
+            </View>
+            <Text style={styles.actionText}>Profile</Text>
+          </TouchableOpacity>
+
+          <TouchableOpacity
+            style={styles.actionCard}
+            onPress={() => navigation.navigate('RMSupervisorChecklist')}>
+            <View style={[styles.actionIconContainer, { backgroundColor: 'rgba(76, 175, 80, 0.1)' }]}>
+              <MaterialIcons name="assignment" size={24} color={theme.colors.success} />
+            </View>
+            <Text style={styles.actionText}>Checklist</Text>
+          </TouchableOpacity>
+
+          <TouchableOpacity
+            style={styles.actionCard}
+            onPress={() => navigation.navigate('RMSupervisorRequests')}>
+            <View style={[styles.actionIconContainer, { backgroundColor: 'rgba(33, 150, 243, 0.1)' }]}>
+              <MaterialIcons name="list" size={24} color="#2196F3" />
+            </View>
+            <Text style={styles.actionText}>Requests</Text>
+          </TouchableOpacity>
+
+          <TouchableOpacity
+            style={styles.actionCard}
+            onPress={() => navigation.navigate('NotificationsAndAnnouncements')}>
+            <View style={[styles.actionIconContainer, { backgroundColor: 'rgba(156, 39, 176, 0.1)' }]}>
+              <MaterialIcons name="notifications" size={24} color="#9C27B0" />
+            </View>
+            <Text style={styles.actionText} numberOfLines={2}>
+              Notifications & Announcements
             </Text>
-          </View>
-        </View>
-        <View style={styles.ticketStatsGrid}>
-          <View style={styles.ticketStatCard}>
-            <Text style={styles.ticketStatValue}>{ticketCounts.open}</Text>
-            <Text style={styles.ticketStatLabel}>Open</Text>
-          </View>
-          <View style={styles.ticketStatCard}>
-            <Text style={styles.ticketStatValue}>{ticketCounts.in_progress}</Text>
-            <Text style={styles.ticketStatLabel}>In Progress</Text>
-          </View>
-          <View style={styles.ticketStatCard}>
-            <Text style={styles.ticketStatValue}>{ticketCounts.completed}</Text>
-            <Text style={styles.ticketStatLabel}>Completed</Text>
-          </View>
+          </TouchableOpacity>
         </View>
       </View>
 
-      {/* Recent Requests */}
-      {requests.length > 0 && (
+      {/* Statistics */}
+      {stats && (
         <View style={styles.section}>
-          <Text style={styles.sectionTitle}>Recent Requests</Text>
-          {requests.map((request) => (
-            <TouchableOpacity
-              key={request.id}
-              style={styles.recentRequestCard}
-              onPress={() => {
-                hapticService.onButtonPress();
-                navigation.navigate('RMSupervisorRequests');
-              }}>
-              <View style={styles.recentRequestHeader}>
-                <View style={styles.recentRequestInfo}>
-                  <Text style={styles.recentRequestIssue} numberOfLines={1}>
-                    {request.title}
-                  </Text>
-                  <Text style={styles.recentRequestStudent}>
-                    {request.student_name} • Room {request.room_number || 'N/A'}
-                  </Text>
-                </View>
-                <View style={[styles.recentRequestStatusBadge, { backgroundColor: getStatusColor(request.status) }]}>
-                  <Text style={styles.recentRequestStatusText}>
-                    {request.status === 'open' || request.status === 'pending' ? 'OPEN' : 
-                     request.status === 'in_progress' ? 'IN PROGRESS' : 
-                     request.status === 'resolved' || request.status === 'closed' || request.status === 'completed' ? 'COMPLETED' : 'OPEN'}
-                  </Text>
-                </View>
-              </View>
-              <View style={styles.recentRequestFooter}>
-                <Text style={styles.recentRequestTime}>
-                  {format(new Date(request.created_at), 'HH:mm')}
-                </Text>
-                <TouchableOpacity
-                  style={styles.viewButton}
-                  onPress={() => {
-                    hapticService.onButtonPress();
-                    navigation.navigate('RMSupervisorRequests');
-                  }}>
-                  <Text style={styles.viewButtonText}>View</Text>
-                </TouchableOpacity>
-              </View>
-            </TouchableOpacity>
-          ))}
+          <Text style={styles.sectionTitle}>Today's Overview</Text>
+          <View style={styles.statsGrid}>
+            <StatCard
+              title="Repair Requests"
+              value="12"
+              icon="construct-outline"
+              color="#4CAF50"
+            />
+            <StatCard
+              title="Completed"
+              value="8"
+              icon="checkmark-circle-outline"
+              color="#2196F3"
+            />
+            <StatCard
+              title="Pending"
+              value="4"
+              icon="time-outline"
+              color="#FF9800"
+            />
+            <StatCard
+              title="Staff On Duty"
+              value="6"
+              icon="people-outline"
+              color="#9C27B0"
+            />
+          </View>
         </View>
       )}
     </ScrollView>
@@ -330,20 +258,23 @@ const styles = StyleSheet.create({
     backgroundColor: colors.background,
   },
   header: {
-    backgroundColor: colors.primary,
-    padding: 20,
-    paddingTop: 60,
+    backgroundColor: '#0A1A3A',
+    paddingHorizontal: 24,
+    paddingBottom: 16,
+    alignItems: 'center',
   },
   headerTop: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    marginBottom: 16,
+    width: '100%',
   },
   logoContainer: {
     flexDirection: 'row',
     alignItems: 'center',
     flex: 1,
+    marginRight: 12,
+    minWidth: 0,
   },
   logoImage: {
     width: 40,
@@ -351,41 +282,70 @@ const styles = StyleSheet.create({
     marginRight: 12,
   },
   appTitle: {
-    color: colors.surface,
-    fontSize: 20,
+    color: colors.white,
+    fontSize: 18,
     fontWeight: 'bold',
+    lineHeight: 24,
+    flexShrink: 1,
   },
-  greetingContainer: {
-    marginTop: 8,
+  notificationButton: {
+    width: 48,
+    height: 48,
+    justifyContent: 'center',
+    alignItems: 'center',
+    borderRadius: 24,
+    flexShrink: 0,
   },
-  greeting: {
-    color: colors.surface,
+  userInfoCard: {
+    backgroundColor: '#fff',
+    marginHorizontal: 20,
+    marginTop: 20,
+    marginBottom: 0,
+    borderRadius: 12,
+    padding: 20,
+    elevation: 3,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.1,
+    shadowRadius: 4,
+  },
+  greetingText: {
     fontSize: 18,
     fontWeight: '600',
-    marginBottom: 4,
+    color: colors.textSecondary,
+    marginBottom: 8,
   },
-  userName: {
-    color: colors.surface,
+  userNameText: {
     fontSize: 24,
     fontWeight: 'bold',
+    color: '#333',
+    marginBottom: 16,
   },
-  userRole: {
-    color: colors.surface,
-    fontSize: 14,
-    opacity: 0.8,
+  userDetailsRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    borderTopWidth: 1,
+    borderTopColor: '#f0f0f0',
+    paddingTop: 16,
   },
-  logoutButton: {
-    backgroundColor: 'rgba(255,255,255,0.2)',
-    paddingHorizontal: 16,
-    paddingVertical: 8,
-    borderRadius: 8,
+  userDetailItem: {
+    flex: 1,
   },
-  logoutText: {
-    color: '#fff',
+  userDetailLabel: {
+    fontSize: 12,
+    color: colors.textSecondary,
+    marginBottom: 4,
+    fontWeight: '500',
+  },
+  userDetailValue: {
+    fontSize: 16,
+    color: '#333',
     fontWeight: '600',
   },
   section: {
-    padding: 20,
+    paddingHorizontal: 20,
+    paddingTop: 8,
+    paddingBottom: 20,
   },
   sectionHeader: {
     flexDirection: 'row',
@@ -397,17 +357,7 @@ const styles = StyleSheet.create({
     fontSize: 20,
     fontWeight: 'bold',
     color: colors.textPrimary,
-  },
-  ticketCountBadge: {
-    backgroundColor: colors.primary,
-    paddingHorizontal: 12,
-    paddingVertical: 6,
-    borderRadius: 16,
-  },
-  ticketCountText: {
-    color: colors.surface,
-    fontSize: 14,
-    fontWeight: '600',
+    marginBottom: 16,
   },
   ticketStatsGrid: {
     flexDirection: 'row',
@@ -498,6 +448,16 @@ const styles = StyleSheet.create({
     fontSize: 14,
     fontWeight: '600',
   },
+  emptyState: {
+    backgroundColor: colors.surface,
+    padding: 40,
+    borderRadius: 12,
+    alignItems: 'center',
+  },
+  emptyText: {
+    fontSize: 14,
+    color: colors.textMuted,
+  },
   actionsGrid: {
     flexDirection: 'row',
     flexWrap: 'wrap',
@@ -529,6 +489,8 @@ const styles = StyleSheet.create({
     fontWeight: '600',
     color: '#333',
     marginBottom: 2,
+    textAlign: 'center',
+    lineHeight: 20,
   },
   actionSubtext: {
     fontSize: 12,
@@ -571,7 +533,7 @@ const styles = StyleSheet.create({
     fontWeight: 'bold',
     color: '#333',
   },
-  allocationCard: {
+  requestCard: {
     backgroundColor: '#fff',
     padding: 16,
     borderRadius: 12,
@@ -582,82 +544,41 @@ const styles = StyleSheet.create({
     shadowOpacity: 0.1,
     shadowRadius: 4,
   },
-  allocationHeader: {
+  requestHeader: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
     marginBottom: 8,
   },
-  allocationRoom: {
+  requestRoom: {
     fontSize: 16,
     fontWeight: '600',
     color: '#333',
   },
-  statusBadge: {
-    backgroundColor: '#4CAF50',
+  priorityBadge: {
+    backgroundColor: '#f44336',
     paddingHorizontal: 8,
     paddingVertical: 4,
     borderRadius: 8,
   },
-  statusText: {
+  priorityText: {
     color: '#fff',
     fontSize: 10,
     fontWeight: '600',
   },
-  allocationStudent: {
+  requestType: {
     fontSize: 14,
     color: '#333',
     marginBottom: 4,
   },
-  allocationDetails: {
-    fontSize: 12,
-    color: '#666',
-    marginBottom: 8,
-  },
-  allocationTime: {
-    fontSize: 12,
-    color: '#999',
-  },
-  availabilityCard: {
-    backgroundColor: '#fff',
-    padding: 16,
-    borderRadius: 12,
-    marginBottom: 12,
-    elevation: 2,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.1,
-    shadowRadius: 4,
-  },
-  availabilityHeader: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    marginBottom: 12,
-  },
-  availabilityTitle: {
-    fontSize: 16,
-    fontWeight: '600',
-    color: '#333',
-  },
-  availabilityCount: {
+  requestDetails: {
     fontSize: 14,
     color: '#666',
-  },
-  availabilityBar: {
-    height: 8,
-    backgroundColor: '#f0f0f0',
-    borderRadius: 4,
     marginBottom: 8,
   },
-  availabilityFill: {
-    height: '100%',
-    backgroundColor: '#4CAF50',
-    borderRadius: 4,
-  },
-  availabilityText: {
+  requestTime: {
     fontSize: 12,
-    color: '#666',
+    color: '#999',
   },
   quickStats: {
     backgroundColor: '#fff',

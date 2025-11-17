@@ -36,11 +36,39 @@ class TenantService {
       // Fetch from API
       const response = await fetch(`${APP_CONFIG.CENTRAL_API_URL}/tenants`);
       if (!response.ok) {
-        throw new Error('Failed to fetch tenants');
+        throw new Error(`Failed to fetch tenants: ${response.status} ${response.statusText}`);
       }
 
-      const data: TenantListResponse = await response.json();
-      const tenants = data.tenants.map(tenant => {
+      const data: any = await response.json();
+      
+      // Log response for debugging
+      if (__DEV__) {
+        console.log('[TenantService] API Response:', JSON.stringify(data, null, 2));
+      }
+      
+      // Handle different response structures
+      // API might return: { tenants: [...] } or { data: { tenants: [...] } } or just [...]
+      let tenantsArray: any[] = [];
+      
+      if (Array.isArray(data)) {
+        // Direct array response
+        tenantsArray = data;
+      } else if (data?.tenants && Array.isArray(data.tenants)) {
+        // { tenants: [...] } structure (expected from TenantController)
+        tenantsArray = data.tenants;
+      } else if (data?.data?.tenants && Array.isArray(data.data.tenants)) {
+        // { data: { tenants: [...] } } structure
+        tenantsArray = data.data.tenants;
+      } else if (data?.data && Array.isArray(data.data)) {
+        // { data: [...] } structure
+        tenantsArray = data.data;
+      } else {
+        // Log the actual response structure for debugging
+        console.error('[TenantService] Unexpected response structure:', data);
+        throw new Error(`Invalid tenant list response structure. Received: ${JSON.stringify(data).substring(0, 200)}`);
+      }
+
+      const tenants = tenantsArray.map(tenant => {
         // For AWS, always use admin.mapservices.in (tenant routing via X-Tenant-Code header)
         // Ignore tenant.domain from API response - always use AWS domain
         return {
